@@ -1,0 +1,107 @@
+/* Design tokens, taken from the Figma file. */
+:root {
+  --bg: #101010;
+  --surface: #1e1e1e;
+  --text: #ffffff;
+  --muted: #999999;
+  --stroke: #575757;
+  --footer-border: #3b3b3b;
+  --card-label: #797979;
+
+  --content: 1300px;
+  --gutter: 40px;
+  --readable: 720px;
+
+  --font-heading: 'Nunito Sans', system-ui, sans-serif;
+  --font-body: 'Nunito', system-ui, sans-serif;
+}
+
+*,
+*::before,
+*::after { box-sizing: border-box; }
+
+html { -webkit-text-size-adjust: 100%; }
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-body);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+main { flex: 1; }
+
+img { display: block; max-width: 100%; }
+
+a { color: inherit; }
+
+h1, h2, h3, p { margin: 0; }
+
+/* Type scale */
+.h1 { font-family: var(--font-heading); font-weight: 700; font-size: 48px; line-height: 65px; }
+.h2 { font-family: var(--font-heading); font-weight: 700; font-size: 32px; line-height: 44px; }
+.h3 { font-family: var(--font-heading); font-weight: 600; font-size: 24px; line-height: 33px; }
+.body { font-family: var(--font-body); font-weight: 400; font-size: 20px; line-height: 27px; }
+.body-muted { font-family: var(--font-body); font-weight: 400; font-size: 20px; line-height: 27px; color: var(--muted); }
+.caption { font-family: var(--font-body); font-weight: 400; font-size: 16px; line-height: 22px; }
+.muted { color: var(--muted); }
+
+/* Heading with the 1px underline that sits under page and section titles */
+.underlined {
+  display: inline-block;
+  align-self: flex-start;
+  border-bottom: 1px solid var(--stroke);
+}
+
+/* Centred 1300px content column with 40px side padding */
+.wrap {
+  width: 100%;
+  max-width: calc(var(--content) + var(--gutter) * 2);
+  margin: 0 auto;
+  padding-left: var(--gutter);
+  padding-right: var(--gutter);
+}
+
+/* Buttons: outline at rest, fill white on hover */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-heading);
+  font-weight: 700;
+  font-size: 16px;
+  line-height: 120%;
+  color: var(--text);
+  text-decoration: none;
+  border: 2px solid var(--text);
+  background: transparent;
+  padding: 4px;
+  transition: background-color 0.15s ease, color 0.15s ease;
+  white-space: nowrap;
+}
+.btn:hover,
+.btn:focus-visible { background: var(--text); color: var(--bg); }
+.btn--large { width: 173px; height: 41px; }
+.btn--small { border-width: 1px; padding: 2px 6px; min-height: 25px; }
+
+:focus-visible { outline: 2px solid var(--text); outline-offset: 3px; }
+
+.visually-hidden {
+  position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+  overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0;
+}
+
+/* Smaller screens. The Figma file only has desktop frames, so these
+   rules stack the layout and scale the type down. */
+@media (max-width: 900px) {
+  :root { --gutter: 20px; }
+  .h1 { font-size: 36px; line-height: 48px; }
+  .h2 { font-size: 26px; line-height: 36px; }
+  .h3 { font-size: 21px; line-height: 29px; }
+  .body, .body-muted { font-size: 18px; line-height: 25px; }
+}

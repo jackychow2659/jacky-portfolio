@@ -1,0 +1,17 @@
+{
+  "name": "jacky-portfolio",
+  "type": "module",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview"
+  },
+  "dependencies": {
+    "@fontsource/nunito": "^5.3.0",
+    "@fontsource/nunito-sans": "^5.3.0",
+    "@vercel/analytics": "^2.0.1",
+    "astro": "^7.4.14"
+  }
+}

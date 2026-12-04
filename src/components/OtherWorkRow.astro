@@ -1,0 +1,52 @@
+---
+// One Other Work project: label column on the left, static images on the right.
+import type { OtherWork } from '../data/site';
+interface Props { item: OtherWork }
+const { item } = Astro.props;
+const external = item.link.startsWith('http');
+---
+<article class="ow">
+  <div class="ow__label">
+    <h3 class="h3 underlined">{item.title}</h3>
+    <p class="body-muted">{item.category}</p>
+    <a class="btn btn--small" href={item.link} target={external ? '_blank' : undefined} rel={external ? 'noopener' : undefined}>
+      {item.button}<span class="visually-hidden">: {item.title}</span>
+    </a>
+  </div>
+  <div class="ow__media">
+    {item.rows.map((row) => {
+      const total = row.reduce((sum, img) => sum + img.width, 0);
+      return (
+        <div class="ow__row" style={`aspect-ratio: ${total} / ${item.height}`}>
+          {row.map((img) => (
+            <img src={img.src} alt={img.alt} style={`flex: ${img.width} 1 0`} loading="lazy" decoding="async" />
+          ))}
+        </div>
+      );
+    })}
+  </div>
+</article>
+
+<style>
+  .ow { display: flex; background: var(--surface); }
+  .ow__label {
+    flex: 0 0 230px;
+    padding: 24px 24px 0;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 16px;
+  }
+  .ow__media { flex: 1; min-width: 0; }
+  .ow__row { display: flex; width: 100%; }
+  .ow__row img {
+    min-width: 0;
+    height: 100%;
+    width: 100%;
+    object-fit: cover;
+  }
+  @media (max-width: 900px) {
+    .ow { flex-direction: column; }
+    .ow__label { flex-basis: auto; padding: 24px var(--gutter); }
+  }
+</style>

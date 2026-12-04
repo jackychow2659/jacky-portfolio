@@ -1,0 +1,44 @@
+---
+interface Props { active: 'projects' | 'about' | null }
+const { active } = Astro.props;
+---
+<header class="nav">
+  <div class="nav__inner">
+    <a class="nav__name" href="/">Jacky Chow</a>
+    <nav class="nav__links" aria-label="Main">
+      <a href="/projects" class:list={['nav__link', { 'is-active': active === 'projects' }]} aria-current={active === 'projects' ? 'page' : undefined}>My Projects</a>
+      <a href="/about" class:list={['nav__link', { 'is-active': active === 'about' }]} aria-current={active === 'about' ? 'page' : undefined}>About Me</a>
+    </nav>
+  </div>
+</header>
+
+<style>
+  .nav {
+    background: var(--surface);
+    padding: 16px var(--gutter);
+    min-height: 54px;
+  }
+  .nav__inner {
+    max-width: var(--content);
+    margin: 0 auto;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px 16px;
+    flex-wrap: wrap;
+  }
+  .nav__name,
+  .nav__link {
+    font-family: var(--font-heading);
+    font-size: 16px;
+    line-height: 22px;
+    letter-spacing: -0.03em;
+    color: var(--text);
+    text-decoration: none;
+  }
+  .nav__name { font-weight: 600; }
+  .nav__links { display: flex; gap: 24px; }
+  .nav__link { font-weight: 700; border-bottom: 1px solid transparent; }
+  .nav__link.is-active { font-weight: 800; border-bottom-color: var(--text); }
+  .nav__link:hover { border-bottom-color: var(--text); }
+</style>

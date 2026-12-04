@@ -1,0 +1,28 @@
+---
+import Base from '../layouts/Base.astro';
+import Band from '../components/Band.astro';
+import OtherWorkRow from '../components/OtherWorkRow.astro';
+import { projects, otherWork } from '../data/site';
+---
+<Base title="My Projects" active="projects" description="Case studies by Jacky Chow: Momentum+, Campus Culture, ARtikulate and this portfolio website, plus other graphic and branding work.">
+  <header class="projects-head">
+    <div class="wrap">
+      <h1 class="h1 underlined">My Projects</h1>
+    </div>
+  </header>
+
+  {projects.map((p) => <Band project={p} />)}
+
+  <section aria-labelledby="other-work">
+    <h2 id="other-work" class="visually-hidden">Other Work</h2>
+    {otherWork.map((item) => <OtherWorkRow item={item} />)}
+  </section>
+</Base>
+
+<style>
+  .projects-head { padding: 64px 0 112px; }
+  .projects-head .wrap { display: flex; }
+  @media (max-width: 900px) {
+    .projects-head { padding: 48px 0 48px; }
+  }
+</style>

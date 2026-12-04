@@ -1,0 +1,116 @@
+---
+import Base from '../layouts/Base.astro';
+import { links } from '../data/site';
+
+const experience = [
+  { role: 'Web Design Lead & Graphic Designer', company: 'Campus Culture', years: '2026 - Present' },
+  { role: 'Web & Brand Design', company: 'Momentum+ (Freelance)', years: '2026 - Present' },
+  { role: 'Graphic Designer', company: 'Easy Well Life', years: '2024 - 2025' },
+  { role: 'IT Technician & In-House Designer', company: '3C Easy & Mobile Medic', years: '2023 - Present' },
+  { role: 'Web Designer', company: 'RMIT Artist Alley', years: '2023' },
+  { role: 'Sales & Graphic Designer', company: 'Health NZ Albany', years: '2021 - 2023' },
+];
+
+const education = [
+  { role: 'Auckland University of Technology', company: 'Bachelor of Design (Interaction Design)', years: '2020 - 2023' },
+];
+
+const contacts = [
+  { label: 'Email', value: links.email, href: `mailto:${links.email}` },
+  { label: 'LinkedIn', value: 'linkedin.com/in/jackychowdesigns', href: links.linkedin, external: true },
+  { label: 'CV', value: 'Download (PDF)', href: links.cv, download: true },
+];
+---
+<Base title="About Me" active="about" description="About Jacky Chow: an Interaction Design graduate in Auckland, working across web design, brand and graphic design.">
+  <div class="wrap about">
+    <section class="about__section">
+      <h1 class="h1 underlined">A bit about myself</h1>
+      <div class="intro">
+        <img class="intro__img" src="/images/about/about-portrait.webp" alt="Jacky Chow from behind, wearing a black hoodie with a grey hood" width="638" height="425" />
+        <div class="intro__text">
+          <h2 class="h3">Who am I?</h2>
+          <p class="body-muted">I started out doing graphic design for fun, making art for friends and for my own hobbies. Over time I noticed something: the more I designed, the more I found myself drawn to structure. I started appreciating systems and organisation as much as the visuals themselves. That's what made the pivot to web design feel natural. It let me bring creativity and systematic thinking together, instead of choosing between them.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="about__section" aria-labelledby="experience">
+      <h2 id="experience" class="h1 underlined">My Experience</h2>
+      <ul class="rows">
+        {experience.map((e) => (
+          <li class="row">
+            <div class="row__main">
+              <h3 class="h2">{e.role}</h3>
+              <p class="caption">{e.company}</p>
+            </div>
+            <p class="h3 row__side muted">{e.years}</p>
+          </li>
+        ))}
+      </ul>
+    </section>
+
+    <section class="about__section" aria-labelledby="education">
+      <h2 id="education" class="h1 underlined">My Education</h2>
+      <ul class="rows">
+        {education.map((e) => (
+          <li class="row">
+            <div class="row__main">
+              <h3 class="h2">{e.role}</h3>
+              <p class="caption">{e.company}</p>
+            </div>
+            <p class="h3 row__side muted">{e.years}</p>
+          </li>
+        ))}
+      </ul>
+    </section>
+
+    <section class="about__section" aria-labelledby="contacts">
+      <h2 id="contacts" class="h1 underlined">My Contacts</h2>
+      <ul class="rows">
+        {contacts.map((c) => (
+          <li class="row row--contact">
+            <h3 class="h2 row__main muted">{c.label}</h3>
+            <a class="h3 row__side contact-link" href={c.href}
+              target={c.external ? '_blank' : undefined}
+              rel={c.external ? 'noopener' : undefined}
+              download={c.download ? 'Jacky-Chow-CV-2026.pdf' : undefined}>{c.value}</a>
+          </li>
+        ))}
+      </ul>
+    </section>
+  </div>
+</Base>
+
+<style>
+  .about { padding-top: 64px; padding-bottom: 64px; display: flex; flex-direction: column; gap: 96px; }
+  .about__section { display: flex; flex-direction: column; gap: 16px; }
+
+  .intro { display: flex; align-items: center; gap: 24px; }
+  .intro__img { width: 638px; height: 425.33px; object-fit: cover; flex: none; }
+  .intro__text { flex: 1; display: flex; flex-direction: column; gap: 8px; }
+  .intro__text .h3 { font-weight: 400; font-family: var(--font-body); }
+
+  .rows { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 16px; }
+  .row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 9px 10px;
+    min-height: 86px;
+    border: 1px solid var(--stroke);
+  }
+  .row--contact { min-height: 64px; }
+  .row__main { flex: 1 1 0; min-width: 0; }
+  .row__side { flex: 1 1 0; min-width: 0; }
+  .row--contact .h2 { font-weight: 700; }
+  .contact-link { text-decoration: underline; color: var(--muted); font-weight: 600; }
+  .contact-link:hover { color: var(--text); }
+
+  @media (max-width: 900px) {
+    .about { gap: 64px; padding-top: 48px; }
+    .intro { flex-direction: column; align-items: stretch; }
+    .intro__img { width: 100%; height: auto; aspect-ratio: 3 / 2; }
+    .row { flex-direction: column; align-items: flex-start; gap: 4px; }
+    .row__side { flex: none; }
+  }
+</style>
