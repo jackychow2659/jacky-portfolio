@@ -34,6 +34,16 @@ const img = `/images/shared/shared-band-${project.slug}.webp`;
     object-position: right center;
   }
   .card__text { position: relative; display: flex; flex-direction: column; }
+  @media (max-width: 700px) {
+    .card::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+      background: linear-gradient(90deg, var(--band-bg) 35%, transparent 80%);
+    }
+    .card__text { z-index: 2; }
+  }
   .card__title {
     font-family: var(--font-heading);
     font-weight: 700;
