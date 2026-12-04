@@ -47,7 +47,7 @@ const imgStyle = (img: Img) => [img.bg ? `background:${img.bg}` : '', img.fit ? 
                 <div class="cs__criteria">
                   {b.items.map((i) => (
                     <div class="cs__box">
-                      <h4 class="h3">{i.title}</h4>
+                      {i.title && <h4 class="h3">{i.title}</h4>}
                       <p class="body-muted">{i.text}</p>
                     </div>
                   ))}

@@ -19,7 +19,7 @@ export type Block =
   /** Two text columns. */
   | { type: 'cols'; heading?: string; label?: string; cols: { label?: string; text: string[] }[] }
   /** Row of outlined boxes with a title and text. */
-  | { type: 'criteria'; title?: string; centerTitle?: boolean; items: { title: string; text: string }[] }
+  | { type: 'criteria'; title?: string; centerTitle?: boolean; items: { title?: string; text: string }[] }
   /** Full-width outlined box, text capped at 720. */
   | { type: 'callout'; title: string; text: string[] }
   /** Image on one side, text on the other. `side` is where the image sits. */
