@@ -1,0 +1,54 @@
+// Shapes for the case study content files in src/content.
+
+export interface Img {
+  src: string;
+  alt: string;
+  /** Background behind images that don't fill their frame. */
+  bg?: string;
+  /** How the image sits in its frame. Default is 'cover'. */
+  fit?: 'cover' | 'contain';
+}
+
+export type Block =
+  | { type: 'h2'; text: string }
+  | { type: 'h3'; text: string }
+  /** Small white heading (20px), used above paragraphs. */
+  | { type: 'label'; text: string }
+  /** Paragraphs, capped at 720px wide. */
+  | { type: 'p'; text: string[]; label?: string }
+  /** Two text columns. */
+  | { type: 'cols'; heading?: string; label?: string; cols: { label?: string; text: string[] }[] }
+  /** Row of outlined boxes with a title and text. */
+  | { type: 'criteria'; title?: string; items: { title: string; text: string }[] }
+  /** Full-width outlined box, text capped at 720. */
+  | { type: 'callout'; title: string; text: string[] }
+  /** Image on one side, text on the other. `side` is where the image sits. */
+  | { type: 'media'; side: 'left' | 'right'; img: Img; heading?: string; label?: string; text: string[] }
+  /** Row of 2 or 3 images in 3:2 frames. */
+  | { type: 'images'; imgs: Img[]; captions?: string[] }
+  /** One image across the full content width, at its own ratio. */
+  | { type: 'wide'; img: Img }
+  /** Extra space, to make a 96px gap between groups inside a section. */
+  | { type: 'spacer' };
+
+export interface Section {
+  /** Underlined h1 heading. Leave out for a section without one. */
+  title?: string;
+  blocks: Block[];
+}
+
+export interface CaseStudy {
+  slug: string;
+  title: string;
+  label: string;
+  role: string;
+  year: string;
+  live?: string;
+  description: string;
+  hero: Img;
+  heroBg: string;
+  roleText: string[];
+  roleTable: [string, string][];
+  sections: Section[];
+  seoDescription: string;
+}

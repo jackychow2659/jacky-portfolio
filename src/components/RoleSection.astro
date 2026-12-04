@@ -1,0 +1,48 @@
+---
+import type { CaseStudy } from '../data/types';
+interface Props { cs: CaseStudy }
+const { cs } = Astro.props;
+---
+<section class="role" aria-labelledby="my-role">
+  <div class="role__inner">
+    <h2 id="my-role" class="h1 underlined">My role</h2>
+    <div class="role__row">
+      <div class="role__text">
+        {cs.roleText.map((t) => <p class="caption muted">{t}</p>)}
+      </div>
+      <dl class="role__table">
+        {cs.roleTable.map(([k, v]) => (
+          <div class="role__tr">
+            <dt class="caption muted">{k}</dt>
+            <dd class="caption">{v}</dd>
+          </div>
+        ))}
+      </dl>
+    </div>
+  </div>
+</section>
+
+<style>
+  .role { background: var(--surface); padding: 64px var(--gutter); }
+  .role__inner { max-width: var(--content); margin: 0 auto; display: flex; flex-direction: column; gap: 16px; }
+  .role__row { display: flex; align-items: flex-start; gap: 80px; }
+  .role__text { flex: 1 1 0; max-width: 610px; display: flex; flex-direction: column; gap: 22px; }
+  .role__table { flex: 1 1 0; max-width: 610px; margin: 0 0 0 auto; }
+  .role__tr {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 12px 0;
+    border-top: 1px solid var(--stroke);
+  }
+  .role__tr:last-child { border-bottom: 1px solid var(--stroke); }
+  .role__tr dt { flex: none; }
+  .role__tr dd { margin: 0; flex: 1; text-align: right; }
+
+  @media (max-width: 900px) {
+    .role { padding-top: 48px; padding-bottom: 48px; }
+    .role__row { flex-direction: column; gap: 32px; }
+    .role__text, .role__table { max-width: none; width: 100%; margin: 0; }
+    .role__tr { align-items: flex-start; }
+  }
+</style>

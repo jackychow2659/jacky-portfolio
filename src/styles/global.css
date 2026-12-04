@@ -40,7 +40,7 @@ img { display: block; max-width: 100%; }
 
 a { color: inherit; }
 
-h1, h2, h3, p { margin: 0; }
+h1, h2, h3, h4, p, dl, dd { margin: 0; }
 
 /* Type scale */
 .h1 { font-family: var(--font-heading); font-weight: 700; font-size: 48px; line-height: 65px; }
@@ -99,7 +99,7 @@ h1, h2, h3, p { margin: 0; }
 /* Smaller screens. The Figma file only has desktop frames, so these
    rules stack the layout and scale the type down. */
 @media (max-width: 900px) {
-  :root { --gutter: 20px; }
+  :root { --gutter: 24px; }
   .h1 { font-size: 36px; line-height: 48px; }
   .h2 { font-size: 26px; line-height: 36px; }
   .h3 { font-size: 21px; line-height: 29px; }

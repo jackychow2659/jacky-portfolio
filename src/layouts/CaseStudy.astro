@@ -1,0 +1,14 @@
+---
+import Base from './Base.astro';
+import CaseHero from '../components/CaseHero.astro';
+import RoleSection from '../components/RoleSection.astro';
+import CaseBlocks from '../components/CaseBlocks.astro';
+import type { CaseStudy } from '../data/types';
+interface Props { cs: CaseStudy }
+const { cs } = Astro.props;
+---
+<Base title={cs.title} active="projects" description={cs.seoDescription}>
+  <CaseHero cs={cs} />
+  <RoleSection cs={cs} />
+  <CaseBlocks sections={cs.sections} />
+</Base>

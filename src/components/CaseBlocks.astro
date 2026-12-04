@@ -1,0 +1,164 @@
+---
+// Renders the content sections of a case study from its content file.
+import type { Section, Img } from '../data/types';
+interface Props { sections: Section[] }
+const { sections } = Astro.props;
+const slugify = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '');
+const imgStyle = (img: Img) => [img.bg ? `background:${img.bg}` : '', img.fit ? `object-fit:${img.fit}` : ''].filter(Boolean).join(';');
+---
+<div class="cs">
+  {sections.map((section) => (
+    <section class="cs__section" aria-labelledby={section.title ? slugify(section.title) : undefined}>
+      {section.title && <h2 id={slugify(section.title)} class="h1 underlined">{section.title}</h2>}
+      {section.blocks.map((b) => {
+        switch (b.type) {
+          case 'h2':
+            return <h3 class="h2 cs__h2">{b.text}</h3>;
+          case 'h3':
+            return <h4 class="h3">{b.text}</h4>;
+          case 'label':
+            return <h4 class="body">{b.text}</h4>;
+          case 'p':
+            return (
+              <div class="cs__p">
+                {b.label && <h4 class="body">{b.label}</h4>}
+                {b.text.map((t) => <p class="body-muted">{t}</p>)}
+              </div>
+            );
+          case 'cols':
+            return (
+              <div class="cs__cols-wrap">
+                {b.heading && <h4 class="h3">{b.heading}</h4>}
+                {b.label && <h4 class="body">{b.label}</h4>}
+              <div class="cs__cols">
+                {b.cols.map((c) => (
+                  <div class="cs__col">
+                    {c.label && <h4 class="body">{c.label}</h4>}
+                    {c.text.map((t) => <p class="body-muted">{t}</p>)}
+                  </div>
+                ))}
+              </div>
+              </div>
+            );
+          case 'criteria':
+            return (
+              <div class="cs__criteria-wrap">
+                {b.title && <h3 class="h2 cs__h2">{b.title}</h3>}
+                <div class="cs__criteria">
+                  {b.items.map((i) => (
+                    <div class="cs__box">
+                      <h4 class="h3">{i.title}</h4>
+                      <p class="body-muted">{i.text}</p>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            );
+          case 'callout':
+            return (
+              <div class="cs__box cs__callout">
+                <h4 class="h3">{b.title}</h4>
+                {b.text.map((t) => <p class="body-muted">{t}</p>)}
+              </div>
+            );
+          case 'media':
+            return (
+              <div class:list={['cs__media', `cs__media--${b.side}`]}>
+                <img class="cs__img" src={b.img.src} alt={b.img.alt} style={imgStyle(b.img)} width="638" height="425" loading="lazy" decoding="async" />
+                <div class="cs__media-text">
+                  {b.heading && <h4 class="h3">{b.heading}</h4>}
+                  {b.label && <h4 class="body">{b.label}</h4>}
+                  {b.text.map((t) => <p class="body-muted">{t}</p>)}
+                </div>
+              </div>
+            );
+          case 'images':
+            return (
+              <div class="cs__images-wrap">
+                <div class:list={['cs__images', `cs__images--${b.imgs.length}`]}>
+                  {b.imgs.map((img) => (
+                    <img class="cs__img" src={img.src} alt={img.alt} style={imgStyle(img)} width="638" height="425" loading="lazy" decoding="async" />
+                  ))}
+                </div>
+                {b.captions && (
+                  <div class:list={['cs__images', `cs__images--${b.imgs.length}`, 'cs__captions']}>
+                    {b.captions.map((c) => <p class="h3 muted">{c}</p>)}
+                  </div>
+                )}
+              </div>
+            );
+          case 'spacer':
+            return <div class="cs__spacer" aria-hidden="true"></div>;
+          case 'wide':
+            return <img class="cs__wide" src={b.img.src} alt={b.img.alt} style={imgStyle(b.img)} loading="lazy" decoding="async" />;
+        }
+      })}
+    </section>
+  ))}
+</div>
+
+<style>
+  .cs {
+    max-width: calc(var(--content) + var(--gutter) * 2);
+    margin: 0 auto;
+    padding: 64px var(--gutter);
+    display: flex;
+    flex-direction: column;
+    gap: 96px;
+  }
+  .cs__section { display: flex; flex-direction: column; gap: 24px; }
+  .cs__section > .cs__h2 + * { margin-top: -8px; }
+  .cs__criteria-wrap { display: flex; flex-direction: column; gap: 16px; }
+
+  .cs__p { max-width: var(--readable); display: flex; flex-direction: column; }
+  .cs__p > .body { margin-bottom: 16px; }
+  .cs__p p + p,
+  .cs__col p + p,
+  .cs__media-text p + p { margin-top: 27px; }
+
+  .cs__cols { display: grid; grid-template-columns: 1fr 1fr; gap: 25px; }
+  .cs__col { display: flex; flex-direction: column; }
+  .cs__cols-wrap { display: flex; flex-direction: column; gap: 16px; }
+  .cs__cols-wrap > .h3 { margin-bottom: 8px; }
+  .cs__col > .body { margin-bottom: 16px; }
+
+  .cs__criteria { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 24px; }
+  .cs__box {
+    border: 2px solid var(--stroke);
+    padding: 12px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    text-align: center;
+  }
+  .cs__callout p { max-width: var(--readable); }
+
+  .cs__img { width: 100%; aspect-ratio: 3 / 2; height: auto; object-fit: cover; }
+
+  .cs__media { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; align-items: start; }
+  .cs__media--right .cs__img { order: 2; }
+  .cs__media-text { display: flex; flex-direction: column; }
+  .cs__media-text .h3 { margin-bottom: 8px; }
+
+  .cs__images-wrap { display: flex; flex-direction: column; gap: 16px; }
+  .cs__images { display: grid; gap: 24px; }
+  .cs__images--1 { grid-template-columns: 1fr; }
+  .cs__images--2 { grid-template-columns: 1fr 1fr; }
+  .cs__images--3 { grid-template-columns: 1fr 1fr 1fr; }
+  .cs__captions p { text-align: center; }
+
+  .cs__wide { width: 100%; height: auto; }
+  .cs__spacer { height: 48px; }
+
+  @media (max-width: 900px) {
+    .cs { gap: 64px; padding-top: 48px; padding-bottom: 48px; }
+    .cs__cols,
+    .cs__media,
+    .cs__images--2 { grid-template-columns: 1fr; }
+    .cs__media--right .cs__img { order: 0; }
+    .cs__images--3 { grid-template-columns: 1fr 1fr; }
+    .cs__captions { display: none; }
+    .cs__spacer { height: 16px; }
+  }
+</style>
