@@ -1,0 +1,148 @@
+import type { CaseStudy, Img } from '../data/types';
+
+const img = (name: string, alt: string, extra: Partial<Img> = {}): Img => ({ src: `/images/campus-culture/campus-culture-${name}.webp`, alt, ...extra });
+
+const study: CaseStudy = {
+  slug: 'campus-culture',
+  title: 'Campus Culture',
+  label: 'Web & Graphics',
+  role: 'Web Design Lead & Graphic Designer',
+  year: '2026',
+  live: 'https://www.campusculture.co.nz/',
+  description: 'Campus Culture is a student-focused app startup targeting NZ and Australian campuses, helping students network and engage with university life.',
+  hero: img('01-hero', 'Campus Culture website on a laptop, next to the Campus Culture logo'),
+  heroBg: '#58D4D1',
+  heroWhiteText: true,
+  seoDescription: 'Case study: brand identity, spec sheet and website design for Campus Culture, a student app startup for NZ and Australian campuses.',
+  roleText: [
+    'I came on as Graphic Design Lead, later extending into UX/UI, responsible for building out the brand identity and directing the graphic design side, as well as wireframing the website through weekly sessions with the founder, Ethan.',
+  ],
+  roleTable: [
+    ['Role', 'Web Design Lead & Graphic Designer'],
+    ['Responsibilities', 'Brand Identity, Design System, Website Wireframing'],
+    ['Timeline', '2026 - Present'],
+  ],
+  sections: [
+    {
+      title: 'Brand Identity',
+      blocks: [
+        {
+          type: 'media', side: 'left',
+          img: img('02-scattered', 'Two Campus Culture Instagram grids showing posts with Blob in different styles'),
+          heading: 'Scattered, Not Systematic',
+          text: ['Blob exists as a vessel for the brand, meant to carry community, friendliness and reliability into everything Campus Culture makes. When I came on, that purpose was already there, but the execution wasn\'t. Blob was being added onto assets rather than built into them, and the real challenge was working out how to manipulate different media formats (posts, stories, print) so Blob felt native to each one rather than pasted on top. On top of that, the palette carried a yellow that didn\'t fit the identity, and there was nothing to guide any of these decisions beyond a spec sheet that existed in name only.'],
+        },
+        {
+          type: 'media', side: 'right',
+          img: img('03-directing-before-after', 'A post before the spec sheet next to a post after it'),
+          heading: 'Directing Without a Document',
+          text: ['I was also directing a second designer, briefing her work and reviewing it, without anything shared between us to point to. I led the visual identity while also working on the website, so my own output naturally stayed consistent with itself. Hers had no reason to match mine without something we both worked from. It was not a skill gap. It was a coordination gap.'],
+        },
+        {
+          type: 'images',
+          imgs: [
+            img('04-spec-sheet', 'Instagram post style guide with type usage, colours, logo and Blob usage'),
+            img('05-blob-library', 'Library of Blob characters with different expressions'),
+          ],
+        },
+        { type: 'h2', text: 'Making It Cohere' },
+        { type: 'p', text: ['I redid the spec sheet to match the direction we were heading toward. A colour palette labelled by role. A type scale. Core components. A texture library. The Blob library organised by expression. One of the rules to come out of it was a shape-based contrasting background, using blob shapes, circles or stars behind text or Blob to create visual separation.'] },
+        { type: 'h2', text: 'Consistent, Not Uniform' },
+        {
+          type: 'images',
+          imgs: [
+            img('06-consistent-before', 'Before the spec: my post next to two posts by the second designer'),
+            img('07-consistent-after', 'After the spec: my post next to a post by the second designer'),
+          ],
+          captions: ['Before', 'After'],
+        },
+        { type: 'p', text: ['Before the spec, her posts were flat and mismatched against mine, two visibly different design voices under one brand. After it, you can still tell who designed what, but the work now reads as one consistent identity.'] },
+        { type: 'h2', text: 'Mocked-Up Content' },
+        {
+          type: 'images',
+          imgs: [
+            img('08-mocked-up-1', 'Campus Culture posts shown on a phone and floating panels'),
+            img('09-mocked-up-2', 'Three Campus Culture Instagram posts side by side'),
+          ],
+        },
+        {
+          type: 'images',
+          imgs: [
+            img('10-mocked-up-3', 'Phone showing a Campus Culture post on a teal background'),
+            img('11-mocked-up-4', 'Phones showing Campus Culture study tips posts'),
+          ],
+        },
+        {
+          type: 'criteria',
+          title: 'Where the Brand Stands',
+          centerTitle: true,
+          items: [
+            { title: 'Technical', text: 'The spec sheet exists now, but the work ahead is applying it actively, not just having it on file. Consistency has to be built through use, not assumed from documentation alone.' },
+            { title: 'Next Steps', text: 'New Blobs will be created using the established formula, building on the current library rather than starting fresh each time, so the character grows more accurate and controlled as it expands.' },
+            { title: 'Reflection', text: 'The real lesson wasn\'t designing Blob or the palette. It was learning how to build a spec sheet that a non-designer, like Ethan, could actually use, not just one that made sense to another designer.' },
+          ],
+        },
+      ],
+    },
+    {
+      title: 'Website & Design System',
+      blocks: [
+        {
+          type: 'media', side: 'left',
+          img: img('12-writes-not-designs', 'Email from Ethan with the website page specs written as text'),
+          heading: 'Written, Not Designed',
+          text: ['Ethan generated the page specs for Partnerships, Waitlist and Club Partnerships as text, section by section. He knows the platform, but not design, so the only context I had for each page was a text-based description of what he wanted.'],
+        },
+        {
+          type: 'media', side: 'right',
+          img: img('13-written-script', 'Original website design next to the updated design'),
+          heading: 'Built From a Written Script',
+          text: ['Working from Ethan\'s specs meant more than executing someone else\'s plan. I had to catch structural problems he could not see, like the duplicate buttons and the overwhelming information density, while also building toward a different strategy than the one his specs assumed. He had written a text-only funnel to the app. I believed the website needed to be a destination in its own right. Making that case meant translating his intent into something buildable, without simply overriding it.'],
+        },
+        { type: 'h2', text: 'Changing Format, Not Formula' },
+        {
+          type: 'images',
+          imgs: [
+            img('14-format-original', 'Original Campus Culture design system with colours, typography, spacing, icons and cards'),
+            img('15-format-redesign', 'Redesigned Campus Culture design system with colours, typography, components, icons and states'),
+          ],
+          captions: ['Before', 'After'],
+        },
+        {
+          type: 'cols',
+          cols: [
+            { text: ['Competitor analysis on Circula, MyUniClub, Quad and Campusverse showed all four were app-first, treating their websites as advertisements funnelling users toward the app. I argued Campus Culture\'s website should double as a hub instead, building app functions like club pages, following clubs, and news feeds directly into the site. Ethan agreed and rewrote the site script around it.'] },
+            { text: ['Long subsections, mostly ones that would have needed a lot of skimming, were compressed into clickable media cards. Content that used to live on a separate linked page now sits as a card that navigates through to it.'] },
+          ],
+        },
+        { type: 'h2', text: 'High Fidelity Prototypes' },
+        {
+          type: 'images',
+          imgs: [
+            img('16-hifi-1', 'Laptop on a dark desk showing the Campus Culture website'),
+            img('17-hifi-2', 'Close-up of a laptop showing the Campus Culture landing page'),
+          ],
+        },
+        {
+          type: 'images',
+          imgs: [
+            img('18-hifi-3', 'Laptop on a white desk showing a Campus Culture page'),
+            img('19-hifi-4', 'Campus Culture page printed on a curved sheet over a dark block'),
+          ],
+        },
+        {
+          type: 'criteria',
+          title: 'Where the Website Stands',
+          centerTitle: true,
+          items: [
+            { title: 'Technical', text: 'The website is still a work in progress. Testing so far has been internal, focused mainly on visual design and user experience.' },
+            { title: 'Next Steps', text: 'The next step is launching it properly, then running real testing against it, specifically A/B testing this version against the old site to see which one actually performs better.' },
+            { title: 'Reflection', text: 'The real lesson was that a written spec is a starting point, not a ceiling. Ethan\'s specs told me what he wanted, but the work was in finding what the site actually needed and making that case in a way he could agree with.' },
+          ],
+        },
+      ],
+    },
+  ],
+};
+
+export default study;
