@@ -61,5 +61,9 @@ const { cs } = Astro.props;
     .hero__img { object-position: 70% center; opacity: 0.3; filter: blur(2px); transform: scale(1.03); }
     .hero::after { content: ''; position: absolute; inset: 0; background: rgba(0, 0, 0, 0.15); pointer-events: none; }
     .hero__inner { z-index: 1; }
+    /* Meta line: role on its own line, year and View Here below */
+    .hero__meta { flex-wrap: wrap; row-gap: 8px; }
+    .hero__meta > span:first-child { flex-basis: 100%; }
+    .hero__meta > .hero__sep:nth-child(2) { display: none; }
   }
 </style>
