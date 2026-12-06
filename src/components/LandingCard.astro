@@ -4,9 +4,14 @@ import type { Project } from '../data/site';
 interface Props { project: Project; eager?: boolean }
 const { project, eager = false } = Astro.props;
 const img = `/images/shared/shared-band-${project.slug}.webp`;
+const wide = `/images/shared/shared-band-${project.slug}-wide.webp`;
 ---
 <a class="card" href={`/${project.slug}`} style={`--band-bg: ${project.bandColour}; --label: ${project.landingLabel}`}>
-  <img class="card__img" src={img} alt="" width="626" height="171" loading={eager ? 'eager' : 'lazy'} decoding="async" />
+  <picture>
+    <!-- Mobile: the wide band image, cropped so the logo falls off the right edge -->
+    <source media="(max-width: 700px)" srcset={wide} />
+    <img class="card__img" src={img} alt="" width="626" height="171" loading={eager ? 'eager' : 'lazy'} decoding="async" />
+  </picture>
   <span class="card__text">
     <span class="card__title">{project.title}</span>
     <span class="card__label">{project.label}</span>
@@ -35,6 +40,7 @@ const img = `/images/shared/shared-band-${project.slug}.webp`;
   }
   .card__text { position: relative; display: flex; flex-direction: column; }
   @media (max-width: 700px) {
+    .card__img { object-position: calc(100% + 280px) 50%; }
     .card::before {
       content: '';
       position: absolute;

@@ -5,13 +5,13 @@ interface Props { project: Project }
 const { project } = Astro.props;
 const img = `/images/shared/shared-band-${project.slug}-wide.webp`;
 ---
-<section class="band" style={`--band-bg: ${project.bandColour}`}>
+<section class="band" style={`--band-bg: ${project.bandColour}; --label: ${project.landingLabel}`}>
   <a class="band__link" href={`/${project.slug}`} aria-label={`View Full Project: ${project.title}`}></a>
   <img class="band__img" src={img} alt={project.alt} width="1734" height="294" loading="lazy" decoding="async" />
   <div class="band__inner">
-    <h2 class="h1 underlined">{project.title}</h2>
+    <h2 class="h1 underlined band__title">{project.title}</h2>
     <div class="band__text">
-      <p class="h2">{project.label}</p>
+      <p class="h2 band__label">{project.label}</p>
       <a class="btn btn--large" href={`/${project.slug}`}>View Full Project<span class="visually-hidden">: {project.title}</span></a>
     </div>
   </div>
@@ -55,6 +55,8 @@ const img = `/images/shared/shared-band-${project.slug}-wide.webp`;
     /* Darken the whole band ~15% so the overlapping text reads */
     .band::after { content: ''; position: absolute; inset: 0; background: rgba(0, 0, 0, 0.15); pointer-events: none; }
     .band__inner { z-index: 1; }
+    /* Mobile: accent-coloured subheading, as on the Landing cards */
+    .band__label { color: var(--label); }
     /* Mobile: the whole band is the link, so the button goes */
     .band .btn { display: none; }
     .band__link { display: block; position: absolute; inset: 0; z-index: 2; }
