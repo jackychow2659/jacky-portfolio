@@ -40,7 +40,14 @@ const img = `/images/shared/shared-band-${project.slug}.webp`;
       position: absolute;
       inset: 0;
       z-index: 1;
-      background: linear-gradient(90deg, var(--band-bg) 35%, transparent 80%);
+      /* Eased fade: starts earlier and tapers off gradually */
+      background: linear-gradient(90deg,
+        var(--band-bg) 15%,
+        color-mix(in srgb, var(--band-bg) 85%, transparent) 30%,
+        color-mix(in srgb, var(--band-bg) 60%, transparent) 48%,
+        color-mix(in srgb, var(--band-bg) 32%, transparent) 66%,
+        color-mix(in srgb, var(--band-bg) 10%, transparent) 82%,
+        transparent 95%);
     }
     .card__text { z-index: 2; }
   }
