@@ -35,6 +35,9 @@ const img = `/images/shared/shared-band-${project.slug}.webp`;
   }
   .card__text { position: relative; display: flex; flex-direction: column; }
   @media (max-width: 700px) {
+    /* Slide the image right so the logo falls off the card edge;
+       the mockup moves right into the space the logo used */
+    .card__img { object-position: calc(100% + 160px) 50%; }
     .card::before {
       content: '';
       position: absolute;
