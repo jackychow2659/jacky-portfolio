@@ -19,9 +19,20 @@ const { cs } = Astro.props;
         </>
       )}
     </p>
-    <p class="caption hero__muted hero__desc">{cs.description}</p>
+    <button class="hero__more caption" type="button" aria-expanded="false" aria-controls="hero-desc">About this project</button>
+    <p id="hero-desc" class="caption hero__muted hero__desc">{cs.description}</p>
   </div>
 </header>
+
+<script>
+  document.querySelectorAll<HTMLButtonElement>('.hero__more').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const hero = btn.closest('.hero')!;
+      const open = hero.classList.toggle('is-open');
+      btn.setAttribute('aria-expanded', String(open));
+    });
+  });
+</script>
 
 <style>
   .hero {
@@ -54,6 +65,7 @@ const { cs } = Astro.props;
   .hero__meta .btn { font-size: 16px; }
   .hero__desc { max-width: 484px; }
   .hero__muted { color: var(--hero-muted); }
+  .hero__more { display: none; }
 
   @media (max-width: 900px) {
     /* Image sits behind the text, same treatment as the My Projects bands */
@@ -75,6 +87,34 @@ const { cs } = Astro.props;
       backdrop-filter: blur(12px);
       background: rgba(255, 255, 255, 0.12);
     }
+    /* Description collapses behind an "About this project" toggle */
+    .hero__more {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 8px;
+      padding: 0;
+      min-height: 44px;
+      background: none;
+      border: 0;
+      color: var(--text);
+      font-family: var(--font-heading);
+      font-weight: 600;
+      cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .hero__more::after {
+      content: '';
+      width: 7px;
+      height: 7px;
+      border-right: 2px solid currentColor;
+      border-bottom: 2px solid currentColor;
+      transform: translateY(-2px) rotate(45deg);
+      transition: transform 0.2s ease;
+    }
+    .hero.is-open .hero__more::after { transform: translateY(2px) rotate(-135deg); }
+    .hero:not(.is-open) .hero__desc { display: none; }
+    .hero__desc { margin-top: 0; }
     .hero__meta .btn:hover,
     .hero__meta .btn:focus-visible { background: var(--text); color: var(--bg); }
   }
