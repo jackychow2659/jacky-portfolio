@@ -1,5 +1,6 @@
 ---
 import Lightbox from '../components/Lightbox.astro';
+import FitUnderline from '../components/FitUnderline.astro';
 import '@fontsource/nunito-sans/600.css';
 import '@fontsource/nunito-sans/700.css';
 import '@fontsource/nunito-sans/800.css';
@@ -70,5 +71,6 @@ const zhHref = otherPath ? new URL(lang === 'zh' ? cleanPath : otherPath, Astro.
     <Footer />
     <Analytics />
     <Lightbox />
+    <FitUnderline />
   </body>
 </html>

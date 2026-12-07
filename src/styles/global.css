@@ -134,3 +134,8 @@ html[lang^='zh'] {
   --font-body: 'Nunito', 'Noto Sans SC', system-ui, sans-serif;
 }
 html[lang^='zh'] * { letter-spacing: normal; }
+
+/* Mobile: headings that wrap split into even lines instead of leaving one word hanging */
+@media (max-width: 900px) {
+  h1, h2, h3, h4, .h1, .h2, .h3 { text-wrap: balance; }
+}

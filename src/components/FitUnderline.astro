@@ -1,0 +1,23 @@
+---
+// Balanced headings keep their full width, so the underline would run past the text.
+// This trims each wrapped underlined heading to its longest line (mobile only).
+---
+<script>
+  const mq = window.matchMedia('(max-width: 900px)');
+  const fit = () => {
+    document.querySelectorAll<HTMLElement>('.underlined').forEach((el) => {
+      el.style.width = '';
+      if (!mq.matches) return;
+      const range = document.createRange();
+      range.selectNodeContents(el);
+      const rects = Array.from(range.getClientRects());
+      const tops = new Set(rects.map((r) => Math.round(r.top)));
+      if (tops.size < 2) return;
+      const widest = Math.max(...rects.map((r) => r.right)) - el.getBoundingClientRect().left;
+      el.style.width = `${Math.ceil(widest)}px`;
+    });
+  };
+  document.fonts.ready.then(fit);
+  let t: number | undefined;
+  window.addEventListener('resize', () => { clearTimeout(t); t = window.setTimeout(fit, 100); });
+</script>
