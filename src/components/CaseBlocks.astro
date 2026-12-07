@@ -47,8 +47,8 @@ const imgStyle = (img: Img) => [img.bg ? `background:${img.bg}` : '', img.fit ? 
                 <div class="cs__criteria">
                   {b.items.map((i) => (
                     <div class="cs__box">
-                      {i.title && <h4 class="h3">{i.title}</h4>}
-                      <p class="body-muted">{i.text}</p>
+                      {i.title && <h4 class="h3 cs__box-title">{i.title}</h4>}
+                      <p class="body-muted cs__box-text">{i.text}</p>
                     </div>
                   ))}
                 </div>
@@ -183,6 +183,30 @@ const imgStyle = (img: Img) => [img.bg ? `background:${img.bg}` : '', img.fit ? 
 </style>
 
 <style is:global>
+  /* Mobile accordion for titled criteria boxes (first one open) */
+  @media (max-width: 900px) {
+    .cs__box--acc .cs__box-title {
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .cs__box--acc .cs__box-title::after {
+      content: '';
+      width: 8px;
+      height: 8px;
+      border-right: 2px solid currentColor;
+      border-bottom: 2px solid currentColor;
+      transform: translateY(-3px) rotate(45deg);
+      transition: transform 0.2s ease;
+      flex-shrink: 0;
+    }
+    .cs__box--acc.is-open .cs__box-title::after { transform: translateY(2px) rotate(-135deg); }
+    .cs__box--acc:not(.is-open) .cs__box-text { display: none; }
+    .cs__box--acc .cs__box-title:focus-visible { outline: 2px solid #fff; outline-offset: 4px; }
+  }
   .cs__dots { display: none; }
   @media (max-width: 900px) {
     .cs__dots { display: flex; justify-content: center; gap: 0; }
@@ -210,6 +234,49 @@ const imgStyle = (img: Img) => [img.bg ? `background:${img.bg}` : '', img.fit ? 
 </style>
 
 <script>
+  // Mobile accordion: titled boxes in a criteria group collapse, first one open.
+  {
+    const mq = window.matchMedia('(max-width: 900px)');
+    const groups = Array.from(document.querySelectorAll<HTMLElement>('.cs__criteria'));
+    const setup = () => {
+      groups.forEach((group) => {
+        const boxes = Array.from(group.querySelectorAll<HTMLElement>('.cs__box')).filter((b) => b.querySelector('.cs__box-title'));
+        if (boxes.length < 2) return;
+        boxes.forEach((box, i) => {
+          const title = box.querySelector<HTMLElement>('.cs__box-title')!;
+          if (mq.matches) {
+            box.classList.add('cs__box--acc');
+            box.classList.toggle('is-open', i === 0);
+            title.setAttribute('role', 'button');
+            title.setAttribute('tabindex', '0');
+            title.setAttribute('aria-expanded', String(i === 0));
+          } else {
+            box.classList.remove('cs__box--acc', 'is-open');
+            title.removeAttribute('role');
+            title.removeAttribute('tabindex');
+            title.removeAttribute('aria-expanded');
+          }
+        });
+      });
+    };
+    const toggle = (title: HTMLElement) => {
+      const box = title.closest<HTMLElement>('.cs__box--acc');
+      if (!box) return;
+      const open = box.classList.toggle('is-open');
+      title.setAttribute('aria-expanded', String(open));
+    };
+    document.addEventListener('click', (e) => {
+      const t = (e.target as HTMLElement).closest<HTMLElement>('.cs__box--acc .cs__box-title');
+      if (t) toggle(t);
+    });
+    document.addEventListener('keydown', (e) => {
+      const t = (e.target as HTMLElement).closest?.<HTMLElement>('.cs__box--acc .cs__box-title');
+      if (t && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); toggle(t); }
+    });
+    mq.addEventListener('change', setup);
+    setup();
+  }
+
   // Mobile carousels: add dots under each swipeable image group and keep them in sync.
   document.querySelectorAll<HTMLElement>('.cs__images-wrap').forEach((wrap) => {
     if (wrap.querySelector('.cs__captions')) return;
