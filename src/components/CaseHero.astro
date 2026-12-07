@@ -69,5 +69,13 @@ const { cs } = Astro.props;
     .hero__meta > span { display: none; }
     .hero__meta:not(:has(.btn)) { display: none; }
     .hero__meta .btn { width: 100%; min-height: 44px; justify-content: center; text-align: center; padding: 8px 16px; }
+    /* Frosted button: strong blur plus a light tint so the blur reads */
+    .hero__meta .btn {
+      -webkit-backdrop-filter: blur(12px);
+      backdrop-filter: blur(12px);
+      background: rgba(255, 255, 255, 0.12);
+    }
+    .hero__meta .btn:hover,
+    .hero__meta .btn:focus-visible { background: var(--text); color: var(--bg); }
   }
 </style>
