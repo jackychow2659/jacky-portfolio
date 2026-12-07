@@ -95,9 +95,9 @@ const { cs } = Astro.props;
       display: inline-flex;
       align-items: center;
       gap: 8px;
-      margin-top: 8px;
-      padding: 0;
-      min-height: 44px;
+      /* 12px padding keeps a 44px tap area; negative margins stop it adding visible space */
+      padding: 12px 0;
+      margin: -4px 0 -12px;
       background: none;
       border: 0;
       color: var(--text);
