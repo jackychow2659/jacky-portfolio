@@ -39,7 +39,7 @@ export const projects: Project[] = [
     slug: 'artikulate',
     title: 'ARtikulate',
     label: 'Brand Identity & App Design',
-    landingLabel: '#133E8A',
+    landingLabel: '#0D2B61',
     bandColour: '#6796EB',
     alt: 'Three ARtikulate app screens on phones, next to the ARtikulate speech bubble logo',
   },
