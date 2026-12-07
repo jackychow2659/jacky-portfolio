@@ -47,7 +47,7 @@ export const projects: Project[] = [
     slug: 'personal-website',
     title: 'Personal Website',
     label: 'Web',
-    landingLabel: '#FFFFFF',
+    landingLabel: '#DDDDDD',
     bandColour: '#2F2F2F',
     alt: 'This portfolio website shown on two laptops',
   },
