@@ -1,0 +1,127 @@
+---
+// About Me page body, shared by /about and /zh/about.
+import Base from '../layouts/Base.astro';
+import { links } from '../data/site';
+import { type Lang, zh } from '../i18n';
+interface Props { lang?: Lang }
+const { lang = 'en' } = Astro.props;
+const isZh = lang === 'zh';
+const present = isZh ? zh('about.present') : 'Present';
+const years = (y: string) => y.replace('Present', present);
+
+const experience = [
+  { role: isZh ? zh('about.role.campus-culture') : 'Web Design Lead & Graphic Designer', company: 'Campus Culture', years: '2026 - Present' },
+  { role: isZh ? zh('about.role.momentum') : 'Web & Brand Design', company: isZh ? zh('about.company.momentum') : 'Momentum+ (Freelance)', years: '2026 - Present' },
+  { role: isZh ? zh('about.role.easywell') : 'Graphic Designer', company: 'Easy Well Life', years: '2024 - 2025' },
+  { role: isZh ? zh('about.role.3c') : 'IT Technician & In-House Designer', company: '3C Easy & Mobile Medic', years: '2023 - Present' },
+  { role: isZh ? zh('about.role.rmit') : 'Web Designer', company: 'RMIT Artist Alley', years: '2023' },
+  { role: isZh ? zh('about.role.health-nz') : 'Sales & Graphic Designer', company: 'Health NZ Albany', years: '2021 - 2023' },
+];
+
+const education = [
+  { role: isZh ? zh('about.school') : 'Auckland University of Technology', company: isZh ? zh('about.degree') : 'Bachelor of Design (Interaction Design)', years: '2020 - 2023' },
+];
+
+const contacts = [
+  { label: isZh ? zh('about.contact.email') : 'Email', value: links.email, href: `mailto:${links.email}` },
+  { label: 'LinkedIn', value: 'linkedin.com/in/jackychowdesigns', href: links.linkedin, external: true },
+  { label: isZh ? zh('about.contact.cv') : 'CV', value: isZh ? zh('about.contact.cv_value') : 'Download (PDF)', href: links.cv, download: true },
+];
+
+const t = isZh
+  ? { metaTitle: zh('about.meta_title'), desc: zh('about.meta_description'), title: zh('about.title'), alt: zh('about.portrait_alt'), who: zh('about.who'), intro: zh('about.intro'), exp: zh('about.experience'), edu: zh('about.education'), contacts: zh('about.contacts') }
+  : { metaTitle: 'About Me', desc: 'About Jacky Chow: an Interaction Design graduate in Auckland, working across web design, brand and graphic design.', title: 'A bit about myself', alt: 'Jacky Chow from behind, wearing a black hoodie with a grey hood', who: 'Who am I?', intro: "I started out doing graphic design for fun, making art for friends and for my own hobbies. Over time I noticed something: the more I designed, the more I found myself drawn to structure. I started appreciating systems and organisation as much as the visuals themselves. That's what made the pivot to web design feel natural. It let me bring creativity and systematic thinking together, instead of choosing between them.", exp: 'My Experience', edu: 'My Education', contacts: 'My Contacts' };
+---
+<Base title={t.metaTitle} active="about" description={t.desc} lang={lang}>
+  <div class="wrap about">
+    <section class="about__section">
+      <h1 class="h1 underlined">{t.title}</h1>
+      <div class="intro">
+        <img class="intro__img" src="/images/about/about-portrait.webp" alt={t.alt} width="638" height="425" />
+        <div class="intro__text">
+          <h2 class="h3">{t.who}</h2>
+          <p class="body-muted">{t.intro}</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="about__section" aria-labelledby="experience">
+      <h2 id="experience" class="h1 underlined">{t.exp}</h2>
+      <ul class="rows">
+        {experience.map((e) => (
+          <li class="row">
+            <div class="row__main">
+              <h3 class="h2">{e.role}</h3>
+              <p class="caption">{e.company}</p>
+            </div>
+            <p class="h3 row__side muted">{years(e.years)}</p>
+          </li>
+        ))}
+      </ul>
+    </section>
+
+    <section class="about__section" aria-labelledby="education">
+      <h2 id="education" class="h1 underlined">{t.edu}</h2>
+      <ul class="rows">
+        {education.map((e) => (
+          <li class="row">
+            <div class="row__main">
+              <h3 class="h2">{e.role}</h3>
+              <p class="caption">{e.company}</p>
+            </div>
+            <p class="h3 row__side muted">{years(e.years)}</p>
+          </li>
+        ))}
+      </ul>
+    </section>
+
+    <section class="about__section" aria-labelledby="contacts">
+      <h2 id="contacts" class="h1 underlined">{t.contacts}</h2>
+      <ul class="rows">
+        {contacts.map((c) => (
+          <li class="row row--contact">
+            <h3 class="h2 row__main muted">{c.label}</h3>
+            <a class="h3 row__side contact-link" href={c.href}
+              target={c.external ? '_blank' : undefined}
+              rel={c.external ? 'noopener' : undefined}
+              download={c.download ? 'Jacky-Chow-CV-2026.pdf' : undefined}>{c.value}</a>
+          </li>
+        ))}
+      </ul>
+    </section>
+  </div>
+</Base>
+
+<style>
+  .about { padding-top: 64px; padding-bottom: 64px; display: flex; flex-direction: column; gap: 96px; }
+  .about__section { display: flex; flex-direction: column; gap: 16px; }
+
+  .intro { display: flex; align-items: center; gap: 24px; }
+  .intro__img { width: 638px; height: 425.33px; object-fit: cover; flex: none; }
+  .intro__text { flex: 1; display: flex; flex-direction: column; gap: 8px; }
+  .intro__text .h3 { font-weight: 400; font-family: var(--font-body); }
+
+  .rows { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 16px; }
+  .row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 9px 10px;
+    min-height: 86px;
+    border: 1px solid var(--stroke);
+  }
+  .row--contact { min-height: 64px; }
+  .row__main { flex: 1 1 0; min-width: 0; }
+  .row__side { flex: 1 1 0; min-width: 0; }
+  .row--contact .h2 { font-weight: 700; }
+  .contact-link { text-decoration: underline; color: var(--muted); font-weight: 600; }
+  .contact-link:hover { color: var(--text); }
+
+  @media (max-width: 900px) {
+    .about { gap: 64px; padding-top: 48px; }
+    .intro { flex-direction: column; align-items: stretch; }
+    .intro__img { width: 100%; height: auto; aspect-ratio: 3 / 2; }
+    .row { flex-direction: column; align-items: flex-start; gap: 4px; }
+    .row__side { flex: none; }
+  }
+</style>

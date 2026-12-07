@@ -1,7 +1,11 @@
 ---
 import type { CaseStudy } from '../data/types';
-interface Props { cs: CaseStudy }
-const { cs } = Astro.props;
+import { type Lang, zh } from '../i18n';
+interface Props { cs: CaseStudy; lang?: Lang }
+const { cs, lang = 'en' } = Astro.props;
+const t = lang === 'zh'
+  ? { viewHere: zh('cs.view_here'), liveSite: '', viewLive: zh('cs.view_live'), about: zh('cs.about_toggle') }
+  : { viewHere: 'View Here', liveSite: ' (live site)', viewLive: 'View Live Site', about: 'About this project' };
 ---
 <header class="hero" style={`--hero-bg: ${cs.heroBg}; --hero-muted: ${cs.heroWhiteText ? 'var(--text)' : 'var(--muted)'}`}>
   <img class="hero__img" src={cs.hero.src} alt={cs.hero.alt} width="1658" height="431" fetchpriority="high" />
@@ -15,11 +19,11 @@ const { cs } = Astro.props;
       {cs.live && (
         <>
           <span class="hero__sep" aria-hidden="true"></span>
-          <a class="btn btn--small" href={cs.live} target="_blank" rel="noopener"><span class="hero__btn-desk">View Here<span class="visually-hidden"> (live site)</span></span><span class="hero__btn-mob">View Live Site</span></a>
+          <a class="btn btn--small" href={cs.live} target="_blank" rel="noopener"><span class="hero__btn-desk">{t.viewHere}{t.liveSite && <span class="visually-hidden">{t.liveSite}</span>}</span><span class="hero__btn-mob">{t.viewLive}</span></a>
         </>
       )}
     </p>
-    <button class="hero__more caption" type="button" aria-expanded="false" aria-controls="hero-desc">About this project</button>
+    <button class="hero__more caption" type="button" aria-expanded="false" aria-controls="hero-desc">{t.about}</button>
     <p id="hero-desc" class="caption hero__muted hero__desc">{cs.description}</p>
   </div>
 </header>

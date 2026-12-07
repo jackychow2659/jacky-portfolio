@@ -127,3 +127,10 @@ h1, h2, h3, h4, p, dl, dd { margin: 0; }
   .role__row .role__text { align-self: center; }
   .role__row .role__table { align-self: flex-start; }
 }
+
+/* Chinese pages: Noto Sans SC for Chinese characters, Nunito stays for Latin text */
+html[lang^='zh'] {
+  --font-heading: 'Nunito Sans', 'Noto Sans SC', system-ui, sans-serif;
+  --font-body: 'Nunito', 'Noto Sans SC', system-ui, sans-serif;
+}
+html[lang^='zh'] * { letter-spacing: normal; }

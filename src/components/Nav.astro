@@ -1,16 +1,27 @@
 ---
-interface Props { active: 'projects' | 'about' | null }
-const { active } = Astro.props;
+import { type Lang, base, otherLangPath, zh } from '../i18n';
+interface Props { active: 'projects' | 'about' | null; lang?: Lang; alternate?: boolean }
+const { active, lang = 'en', alternate = true } = Astro.props;
+const b = base(lang);
+const t = lang === 'zh'
+  ? { projects: zh('nav.projects'), about: zh('nav.about'), home: zh('nav.home_label') }
+  : { projects: 'My Projects', about: 'About Me', home: 'Jacky Chow, home' };
+// Language switch: same page in the other language, or that language's home page
+const path = Astro.url.pathname;
+const switchHref = alternate ? otherLangPath(path, lang) : (lang === 'zh' ? '/' : '/zh');
 ---
 <header class="nav">
   <div class="nav__inner">
-    <a class="nav__name" href="/" aria-label="Jacky Chow, home">
+    <a class="nav__name" href={b || '/'} aria-label={t.home}>
       <span class="nav__name-text">Jacky Chow</span>
       <img class="nav__mark" src="/images/shared/nav-mark.png" alt="" width="131" height="96" />
     </a>
     <nav class="nav__links" aria-label="Main">
-      <a href="/projects" class:list={['nav__link', { 'is-active': active === 'projects' }]} aria-current={active === 'projects' ? 'page' : undefined}>My Projects</a>
-      <a href="/about" class:list={['nav__link', { 'is-active': active === 'about' }]} aria-current={active === 'about' ? 'page' : undefined}>About Me</a>
+      <a href={`${b}/projects`} class:list={['nav__link', { 'is-active': active === 'projects' }]} aria-current={active === 'projects' ? 'page' : undefined}>{t.projects}</a>
+      <a href={`${b}/about`} class:list={['nav__link', { 'is-active': active === 'about' }]} aria-current={active === 'about' ? 'page' : undefined}>{t.about}</a>
+      {lang === 'zh'
+        ? <a class="nav__link nav__lang" href={switchHref} hreflang="en" lang="en">EN</a>
+        : <a class="nav__link nav__lang" href={switchHref} hreflang="zh-Hans" lang="zh-Hans" aria-label="中文（简体）">中文</a>}
     </nav>
   </div>
 </header>
@@ -50,4 +61,6 @@ const { active } = Astro.props;
   .nav__link { font-weight: 700; border-bottom: 1px solid transparent; }
   .nav__link.is-active { font-weight: 800; border-bottom-color: var(--text); }
   .nav__link:hover { border-bottom-color: var(--text); }
+  .nav__lang { font-weight: 600; color: var(--muted); }
+  .nav__lang:hover { color: var(--text); }
 </style>

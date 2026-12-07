@@ -8,27 +8,42 @@ import '../styles/global.css';
 import Analytics from '@vercel/analytics/astro';
 import Nav from '../components/Nav.astro';
 import Footer from '../components/Footer.astro';
+import { type Lang, otherLangPath, zh } from '../i18n';
 
 interface Props {
   title: string;
   description: string;
   active?: 'projects' | 'about' | null;
+  lang?: Lang;
+  /** False for pages with no translated version (404). */
+  alternate?: boolean;
 }
 
-const { title, description, active = null } = Astro.props;
-const fullTitle = title === 'Jacky Chow' ? 'Jacky Chow, Designer' : `${title} | Jacky Chow`;
+const { title, description, active = null, lang = 'en', alternate = true } = Astro.props;
+const homeTitle = lang === 'zh' ? zh('landing.meta_title') : 'Jacky Chow, Designer';
+const fullTitle = title === 'Jacky Chow' ? homeTitle : `${title} | Jacky Chow`;
 const cleanPath = Astro.url.pathname.replace(/\/index\.html$/, '/').replace(/\.html$/, '');
 const canonical = new URL(cleanPath, Astro.site);
 const ogImage = new URL('/og-image.png', Astro.site);
+const otherPath = alternate ? otherLangPath(cleanPath, lang) : null;
+const enHref = otherPath ? new URL(lang === 'en' ? cleanPath : otherPath, Astro.site) : null;
+const zhHref = otherPath ? new URL(lang === 'zh' ? cleanPath : otherPath, Astro.site) : null;
 ---
 <!doctype html>
-<html lang="en-NZ">
+<html lang={lang === 'zh' ? 'zh-Hans' : 'en-NZ'}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{fullTitle}</title>
     <meta name="description" content={description} />
     <link rel="canonical" href={canonical} />
+    {enHref && zhHref && (
+      <>
+        <link rel="alternate" hreflang="en-NZ" href={enHref} />
+        <link rel="alternate" hreflang="zh-Hans" href={zhHref} />
+        <link rel="alternate" hreflang="x-default" href={enHref} />
+      </>
+    )}
     <meta name="theme-color" content="#101010" />
 
     <link rel="icon" href="/favicon.ico" sizes="48x48" />
@@ -37,6 +52,7 @@ const ogImage = new URL('/og-image.png', Astro.site);
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
 
     <meta property="og:type" content="website" />
+    <meta property="og:locale" content={lang === 'zh' ? 'zh_CN' : 'en_NZ'} />
     <meta property="og:site_name" content="Jacky Chow" />
     <meta property="og:title" content={fullTitle} />
     <meta property="og:description" content={description} />
@@ -47,7 +63,7 @@ const ogImage = new URL('/og-image.png', Astro.site);
     <meta name="twitter:card" content="summary_large_image" />
   </head>
   <body>
-    <Nav active={active} />
+    <Nav active={active} lang={lang} alternate={alternate} />
     <main id="main">
       <slot />
     </main>

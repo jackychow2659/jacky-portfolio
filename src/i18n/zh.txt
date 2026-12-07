@@ -1,0 +1,389 @@
+# Jacky Chow portfolio: Simplified Chinese text (简体中文)
+#
+# How to edit:
+# - Change the text under each [key]. Keep every [key] line exactly as it is.
+# - A blank line inside an entry starts a new paragraph.
+# - Lines starting with # are notes and are ignored.
+# - Project names (Momentum+, Campus Culture, ARtikulate) and people's names stay in English.
+
+
+# ===== Site-wide =====
+
+[nav.projects]
+我的项目
+
+[nav.about]
+关于我
+
+[nav.home_label]
+Jacky Chow，返回首页
+
+[lightbox.close]
+关闭图片
+
+
+# ===== Landing page =====
+
+[landing.meta_title]
+Jacky Chow，设计师
+
+[landing.meta_description]
+Jacky Chow 的作品集。他是一名常驻奥克兰的设计师，涉及网页、品牌与平面设计。展示作品背后的过程，包括那些没有成功的部分。
+
+[landing.title]
+我是 Jacky，一名设计师
+
+[landing.subtitle]
+展示作品背后的过程，包括那些没有成功的部分。
+
+[landing.featured]
+精选项目
+
+
+# ===== Project names, labels and image descriptions =====
+
+[project.momentum.title]
+Momentum+
+
+[project.momentum.label]
+品牌与网页
+
+[project.momentum.alt]
+Momentum+ 网站展示在笔记本电脑和手机上，旁边是 Momentum+ 的加号标志
+
+[project.campus-culture.title]
+Campus Culture
+
+[project.campus-culture.label]
+网页与平面
+
+[project.campus-culture.alt]
+笔记本电脑上的 Campus Culture 网站，旁边是 Campus Culture 的标志
+
+[project.artikulate.title]
+ARtikulate
+
+[project.artikulate.label]
+品牌形象与应用设计
+
+[project.artikulate.alt]
+手机上的三个 ARtikulate 应用界面，旁边是 ARtikulate 的对话气泡标志
+
+[project.personal-website.title]
+个人网站
+
+[project.personal-website.label]
+网页
+
+[project.personal-website.alt]
+这个作品集网站展示在两台笔记本电脑上
+
+
+# ===== My Projects page =====
+
+[projects.meta_description]
+Jacky Chow 的案例研究：Momentum+、Campus Culture、ARtikulate 和这个作品集网站，以及其他平面与品牌作品。
+
+[projects.title]
+我的项目
+
+[projects.view_full]
+查看完整项目
+
+[projects.other_work]
+其他作品
+
+[other.easywell.title]
+Easy Well Life
+
+[other.easywell.category]
+平面设计
+
+[other.easywell.button]
+查看网站
+
+[other.noritake.title]
+Noritake 海报
+
+[other.noritake.category]
+海报
+
+[other.type-specimen.title]
+字体样本
+
+[other.type-specimen.category]
+平面设计
+
+[other.eatful.title]
+Eatful
+
+[other.eatful.category]
+品牌设计
+
+[other.behance_button]
+在 Behance 上查看
+
+
+# ===== About Me page =====
+
+[about.meta_title]
+关于我
+
+[about.meta_description]
+关于 Jacky Chow：奥克兰交互设计专业毕业生，从事网页设计、品牌与平面设计。
+
+[about.title]
+关于我自己
+
+[about.portrait_alt]
+Jacky Chow 的背影，身穿带灰色兜帽的黑色连帽衫
+
+[about.who]
+我是谁？
+
+[about.intro]
+我最初做平面设计纯属兴趣，为朋友和自己的爱好创作。慢慢地我发现：设计得越多，我就越被结构所吸引。我开始像欣赏视觉效果一样欣赏系统与条理。正因如此，转向网页设计显得顺理成章。它让我能把创造力和系统化思维结合在一起，而不必二选一。
+
+[about.experience]
+工作经历
+
+[about.education]
+教育背景
+
+[about.contacts]
+联系方式
+
+[about.present]
+至今
+
+[about.role.campus-culture]
+网页设计主管兼平面设计师
+
+[about.role.momentum]
+网页与品牌设计
+
+[about.company.momentum]
+Momentum+（自由职业）
+
+[about.role.easywell]
+平面设计师
+
+[about.role.3c]
+IT 技术员兼内部设计师
+
+[about.role.rmit]
+网页设计师
+
+[about.role.health-nz]
+销售兼平面设计师
+
+[about.school]
+奥克兰理工大学
+
+[about.degree]
+设计学士（交互设计）
+
+[about.contact.email]
+邮箱
+
+[about.contact.cv]
+简历
+
+[about.contact.cv_value]
+下载（PDF，英文）
+
+
+# ===== Case study pages (shared) =====
+
+[cs.my_role]
+我的角色
+
+[cs.table.role]
+职位
+
+[cs.table.responsibilities]
+职责
+
+[cs.table.timeline]
+时间
+
+[cs.about_toggle]
+关于此项目
+
+[cs.view_here]
+点击查看
+
+[cs.view_live]
+查看线上网站
+
+[cs.summary]
+项目概述
+
+[cs.english_note]
+完整的案例研究目前只有英文版，包含全部过程、图片与反思。
+
+[cs.read_english]
+阅读英文完整版
+
+
+# ===== Case study: Momentum+ =====
+
+[cs.momentum.role]
+网页与品牌设计师
+
+[cs.momentum.description]
+为 Momentum+ 打造品牌系统与网页设计。与 Hannah 合作，服务于创始人 Troy。
+
+[cs.momentum.meta_description]
+案例研究：为新西兰设计导向的家具平台 Momentum+ 打造品牌形象、文字标志、图标与网站设计。
+
+[cs.momentum.role_text]
+Momentum+ 来找我时，概念已经成形。Troy 是一名建筑师，他发现市场上缺少高品质、以材料为本、以设计为导向的家具，而且没有“定制”通常伴随的高价和排他性。问题不是我提出的。我做的是转译：把“建筑式的克制”“情绪上的平静”这样的词，变成可以指出来的设计决策。
+
+[cs.momentum.responsibilities]
+品牌形象、文字标志、图标、设计系统、网页设计
+
+[cs.momentum.timeline]
+2026 年至今
+
+[cs.momentum.summary]
+Troy 想要的不只是一个网店，而是一个其他设计师也能发布作品的平台。这带来了一个大多数品牌不会遇到的难题：品牌必须足够鲜明，才能成为品牌；又必须足够中性，才不会盖过它所承载的作品。
+
+在动手设计之前，我们先从文字入手，用一组兼顾“动量”与“建筑”的关键词来筛选字体，方向因此转向更锐利的线条和更平直的角度。文字标志中，Momentum 与“+”需要同等分量，同时读作一个词。最终靠光学调整解决：把“+”设得更粗，因为同样笔画粗细的加号看起来会比字母更轻。
+
+网站在没有文案的情况下与品牌同步开发，所以一切都必须模块化。最后，这些关键词成了整个网站的评判标准：极简、锐利、以图像为主、克制。首页采用四分区布局，并在四个断点下保持同一套设计意图。
+
+
+# ===== Case study: Campus Culture =====
+
+[cs.campus-culture.role]
+网页设计主管兼平面设计师
+
+[cs.campus-culture.description]
+Campus Culture 是一家面向新西兰和澳大利亚高校的学生应用初创公司，帮助学生建立人脉、融入大学生活。
+
+[cs.campus-culture.meta_description]
+案例研究：为面向新西兰和澳大利亚高校的学生应用初创公司 Campus Culture 打造品牌形象、设计规范与网站设计。
+
+[cs.campus-culture.role_text]
+我以平面设计主管的身份加入，后来延伸到 UX/UI，负责建立品牌形象、主导平面设计方向，并通过每周与创始人 Ethan 的讨论完成网站线框图。
+
+[cs.campus-culture.responsibilities]
+品牌形象、设计系统、网站线框图
+
+[cs.campus-culture.timeline]
+2026 年至今
+
+[cs.campus-culture.summary]
+吉祥物 Blob 承载着品牌的社区感、亲和力与可靠感。我加入时，这个定位已经存在，但执行还没跟上：Blob 只是被贴在素材上，而不是融入其中；配色里有一个与品牌不符的黄色；规范文档也几乎只有名字。我的工作是写出一份真正能用的规范，让 Blob 在帖子、快拍和印刷品中都显得自然，也让另一位设计师能按规范产出一致的作品。
+
+网站方面，Ethan 以文字形式逐段写出每个页面的需求。我不仅要执行，还要发现他看不到的结构问题，比如重复的按钮和过于密集的信息，同时推动网站从单纯引导下载应用的漏斗，转变为一个本身就值得访问的地方。
+
+
+# ===== Case study: ARtikulate =====
+
+[cs.artikulate.role]
+应用设计师
+
+[cs.artikulate.description]
+这是我的毕业设计项目，题目可以自由选择。我想挑战一个与自身目标紧密相关的课题：学习普通话，那门我从小没有说过的中文。
+
+[cs.artikulate.meta_description]
+案例研究：ARtikulate，一款结合 AR 与 AI 的语言学习应用概念，涵盖从调研、用户画像到测试与高保真界面的全过程。
+
+[cs.artikulate.role_text]
+这是一个独立完成的毕业设计项目，研究、品牌形象和应用设计都由我一人负责。
+
+我在一个华人家庭长大，和父母说粤语，却很少用普通话。父母也意识到了这一点，送我去上中文学校。我在那里学会了更多进阶词汇，读写能力也逐渐提高。但随着生活越来越忙，这些能力慢慢退步了。
+
+[cs.artikulate.responsibilities]
+品牌形象与应用设计
+
+[cs.artikulate.timeline]
+2023
+
+[cs.artikulate.summary]
+我尝试用传统方法重新学习，但总是记不长久：课本内容缺乏语境，考试形式又让学习变成了压力。现有的语言学习应用大多只教孤立的字词，发音练习也依赖自我评估。当时 AR 技术已经存在，但还没有语言学习应用把它和 AI 结合起来。
+
+ARtikulate 的思路是用语境解决问题：在 AR 场景中与 AI 角色进行角色扮演对话，按 HSK 等级组织学习模块，并在仪表盘上显示进度和薄弱环节。设计围绕两个用户画像展开：一个觉得现有应用太像儿童游戏，另一个只想在有把握之后才开口说外语。
+
+用户测试指出信息量过大、元素尺寸偏小，我据此调整了设计。我曾尝试用 Bezel 制作可交互的 AR 原型，但当时的测试版无法在 AR 模式下交互，所以这个概念最核心的部分没能完成测试。
+
+
+# ===== Case study: Personal Website =====
+
+[cs.personal-website.role]
+网页设计师
+
+[cs.personal-website.description]
+一名平面设计师向 UI 设计的转型，通过这个网站的搭建过程呈现：审查、字体层级的修正、背后的系统，以及仍有不足的地方。
+
+[cs.personal-website.meta_description]
+案例研究：在 Figma 中用变量、自动布局、字号体系和间距系统，审查并重建这个作品集网站。
+
+[cs.personal-website.role_text]
+这个网站的需求由我自己制定。我设计了它，在第一轮反馈后对它进行了审查，编写了它现在所依据的规范，并在 Figma 中用变量和自动布局重新搭建。代码由 Claude Code 实现，但每一个设计决策都出自我手。
+
+[cs.personal-website.responsibilities]
+设计系统、字号与间距体系、Figma 组件、案例研究模板、文案结构、用户测试
+
+[cs.personal-website.timeline]
+2026 年 7 月至今
+
+[cs.personal-website.summary]
+第一版完成后，整体感觉不对。同行的反馈帮我找到了问题：字体层级混乱，有些标题比下面的副标题还细，间距也毫无规律。逐页修补只会在每一页重复同样的工作，所以下一版需要一套系统。
+
+我先做审查，把感觉变成数字：七种字号，垂直内边距在 64、59、35 和 0 之间跳动，正文颜色的对比度只有约 2.3:1，低于 WCAG AA 标准。然后编写规范：五种字号、以 8 为基数的间距体系、符合对比度要求的颜色，再在 Figma 中用变量和组件重建并测试。改动一个变量，就能同步到整个页面。
+
+这个项目最大的收获是：先建立系统，再做网站。这也是我真正学会自动布局、变量和组件的地方。
+
+
+# ===== Other Work image descriptions (in order, left to right, top row first) =====
+
+[other.easywell.alt.1]
+Easy Well Life 蜂胶与麦卢卡蜂蜜润喉糖的社交媒体帖子
+
+[other.easywell.alt.2]
+Voice of Angel 润喉糖包装袋，放在绿叶之间拍摄
+
+[other.easywell.alt.3]
+橙色产品图，润喉糖包装袋位于六边形中
+
+[other.easywell.alt.4]
+润喉糖宣传图印在从笔记本电脑中伸出的弯曲纸张样机上
+
+[other.easywell.alt.5]
+一只手拿着 Voice of Angel 包装袋，背景是画有蜜蜂插画的灰墙
+
+[other.easywell.alt.6]
+韩文版润喉糖宣传图，印在弯曲的印刷样机上
+
+[other.noritake.alt.1]
+以漫画分格讲述 Noritake 从 1970 年代到 2020 年的职业生涯
+
+[other.noritake.alt.2]
+黑色线条插画风格的 Noritake 生平时间线海报
+
+[other.noritake.alt.3]
+一个人物读书的线条插画
+
+[other.type-specimen.alt.1]
+黑色的 Newsreader 字体样本册封面
+
+[other.type-specimen.alt.2]
+Newsreader 字体样本翻开在目录页
+
+[other.type-specimen.alt.3]
+展示字母结构的 Newsreader 字体样本跨页
+
+[other.type-specimen.alt.4]
+介绍该字体创作者的 Newsreader 字体样本跨页
+
+[other.eatful.alt.1]
+印在深色纸张上的 Eatful 菜单
+
+[other.eatful.alt.2]
+散落的黑红配色 Eatful 名片
+
+[other.eatful.alt.3]
+Eatful 网站页头，写着 A Modern Twist on Classics

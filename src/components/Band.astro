@@ -1,18 +1,21 @@
 ---
 // Full-width project band on the Projects page.
 import type { Project } from '../data/site';
-interface Props { project: Project }
-const { project } = Astro.props;
+import { type Lang, base, zh } from '../i18n';
+interface Props { project: Project; lang?: Lang }
+const { project, lang = 'en' } = Astro.props;
+const href = `${base(lang)}/${project.slug}`;
+const view = lang === 'zh' ? zh('projects.view_full') : 'View Full Project';
 const img = `/images/shared/shared-band-${project.slug}-wide.webp`;
 ---
 <section class="band" style={`--band-bg: ${project.bandColour}; --label: ${project.landingLabel}`}>
-  <a class="band__link" href={`/${project.slug}`} aria-label={`View Full Project: ${project.title}`}></a>
+  <a class="band__link" href={href} aria-label={`${view}: ${project.title}`}></a>
   <img class="band__img" src={img} alt={project.alt} width="1734" height="294" loading="lazy" decoding="async" />
   <div class="band__inner">
     <h2 class="h1 underlined band__title">{project.title}</h2>
     <div class="band__text">
       <p class="h2 band__label">{project.label}</p>
-      <a class="btn btn--large" href={`/${project.slug}`}>View Full Project<span class="visually-hidden">: {project.title}</span></a>
+      <a class="btn btn--large" href={href}>{view}<span class="visually-hidden">: {project.title}</span></a>
     </div>
   </div>
 </section>

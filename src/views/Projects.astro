@@ -1,0 +1,40 @@
+---
+// My Projects page body, shared by /projects and /zh/projects.
+import Base from '../layouts/Base.astro';
+import Band from '../components/Band.astro';
+import OtherWorkRow from '../components/OtherWorkRow.astro';
+import { projects, otherWork } from '../data/site';
+import { type Lang, zh } from '../i18n';
+import { localizeProject, localizeOtherWork } from '../i18n/content';
+interface Props { lang?: Lang }
+const { lang = 'en' } = Astro.props;
+const t = lang === 'zh'
+  ? { title: zh('projects.title'), desc: zh('projects.meta_description'), other: zh('projects.other_work') }
+  : { title: 'My Projects', desc: 'Case studies by Jacky Chow: Momentum+, Campus Culture, ARtikulate and this portfolio website, plus other graphic and branding work.', other: 'Other Work' };
+---
+<Base title={t.title} active="projects" description={t.desc} lang={lang}>
+  <header class="projects-head">
+    <div class="wrap">
+      <h1 class="h1 underlined">{t.title}</h1>
+    </div>
+  </header>
+
+  {projects.map((p) => <Band project={localizeProject(p, lang)} lang={lang} />)}
+
+  <section class="wrap other" aria-labelledby="other-work">
+    <h2 id="other-work" class="h1 underlined">{t.other}</h2>
+    <div class="other__rows">
+      {otherWork.map((item) => <OtherWorkRow item={localizeOtherWork(item, lang)} />)}
+    </div>
+  </section>
+</Base>
+
+<style>
+  .projects-head { padding: 64px 0 112px; }
+  .projects-head .wrap { display: flex; }
+  .other { padding-top: 96px; padding-bottom: 96px; display: flex; flex-direction: column; gap: 16px; }
+  @media (max-width: 900px) {
+    .projects-head { padding: 48px 0 48px; }
+    .other { padding-top: 64px; padding-bottom: 64px; }
+  }
+</style>

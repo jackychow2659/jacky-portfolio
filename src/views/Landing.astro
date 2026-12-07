@@ -1,0 +1,55 @@
+---
+// Landing page body, shared by / and /zh.
+import Base from '../layouts/Base.astro';
+import LandingCard from '../components/LandingCard.astro';
+import { projects } from '../data/site';
+import { type Lang, zh } from '../i18n';
+import { localizeProject } from '../i18n/content';
+interface Props { lang?: Lang }
+const { lang = 'en' } = Astro.props;
+const isZh = lang === 'zh';
+const t = isZh
+  ? { desc: zh('landing.meta_description'), title: zh('landing.title'), sub: zh('landing.subtitle'), featured: zh('landing.featured') }
+  : { desc: 'Portfolio of Jacky Chow, an Auckland designer working across web, brand and graphic design. Showing the process behind the work, including the parts that didn’t work.', title: 'I’m Jacky, a designer', sub: '', featured: 'Featured Projects' };
+---
+<Base title="Jacky Chow" description={t.desc} lang={lang}>
+  <div class="wrap landing">
+    <div class="landing__hero">
+      <h1 class="h1">{t.title}</h1>
+      {isZh
+        ? <p class="h3 muted">{t.sub}</p>
+        : <p class="h3 muted">Showing the process behind the work, <br class="desktop-break" />including the parts that didn’t work.</p>}
+    </div>
+    <section class="landing__featured" aria-labelledby="featured">
+      <h2 id="featured" class="h2 landing__heading">{t.featured}</h2>
+      <div class="landing__cards">
+        {projects.map((p, i) => <LandingCard project={localizeProject(p, lang)} eager={i < 2} lang={lang} />)}
+      </div>
+    </section>
+  </div>
+</Base>
+
+<style>
+  .landing {
+    display: grid;
+    grid-template-columns: 1fr 626px;
+    column-gap: 48px;
+    align-items: center;
+    padding-top: 24px;
+  }
+  .landing__hero p { font-weight: 400; font-family: var(--font-body); }
+  .landing__heading {
+    border-bottom: 1px solid var(--stroke);
+    margin-bottom: 32px;
+  }
+  .landing__cards { display: flex; flex-direction: column; }
+
+  @media (max-width: 700px) {
+    .desktop-break { display: none; }
+    /* Smaller subline (caption size) so the headline leads */
+    .landing__hero p { font-size: 16px; line-height: 22px; }
+  }
+  @media (max-width: 1100px) {
+    .landing { grid-template-columns: 1fr; row-gap: 64px; padding-top: 64px; }
+  }
+</style>

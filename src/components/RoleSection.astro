@@ -1,11 +1,13 @@
 ---
 import type { CaseStudy } from '../data/types';
-interface Props { cs: CaseStudy }
-const { cs } = Astro.props;
+import { type Lang, zh } from '../i18n';
+interface Props { cs: CaseStudy; lang?: Lang }
+const { cs, lang = 'en' } = Astro.props;
+const heading = lang === 'zh' ? zh('cs.my_role') : 'My role';
 ---
 <section class="role" aria-labelledby="my-role">
   <div class="role__inner">
-    <h2 id="my-role" class="h1 underlined">My role</h2>
+    <h2 id="my-role" class="h1 underlined">{heading}</h2>
     <div class="role__row">
       <div class="role__text">
         {cs.roleText.map((t) => <p class="caption muted">{t}</p>)}

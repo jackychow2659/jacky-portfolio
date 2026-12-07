@@ -10,7 +10,8 @@
     if (dialog) return dialog;
     dialog = document.createElement('dialog');
     dialog.className = 'ow-lightbox';
-    dialog.innerHTML = '<button class="ow-lightbox__close" aria-label="Close image">&times;</button><img alt="" />';
+    const closeLabel = document.documentElement.lang.startsWith('zh') ? '关闭图片' : 'Close image';
+    dialog.innerHTML = `<button class="ow-lightbox__close" aria-label="${closeLabel}">&times;</button><img alt="" />`;
     // Tap anywhere (image, backdrop or the close button) to close
     dialog.addEventListener('click', () => dialog!.close());
     document.body.appendChild(dialog);

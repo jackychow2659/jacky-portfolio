@@ -55,6 +55,8 @@ export const projects: Project[] = [
 
 export interface OtherWorkImage { src: string; alt: string; width: number }
 export interface OtherWork {
+  /** Key for the Chinese text in src/i18n/zh.txt. */
+  id: string;
   title: string;
   category: string;
   link: string;
@@ -73,6 +75,7 @@ const ow = (name: string, alt: string, width: number): OtherWorkImage => ({
 
 export const otherWork: OtherWork[] = [
   {
+    id: 'easywell',
     title: 'Easy Well Life',
     category: 'Graphics',
     link: 'https://easywelllife.com/',
@@ -92,6 +95,7 @@ export const otherWork: OtherWork[] = [
     ],
   },
   {
+    id: 'noritake',
     title: 'Noritake Poster',
     category: 'Poster',
     link: 'https://www.behance.net/gallery/259049319/Noritake-Poster',
@@ -106,6 +110,7 @@ export const otherWork: OtherWork[] = [
     ],
   },
   {
+    id: 'type-specimen',
     title: 'Type Specimen',
     category: 'Graphics',
     link: 'https://www.behance.net/gallery/160234249/Newsreader-type-specimen',
@@ -121,6 +126,7 @@ export const otherWork: OtherWork[] = [
     ],
   },
   {
+    id: 'eatful',
     title: 'Eatful',
     category: 'Branding',
     link: 'https://www.behance.net/gallery/160795795/Eatful-Chinese-Eatery',

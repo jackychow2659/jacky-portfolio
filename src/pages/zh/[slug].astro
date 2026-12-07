@@ -1,0 +1,76 @@
+---
+// Chinese case study page: translated hero and role, a short summary, and a link to the full English write-up.
+import Base from '../../layouts/Base.astro';
+import CaseHero from '../../components/CaseHero.astro';
+import RoleSection from '../../components/RoleSection.astro';
+import ZhFonts from '../../components/ZhFonts.astro';
+import type { CaseStudy } from '../../data/types';
+import { zh, zhParas } from '../../i18n';
+import momentum from '../../content/momentum';
+import campusCulture from '../../content/campus-culture';
+import artikulate from '../../content/artikulate';
+import personalWebsite from '../../content/personal-website';
+
+export function getStaticPaths() {
+  return [momentum, campusCulture, artikulate, personalWebsite].map((cs) => ({ params: { slug: cs.slug }, props: { cs } }));
+}
+
+interface Props { cs: CaseStudy }
+const { cs: en } = Astro.props;
+const k = (field: string) => `cs.${en.slug}.${field}`;
+
+const cs: CaseStudy = {
+  ...en,
+  title: zh(`project.${en.slug}.title`),
+  label: zh(`project.${en.slug}.label`),
+  role: zh(k('role')),
+  description: zh(k('description')),
+  hero: { ...en.hero, alt: zh(`project.${en.slug}.alt`) },
+  roleText: zhParas(k('role_text')),
+  roleTable: [
+    [zh('cs.table.role'), zh(k('role'))],
+    [zh('cs.table.responsibilities'), zh(k('responsibilities'))],
+    [zh('cs.table.timeline'), zh(k('timeline'))],
+  ],
+  seoDescription: zh(k('meta_description')),
+};
+const summary = zhParas(k('summary'));
+---
+<ZhFonts />
+<Base title={cs.title} active="projects" description={cs.seoDescription} lang="zh">
+  <CaseHero cs={cs} lang="zh" />
+  <RoleSection cs={cs} lang="zh" />
+  <section class="summary" aria-labelledby="summary">
+    <div class="summary__inner">
+      <h2 id="summary" class="h1 underlined">{zh('cs.summary')}</h2>
+      <div class="summary__text">
+        {summary.map((p) => <p class="body-muted">{p}</p>)}
+      </div>
+      <div class="summary__note">
+        <p class="caption muted">{zh('cs.english_note')}</p>
+        <a class="btn btn--large" href={`/${en.slug}`} hreflang="en">{zh('cs.read_english')}</a>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .summary { padding: 96px var(--gutter); }
+  .summary__inner { max-width: var(--content); margin: 0 auto; display: flex; flex-direction: column; align-items: flex-start; gap: 48px; }
+  .summary__text { max-width: var(--readable); display: flex; flex-direction: column; gap: 24px; }
+  .summary__note {
+    width: 100%;
+    max-width: var(--readable);
+    border: 2px solid var(--stroke);
+    padding: 24px;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 16px;
+  }
+  @media (max-width: 900px) {
+    .summary { padding: 64px var(--gutter); }
+    .summary__inner { gap: 32px; }
+    .summary__note .btn { width: 100%; min-height: 44px; }
+  }
+</style>
