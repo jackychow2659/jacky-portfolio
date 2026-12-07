@@ -7,7 +7,7 @@ const { cs } = Astro.props;
   <img class="hero__img" src={cs.hero.src} alt={cs.hero.alt} width="1658" height="431" fetchpriority="high" />
   <div class="hero__inner">
     <h1 class="h1 underlined">{cs.title}</h1>
-    <p class="h2 hero__muted">{cs.label}</p>
+    <p class="h2 hero__muted hero__label">{cs.label}</p>
     <p class="hero__meta caption">
       <span>{cs.role}</span>
       <span class="hero__sep" aria-hidden="true"></span>
@@ -65,5 +65,9 @@ const { cs } = Astro.props;
     .hero__meta { flex-wrap: wrap; row-gap: 8px; }
     .hero__meta > span:first-child { flex-basis: 100%; }
     .hero__meta > .hero__sep:nth-child(2) { display: none; }
+    /* Hierarchy: title block, then facts, then description */
+    .hero__label { font-size: 21px; line-height: 29px; font-weight: 600; }
+    .hero__meta { margin-top: 8px; }   /* 8 gap + 8 = 16 between groups */
+    .hero__desc { margin-top: 8px; }
   }
 </style>
