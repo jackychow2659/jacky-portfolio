@@ -161,5 +161,85 @@ const imgStyle = (img: Img) => [img.bg ? `background:${img.bg}` : '', img.fit ? 
     .cs__images--3 { grid-template-columns: 1fr 1fr; }
     .cs__captions { display: none; }
     .cs__spacer { height: 16px; }
+
+    /* Image groups become swipe carousels: next image peeks in at the right.
+       Captioned (comparison) groups stay stacked. */
+    .cs__images-wrap:not(:has(.cs__captions)) > .cs__images {
+      display: flex;
+      gap: 16px;
+      overflow-x: auto;
+      scroll-snap-type: x mandatory;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+      margin-right: calc(var(--gutter) * -1);
+      padding-right: var(--gutter);
+    }
+    .cs__images-wrap:not(:has(.cs__captions)) > .cs__images::-webkit-scrollbar { display: none; }
+    .cs__images-wrap:not(:has(.cs__captions)) > .cs__images > .cs__img {
+      flex: 0 0 85%;
+      scroll-snap-align: start;
+    }
   }
 </style>
+
+<style is:global>
+  .cs__dots { display: none; }
+  @media (max-width: 900px) {
+    .cs__dots { display: flex; justify-content: center; gap: 0; }
+    .cs__dot {
+      width: 24px;
+      height: 24px;
+      padding: 0;
+      border: 0;
+      background: transparent;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+    .cs__dot::before {
+      content: '';
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--stroke);
+      transition: background-color 0.2s ease;
+    }
+    .cs__dot[aria-current='true']::before { background: var(--text); }
+  }
+</style>
+
+<script>
+  // Mobile carousels: add dots under each swipeable image group and keep them in sync.
+  document.querySelectorAll<HTMLElement>('.cs__images-wrap').forEach((wrap) => {
+    if (wrap.querySelector('.cs__captions')) return;
+    const track = wrap.querySelector<HTMLElement>('.cs__images');
+    if (!track) return;
+    const slides = Array.from(track.querySelectorAll<HTMLImageElement>('.cs__img'));
+    if (slides.length < 2) return;
+
+    const dots = document.createElement('div');
+    dots.className = 'cs__dots';
+    const buttons = slides.map((slide, i) => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'cs__dot';
+      b.setAttribute('aria-label', `Show image ${i + 1} of ${slides.length}`);
+      b.addEventListener('click', () => track.scrollTo({ left: slide.offsetLeft - track.offsetLeft, behavior: 'smooth' }));
+      dots.appendChild(b);
+      return b;
+    });
+    wrap.appendChild(dots);
+
+    const update = () => {
+      const left = track.scrollLeft;
+      let active = 0;
+      slides.forEach((s, i) => { if (Math.abs(s.offsetLeft - track.offsetLeft - left) < Math.abs(slides[active].offsetLeft - track.offsetLeft - left)) active = i; });
+      // At the end of the track the last slide can't snap to the start, so treat it as active
+      if (left + track.clientWidth >= track.scrollWidth - 4) active = slides.length - 1;
+      buttons.forEach((b, i) => b.setAttribute('aria-current', String(i === active)));
+    };
+    track.addEventListener('scroll', () => requestAnimationFrame(update), { passive: true });
+    update();
+  });
+</script>
