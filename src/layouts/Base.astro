@@ -1,4 +1,5 @@
 ---
+import Lightbox from '../components/Lightbox.astro';
 import '@fontsource/nunito-sans/600.css';
 import '@fontsource/nunito-sans/700.css';
 import '@fontsource/nunito-sans/800.css';
@@ -52,5 +53,6 @@ const ogImage = new URL('/og-image.png', Astro.site);
     </main>
     <Footer />
     <Analytics />
+    <Lightbox />
   </body>
 </html>

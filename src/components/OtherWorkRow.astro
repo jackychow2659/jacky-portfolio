@@ -27,62 +27,6 @@ const external = item.link.startsWith('http');
   </div>
 </article>
 
-<script>
-  // Mobile only: tap an Other Work image to see it full size.
-  const mq = window.matchMedia('(max-width: 900px)');
-  let dialog: HTMLDialogElement | null = null;
-
-  function getDialog() {
-    if (dialog) return dialog;
-    dialog = document.createElement('dialog');
-    dialog.className = 'ow-lightbox';
-    dialog.innerHTML = '<button class="ow-lightbox__close" aria-label="Close image">&times;</button><img alt="" />';
-    // Tap anywhere (image, backdrop or the close button) to close
-    dialog.addEventListener('click', () => dialog!.close());
-    document.body.appendChild(dialog);
-    return dialog;
-  }
-
-  document.querySelectorAll<HTMLImageElement>('.ow__row img').forEach((img) => {
-    img.addEventListener('click', () => {
-      if (!mq.matches) return;
-      const d = getDialog();
-      const big = d.querySelector('img')!;
-      big.src = img.currentSrc || img.src;
-      big.alt = img.alt;
-      d.showModal();
-    });
-  });
-</script>
-
-<style is:global>
-  .ow-lightbox {
-    border: 0;
-    padding: 0;
-    background: transparent;
-    max-width: 100vw;
-    max-height: 100vh;
-    width: 100vw;
-    height: 100dvh;
-  }
-  .ow-lightbox[open] { display: flex; align-items: center; justify-content: center; }
-  .ow-lightbox::backdrop { background: rgba(0, 0, 0, 0.85); }
-  .ow-lightbox img { max-width: calc(100vw - 32px); max-height: calc(100dvh - 120px); object-fit: contain; }
-  .ow-lightbox__close {
-    position: absolute;
-    top: max(16px, env(safe-area-inset-top));
-    right: 16px;
-    width: 44px;
-    height: 44px;
-    font-size: 32px;
-    line-height: 1;
-    color: #fff;
-    background: transparent;
-    border: 1px solid #575757;
-    cursor: pointer;
-  }
-</style>
-
 <style>
   .ow { display: flex; background: var(--surface); }
   .ow__label {
@@ -104,6 +48,5 @@ const external = item.link.startsWith('http');
   @media (max-width: 900px) {
     .ow { flex-direction: column; }
     .ow__label { flex-basis: auto; padding: 24px var(--gutter); }
-    .ow__row img { cursor: zoom-in; }
   }
 </style>
