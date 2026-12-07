@@ -15,7 +15,7 @@ const { cs } = Astro.props;
       {cs.live && (
         <>
           <span class="hero__sep" aria-hidden="true"></span>
-          <a class="btn btn--small" href={cs.live} target="_blank" rel="noopener">View Here<span class="visually-hidden"> (live site)</span></a>
+          <a class="btn btn--small" href={cs.live} target="_blank" rel="noopener"><span class="hero__btn-desk">View Here<span class="visually-hidden"> (live site)</span></span><span class="hero__btn-mob">View Live Site</span></a>
         </>
       )}
     </p>
@@ -66,6 +66,7 @@ const { cs } = Astro.props;
   .hero__desc { max-width: 484px; }
   .hero__muted { color: var(--hero-muted); }
   .hero__more { display: none; }
+  .hero__btn-mob { display: none; }
 
   @media (max-width: 900px) {
     /* Image sits behind the text, same treatment as the My Projects bands */
@@ -87,6 +88,8 @@ const { cs } = Astro.props;
       backdrop-filter: blur(12px);
       background: rgba(255, 255, 255, 0.12);
     }
+    .hero__btn-desk { display: none; }
+    .hero__btn-mob { display: inline; }
     /* Description collapses behind an "About this project" toggle */
     .hero__more {
       display: inline-flex;
