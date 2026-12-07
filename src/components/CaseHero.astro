@@ -61,13 +61,13 @@ const { cs } = Astro.props;
     .hero__img { object-position: 70% center; opacity: 0.3; filter: blur(2px); transform: scale(1.03); }
     .hero::after { content: ''; position: absolute; inset: 0; background: rgba(0, 0, 0, 0.15); pointer-events: none; }
     .hero__inner { z-index: 1; }
-    /* Meta line: role on its own line, year and View Here below */
-    .hero__meta { flex-wrap: wrap; row-gap: 8px; }
-    .hero__meta > span:first-child { flex-basis: 100%; }
-    .hero__meta > .hero__sep:nth-child(2) { display: none; }
-    /* Hierarchy: title block, then facts, then description */
+    /* Hierarchy: title and label, then description, then the live-site button.
+       Role and year are dropped here because the My role table repeats them. */
     .hero__label { font-size: 21px; line-height: 29px; font-weight: 600; }
-    .hero__meta { margin-top: 8px; }   /* 8 gap + 8 = 16 between groups */
-    .hero__desc { margin-top: 8px; }
+    .hero__desc { margin-top: 8px; }   /* 8 gap + 8 = 16 between groups */
+    .hero__meta { order: 1; width: 100%; margin-top: 8px; }
+    .hero__meta > span { display: none; }
+    .hero__meta:not(:has(.btn)) { display: none; }
+    .hero__meta .btn { width: 100%; min-height: 44px; justify-content: center; text-align: center; padding: 8px 16px; }
   }
 </style>
