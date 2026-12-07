@@ -118,3 +118,12 @@ h1, h2, h3, h4, p, dl, dd { margin: 0; }
     hyphens: auto;
   }
 }
+
+/* Desktop: text sits in the vertical middle of its row; image/table stays pinned
+   to the top, so text longer than the image just runs from the top */
+@media (min-width: 901px) {
+  .cs__media .cs__media-text { align-self: center; }
+  .cs__media .cs__img { align-self: start; }
+  .role__row .role__text { align-self: center; }
+  .role__row .role__table { align-self: flex-start; }
+}
