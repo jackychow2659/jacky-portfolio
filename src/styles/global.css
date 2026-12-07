@@ -105,3 +105,16 @@ h1, h2, h3, h4, p, dl, dd { margin: 0; }
   .h3 { font-size: 21px; line-height: 29px; }
   .body, .body-muted { font-size: 18px; line-height: 25px; }
 }
+
+/* Body copy is justified with hyphenation on desktop; mobile stays left-aligned */
+@media (min-width: 901px) {
+  .cs__p p,
+  .cs__col p,
+  .cs__media-text p,
+  .role__text p,
+  .intro__text p {
+    text-align: justify;
+    -webkit-hyphens: auto;
+    hyphens: auto;
+  }
+}
