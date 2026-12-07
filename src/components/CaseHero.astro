@@ -89,6 +89,7 @@ const { cs } = Astro.props;
       background: rgba(255, 255, 255, 0.12);
     }
     .hero .underlined { border-bottom: 0; }
+    .hero__label { margin-top: -6px; }   /* title and label read as one pair */
     .hero__btn-desk { display: none; }
     .hero__btn-mob { display: inline; }
     /* Description collapses behind an "About this project" toggle */
@@ -98,7 +99,7 @@ const { cs } = Astro.props;
       gap: 8px;
       /* 12px padding keeps a 44px tap area; negative margins stop it adding visible space */
       padding: 12px 0;
-      margin: -4px 0 -12px;
+      margin: 4px 0 -12px;   /* 24 from the title block, 16 to the button */
       background: none;
       border: 0;
       color: var(--text);
