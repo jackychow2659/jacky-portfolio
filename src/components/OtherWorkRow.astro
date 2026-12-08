@@ -27,6 +27,44 @@ const external = item.link.startsWith('http');
   </div>
 </article>
 
+<script>
+  // Mobile: dots under each Other Work image strip, kept in sync with swiping
+  document.querySelectorAll<HTMLElement>('.ow').forEach((card) => {
+    const track = card.querySelector<HTMLElement>('.ow__media');
+    if (!track) return;
+    const slides = Array.from(track.querySelectorAll<HTMLImageElement>('img'));
+    if (slides.length < 2) return;
+    const zh = document.documentElement.lang.startsWith('zh');
+    const dots = document.createElement('div');
+    dots.className = 'ow__dots cs__dots';
+    const buttons = slides.map((slide, i) => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'cs__dot';
+      b.setAttribute('aria-label', zh ? `显示第 ${i + 1} 张图片，共 ${slides.length} 张` : `Show image ${i + 1} of ${slides.length}`);
+      b.addEventListener('click', () => track.scrollTo({ left: slide.offsetLeft - track.offsetLeft - parseFloat(getComputedStyle(track).paddingLeft), behavior: 'smooth' }));
+      dots.appendChild(b);
+      return b;
+    });
+    card.appendChild(dots);
+    const update = () => {
+      const pad = parseFloat(getComputedStyle(track).paddingLeft) || 0;
+      const left = track.scrollLeft;
+      let active = 0;
+      slides.forEach((s, i) => {
+        const d = Math.abs(s.offsetLeft - track.offsetLeft - pad - left);
+        const best = Math.abs(slides[active].offsetLeft - track.offsetLeft - pad - left);
+        if (d < best) active = i;
+      });
+      if (track.scrollWidth > track.clientWidth + 4 && left > 0 && left + track.clientWidth >= track.scrollWidth - 4) active = slides.length - 1;
+      buttons.forEach((b, i) => b.setAttribute('aria-current', String(i === active)));
+    };
+    track.addEventListener('scroll', () => requestAnimationFrame(update), { passive: true });
+    slides.forEach((img) => { if (!img.complete) img.addEventListener('load', update, { once: true }); });
+    update();
+  });
+</script>
+
 <style>
   .ow { display: flex; background: var(--surface); }
   .ow__label {
@@ -74,5 +112,27 @@ const external = item.link.startsWith('http');
       color: var(--muted);
     }
     .ow__btn { grid-column: 1 / -1; grid-row: 2; justify-self: start; }
+    /* Images: one swipeable strip of larger images, next one peeking in */
+    .ow__media {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      scroll-snap-type: x mandatory;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+      padding: 0 var(--gutter);
+      scroll-padding: 0 var(--gutter);
+    }
+    .ow__media::-webkit-scrollbar { display: none; }
+    .ow__row { display: contents; }
+    .ow__row img {
+      flex: 0 0 auto !important;
+      height: 260px;
+      width: auto;
+      max-width: 85%;
+      object-fit: cover;
+      scroll-snap-align: start;
+    }
+    .ow__dots { display: flex; justify-content: center; padding: 8px 0 16px; }
   }
 </style>

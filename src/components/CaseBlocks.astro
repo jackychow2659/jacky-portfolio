@@ -207,30 +207,6 @@ const imgStyle = (img: Img) => [img.bg ? `background:${img.bg}` : '', img.fit ? 
     .cs__box--acc:not(.is-open) .cs__box-text { display: none; }
     .cs__box--acc .cs__box-title:focus-visible { outline: 2px solid #fff; outline-offset: 4px; }
   }
-  .cs__dots { display: none; }
-  @media (max-width: 900px) {
-    .cs__dots { display: flex; justify-content: center; gap: 0; }
-    .cs__dot {
-      width: 24px;
-      height: 24px;
-      padding: 0;
-      border: 0;
-      background: transparent;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      cursor: pointer;
-    }
-    .cs__dot::before {
-      content: '';
-      width: 8px;
-      height: 8px;
-      border-radius: 50%;
-      background: var(--stroke);
-      transition: background-color 0.2s ease;
-    }
-    .cs__dot[aria-current='true']::before { background: var(--text); }
-  }
 </style>
 
 <script>
