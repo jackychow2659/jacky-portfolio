@@ -165,3 +165,6 @@ html[lang^='zh'] * { letter-spacing: normal; }
   }
   .cs__dot[aria-current='true']::before { background: var(--text); }
 }
+
+/* Leave room for the floating nav when jumping to a section */
+html { scroll-padding-top: 96px; }
