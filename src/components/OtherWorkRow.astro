@@ -58,7 +58,21 @@ const external = item.link.startsWith('http');
       row-gap: 16px;
     }
     .ow__title { grid-column: 1; grid-row: 1; justify-self: start; }
-    .ow__category { grid-column: 2; grid-row: 1; text-align: right; }
+    /* Category as a tag: small caps in a thin grey outline, so it doesn't read as loose text or a button */
+    .ow__category {
+      grid-column: 2;
+      grid-row: 1;
+      justify-self: end;
+      padding: 4px 8px;
+      border: 1px solid var(--stroke);
+      font-family: var(--font-heading);
+      font-weight: 600;
+      font-size: 12px;
+      line-height: 16px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
     .ow__btn { grid-column: 1 / -1; grid-row: 2; justify-self: start; }
   }
 </style>
