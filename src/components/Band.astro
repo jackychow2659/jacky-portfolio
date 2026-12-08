@@ -61,9 +61,9 @@ const img = `/images/shared/shared-band-${project.slug}-wide.webp`;
     .band::after { content: ''; position: absolute; inset: 0; background: rgba(0, 0, 0, 0.15); pointer-events: none; }
     .band__inner { z-index: 1; }
     /* Mobile: accent-coloured subheading, as on the Landing cards */
-    .band__label { color: var(--label); font-weight: 400; }
-    /* Lighter band titles so the page title leads */
-    .band__title { font-weight: 600; }
+    .band__label { color: var(--label); font-weight: 400; font-size: 21px; line-height: 29px; }
+    /* Lighter, smaller band titles (h2 and h3 sizes) so the page title leads */
+    .band__title { font-weight: 600; font-size: 26px; line-height: 36px; }
     /* Mobile: the whole band is the link, so the button goes */
     .band .btn { display: none; }
     .band__link { display: block; position: absolute; inset: 0; z-index: 2; }
