@@ -53,8 +53,8 @@ const t = lang === 'zh'
   .jump { display: none; }
   #other-work { scroll-margin-top: 24px; }
   @media (max-width: 900px) {
-    .projects-head { padding: 48px 0 48px; }
-    .projects-head .wrap { flex-direction: column; align-items: flex-start; gap: 24px; }
+    .projects-head { padding: 24px 0 8px; }
+    .projects-head .wrap { flex-direction: column; align-items: flex-start; gap: 16px; }
     /* Jump links under the page title */
     .jump { display: flex; gap: 24px; }
     .jump a,
@@ -89,6 +89,7 @@ const t = lang === 'zh'
     .jump__toggle[aria-expanded='true'] .jump__arrow { transform: translateY(-2px) rotate(45deg); }
     /* Bands: always slim strips; Case Studies only shows or hides the subheadings */
     .bands :global(.band) { min-height: 0; padding-top: 24px; padding-bottom: 24px; }
+    .bands--all-open :global(.band) { padding-top: 16px; padding-bottom: 16px; }
     /* Collapsed strips show the project name only */
     .bands:not(.bands--all-open) :global(.band__text) { display: none; }
     .other { padding-top: 64px; padding-bottom: 64px; }
