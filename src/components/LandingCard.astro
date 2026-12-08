@@ -38,6 +38,9 @@ const img = `/images/shared/shared-band-${project.slug}.webp`;
   .card__text { position: relative; display: flex; flex-direction: column; }
   .card__arrow { display: none; }
   @media (max-width: 700px) {
+    /* Full-width cards, edge to edge like the My Projects bands; text keeps the page gutter */
+    .card { margin-left: calc(var(--gutter) * -1); margin-right: calc(var(--gutter) * -1); width: auto; max-width: none; }
+    .card__text { padding-left: var(--gutter); }
     /* Arrow on the right so the card reads as tappable */
     .card__arrow {
       display: flex;
