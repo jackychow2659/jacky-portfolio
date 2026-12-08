@@ -12,6 +12,7 @@ const img = `/images/shared/shared-band-${project.slug}.webp`;
     <span class="card__title">{project.title}</span>
     <span class="card__label">{project.label}</span>
   </span>
+  <span class="card__arrow" aria-hidden="true"></span>
 </a>
 
 <style>
@@ -35,7 +36,33 @@ const img = `/images/shared/shared-band-${project.slug}.webp`;
     object-position: right center;
   }
   .card__text { position: relative; display: flex; flex-direction: column; }
+  .card__arrow { display: none; }
   @media (max-width: 700px) {
+    /* Arrow on the right so the card reads as tappable */
+    .card__arrow {
+      display: flex;
+      position: absolute;
+      right: 16px;
+      top: 50%;
+      transform: translateY(-50%);
+      z-index: 2;
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      align-items: center;
+      justify-content: center;
+      background: rgba(0, 0, 0, 0.35);
+      -webkit-backdrop-filter: blur(8px);
+      backdrop-filter: blur(8px);
+    }
+    .card__arrow::before {
+      content: '';
+      width: 8px;
+      height: 8px;
+      border-top: 2px solid #fff;
+      border-right: 2px solid #fff;
+      transform: translateX(-2px) rotate(45deg);
+    }
     /* Slide the image right so the logo falls off the card edge;
        the mockup moves right into the space the logo used */
     .card__img { object-position: calc(100% + 160px) 50%; }
