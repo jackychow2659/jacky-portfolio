@@ -129,6 +129,21 @@ const external = item.link.startsWith('http');
       max-width: none;
       object-fit: cover;
     }
-    .ow__dots { display: flex; justify-content: center; padding: 8px 0 16px; }
+    /* Dots sit on the bottom of the image strip in a small frosted tag, so the card doesn't grow */
+    .ow { position: relative; }
+    .ow :global(.ow__dots) {
+      position: absolute;
+      left: 50%;
+      bottom: 10px;
+      transform: translateX(-50%);
+      display: flex;
+      padding: 0 4px;
+      background: rgba(16, 16, 16, 0.45);
+      -webkit-backdrop-filter: blur(8px);
+      backdrop-filter: blur(8px);
+    }
+    .ow :global(.ow__dots .cs__dot) { width: 18px; height: 20px; }
+    .ow :global(.ow__dots .cs__dot::before) { width: 6px; height: 6px; background: rgba(255, 255, 255, 0.45); }
+    .ow :global(.ow__dots .cs__dot[aria-current='true']::before) { background: #fff; }
   }
 </style>
