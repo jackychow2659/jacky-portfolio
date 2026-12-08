@@ -154,7 +154,11 @@ const study: CaseStudy = {
         {
           type: 'callout',
           title: 'Next Steps',
-          text: ['The site is launching before it\'s finished. I plan to put it live on Vercel within the next few weeks, rough edges included. There is no logo yet. A wordmark is a strong signal of the direction a designer is heading in, and I\'m not sure of mine, so I\'d rather decide it properly than rush one. At launch, mobile visitors get a stacked fallback built from my desktop designs. The proper mobile layouts come next. I\'ve started iterating on the landing page, and I\'ll design each responsive layout in Figma myself before handing it to Claude Code to build, so those decisions stay mine. Responsive design is new to me, and fitting the same amount of information into a much smaller format will be a fresh challenge. After that, I plan to build more case studies and extend my brand through cards and a fuller identity.'],
+          text: [
+            'The site is live at jackychowdesign.com, rough edges included. There is still no logo. A wordmark is a strong signal of the direction a designer is heading in, and I\'m not sure of mine yet, so for now the JC mark from my favicon stands in on mobile.',
+            'Mobile turned out differently to how I planned it. Instead of designing every layout in Figma first, I reviewed the live site on my phone and directed the changes one at a time: the project bands, the case study headers, image carousels and collapsible sections. The decisions were still mine, but they were made in the browser, so my next step is bringing Figma back in line with what\'s live.',
+            'After that comes motion, more case studies, and extending my brand through cards and a fuller identity. I\'ve also added a Simplified Chinese version of the site.',
+          ],
         },
       ],
     },
