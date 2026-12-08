@@ -7,4 +7,7 @@ export default defineConfig({
   site: host ? `https://${host}` : 'http://localhost:4321',
   trailingSlash: 'never',
   build: { format: 'file' },
+  // Keep every script in its own file so the Content-Security-Policy can allow
+  // scripts from this site only, with no inline code.
+  vite: { build: { assetsInlineLimit: 0 } },
 });
