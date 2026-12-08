@@ -17,7 +17,7 @@ const t = lang === 'zh'
     <div class="wrap">
       <h1 class="h1 underlined">{t.title}</h1>
       <nav class="jump" aria-label={t.jumpLabel}>
-        <a href="#case-studies">{t.jumpCase}<span class="jump__arrow" aria-hidden="true"></span></a>
+        <button class="jump__toggle" type="button" aria-expanded="false" aria-controls="case-studies">{t.jumpCase}<span class="jump__arrow" aria-hidden="true"></span></button>
         <a href="#other-work">{t.jumpOther}<span class="jump__arrow" aria-hidden="true"></span></a>
       </nav>
     </div>
@@ -35,6 +35,17 @@ const t = lang === 'zh'
   </section>
 </Base>
 
+<script>
+  // Mobile: "Case Studies" switches the bands between compact (Momentum+ open, rest as strips) and all full size
+  document.querySelectorAll<HTMLButtonElement>('.jump__toggle').forEach((btn) => {
+    const bands = document.getElementById('case-studies');
+    btn.addEventListener('click', () => {
+      const open = bands!.classList.toggle('bands--all-open');
+      btn.setAttribute('aria-expanded', String(open));
+    });
+  });
+</script>
+
 <style>
   .projects-head { padding: 64px 0 112px; }
   .projects-head .wrap { display: flex; }
@@ -46,7 +57,8 @@ const t = lang === 'zh'
     .projects-head .wrap { flex-direction: column; align-items: flex-start; gap: 24px; }
     /* Jump links under the page title */
     .jump { display: flex; gap: 24px; }
-    .jump a {
+    .jump a,
+    .jump__toggle {
       display: inline-flex;
       align-items: center;
       gap: 8px;
@@ -56,17 +68,27 @@ const t = lang === 'zh'
       font-size: 16px;
       color: var(--muted);
       text-decoration: none;
+      background: none;
+      border: 0;
+      padding: 0;
+      cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
     }
-    .jump a:hover, .jump a:focus-visible { color: var(--text); }
+    .jump a:hover, .jump a:focus-visible, .jump__toggle:hover, .jump__toggle:focus-visible { color: var(--text); }
+    .jump__toggle[aria-expanded='true'] { color: var(--text); }
     .jump__arrow {
       width: 7px;
       height: 7px;
       border-right: 2px solid currentColor;
       border-bottom: 2px solid currentColor;
       transform: translateY(-2px) rotate(45deg);
+      transition: transform 0.2s ease;
     }
+    /* Toggle arrow: right while compact, down once all bands are open */
+    .jump__toggle .jump__arrow { transform: rotate(-45deg); }
+    .jump__toggle[aria-expanded='true'] .jump__arrow { transform: translateY(-2px) rotate(45deg); }
     /* Bands: one open at full size, the rest collapsed to a compact strip */
-    .bands :global(.band:not(.is-open)) { min-height: 0; padding-top: 24px; padding-bottom: 24px; }
+    .bands:not(.bands--all-open) :global(.band:not(.is-open)) { min-height: 0; padding-top: 24px; padding-bottom: 24px; }
     .other { padding-top: 64px; padding-bottom: 64px; }
   }
 </style>
