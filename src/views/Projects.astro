@@ -24,7 +24,7 @@ const t = lang === 'zh'
   </header>
 
   <div id="case-studies" class="bands">
-    {projects.map((p, i) => <Band project={localizeProject(p, lang)} lang={lang} open={i === 0} />)}
+    {projects.map((p) => <Band project={localizeProject(p, lang)} lang={lang} />)}
   </div>
 
   <section class="wrap other" aria-labelledby="other-work">
@@ -36,7 +36,7 @@ const t = lang === 'zh'
 </Base>
 
 <script>
-  // Mobile: "Case Studies" switches the bands between compact (Momentum+ open, rest as strips) and all full size
+  // Mobile: "Case Studies" switches the bands between compact strips (names only) and full size
   document.querySelectorAll<HTMLButtonElement>('.jump__toggle').forEach((btn) => {
     const bands = document.getElementById('case-studies');
     btn.addEventListener('click', () => {
@@ -87,8 +87,10 @@ const t = lang === 'zh'
     /* Toggle arrow: right while compact, down once all bands are open */
     .jump__toggle .jump__arrow { transform: rotate(-45deg); }
     .jump__toggle[aria-expanded='true'] .jump__arrow { transform: translateY(-2px) rotate(45deg); }
-    /* Bands: one open at full size, the rest collapsed to a compact strip */
-    .bands:not(.bands--all-open) :global(.band:not(.is-open)) { min-height: 0; padding-top: 24px; padding-bottom: 24px; }
+    /* Bands: all collapsed to compact strips until Case Studies is opened */
+    .bands:not(.bands--all-open) :global(.band) { min-height: 0; padding-top: 24px; padding-bottom: 24px; }
+    /* Collapsed strips show the project name only */
+    .bands:not(.bands--all-open) :global(.band__text) { display: none; }
     .other { padding-top: 64px; padding-bottom: 64px; }
   }
 </style>
