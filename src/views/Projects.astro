@@ -87,8 +87,8 @@ const t = lang === 'zh'
     /* Toggle arrow: right while compact, down once all bands are open */
     .jump__toggle .jump__arrow { transform: rotate(-45deg); }
     .jump__toggle[aria-expanded='true'] .jump__arrow { transform: translateY(-2px) rotate(45deg); }
-    /* Bands: all collapsed to compact strips until Case Studies is opened */
-    .bands:not(.bands--all-open) :global(.band) { min-height: 0; padding-top: 24px; padding-bottom: 24px; }
+    /* Bands: always slim strips; Case Studies only shows or hides the subheadings */
+    .bands :global(.band) { min-height: 0; padding-top: 24px; padding-bottom: 24px; }
     /* Collapsed strips show the project name only */
     .bands:not(.bands--all-open) :global(.band__text) { display: none; }
     .other { padding-top: 64px; padding-bottom: 64px; }
