@@ -1,31 +1,64 @@
 ---
-// Tap-to-enlarge for images on mobile (Other Work rows and case study pages)
+// Tap-to-enlarge for images on mobile (Other Work strips and case study pages).
+// Opens on the tapped image; swipe sideways to move through the rest of that group.
 ---
 <script>
-  // Mobile only: tap an Other Work or case study image to see it full size.
   const mq = window.matchMedia('(max-width: 900px)');
+  const zh = document.documentElement.lang.startsWith('zh');
   let dialog: HTMLDialogElement | null = null;
 
   function getDialog() {
     if (dialog) return dialog;
     dialog = document.createElement('dialog');
     dialog.className = 'ow-lightbox';
-    const closeLabel = document.documentElement.lang.startsWith('zh') ? '关闭图片' : 'Close image';
-    dialog.innerHTML = `<button class="ow-lightbox__close" aria-label="${closeLabel}">&times;</button><img alt="" />`;
-    // Tap anywhere (image, backdrop or the close button) to close
+    dialog.setAttribute('aria-label', zh ? '图片查看器' : 'Image viewer');
+    dialog.innerHTML = `
+      <button class="ow-lightbox__close" aria-label="${zh ? '关闭图片' : 'Close image'}">&times;</button>
+      <div class="ow-lightbox__track"></div>
+      <p class="ow-lightbox__count" aria-live="polite"></p>`;
+    const track = dialog.querySelector<HTMLElement>('.ow-lightbox__track')!;
+    // A tap (not a swipe) anywhere closes the viewer
     dialog.addEventListener('click', () => dialog!.close());
+    track.addEventListener('scroll', () => requestAnimationFrame(updateCount), { passive: true });
     document.body.appendChild(dialog);
     return dialog;
+  }
+
+  function updateCount() {
+    if (!dialog) return;
+    const track = dialog.querySelector<HTMLElement>('.ow-lightbox__track')!;
+    const total = track.children.length;
+    const count = dialog.querySelector<HTMLElement>('.ow-lightbox__count')!;
+    if (total < 2) { count.textContent = ''; return; }
+    const i = Math.round(track.scrollLeft / track.clientWidth) + 1;
+    count.textContent = `${Math.min(Math.max(i, 1), total)} / ${total}`;
+  }
+
+  // The images that belong together: the Other Work strip or the case study image group
+  function groupOf(img: HTMLImageElement): HTMLImageElement[] {
+    const group = img.closest('.ow__media, .cs__images');
+    return group ? Array.from(group.querySelectorAll<HTMLImageElement>('img')) : [img];
   }
 
   document.querySelectorAll<HTMLImageElement>('.ow__row img, .cs img').forEach((img) => {
     img.addEventListener('click', () => {
       if (!mq.matches) return;
       const d = getDialog();
-      const big = d.querySelector('img')!;
-      big.src = img.currentSrc || img.src;
-      big.alt = img.alt;
+      const track = d.querySelector<HTMLElement>('.ow-lightbox__track')!;
+      const images = groupOf(img);
+      track.innerHTML = '';
+      images.forEach((src) => {
+        const slide = document.createElement('div');
+        slide.className = 'ow-lightbox__slide';
+        const big = document.createElement('img');
+        big.src = src.currentSrc || src.src;
+        big.alt = src.alt;
+        slide.appendChild(big);
+        track.appendChild(slide);
+      });
       d.showModal();
+      track.scrollLeft = images.indexOf(img) * track.clientWidth;
+      updateCount();
     });
   });
 </script>
@@ -44,12 +77,43 @@
     height: 100dvh;
   }
   .ow-lightbox[open] { display: flex; align-items: center; justify-content: center; }
-  .ow-lightbox::backdrop { background: rgba(0, 0, 0, 0.85); }
-  .ow-lightbox img { max-width: calc(100vw - 32px); max-height: calc(100dvh - 120px); object-fit: contain; }
+  .ow-lightbox::backdrop { background: rgba(0, 0, 0, 0.95); }
+  .ow-lightbox__track {
+    display: flex;
+    width: 100vw;
+    height: 100%;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+  }
+  .ow-lightbox__track::-webkit-scrollbar { display: none; }
+  .ow-lightbox__slide {
+    flex: 0 0 100vw;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    scroll-snap-align: center;
+  }
+  .ow-lightbox__slide img { max-width: calc(100vw - 32px); max-height: calc(100dvh - 120px); object-fit: contain; }
+  .ow-lightbox__count {
+    position: absolute;
+    bottom: max(24px, env(safe-area-inset-bottom));
+    left: 0;
+    right: 0;
+    text-align: center;
+    color: #fff;
+    font-family: var(--font-heading);
+    font-weight: 600;
+    font-size: 14px;
+    letter-spacing: 0.05em;
+    pointer-events: none;
+  }
   .ow-lightbox__close {
     position: absolute;
     top: max(16px, env(safe-area-inset-top));
     right: 16px;
+    z-index: 1;
     width: 44px;
     height: 44px;
     font-size: 32px;
