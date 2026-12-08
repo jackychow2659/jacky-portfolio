@@ -54,6 +54,8 @@ const t = lang === 'zh'
   #other-work { scroll-margin-top: 24px; }
   @media (max-width: 900px) {
     .projects-head { padding: 24px 0 8px; }
+    /* Clear space between Other Work cards so each set of images groups with its own title */
+    .other__rows { display: flex; flex-direction: column; gap: 32px; }
     .projects-head .wrap { flex-direction: column; align-items: flex-start; gap: 16px; }
     /* Jump links under the page title */
     .jump { display: flex; gap: 24px; }

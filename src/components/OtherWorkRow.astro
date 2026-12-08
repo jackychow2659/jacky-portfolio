@@ -112,6 +112,8 @@ const external = item.link.startsWith('http');
       color: var(--muted);
     }
     .ow__btn { grid-column: 1 / -1; grid-row: 2; justify-self: start; }
+    /* Images first, then the title and details, so each title reads as the caption of the images above it */
+    .ow__media { order: -1; }
     /* Images: one connected strip of larger images (no gaps), free to swipe */
     .ow__media {
       display: flex;
@@ -134,7 +136,7 @@ const external = item.link.startsWith('http');
     .ow :global(.ow__dots) {
       position: absolute;
       left: 50%;
-      bottom: 10px;
+      top: 228px;   /* bottom of the 260px image strip, which now sits at the top of the card */
       transform: translateX(-50%);
       display: flex;
       padding: 0 4px;
