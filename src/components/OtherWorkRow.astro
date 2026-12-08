@@ -7,9 +7,9 @@ const external = item.link.startsWith('http');
 ---
 <article class="ow">
   <div class="ow__label">
-    <h3 class="h3 underlined">{item.title}</h3>
-    <p class="body-muted">{item.category}</p>
-    <a class="btn btn--small" href={item.link} target={external ? '_blank' : undefined} rel={external ? 'noopener' : undefined}>
+    <h3 class="h3 underlined ow__title">{item.title}</h3>
+    <p class="body-muted ow__category">{item.category}</p>
+    <a class="btn btn--small ow__btn" href={item.link} target={external ? '_blank' : undefined} rel={external ? 'noopener' : undefined}>
       {item.button}<span class="visually-hidden">: {item.title}</span>
     </a>
   </div>
@@ -47,6 +47,18 @@ const external = item.link.startsWith('http');
   }
   @media (max-width: 900px) {
     .ow { flex-direction: column; }
-    .ow__label { flex-basis: auto; padding: 24px var(--gutter); }
+    /* Title with the category on the right, button underneath, tighter spacing */
+    .ow__label {
+      flex-basis: auto;
+      padding: 24px var(--gutter);
+      display: grid;
+      grid-template-columns: 1fr auto;
+      align-items: center;
+      column-gap: 16px;
+      row-gap: 16px;
+    }
+    .ow__title { grid-column: 1; grid-row: 1; justify-self: start; }
+    .ow__category { grid-column: 2; grid-row: 1; text-align: right; }
+    .ow__btn { grid-column: 1 / -1; grid-row: 2; justify-self: start; }
   }
 </style>
