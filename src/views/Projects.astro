@@ -26,15 +26,6 @@ const t = lang === 'zh'
   <div id="case-studies" class="bands">
     {projects.map((p, i) => <Band project={localizeProject(p, lang)} lang={lang} open={i === 0} />)}
   </div>
-  <script is:inline>
-    // Mobile: open one band at random on each visit (the first one if this doesn't run)
-    (function () {
-      var bands = document.querySelectorAll('#case-studies .band');
-      if (!bands.length || !window.matchMedia('(max-width: 900px)').matches) return;
-      var pick = Math.floor(Math.random() * bands.length);
-      bands.forEach(function (b, i) { b.classList.toggle('is-open', i === pick); });
-    })();
-  </script>
 
   <section class="wrap other" aria-labelledby="other-work">
     <h2 id="other-work" class="h1 underlined">{t.other}</h2>
