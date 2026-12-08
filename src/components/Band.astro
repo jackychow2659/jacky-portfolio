@@ -2,13 +2,13 @@
 // Full-width project band on the Projects page.
 import type { Project } from '../data/site';
 import { type Lang, base, zh } from '../i18n';
-interface Props { project: Project; lang?: Lang }
-const { project, lang = 'en' } = Astro.props;
+interface Props { project: Project; lang?: Lang; open?: boolean }
+const { project, lang = 'en', open = false } = Astro.props;
 const href = `${base(lang)}/${project.slug}`;
 const view = lang === 'zh' ? zh('projects.view_full') : 'View Full Project';
 const img = `/images/shared/shared-band-${project.slug}-wide.webp`;
 ---
-<section class="band" style={`--band-bg: ${project.bandColour}; --label: ${project.landingLabel}`}>
+<section class:list={["band", { "is-open": open }]} style={`--band-bg: ${project.bandColour}; --label: ${project.landingLabel}`}>
   <a class="band__link" href={href} aria-label={`${view}: ${project.title}`}></a>
   <img class="band__img" src={img} alt={project.alt} width="1734" height="294" loading="lazy" decoding="async" />
   <div class="band__inner">

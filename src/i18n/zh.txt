@@ -387,3 +387,15 @@ Newsreader 字体样本翻开在目录页
 
 [other.eatful.alt.3]
 Eatful 网站页头，写着 A Modern Twist on Classics
+
+
+# ===== My Projects page: jump links (mobile) =====
+
+[projects.jump_case]
+案例研究
+
+[projects.jump_other]
+其他作品
+
+[projects.jump_label]
+跳转到

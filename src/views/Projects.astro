@@ -9,17 +9,32 @@ import { localizeProject, localizeOtherWork } from '../i18n/content';
 interface Props { lang?: Lang }
 const { lang = 'en' } = Astro.props;
 const t = lang === 'zh'
-  ? { title: zh('projects.title'), desc: zh('projects.meta_description'), other: zh('projects.other_work') }
-  : { title: 'My Projects', desc: 'Case studies by Jacky Chow: Momentum+, Campus Culture, ARtikulate and this portfolio website, plus other graphic and branding work.', other: 'Other Work' };
+  ? { title: zh('projects.title'), desc: zh('projects.meta_description'), other: zh('projects.other_work'), jumpCase: zh('projects.jump_case'), jumpOther: zh('projects.jump_other'), jumpLabel: zh('projects.jump_label') }
+  : { jumpCase: 'Case Studies', jumpOther: 'Other Work', jumpLabel: 'Jump to', title: 'My Projects', desc: 'Case studies by Jacky Chow: Momentum+, Campus Culture, ARtikulate and this portfolio website, plus other graphic and branding work.', other: 'Other Work' };
 ---
 <Base title={t.title} active="projects" description={t.desc} lang={lang}>
   <header class="projects-head">
     <div class="wrap">
       <h1 class="h1 underlined">{t.title}</h1>
+      <nav class="jump" aria-label={t.jumpLabel}>
+        <a href="#case-studies">{t.jumpCase}<span class="jump__arrow" aria-hidden="true"></span></a>
+        <a href="#other-work">{t.jumpOther}<span class="jump__arrow" aria-hidden="true"></span></a>
+      </nav>
     </div>
   </header>
 
-  {projects.map((p) => <Band project={localizeProject(p, lang)} lang={lang} />)}
+  <div id="case-studies" class="bands">
+    {projects.map((p, i) => <Band project={localizeProject(p, lang)} lang={lang} open={i === 0} />)}
+  </div>
+  <script is:inline>
+    // Mobile: open one band at random on each visit (the first one if this doesn't run)
+    (function () {
+      var bands = document.querySelectorAll('#case-studies .band');
+      if (!bands.length || !window.matchMedia('(max-width: 900px)').matches) return;
+      var pick = Math.floor(Math.random() * bands.length);
+      bands.forEach(function (b, i) { b.classList.toggle('is-open', i === pick); });
+    })();
+  </script>
 
   <section class="wrap other" aria-labelledby="other-work">
     <h2 id="other-work" class="h1 underlined">{t.other}</h2>
@@ -33,8 +48,34 @@ const t = lang === 'zh'
   .projects-head { padding: 64px 0 112px; }
   .projects-head .wrap { display: flex; }
   .other { padding-top: 96px; padding-bottom: 96px; display: flex; flex-direction: column; gap: 16px; }
+  .jump { display: none; }
+  #other-work { scroll-margin-top: 24px; }
   @media (max-width: 900px) {
     .projects-head { padding: 48px 0 48px; }
+    .projects-head .wrap { flex-direction: column; align-items: flex-start; gap: 24px; }
+    /* Jump links under the page title */
+    .jump { display: flex; gap: 24px; }
+    .jump a {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      min-height: 44px;
+      font-family: var(--font-heading);
+      font-weight: 600;
+      font-size: 16px;
+      color: var(--muted);
+      text-decoration: none;
+    }
+    .jump a:hover, .jump a:focus-visible { color: var(--text); }
+    .jump__arrow {
+      width: 7px;
+      height: 7px;
+      border-right: 2px solid currentColor;
+      border-bottom: 2px solid currentColor;
+      transform: translateY(-2px) rotate(45deg);
+    }
+    /* Bands: one open at full size, the rest collapsed to a compact strip */
+    .bands :global(.band:not(.is-open)) { min-height: 0; padding-top: 24px; padding-bottom: 24px; }
     .other { padding-top: 64px; padding-bottom: 64px; }
   }
 </style>
