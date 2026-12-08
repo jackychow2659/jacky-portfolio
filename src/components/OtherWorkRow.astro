@@ -112,16 +112,13 @@ const external = item.link.startsWith('http');
       color: var(--muted);
     }
     .ow__btn { grid-column: 1 / -1; grid-row: 2; justify-self: start; }
-    /* Images: one swipeable strip of larger images, next one peeking in */
+    /* Images: one connected strip of larger images (no gaps), free to swipe */
     .ow__media {
       display: flex;
-      gap: 8px;
+      gap: 0;
       overflow-x: auto;
-      scroll-snap-type: x mandatory;
       -webkit-overflow-scrolling: touch;
       scrollbar-width: none;
-      padding: 0 var(--gutter);
-      scroll-padding: 0 var(--gutter);
     }
     .ow__media::-webkit-scrollbar { display: none; }
     .ow__row { display: contents; }
@@ -129,9 +126,8 @@ const external = item.link.startsWith('http');
       flex: 0 0 auto !important;
       height: 260px;
       width: auto;
-      max-width: 85%;
+      max-width: none;
       object-fit: cover;
-      scroll-snap-align: start;
     }
     .ow__dots { display: flex; justify-content: center; padding: 8px 0 16px; }
   }
