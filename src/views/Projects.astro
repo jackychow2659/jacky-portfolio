@@ -92,6 +92,7 @@ const t = lang === 'zh'
     .bands--all-open :global(.band) { padding-top: 16px; padding-bottom: 16px; }
     /* Collapsed strips show the project name only */
     .bands:not(.bands--all-open) :global(.band__text) { display: none; }
+    .bands:not(.bands--all-open) :global(.band__title) { border-bottom-color: transparent; }
     .other { padding-top: 64px; padding-bottom: 64px; }
   }
 </style>
