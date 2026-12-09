@@ -286,11 +286,12 @@
           const place = (p: HTMLElement, who: Who, at: number) => {
             const b = abs(p);
             const { spans, restore } = split(p, 'word');
-            const per = 14, dur = spans.length * per;
+            // Quick: each paragraph types in within about 0.6s whatever its length
+            const LEAD = 220, per = Math.min(8, 600 / Math.max(1, spans.length)), dur = spans.length * per;
             const caret = make('m-caret', who);
             Object.assign(caret.style, { left: `${b.x}px`, top: `${b.y + 2}px`, height: `${lineH - 4}px` });
-            caret.animate([{ opacity: 0 }, { opacity: 1 }, { opacity: 0 }, { opacity: 1 }, { opacity: 0 }], { duration: 420, delay: at, fill: 'forwards' });
-            spans.forEach((w, k) => w.animate([{ opacity: 0, transform: 'translateY(3px)' }, { opacity: 1, transform: 'none' }], { duration: 240, delay: at + 380 + k * per, easing: EASE, fill: 'backwards' }));
+            caret.animate([{ opacity: 0 }, { opacity: 1 }, { opacity: 0 }, { opacity: 1 }, { opacity: 0 }], { duration: 260, delay: at, fill: 'forwards' });
+            spans.forEach((w, k) => w.animate([{ opacity: 0, transform: 'translateY(3px)' }, { opacity: 1, transform: 'none' }], { duration: 200, delay: at + LEAD + k * per, easing: EASE, fill: 'backwards' }));
             // auto-height text box: drops a line each time the words wrap
             const steps: { h: number; t: number }[] = [];
             let last = -1;
@@ -300,25 +301,25 @@
             kf.push({ height: `${b.h + 4}px`, offset: 1 });
             const box = make('m-sel', who);
             Object.assign(box.style, { left: `${b.x - 2}px`, top: `${b.y - 2}px`, width: `${b.w + 4}px` });
-            box.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 80, delay: at + 360, fill: 'forwards' });
-            box.animate(kf, { duration: Math.max(dur, 1), delay: at + 380, easing: 'linear', fill: 'both' });
-            const end = at + 380 + dur;
-            later(() => { box.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 250, fill: 'forwards' }); }, end + 350);
-            later(() => { box.remove(); caret.remove(); restore(); }, end + 700);
+            box.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 80, delay: at + LEAD - 20, fill: 'forwards' });
+            box.animate(kf, { duration: Math.max(dur, 1), delay: at + LEAD, easing: 'linear', fill: 'both' });
+            const end = at + LEAD + dur;
+            later(() => { box.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 200, fill: 'forwards' }); }, end + 200);
+            later(() => { box.remove(); caret.remove(); restore(); }, end + 450);
             return { b, end };
           };
           // Staggered: Jacky types his paragraph first; the partner starts once he's finished
           const J = cursor('jacky'), H = cursor(P);
-          const a = place(colsP[0], 'jacky', 450);
-          const s2 = a.end + 250;   // partner's click
+          const a = place(colsP[0], 'jacky', 300);
+          const s2 = a.end + 120;   // partner's click
           const c = place(colsP[1], P, s2);
-          later(() => toText(J), 350);
-          later(() => toText(H), s2 - 100);
-          J.querySelector('span')!.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 200, delay: 560, fill: 'forwards' });
-          H.querySelector('span')!.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 200, delay: s2 + 110, fill: 'forwards' });
-          track(J, [{ t: 0, x: -30, y: a.b.y + 20, o: 0 }, { t: 420, x: a.b.x, y: a.b.y + 4 }, { t: 620, x: a.b.x - 14, y: a.b.y + 10 }, { t: a.end, x: a.b.x - 14, y: a.b.y + 10 }, { t: a.end + 300, x: a.b.x - 14, y: a.b.y + 10, o: 0 }]);
-          track(H, [{ t: 0, x: vw() + 30, y: c.b.y + 20, o: 0 }, { t: s2 - 330, x: vw() + 30, y: c.b.y + 20, o: 0 }, { t: s2 - 30, x: c.b.x, y: c.b.y + 4 }, { t: s2 + 170, x: c.b.x - 14, y: c.b.y + 10 }, { t: c.end, x: c.b.x - 14, y: c.b.y + 10 }, { t: c.end + 300, x: c.b.x - 14, y: c.b.y + 10, o: 0 }]);
-          return c.end + 400;
+          later(() => toText(J), 220);
+          later(() => toText(H), s2 - 80);
+          J.querySelector('span')!.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 200, delay: 400, fill: 'forwards' });
+          H.querySelector('span')!.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 200, delay: s2 + 100, fill: 'forwards' });
+          track(J, [{ t: 0, x: -30, y: a.b.y + 20, o: 0 }, { t: 280, x: a.b.x, y: a.b.y + 4 }, { t: 450, x: a.b.x - 14, y: a.b.y + 10 }, { t: a.end, x: a.b.x - 14, y: a.b.y + 10 }, { t: a.end + 250, x: a.b.x - 14, y: a.b.y + 10, o: 0 }]);
+          track(H, [{ t: 0, x: vw() + 30, y: c.b.y + 20, o: 0 }, { t: Math.max(1, s2 - 280), x: vw() + 30, y: c.b.y + 20, o: 0 }, { t: s2 - 20, x: c.b.x, y: c.b.y + 4 }, { t: s2 + 150, x: c.b.x - 14, y: c.b.y + 10 }, { t: c.end, x: c.b.x - 14, y: c.b.y + 10 }, { t: c.end + 250, x: c.b.x - 14, y: c.b.y + 10, o: 0 }]);
+          return c.end + 300;
         },
       });
     }
