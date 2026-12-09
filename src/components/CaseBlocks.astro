@@ -235,19 +235,33 @@ const imgStyle = (img: Img) => [img.bg ? `background:${img.bg}` : '', img.fit ? 
         });
       });
     };
-    const toggle = (title: HTMLElement) => {
+    // Very quick fades: closing text fades out before the box collapses, opening text fades in.
+    // Opening a box closes the others in its group first (one open at a time).
+    const still = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const fade = (el: Element | null, from: number, to: number, ms: number) => {
+      if (!el || still.matches) return Promise.resolve();
+      el.getAnimations().forEach((a) => a.cancel());
+      return el.animate([{ opacity: from }, { opacity: to }], { duration: ms, easing: 'ease-out', fill: 'forwards' }).finished.then(() => {}, () => {});
+    };
+    const close = async (box: HTMLElement) => {
+      box.querySelector('.cs__box-title')?.setAttribute('aria-expanded', 'false');
+      const text = box.querySelector('.cs__box-text');
+      await fade(text, 1, 0, 110);
+      box.classList.remove('is-open');
+      text?.getAnimations().forEach((a) => a.cancel());
+    };
+    const open = async (box: HTMLElement) => {
+      box.querySelector('.cs__box-title')?.setAttribute('aria-expanded', 'true');
+      box.classList.add('is-open');
+      await fade(box.querySelector('.cs__box-text'), 0, 1, 160);
+    };
+    const toggle = async (title: HTMLElement) => {
       const box = title.closest<HTMLElement>('.cs__box--acc');
       if (!box) return;
-      const open = box.classList.toggle('is-open');
-      title.setAttribute('aria-expanded', String(open));
-      // One open at a time: opening a box closes the others in its group
-      if (open) {
-        box.parentElement?.querySelectorAll<HTMLElement>('.cs__box--acc.is-open').forEach((other) => {
-          if (other === box) return;
-          other.classList.remove('is-open');
-          other.querySelector('.cs__box-title')?.setAttribute('aria-expanded', 'false');
-        });
-      }
+      if (box.classList.contains('is-open')) { await close(box); return; }
+      const others = [...(box.parentElement?.querySelectorAll<HTMLElement>('.cs__box--acc.is-open') ?? [])].filter((o) => o !== box);
+      await Promise.all(others.map(close));
+      await open(box);
     };
     document.addEventListener('click', (e) => {
       const t = (e.target as HTMLElement).closest<HTMLElement>('.cs__box--acc .cs__box-title');
