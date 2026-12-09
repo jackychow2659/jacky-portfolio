@@ -289,6 +289,7 @@
           conceptImg.animate([{ opacity: 0, transform: 'translate(24px, 10px) scale(0.96)' }, { opacity: 1, transform: 'none' }], { duration: 450, delay: 1150, easing: EASE, fill: 'backwards' });
           [...conceptImgs.querySelectorAll('img')].filter((i) => i !== conceptImg).forEach((i) => i.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 300, delay: 1450, fill: 'backwards' }));
           [...conceptImgs.children].filter((o) => !o.querySelector('img') && o.tagName !== 'IMG').forEach((o) => fadeUp(o, 1500, 300, 0));
+          const J = cursor('jacky'), H = cursor('hannah');
           const r = frame(bi, 'tl', 500, 450, 'hannah', 1);
           const sel = selection(bi, 'jacky');
           flash(sel, 1100, 900);
