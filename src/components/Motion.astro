@@ -282,11 +282,15 @@
     const conceptImgs = concept?.nextElementSibling as HTMLElement | null;
     const conceptImg = conceptImgs?.querySelector<HTMLElement>('img') ?? null;
     if (concept && conceptImgs && conceptImg) {
+      // Load the image early: measured before it has loaded, the frame came out the wrong size
+      // and left a cut-out strip beside the image (seen on device)
+      conceptImgs.querySelectorAll('img').forEach((i) => { i.loading = 'eager'; });
       claimed.add(concept); claimed.add(conceptImgs);
       beats.push({
         el: concept, zoneEnd: conceptImgs, cursors: true,
         skip: () => { showNow(concept); showNow(conceptImgs); },
         run: () => {
+          if (!conceptImg.complete || !conceptImg.naturalWidth) { showNow(concept); showNow(conceptImgs); return 0; }
           fadeIn(concept, 0, 350, 6);
           showNow(conceptImgs);
           const bi = abs(conceptImg);
