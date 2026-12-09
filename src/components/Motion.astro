@@ -307,15 +307,18 @@
             later(() => { box.remove(); caret.remove(); restore(); }, end + 700);
             return { b, end };
           };
+          // Staggered: Jacky types his paragraph first; the partner starts once he's finished
           const J = cursor('jacky'), H = cursor(P);
+          const a = place(colsP[0], 'jacky', 450);
+          const s2 = a.end + 250;   // partner's click
+          const c = place(colsP[1], P, s2);
           later(() => toText(J), 350);
-          later(() => toText(H), 650);
-          const a = place(colsP[0], 'jacky', 450), c = place(colsP[1], P, 750);
+          later(() => toText(H), s2 - 100);
           J.querySelector('span')!.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 200, delay: 560, fill: 'forwards' });
-          H.querySelector('span')!.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 200, delay: 860, fill: 'forwards' });
+          H.querySelector('span')!.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 200, delay: s2 + 110, fill: 'forwards' });
           track(J, [{ t: 0, x: -30, y: a.b.y + 20, o: 0 }, { t: 420, x: a.b.x, y: a.b.y + 4 }, { t: 620, x: a.b.x - 14, y: a.b.y + 10 }, { t: a.end, x: a.b.x - 14, y: a.b.y + 10 }, { t: a.end + 300, x: a.b.x - 14, y: a.b.y + 10, o: 0 }]);
-          track(H, [{ t: 0, x: vw() + 30, y: c.b.y + 20, o: 0 }, { t: 720, x: c.b.x, y: c.b.y + 4 }, { t: 920, x: c.b.x - 14, y: c.b.y + 10 }, { t: c.end, x: c.b.x - 14, y: c.b.y + 10 }, { t: c.end + 300, x: c.b.x - 14, y: c.b.y + 10, o: 0 }]);
-          return Math.max(a.end, c.end) + 400;
+          track(H, [{ t: 0, x: vw() + 30, y: c.b.y + 20, o: 0 }, { t: s2 - 330, x: vw() + 30, y: c.b.y + 20, o: 0 }, { t: s2 - 30, x: c.b.x, y: c.b.y + 4 }, { t: s2 + 170, x: c.b.x - 14, y: c.b.y + 10 }, { t: c.end, x: c.b.x - 14, y: c.b.y + 10 }, { t: c.end + 300, x: c.b.x - 14, y: c.b.y + 10, o: 0 }]);
+          return c.end + 400;
         },
       });
     }
