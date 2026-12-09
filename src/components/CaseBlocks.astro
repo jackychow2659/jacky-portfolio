@@ -170,6 +170,8 @@ const imgStyle = (img: Img) => [img.bg ? `background:${img.bg}` : '', img.fit ? 
       overflow-x: auto;
       scroll-snap-type: x mandatory;
       -webkit-overflow-scrolling: touch;
+      /* Swiping to the end shouldn't drag the page sideways or trigger the browser's back swipe */
+      overscroll-behavior-x: contain;
       scrollbar-width: none;
       margin-right: calc(var(--gutter) * -1);
       padding-right: var(--gutter);
@@ -178,7 +180,11 @@ const imgStyle = (img: Img) => [img.bg ? `background:${img.bg}` : '', img.fit ? 
     .cs__images-wrap:not(:has(.cs__captions)) > .cs__images > .cs__img {
       flex: 0 0 85%;
       scroll-snap-align: start;
+      scroll-snap-stop: always;   /* one image per swipe */
     }
+    /* The last image can't line up with the left edge (nothing after it to scroll into), which made
+       the snap fight back at the end of the swipe. It snaps to the right edge instead. */
+    .cs__images-wrap:not(:has(.cs__captions)) > .cs__images > .cs__img:last-child { scroll-snap-align: end; }
   }
 </style>
 
@@ -295,7 +301,8 @@ const imgStyle = (img: Img) => [img.bg ? `background:${img.bg}` : '', img.fit ? 
       b.type = 'button';
       b.className = 'cs__dot';
       b.setAttribute('aria-label', `Show image ${i + 1} of ${slides.length}`);
-      b.addEventListener('click', () => track.scrollTo({ left: slide.offsetLeft - track.offsetLeft, behavior: 'smooth' }));
+      // the last image snaps to the right edge, so its dot scrolls all the way to the end
+      b.addEventListener('click', () => track.scrollTo({ left: i === slides.length - 1 ? track.scrollWidth : slide.offsetLeft - track.offsetLeft, behavior: 'smooth' }));
       dots.appendChild(b);
       return b;
     });
@@ -309,7 +316,11 @@ const imgStyle = (img: Img) => [img.bg ? `background:${img.bg}` : '', img.fit ? 
       if (left + track.clientWidth >= track.scrollWidth - 4) active = slides.length - 1;
       buttons.forEach((b, i) => b.setAttribute('aria-current', String(i === active)));
     };
-    track.addEventListener('scroll', () => requestAnimationFrame(update), { passive: true });
+    // Updated straight from scroll events (throttled), not animation frames: iOS Safari can pause
+    // those, which left the dots behind the image you were on
+    let queued = false;
+    track.addEventListener('scroll', () => { if (queued) return; queued = true; setTimeout(() => { queued = false; update(); }, 60); }, { passive: true });
+    track.addEventListener('scrollend', update);
     update();
   });
 </script>

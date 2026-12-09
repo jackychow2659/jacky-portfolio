@@ -383,6 +383,8 @@
     // Images get their own, more visible entrance: they fade in slightly smaller and expand
     // to fill their space. It waits for the image to load, so it never fades in an empty box and then pops.
     const revealImage = (img: HTMLImageElement, delay: number) => {
+      // Carousel images off to the side aren't animated: they're simply there when you swipe
+      if (img.getBoundingClientRect().left >= window.innerWidth - 8) return;
       // Starts slightly smaller and expands to fill its space
       const play = (wait: number) => img.animate(
         [{ opacity: 0, transform: 'scale(0.9)' }, { opacity: 1, offset: 0.45 }, { opacity: 1, transform: 'scale(1)' }],
