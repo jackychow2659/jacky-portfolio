@@ -2,15 +2,18 @@
 // Featured project card on the Landing page.
 import type { Project } from '../data/site';
 import { type Lang, base } from '../i18n';
+import { projectTags, tagLabels } from '../data/tags';
 interface Props { project: Project; eager?: boolean; lang?: Lang }
 const { project, eager = false, lang = 'en' } = Astro.props;
 const img = `/images/shared/shared-band-${project.slug}.webp`;
+const tags = tagLabels(projectTags[project.slug], lang);
 ---
 <a class="card" href={`${base(lang)}/${project.slug}`} style={`--band-bg: ${project.bandColour}; --label: ${project.landingLabel}`}>
   <img class="card__img" src={img} alt="" width="626" height="171" loading={eager ? 'eager' : 'lazy'} decoding="async" />
   <span class="card__text">
     <span class="card__title">{project.title}</span>
     <span class="card__label">{project.label}</span>
+    {tags.length > 0 && <span class="tags card__tags">{tags.map((t) => <span class="tag">{t}</span>)}</span>}
   </span>
   <span class="card__arrow" aria-hidden="true"></span>
 </a>
@@ -84,6 +87,9 @@ const img = `/images/shared/shared-band-${project.slug}.webp`;
         transparent 95%);
     }
     .card__text { z-index: 2; }
+    /* Discipline tags replace the coloured label */
+    .card__label { display: none; }
+    .card__tags { display: flex; margin-top: 8px; }
   }
   .card__title {
     font-family: var(--font-heading);

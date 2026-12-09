@@ -1,14 +1,18 @@
 ---
 // One Other Work project: label column on the left, static images on the right.
 import type { OtherWork } from '../data/site';
-interface Props { item: OtherWork }
-const { item } = Astro.props;
+import { otherWorkTags, tagLabels } from '../data/tags';
+import type { Lang } from '../i18n';
+interface Props { item: OtherWork; lang?: Lang }
+const { item, lang = 'en' } = Astro.props;
+const tags = tagLabels(otherWorkTags[item.id], lang);
 const external = item.link.startsWith('http');
 ---
 <article class="ow">
   <div class="ow__label">
     <h3 class="h3 underlined ow__title">{item.title}</h3>
     <p class="body-muted ow__category">{item.category}</p>
+    {tags.length > 0 && <ul class="tags tags--plain ow__tags">{tags.map((t) => <li class="tag">{t}</li>)}</ul>}
     <a class="btn btn--small ow__btn" href={item.link} target={external ? '_blank' : undefined} rel={external ? 'noopener' : undefined}>
       {item.button}<span class="visually-hidden">: {item.title}</span>
     </a>
@@ -111,6 +115,9 @@ const external = item.link.startsWith('http');
       text-transform: uppercase;
       color: var(--muted);
     }
+    /* Discipline tags take the category's place */
+    .ow__category { display: none; }
+    .ow__tags { display: flex; grid-column: 2; grid-row: 1; justify-self: end; }
     .ow__btn { grid-column: 1 / -1; grid-row: 2; justify-self: start; }
     /* Images first, then the title and details, so each title reads as the caption of the images above it */
     .ow__media { order: -1; }

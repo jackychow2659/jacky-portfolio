@@ -168,3 +168,24 @@ html[lang^='zh'] * { letter-spacing: normal; }
 
 /* Leave room for the floating nav when jumping to a section */
 html { scroll-padding-top: 96px; }
+
+/* Universal discipline tags (src/data/tags.ts). Hidden by default; each component
+   switches them on at its mobile breakpoint in place of its long label. */
+.tags { display: none; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.tag {
+  display: inline-block;
+  padding: 4px 8px;
+  /* White with a faint dark fill, so it reads over band and hero images */
+  border: 1px solid rgba(255, 255, 255, 0.55);
+  background: rgba(0, 0, 0, 0.22);
+  color: var(--text);
+  font-family: var(--font-heading);
+  font-weight: 600;
+  font-size: 11px;
+  line-height: 16px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+/* On a plain dark surface (Other Work), the quieter grey version */
+.tags--plain .tag { border-color: var(--stroke); background: none; color: var(--muted); }

@@ -399,3 +399,16 @@ Eatful 网站页头，写着 A Modern Twist on Classics
 
 [projects.jump_label]
 跳转到
+
+# Universal discipline tags (mobile)
+[tag.branding]
+品牌
+
+[tag.web]
+网页
+
+[tag.app]
+应用
+
+[tag.graphic]
+平面

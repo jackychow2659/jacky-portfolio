@@ -9,15 +9,14 @@ import { localizeProject, localizeOtherWork } from '../i18n/content';
 interface Props { lang?: Lang }
 const { lang = 'en' } = Astro.props;
 const t = lang === 'zh'
-  ? { title: zh('projects.title'), desc: zh('projects.meta_description'), other: zh('projects.other_work'), jumpCase: zh('projects.jump_case'), jumpOther: zh('projects.jump_other'), jumpLabel: zh('projects.jump_label') }
-  : { jumpCase: 'Case Studies', jumpOther: 'Other Work', jumpLabel: 'Jump to', title: 'My Projects', desc: 'Case studies by Jacky Chow: Momentum+, Campus Culture, ARtikulate and this portfolio website, plus other graphic and branding work.', other: 'Other Work' };
+  ? { title: zh('projects.title'), desc: zh('projects.meta_description'), other: zh('projects.other_work'), jumpOther: zh('projects.jump_other'), jumpLabel: zh('projects.jump_label') }
+  : { jumpOther: 'Other Work', jumpLabel: 'Jump to', title: 'My Projects', desc: 'Case studies by Jacky Chow: Momentum+, Campus Culture, ARtikulate and this portfolio website, plus other graphic and branding work.', other: 'Other Work' };
 ---
 <Base title={t.title} active="projects" description={t.desc} lang={lang}>
   <header class="projects-head">
     <div class="wrap">
       <h1 class="h1 underlined">{t.title}</h1>
       <nav class="jump" aria-label={t.jumpLabel}>
-        <button class="jump__toggle" type="button" aria-expanded="false" aria-controls="case-studies">{t.jumpCase}<span class="jump__arrow" aria-hidden="true"></span></button>
         <a href="#other-work">{t.jumpOther}<span class="jump__arrow" aria-hidden="true"></span></a>
       </nav>
     </div>
@@ -30,21 +29,10 @@ const t = lang === 'zh'
   <section class="wrap other" aria-labelledby="other-work">
     <h2 id="other-work" class="h1 underlined">{t.other}</h2>
     <div class="other__rows">
-      {otherWork.map((item) => <OtherWorkRow item={localizeOtherWork(item, lang)} />)}
+      {otherWork.map((item) => <OtherWorkRow item={localizeOtherWork(item, lang)} lang={lang} />)}
     </div>
   </section>
 </Base>
-
-<script>
-  // Mobile: "Case Studies" switches the bands between compact strips (names only) and full size
-  document.querySelectorAll<HTMLButtonElement>('.jump__toggle').forEach((btn) => {
-    const bands = document.getElementById('case-studies');
-    btn.addEventListener('click', () => {
-      const open = bands!.classList.toggle('bands--all-open');
-      btn.setAttribute('aria-expanded', String(open));
-    });
-  });
-</script>
 
 <style>
   .projects-head { padding: 64px 0 112px; }
@@ -59,8 +47,7 @@ const t = lang === 'zh'
     .projects-head .wrap { flex-direction: column; align-items: flex-start; gap: 16px; }
     /* Jump links under the page title */
     .jump { display: flex; gap: 24px; }
-    .jump a,
-    .jump__toggle {
+    .jump a {
       display: inline-flex;
       align-items: center;
       gap: 8px;
@@ -76,8 +63,7 @@ const t = lang === 'zh'
       cursor: pointer;
       -webkit-tap-highlight-color: transparent;
     }
-    .jump a:hover, .jump a:focus-visible, .jump__toggle:hover, .jump__toggle:focus-visible { color: var(--text); }
-    .jump__toggle[aria-expanded='true'] { color: var(--text); }
+    .jump a:hover, .jump a:focus-visible { color: var(--text); }
     .jump__arrow {
       width: 7px;
       height: 7px;
@@ -86,15 +72,8 @@ const t = lang === 'zh'
       transform: translateY(-2px) rotate(45deg);
       transition: transform 0.2s ease;
     }
-    /* Toggle arrow: right while compact, down once all bands are open */
-    .jump__toggle .jump__arrow { transform: rotate(-45deg); }
-    .jump__toggle[aria-expanded='true'] .jump__arrow { transform: translateY(-2px) rotate(45deg); }
-    /* Bands: always slim strips; Case Studies only shows or hides the subheadings */
-    .bands :global(.band) { min-height: 0; padding-top: 24px; padding-bottom: 24px; }
-    .bands--all-open :global(.band) { padding-top: 16px; padding-bottom: 16px; }
-    /* Collapsed strips show the project name only */
-    .bands:not(.bands--all-open) :global(.band__text) { display: none; }
-    .bands:not(.bands--all-open) :global(.band__title) { border-bottom-color: transparent; }
+    /* Bands: slim strips with the project name, underline and discipline tags */
+    .bands :global(.band) { min-height: 0; padding-top: 16px; padding-bottom: 16px; }
     .other { padding-top: 64px; padding-bottom: 64px; }
   }
 </style>
