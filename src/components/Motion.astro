@@ -332,9 +332,36 @@
       claimed.add(t);
       beats.push({ el: t, skip: () => { showNow(t); t.classList.add('m-lined'); }, run: () => { fadeIn(t, 0, 400, 6); drawLine(t); } });
     });
+    // Images get their own, more visible entrance: a slower fade that rises and grows slightly
+    // into place. It waits for the image to load, so it never fades in an empty box and then pops.
+    const revealImage = (img: HTMLImageElement, delay: number) => {
+      const play = (wait: number) => img.animate(
+        [{ opacity: 0, transform: 'translateY(16px) scale(0.97)' }, { opacity: 1, transform: 'none' }],
+        { duration: 750, delay: wait, easing: EASE, fill: 'backwards' });
+      if (img.complete && img.naturalWidth) { play(delay); return; }
+      img.animate([{ opacity: 0 }, { opacity: 0 }], { duration: 10000, fill: 'none' });   // hold hidden until loaded
+      const go = () => { img.getAnimations().forEach((a) => a.cancel()); play(0); };
+      img.addEventListener('load', go, { once: true });
+      img.addEventListener('error', () => img.getAnimations().forEach((a) => a.cancel()), { once: true });
+    };
+    const imageBlocks: { el: HTMLElement; imgs: HTMLImageElement[] }[] = [];
     document.querySelectorAll<HTMLElement>('.role__inner > *, .cs__section > *, .summary__inner > *').forEach((e) => {
       if (claimed.has(e)) return;
-      beats.push({ el: e, skip: () => showNow(e), run: () => { fadeIn(e, 0, 450, 10); } });
+      const imgs = [...e.querySelectorAll<HTMLImageElement>('img')];
+      if (imgs.length) {
+        imageBlocks.push({ el: e, imgs });
+        beats.push({ el: e, skip: () => showNow(e), run: () => {
+          // the block (captions, dots) fades as usual; each visible image gets the image entrance
+          fadeIn(e, 0, 450, 10);
+          imgs.forEach((img, i) => revealImage(img, 80 + Math.min(i, 2) * 90));
+        } });
+      } else {
+        beats.push({ el: e, skip: () => showNow(e), run: () => { fadeIn(e, 0, 450, 10); } });
+      }
+    });
+    // Start loading images a screen ahead of the hit area, so they're usually ready in time
+    const preload = () => imageBlocks.forEach((b) => {
+      if (b.el.getBoundingClientRect().top < window.innerHeight * 2) b.imgs.forEach((i) => { if (i.loading === 'lazy') i.loading = 'eager'; });
     });
 
     // ---------- hero ----------
@@ -409,6 +436,7 @@
     // iOS Safari can pause animation frames for seconds at a time (seen on device), which left
     // everything below the pause hidden.
     const check = () => {
+      preload();
       const now = performance.now();
       const nav = navBottom();
       pending.forEach((b) => {
