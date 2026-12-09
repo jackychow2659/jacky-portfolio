@@ -113,12 +113,9 @@
     const track = (c: HTMLElement, pts: Pt[]) => {
       const T = pts[pts.length - 1].t;
       c.animate(pts.map((p) => ({ transform: `translate(${p.x - 2}px, ${p.y - 1}px)`, opacity: p.o ?? 1, offset: p.t / T, easing: p.e || EASE })), { duration: T, fill: 'forwards' });
-      const t0 = performance.now();
-      const loop = () => {
-        c.classList.toggle('is-flipped', c.getBoundingClientRect().left > vw() - 80);
-        if (performance.now() - t0 < T) requestAnimationFrame(loop); else c.remove();
-      };
-      requestAnimationFrame(loop);
+      // Flip the name tag near the right edge; timers rather than animation frames (see the checker note)
+      const flip = window.setInterval(() => c.classList.toggle('is-flipped', c.getBoundingClientRect().left > vw() - 80), 50);
+      later(() => { clearInterval(flip); c.remove(); }, T + 50);
       return T;
     };
     // A frame dragged out from a corner (or the centre) to full size; returns when it's done
@@ -390,35 +387,36 @@
       if (end.bottom - r.top > vh - nav - 16) return r.top < vh * 0.35;
       return r.top >= nav - 4 && end.bottom <= vh - 16;
     };
-    let frameNo = 0;
-    let lastTick = performance.now();
-    // Watchdog: if the checker ever stops running, show everything
-    const dog = window.setInterval(() => {
-      if (!pending.size) { clearInterval(dog); return; }
-      if (performance.now() - lastTick > 2000 && document.visibilityState === 'visible') { clearInterval(dog); bail('checker stopped'); }
-    }, 1000);
+    // Checking is driven by scroll events plus a light timer, not a requestAnimationFrame loop:
+    // iOS Safari can pause animation frames for seconds at a time (seen on device), which left
+    // everything below the pause hidden.
     const check = () => {
-      lastTick = performance.now();
-      if (frameNo++ % 2) { requestAnimationFrame(check); return; }
       const now = performance.now();
       const nav = navBottom();
       pending.forEach((b) => {
-        const end = (b.zoneEnd ?? b.el).getBoundingClientRect();
-        if (end.bottom < nav) { pending.delete(b); b.skip(); return; }
-        if (!inHit(b)) return;
-        if (b.cursors && now < busyUntil) return;   // one cursor moment at a time
-        pending.delete(b);
-        sizeLayer();
         try {
+          const end = (b.zoneEnd ?? b.el).getBoundingClientRect();
+          if (end.bottom < nav) { pending.delete(b); b.skip(); return; }
+          if (!inHit(b)) return;
+          if (b.cursors && now < busyUntil) return;   // one cursor moment at a time
+          pending.delete(b);
+          sizeLayer();
           const len = b.run();
           if (b.cursors && typeof len === 'number') busyUntil = now + len;
         } catch (e) {
-          b.skip();
+          pending.delete(b);
+          try { b.skip(); } catch { /* nothing left to show */ }
           if (debug) bail(e);
         }
       });
-      if (pending.size) requestAnimationFrame(check);
+      if (!pending.size) stop();
     };
-    requestAnimationFrame(check);
+    let queued = false;
+    const onScroll = () => { if (queued) return; queued = true; setTimeout(() => { queued = false; check(); }, 50); };
+    const timer = window.setInterval(check, 150);
+    const stop = () => { clearInterval(timer); window.removeEventListener('scroll', onScroll); window.removeEventListener('resize', onScroll); };
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onScroll, { passive: true });
+    check();
   }
 </script>
