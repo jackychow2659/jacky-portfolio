@@ -124,12 +124,21 @@ const t = isZh
     .row { flex-direction: column; align-items: flex-start; gap: 4px; }
     .row__side { flex: none; }
 
-    /* Experience and education: three clear levels instead of three
-       similar sizes. Role leads, company supports, dates sit back. */
-    .row:not(.row--contact) { min-height: 0; padding: 16px; gap: 8px; }
-    .row:not(.row--contact) .row__main { display: flex; flex-direction: column; gap: 2px; width: 100%; }
-    .row:not(.row--contact) .h2 { font-size: 20px; line-height: 27px; text-wrap: pretty; }
-    .row:not(.row--contact) .caption { font-size: 16px; line-height: 22px; }
-    .row:not(.row--contact) .row__side { font-family: var(--font-body); font-weight: 400; font-size: 14px; line-height: 19px; letter-spacing: 0.02em; }
+    /* Experience and education: compact cards. Role on top, company and
+       dates share one line underneath (dates pushed right, muted). */
+    .about .rows:has(.row:not(.row--contact)) { gap: 8px; }
+    .row:not(.row--contact) {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      column-gap: 12px;
+      row-gap: 2px;
+      align-items: baseline;
+      min-height: 0;
+      padding: 12px 16px;
+    }
+    .row:not(.row--contact) .row__main { display: contents; }
+    .row:not(.row--contact) .h2 { grid-column: 1 / -1; font-size: 18px; line-height: 24px; text-wrap: pretty; }
+    .row:not(.row--contact) .caption { font-size: 15px; line-height: 20px; min-width: 0; }
+    .row:not(.row--contact) .row__side { font-family: var(--font-body); font-weight: 400; font-size: 13px; line-height: 18px; white-space: nowrap; }
   }
 </style>
