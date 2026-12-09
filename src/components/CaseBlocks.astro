@@ -241,7 +241,12 @@ const imgStyle = (img: Img) => [img.bg ? `background:${img.bg}` : '', img.fit ? 
     const fade = (el: Element | null, from: number, to: number, ms: number) => {
       if (!el || still.matches) return Promise.resolve();
       el.getAnimations().forEach((a) => a.cancel());
-      return el.animate([{ opacity: from }, { opacity: to }], { duration: ms, easing: 'ease-out', fill: 'forwards' }).finished.then(() => {}, () => {});
+      // Opening text settles with a small bounce; closing is a plain quick fade
+      const kf = to > from
+        ? [{ opacity: from, transform: 'translateY(-4px)' }, { opacity: to, transform: 'none' }]
+        : [{ opacity: from }, { opacity: to }];
+      const easing = to > from ? 'cubic-bezier(0.34, 1.32, 0.64, 1)' : 'ease-out';
+      return el.animate(kf, { duration: to > from ? ms + 60 : ms, easing, fill: 'forwards' }).finished.then(() => {}, () => {});
     };
     const close = async (box: HTMLElement) => {
       box.querySelector('.cs__box-title')?.setAttribute('aria-expanded', 'false');

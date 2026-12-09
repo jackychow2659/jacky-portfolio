@@ -75,6 +75,8 @@
     // ---------- tools ----------
     const EASE = 'cubic-bezier(0.2, 0, 0, 1)';
     const DRAG = 'cubic-bezier(0.4, 0, 0.2, 1)';
+    // Small overshoot for micro interactions: things that get placed settle with a little bounce
+    const BOUNCE = 'cubic-bezier(0.34, 1.32, 0.64, 1)';
     const WHO = { jacky: { name: 'Jacky', colour: '#0D99FF' }, hannah: { name: 'Hannah', colour: '#9747FF' } };
     type Who = keyof typeof WHO;
     type Box = { x: number; y: number; w: number; h: number };
@@ -95,10 +97,10 @@
       return d;
     };
     const later = (fn: () => void, ms: number) => window.setTimeout(fn, ms);
-    const fadeUp = (el: Element, delay = 0, dur = 450, dy = 8) =>
-      el.animate([{ opacity: 0, transform: `translateY(${dy}px)` }, { opacity: 1, transform: 'none' }], { duration: dur, delay, easing: EASE, fill: 'backwards' });
+    const fadeUp = (el: Element, delay = 0, dur = 450, dy = 8, easing = EASE) =>
+      el.animate([{ opacity: 0, transform: `translateY(${dy}px)` }, { opacity: 1, transform: 'none' }], { duration: dur, delay, easing, fill: 'backwards' });
     const showNow = (el: Element) => el.classList.add('m-in');
-    const fadeIn = (el: Element, delay = 0, dur = 450, dy = 8) => { el.classList.add('m-in'); return fadeUp(el, delay, dur, dy); };
+    const fadeIn = (el: Element, delay = 0, dur = 450, dy = 8, easing = EASE) => { el.classList.add('m-in'); return fadeUp(el, delay, dur, dy, easing); };
 
     const ARROW = '<svg viewBox="0 0 18 18"><path d="M2 1 L2 15 L6 11.5 L8.6 17 L11 16 L8.5 10.6 L13.5 10.6 Z"/></svg>';
     const IBEAM = '<svg viewBox="0 0 18 18"><path d="M6 2 H8 Q9 2 9 3 Q9 2 10 2 H12 M9 3 V15 M6 16 H8 Q9 16 9 15 Q9 16 10 16 H12"/></svg>';
@@ -124,7 +126,7 @@
       r.style.borderWidth = `${width}px`;
       if (who) r.style.borderColor = WHO[who].colour;
       const startAt = from === 'tl' ? { left: `${b.x}px`, top: `${b.y}px` } : { left: `${b.x + b.w / 2}px`, top: `${b.y + b.h / 2}px` };
-      r.animate([{ ...startAt, width: '0px', height: '0px', opacity: 1 }, { left: `${b.x}px`, top: `${b.y}px`, width: `${b.w}px`, height: `${b.h}px`, opacity: 1 }], { duration: dur, delay, easing: DRAG, fill: 'forwards' });
+      r.animate([{ ...startAt, width: '0px', height: '0px', opacity: 1 }, { left: `${b.x}px`, top: `${b.y}px`, width: `${b.w}px`, height: `${b.h}px`, opacity: 1 }], { duration: dur, delay, easing: BOUNCE, fill: 'forwards' });
       return r;
     };
     const selection = (b: Box, who: Who, pad = 3) => {
@@ -154,7 +156,7 @@
       later(() => {
         if (who) r.animate([{ borderColor: WHO[who].colour }, { borderColor: 'transparent' }], { duration: 400, fill: 'forwards' });
         box.classList.add('m-drawn');
-        [...box.children].forEach((c, k) => fadeUp(c, k * 80, 300, 4));
+        [...box.children].forEach((c, k) => fadeUp(c, k * 80, 380, 6, BOUNCE));
         later(() => r.remove(), 450);
       }, delay + dur - 40);
     };
@@ -288,7 +290,7 @@
           fadeIn(concept, 0, 350, 6);
           showNow(conceptImgs);
           const bi = abs(conceptImg);
-          conceptImg.animate([{ opacity: 0, transform: 'translate(24px, 10px) scale(0.96)' }, { opacity: 1, transform: 'none' }], { duration: 450, delay: 1150, easing: EASE, fill: 'backwards' });
+          conceptImg.animate([{ opacity: 0, transform: 'translate(24px, 10px) scale(0.96)' }, { opacity: 1, transform: 'none' }], { duration: 520, delay: 1150, easing: BOUNCE, fill: 'backwards' });
           [...conceptImgs.querySelectorAll('img')].filter((i) => i !== conceptImg).forEach((i) => i.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 300, delay: 1450, fill: 'backwards' }));
           [...conceptImgs.children].filter((o) => !o.querySelector('img') && o.tagName !== 'IMG').forEach((o) => fadeUp(o, 1500, 300, 0));
           const J = cursor('jacky'), H = cursor('hannah');
@@ -335,7 +337,7 @@
     const heroTags = hero?.querySelector<HTMLElement>('.hero__tags') ?? null;
     if (hero && heroTitle && heroTags && isMomentum) {
       // Jacky types the title with the text tool; Hannah drags the tags into place
-      heroParts.filter((e) => e !== heroTitle && e !== heroTags).forEach((e, i) => fadeIn(e, 1500 + i * 90, 400, 6));
+      heroParts.filter((e) => e !== heroTitle && e !== heroTags).forEach((e, i) => fadeIn(e, 1500 + i * 90, 450, 6, BOUNCE));
       const rt = abs(heroTitle), rg = abs(heroTags);
       showNow(heroTitle);
       const { spans, restore } = split(heroTitle, 'char');
@@ -364,10 +366,10 @@
       const D0 = 700, DD = 650, dx = vw() - rg.x + 10;
       const grab = { x: rg.x + rg.w * 0.55, y: rg.y + rg.h * 0.6 };
       showNow(heroTags);
-      const path: Keyframe[] = [{ transform: `translate(${dx}px, 18px)`, opacity: 0 }, { transform: `translate(${dx * 0.6}px, 14px)`, opacity: 1, offset: 0.25 }, { transform: 'translate(0, 0)', opacity: 1 }];
-      heroTags.animate(path, { duration: DD + 300, delay: D0 - 300, easing: DRAG, fill: 'backwards' });
+      const path: Keyframe[] = [{ transform: `translate(${dx}px, 18px)`, opacity: 0, easing: DRAG }, { transform: `translate(${dx * 0.6}px, 14px)`, opacity: 1, offset: 0.25, easing: BOUNCE }, { transform: 'translate(0, 0)', opacity: 1 }];
+      heroTags.animate(path, { duration: DD + 300, delay: D0 - 300, fill: 'backwards' });
       const sg = selection(rg, 'hannah');
-      sg.animate(path.map((k) => ({ ...k, opacity: 1 })), { duration: DD + 300, delay: D0 - 300, easing: DRAG, fill: 'both' });
+      sg.animate(path.map((k) => ({ ...k, opacity: 1 })), { duration: DD + 300, delay: D0 - 300, fill: 'both' });
       later(() => { sg.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 250, fill: 'forwards' }); later(() => sg.remove(), 300); }, D0 + DD + 250);
       const H = cursor('hannah');
       track(H, [{ t: 0, x: vw() + 30, y: grab.y + 18, o: 0 }, { t: D0 - 300, x: grab.x + dx, y: grab.y + 18 }, { t: D0 - 300 + (DD + 300) * 0.25, x: grab.x + dx * 0.6, y: grab.y + 14 }, { t: D0 + DD, x: grab.x, y: grab.y, e: DRAG }, { t: D0 + DD + 300, x: grab.x, y: grab.y }, { t: D0 + DD + 650, x: grab.x + 20, y: grab.y + 20, o: 0 }]);
