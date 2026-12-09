@@ -381,14 +381,17 @@
     // once their top is 35% up, if the group is taller than the screen).
     // Anything scrolled past without being seen is shown straight away.
     let busyUntil = 0;
+    const waitingSince = new Map<Beat, number>();
     const pending = new Set(beats);
     const inHit = (b: Beat) => {
       const vh = window.innerHeight, nav = navBottom();
       const r = b.el.getBoundingClientRect();
       if (!b.zoneEnd) return r.top < vh * 0.7;
       const end = b.zoneEnd.getBoundingClientRect();
-      if (end.bottom - r.top > vh - nav - 16) return r.top < vh * 0.35;
-      return r.top >= nav - 4 && end.bottom <= vh - 16;
+      if (r.top < nav - 4) return false;
+      // A built moment starts once the whole group is on screen, or once its top is 70% of the
+      // way up, whichever comes first, so a visitor who stops early is never left facing a gap.
+      return end.bottom <= vh - 16 || r.top < vh * 0.7;
     };
     // Checking is driven by scroll events plus a light timer, not a requestAnimationFrame loop:
     // iOS Safari can pause animation frames for seconds at a time (seen on device), which left
@@ -399,9 +402,19 @@
       pending.forEach((b) => {
         try {
           const end = (b.zoneEnd ?? b.el).getBoundingClientRect();
-          if (end.bottom < nav) { pending.delete(b); b.skip(); return; }
+          // Scrolled past, or a built moment whose top has gone under the nav before it could
+          // start: show it as it is rather than build it out of view
+          const top = b.el.getBoundingClientRect().top;
+          if (end.bottom < nav || (b.zoneEnd && top < nav - 4)) { pending.delete(b); b.skip(); return; }
           if (!inHit(b)) return;
-          if (b.cursors && now < busyUntil) return;   // one cursor moment at a time
+          // One cursor moment at a time, in page order. If one is kept waiting on screen for
+          // more than 0.7s (the visitor is scrolling quickly), show it as it is instead.
+          const blocked = b.cursors && (now < busyUntil || [...pending].some((o) => o !== b && o.cursors && (o.el.compareDocumentPosition(b.el) & Node.DOCUMENT_POSITION_FOLLOWING)));
+          if (blocked) {
+            waitingSince.set(b, waitingSince.get(b) ?? now);
+            if (now - waitingSince.get(b)! > 700) { pending.delete(b); b.skip(); }
+            return;
+          }
           pending.delete(b);
           sizeLayer();
           const len = b.run();
