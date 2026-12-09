@@ -91,7 +91,7 @@ Jacky Chow 的案例研究：Momentum+、Campus Culture、ARtikulate 和这个�
 查看完整项目
 
 [projects.other_work]
-其他作品
+更多项目
 
 [other.easywell.title]
 Easy Well Life
