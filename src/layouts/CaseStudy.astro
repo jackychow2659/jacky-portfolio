@@ -7,7 +7,7 @@ import type { CaseStudy } from '../data/types';
 interface Props { cs: CaseStudy }
 const { cs } = Astro.props;
 ---
-<Base title={cs.title} active="projects" description={cs.seoDescription}>
+<Base title={cs.title} active="projects" description={cs.seoDescription} motion>
   <CaseHero cs={cs} />
   <RoleSection cs={cs} />
   <CaseBlocks sections={cs.sections} />

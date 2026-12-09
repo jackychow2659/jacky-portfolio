@@ -1,0 +1,389 @@
+---
+// Mobile motion system for the case study pages.
+// Turned on per page by Base's `motion` prop (which also loads /motion-flag.js in the head).
+// To switch it off everywhere: remove `motion` from CaseStudy.astro and zh/[slug].astro.
+//
+// Three layers, quietest to loudest:
+// 1. Default: blocks fade up a few px once they reach the hit area.
+// 2. Section titles fade in, then their underline draws left to right.
+//    Boxes draw themselves in from the top-left corner, then their text fades in.
+// 3. Cursor moments (Momentum+ only): Jacky and Hannah build parts of the page in
+//    their own colours, the way the work was made in Figma. Colour clears once placed.
+---
+<style is:global>
+  @media (max-width: 900px) {
+    html.motion .hero__inner > *:not(.m-in),
+    html.motion .role__inner > *:not(.m-in),
+    html.motion .cs__section > *:not(.m-in),
+    html.motion .summary__inner > *:not(.m-in) { opacity: 0; }
+    html.motion .cs__box:not(.m-drawn) { border-color: transparent; }
+    html.motion .cs__box:not(.m-drawn) > * { opacity: 0; }
+    html.motion .role__inner > .underlined:not(.m-lined),
+    html.motion .cs__section > .underlined:not(.m-lined),
+    html.motion .summary__inner > .underlined:not(.m-lined) { border-bottom-color: transparent; }
+  }
+  .m-layer { position: absolute; top: 0; left: 0; width: 100%; z-index: 40; pointer-events: none; overflow: hidden; }
+  .m-cursor { position: absolute; left: 0; top: 0; opacity: 0; will-change: transform; }
+  .m-cursor svg { display: block; width: 18px; height: 18px; filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.5)); }
+  .m-cursor svg path { fill: var(--who); stroke: #fff; stroke-width: 1.2; }
+  .m-cursor.is-text svg path { fill: none; stroke: var(--who); stroke-width: 1.8; }
+  .m-cursor span {
+    position: absolute; left: 14px; top: 14px; padding: 2px 6px;
+    background: var(--who); color: #fff;
+    font: 600 11px/16px var(--font-heading); letter-spacing: 0.02em; white-space: nowrap;
+  }
+  .m-cursor.is-flipped span { left: auto; right: 4px; }
+  .m-rect, .m-sel { position: absolute; box-sizing: border-box; opacity: 0; }
+  .m-rect { border: 2px solid var(--stroke); }
+  .m-sel { border: 1px solid var(--who, rgba(255, 255, 255, 0.8)); }
+  .m-line { position: absolute; height: 1px; background: var(--stroke); transform: scaleX(0); }
+  .m-caret { position: absolute; width: 1.5px; background: var(--who); opacity: 0; }
+  .m-w { display: inline-block; }
+</style>
+
+<script>
+  const root = document.documentElement;
+  if (root.classList.contains('motion')) {
+    root.classList.add('motion-ready');
+    // Wait for the fonts (measurements depend on them), but never more than 0.8s
+    Promise.race([document.fonts.ready, new Promise((r) => setTimeout(r, 800))]).then(start);
+  }
+
+  function start() {
+
+    // ---------- tools ----------
+    const EASE = 'cubic-bezier(0.2, 0, 0, 1)';
+    const DRAG = 'cubic-bezier(0.4, 0, 0.2, 1)';
+    const WHO = { jacky: { name: 'Jacky', colour: '#0D99FF' }, hannah: { name: 'Hannah', colour: '#9747FF' } };
+    type Who = keyof typeof WHO;
+    type Box = { x: number; y: number; w: number; h: number };
+    const vw = () => window.innerWidth;
+    const navBottom = () => (document.querySelector('.nav')?.getBoundingClientRect().bottom ?? 72) + 4;
+    const abs = (el: Element): Box => { const r = el.getBoundingClientRect(); return { x: r.left + scrollX, y: r.top + scrollY, w: r.width, h: r.height }; };
+    const layer = document.createElement('div');
+    layer.className = 'm-layer';
+    layer.setAttribute('aria-hidden', 'true');
+    document.body.appendChild(layer);
+    const sizeLayer = () => { layer.style.height = `${document.documentElement.scrollHeight}px`; };
+    sizeLayer();
+    const make = (cls: string, who?: Who) => {
+      const d = document.createElement('div');
+      d.className = cls;
+      if (who) d.style.setProperty('--who', WHO[who].colour);
+      layer.appendChild(d);
+      return d;
+    };
+    const later = (fn: () => void, ms: number) => window.setTimeout(fn, ms);
+    const fadeUp = (el: Element, delay = 0, dur = 450, dy = 8) =>
+      el.animate([{ opacity: 0, transform: `translateY(${dy}px)` }, { opacity: 1, transform: 'none' }], { duration: dur, delay, easing: EASE, fill: 'backwards' });
+    const showNow = (el: Element) => el.classList.add('m-in');
+    const fadeIn = (el: Element, delay = 0, dur = 450, dy = 8) => { el.classList.add('m-in'); return fadeUp(el, delay, dur, dy); };
+
+    const ARROW = '<svg viewBox="0 0 18 18"><path d="M2 1 L2 15 L6 11.5 L8.6 17 L11 16 L8.5 10.6 L13.5 10.6 Z"/></svg>';
+    const IBEAM = '<svg viewBox="0 0 18 18"><path d="M6 2 H8 Q9 2 9 3 Q9 2 10 2 H12 M9 3 V15 M6 16 H8 Q9 16 9 15 Q9 16 10 16 H12"/></svg>';
+    const cursor = (who: Who) => {
+      const c = make('m-cursor', who);
+      c.innerHTML = ARROW + `<span>${WHO[who].name}</span>`;
+      return c;
+    };
+    const toText = (c: HTMLElement) => { c.querySelector('svg')!.outerHTML = IBEAM; c.classList.add('is-text'); };
+    type Pt = { t: number; x: number; y: number; o?: number; e?: string };
+    // Moves a cursor through timed points (cursor tip lands on x, y). Removes it at the end.
+    const track = (c: HTMLElement, pts: Pt[]) => {
+      const T = pts[pts.length - 1].t;
+      c.animate(pts.map((p) => ({ transform: `translate(${p.x - 2}px, ${p.y - 1}px)`, opacity: p.o ?? 1, offset: p.t / T, easing: p.e || EASE })), { duration: T, fill: 'forwards' });
+      const t0 = performance.now();
+      const loop = () => {
+        c.classList.toggle('is-flipped', c.getBoundingClientRect().left > vw() - 80);
+        if (performance.now() - t0 < T) requestAnimationFrame(loop); else c.remove();
+      };
+      requestAnimationFrame(loop);
+      return T;
+    };
+    // A frame dragged out from a corner (or the centre) to full size; returns when it's done
+    const frame = (b: Box, from: 'tl' | 'c', dur: number, delay: number, who?: Who, width = 2) => {
+      const r = make('m-rect', who);
+      r.style.borderWidth = `${width}px`;
+      if (who) r.style.borderColor = WHO[who].colour;
+      const startAt = from === 'tl' ? { left: `${b.x}px`, top: `${b.y}px` } : { left: `${b.x + b.w / 2}px`, top: `${b.y + b.h / 2}px` };
+      r.animate([{ ...startAt, width: '0px', height: '0px', opacity: 1 }, { left: `${b.x}px`, top: `${b.y}px`, width: `${b.w}px`, height: `${b.h}px`, opacity: 1 }], { duration: dur, delay, easing: DRAG, fill: 'forwards' });
+      return r;
+    };
+    const selection = (b: Box, who: Who, pad = 3) => {
+      const s = make('m-sel', who);
+      Object.assign(s.style, { left: `${b.x - pad}px`, top: `${b.y - pad}px`, width: `${b.w + pad * 2}px`, height: `${b.h + pad * 2}px` });
+      return s;
+    };
+    const flash = (el: HTMLElement, delay: number, dur: number) =>
+      el.animate([{ opacity: 0 }, { opacity: 1, offset: 0.15 }, { opacity: 1, offset: 0.75 }, { opacity: 0 }], { duration: dur, delay, fill: 'forwards' });
+
+    // Splits text into words (or characters) for screen-reader-safe reveals; restore() puts it back.
+    const split = (el: HTMLElement, by: 'word' | 'char') => {
+      const original = el.innerHTML;
+      const text = el.textContent || '';
+      const parts = by === 'char' ? [...text] : text.split(/(\s+)/);
+      const vis = parts.map((p) => (/^\s+$/.test(p) ? p : `<span class="m-w">${p === ' ' ? '&nbsp;' : p}</span>`)).join('');
+      el.innerHTML = `<span class="visually-hidden">${text}</span><span aria-hidden="true">${vis}</span>`;
+      return { spans: [...el.querySelectorAll<HTMLElement>('.m-w')], restore: () => { el.innerHTML = original; } };
+    };
+
+    // Box drawing without cursors: frame grows, then the real border and contents take over
+    const drawBox = (box: HTMLElement, delay: number, who?: Who, from: 'tl' | 'c' = 'tl', dur = 450) => {
+      const b = abs(box);
+      const width = parseFloat(getComputedStyle(box).borderTopWidth) || 2;
+      const r = frame(b, from, dur, delay, who, width);
+      later(() => {
+        if (who) r.animate([{ borderColor: WHO[who].colour }, { borderColor: 'transparent' }], { duration: 400, fill: 'forwards' });
+        box.classList.add('m-drawn');
+        [...box.children].forEach((c, k) => fadeUp(c, k * 80, 300, 4));
+        later(() => r.remove(), 450);
+      }, delay + dur - 40);
+    };
+    // Underline drawing for section titles
+    const drawLine = (title: HTMLElement, delay = 150) => {
+      const b = abs(title);
+      const line = make('m-line');
+      Object.assign(line.style, { left: `${b.x}px`, top: `${b.y + b.h - 1}px`, width: `${b.w}px`, transformOrigin: 'left' });
+      line.animate([{ transform: 'scaleX(0)' }, { transform: 'scaleX(1)' }], { duration: 600, delay, easing: DRAG, fill: 'forwards' });
+      later(() => { title.classList.add('m-lined'); line.remove(); }, delay + 620);
+    };
+
+    // ---------- what's on the page ----------
+    const hero = document.querySelector<HTMLElement>('.hero');
+    const heroAll = hero ? [...hero.querySelectorAll<HTMLElement>('.hero__inner > *')] : [];
+    const heroParts = heroAll.filter((e) => getComputedStyle(e).display !== 'none');
+    // Collapsed or hidden parts (the description behind "About this project") are simply shown
+    heroAll.filter((e) => !heroParts.includes(e)).forEach((e) => e.classList.add('m-in'));
+    const isMomentum = /\/momentum\/?$/.test(location.pathname);
+    const titles = [...document.querySelectorAll<HTMLElement>('.role__inner > .underlined, .cs__section > .underlined, .summary__inner > .underlined')];
+    const boxes = [...document.querySelectorAll<HTMLElement>('.cs__box')];
+
+    type Beat = { el: Element; run: () => number | void; zoneEnd?: Element; cursors?: boolean; skip: () => void };
+    const beats: Beat[] = [];
+    const claimed = new Set<Element>();
+
+    // ---------- cursor moments (Momentum+) ----------
+    const rc = isMomentum ? document.getElementById('the-real-constraint') : null;
+    const rcSection = rc?.closest('.cs__section') as HTMLElement | null;
+    const rcCrit = rcSection?.querySelector<HTMLElement>('.cs__criteria-wrap') ?? null;
+    const rcBoxes = rcCrit ? [...rcCrit.querySelectorAll<HTMLElement>('.cs__box')] : [];
+    if (rc && rcCrit && rcBoxes.length >= 3) {
+      claimed.add(rc); claimed.add(rcCrit);
+      beats.push({
+        el: rc, zoneEnd: rcCrit, cursors: true,
+        skip: () => { showNow(rc); rc.classList.add('m-lined'); showNow(rcCrit); rcBoxes.forEach((b) => b.classList.add('m-drawn')); },
+        run: () => {
+          showNow(rcCrit);
+          fadeIn(rc, 0, 350, 6);
+          const J = cursor('jacky'), H = cursor('hannah');
+          const t = abs(rc), ly = t.y + t.h - 1, mid = t.x + t.w / 2;
+          // underline: each from their own side, meeting in the middle
+          const L = make('m-line'), R = make('m-line');
+          Object.assign(L.style, { left: `${t.x}px`, top: `${ly}px`, width: `${t.w / 2}px`, transformOrigin: 'left', background: WHO.jacky.colour });
+          Object.assign(R.style, { left: `${mid}px`, top: `${ly}px`, width: `${t.w / 2}px`, transformOrigin: 'right', background: WHO.hannah.colour });
+          [L, R].forEach((x) => {
+            x.animate([{ transform: 'scaleX(0)' }, { transform: 'scaleX(1)' }], { duration: 500, delay: 650, easing: DRAG, fill: 'forwards' });
+            later(() => x.animate([{ backgroundColor: x.style.background }, { backgroundColor: getComputedStyle(rc).borderBottomColor || '#575757' }], { duration: 400, fill: 'forwards' }), 1250);
+          });
+          later(() => { rc.classList.add('m-lined'); L.remove(); R.remove(); }, 1700);
+          // one box each, then the last one together from its centre
+          const B = rcBoxes.map(abs);
+          drawBox(rcBoxes[0], 1400, 'jacky');
+          drawBox(rcBoxes[1], 1500, 'hannah');
+          drawBox(rcBoxes[2], 2350, undefined, 'c');
+          track(J, [{ t: 0, x: -30, y: ly + 50, o: 0 }, { t: 600, x: t.x, y: ly }, { t: 1150, x: mid - 50, y: ly, e: DRAG }, { t: 1400, x: B[0].x, y: B[0].y },
+            { t: 1850, x: B[0].x + B[0].w, y: B[0].y + B[0].h, e: DRAG }, { t: 2350, x: B[2].x + B[2].w / 2 - 4, y: B[2].y + B[2].h / 2 }, { t: 2800, x: B[2].x, y: B[2].y, e: DRAG },
+            { t: 3000, x: B[2].x, y: B[2].y }, { t: 3400, x: B[2].x, y: B[2].y, o: 0 }]);
+          track(H, [{ t: 0, x: vw() + 30, y: ly + 50, o: 0 }, { t: 600, x: t.x + t.w, y: ly }, { t: 1150, x: mid + 4, y: ly, e: DRAG }, { t: 1500, x: B[1].x, y: B[1].y },
+            { t: 1950, x: B[1].x + B[1].w, y: B[1].y + B[1].h, e: DRAG }, { t: 2350, x: B[2].x + B[2].w / 2 + 4, y: B[2].y + B[2].h / 2 }, { t: 2800, x: B[2].x + B[2].w, y: B[2].y + B[2].h, e: DRAG },
+            { t: 3000, x: B[2].x + B[2].w, y: B[2].y + B[2].h }, { t: 3400, x: B[2].x + B[2].w, y: B[2].y + B[2].h, o: 0 }]);
+          return 3400;
+        },
+      });
+    }
+
+    // Words Before Shapes: text tool, click, caret, words flow in and the text box grows to fit
+    const cols = rcSection?.querySelector<HTMLElement>('.cs__cols-wrap') ?? null;
+    const colsHead = cols?.querySelector<HTMLElement>('h4') ?? null;
+    const colsP = cols ? [...cols.querySelectorAll<HTMLElement>('p')] : [];
+    if (cols && colsP.length >= 2) {
+      claimed.add(cols);
+      beats.push({
+        el: cols, cursors: true, zoneEnd: cols,
+        skip: () => showNow(cols),
+        run: () => {
+          showNow(cols);
+          if (colsHead) fadeUp(colsHead, 0, 350, 6);
+          colsP.forEach((p) => p.animate([{ opacity: 0 }, { opacity: 0 }], { duration: 400, fill: 'backwards' }));
+          const lineH = parseFloat(getComputedStyle(colsP[0]).lineHeight) || 20;
+          const place = (p: HTMLElement, who: Who, at: number) => {
+            const b = abs(p);
+            const { spans, restore } = split(p, 'word');
+            const per = 14, dur = spans.length * per;
+            const caret = make('m-caret', who);
+            Object.assign(caret.style, { left: `${b.x}px`, top: `${b.y + 2}px`, height: `${lineH - 4}px` });
+            caret.animate([{ opacity: 0 }, { opacity: 1 }, { opacity: 0 }, { opacity: 1 }, { opacity: 0 }], { duration: 420, delay: at, fill: 'forwards' });
+            spans.forEach((w, k) => w.animate([{ opacity: 0, transform: 'translateY(3px)' }, { opacity: 1, transform: 'none' }], { duration: 240, delay: at + 380 + k * per, easing: EASE, fill: 'backwards' }));
+            // auto-height text box: drops a line each time the words wrap
+            const steps: { h: number; t: number }[] = [];
+            let last = -1;
+            spans.forEach((w, k) => { const r = w.getBoundingClientRect(); const bottom = r.top + scrollY + r.height - b.y; if (bottom > last + 2) { steps.push({ h: bottom, t: k * per }); last = bottom; } });
+            const kf: Keyframe[] = [];
+            steps.forEach((s, j) => { const off = dur ? s.t / dur : 0; if (j > 0) kf.push({ height: `${steps[j - 1].h + 4}px`, offset: Math.max(0, off - 0.001) }); kf.push({ height: `${s.h + 4}px`, offset: off }); });
+            kf.push({ height: `${b.h + 4}px`, offset: 1 });
+            const box = make('m-sel', who);
+            Object.assign(box.style, { left: `${b.x - 2}px`, top: `${b.y - 2}px`, width: `${b.w + 4}px` });
+            box.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 80, delay: at + 360, fill: 'forwards' });
+            box.animate(kf, { duration: Math.max(dur, 1), delay: at + 380, easing: 'linear', fill: 'both' });
+            const end = at + 380 + dur;
+            later(() => { box.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 250, fill: 'forwards' }); }, end + 350);
+            later(() => { box.remove(); caret.remove(); restore(); }, end + 700);
+            return { b, end };
+          };
+          const J = cursor('jacky'), H = cursor('hannah');
+          later(() => toText(J), 350);
+          later(() => toText(H), 650);
+          const a = place(colsP[0], 'jacky', 450), c = place(colsP[1], 'hannah', 750);
+          J.querySelector('span')!.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 200, delay: 560, fill: 'forwards' });
+          H.querySelector('span')!.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 200, delay: 860, fill: 'forwards' });
+          track(J, [{ t: 0, x: -30, y: a.b.y + 20, o: 0 }, { t: 420, x: a.b.x, y: a.b.y + 4 }, { t: 620, x: a.b.x - 14, y: a.b.y + 10 }, { t: a.end, x: a.b.x - 14, y: a.b.y + 10 }, { t: a.end + 300, x: a.b.x - 14, y: a.b.y + 10, o: 0 }]);
+          track(H, [{ t: 0, x: vw() + 30, y: c.b.y + 20, o: 0 }, { t: 720, x: c.b.x, y: c.b.y + 4 }, { t: 920, x: c.b.x - 14, y: c.b.y + 10 }, { t: c.end, x: c.b.x - 14, y: c.b.y + 10 }, { t: c.end + 300, x: c.b.x - 14, y: c.b.y + 10, o: 0 }]);
+          return Math.max(a.end, c.end) + 400;
+        },
+      });
+    }
+
+    // Concepting: Hannah draws the frame, Jacky drops the image into it
+    const concept = rcSection ? [...rcSection.querySelectorAll<HTMLElement>('.cs__h2')].find((h) => h.textContent?.trim() === 'Concepting') : null;
+    const conceptImgs = concept?.nextElementSibling as HTMLElement | null;
+    const conceptImg = conceptImgs?.querySelector<HTMLElement>('img') ?? null;
+    if (concept && conceptImgs && conceptImg) {
+      claimed.add(concept); claimed.add(conceptImgs);
+      beats.push({
+        el: concept, zoneEnd: conceptImgs, cursors: true,
+        skip: () => { showNow(concept); showNow(conceptImgs); },
+        run: () => {
+          fadeIn(concept, 0, 350, 6);
+          showNow(conceptImgs);
+          const bi = abs(conceptImg);
+          conceptImg.animate([{ opacity: 0, transform: 'translate(24px, 10px) scale(0.96)' }, { opacity: 1, transform: 'none' }], { duration: 450, delay: 1150, easing: EASE, fill: 'backwards' });
+          [...conceptImgs.querySelectorAll('img')].filter((i) => i !== conceptImg).forEach((i) => i.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 300, delay: 1450, fill: 'backwards' }));
+          [...conceptImgs.children].filter((o) => !o.querySelector('img') && o.tagName !== 'IMG').forEach((o) => fadeUp(o, 1500, 300, 0));
+          const r = frame(bi, 'tl', 500, 450, 'hannah', 1);
+          const sel = selection(bi, 'jacky');
+          flash(sel, 1100, 900);
+          later(() => r.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 300, fill: 'forwards' }), 1600);
+          later(() => { r.remove(); sel.remove(); }, 2100);
+          track(H, [{ t: 0, x: -30, y: bi.y + 40, o: 0 }, { t: 450, x: bi.x, y: bi.y }, { t: 950, x: bi.x + bi.w, y: bi.y + bi.h, e: DRAG }, { t: 1250, x: bi.x + bi.w, y: bi.y + bi.h }, { t: 1600, x: bi.x + bi.w, y: bi.y + bi.h + 20, o: 0 }]);
+          track(J, [{ t: 0, x: vw() + 30, y: bi.y + bi.h * 0.7, o: 0 }, { t: 700, x: bi.x + bi.w * 0.75, y: bi.y + bi.h * 0.6 }, { t: 1150, x: bi.x + bi.w * 0.55, y: bi.y + bi.h * 0.45, e: DRAG }, { t: 1500, x: bi.x + bi.w * 0.55, y: bi.y + bi.h * 0.45 }, { t: 1850, x: bi.x + bi.w * 0.55, y: bi.y + bi.h * 0.45, o: 0 }]);
+          return 2100;
+        },
+      });
+    }
+
+    // ---------- self-drawing boxes everywhere else ----------
+    const groups = new Map<HTMLElement, HTMLElement[]>();
+    boxes.filter((b) => !rcBoxes.includes(b)).forEach((b) => {
+      const g = (b.closest('.cs__criteria-wrap') as HTMLElement) || b;
+      if (!groups.has(g)) groups.set(g, []);
+      groups.get(g)!.push(b);
+    });
+    groups.forEach((bs, g) => {
+      claimed.add(g);
+      beats.push({
+        el: g, zoneEnd: g,
+        skip: () => { showNow(g); bs.forEach((b) => b.classList.add('m-drawn')); },
+        run: () => { showNow(g); bs.forEach((b, i) => drawBox(b, 120 + i * 140)); },
+      });
+    });
+
+    // ---------- section titles and plain blocks ----------
+    titles.filter((t) => !claimed.has(t)).forEach((t) => {
+      claimed.add(t);
+      beats.push({ el: t, skip: () => { showNow(t); t.classList.add('m-lined'); }, run: () => { fadeIn(t, 0, 400, 6); drawLine(t); } });
+    });
+    document.querySelectorAll<HTMLElement>('.role__inner > *, .cs__section > *, .summary__inner > *').forEach((e) => {
+      if (claimed.has(e)) return;
+      beats.push({ el: e, skip: () => showNow(e), run: () => { fadeIn(e, 0, 450, 10); } });
+    });
+
+    // ---------- hero ----------
+    const heroTitle = hero?.querySelector<HTMLElement>('h1') ?? null;
+    const heroTags = hero?.querySelector<HTMLElement>('.hero__tags') ?? null;
+    if (hero && heroTitle && heroTags && isMomentum) {
+      // Jacky types the title with the text tool; Hannah drags the tags into place
+      heroParts.filter((e) => e !== heroTitle && e !== heroTags).forEach((e, i) => fadeIn(e, 1500 + i * 90, 400, 6));
+      const rt = abs(heroTitle), rg = abs(heroTags);
+      showNow(heroTitle);
+      const { spans, restore } = split(heroTitle, 'char');
+      spans.forEach((s) => (s.style.opacity = '0'));
+      const rights = spans.map((s) => s.getBoundingClientRect().right + scrollX);
+      const T0 = 650, per = 55;
+      const caret = make('m-caret', 'jacky');
+      Object.assign(caret.style, { left: `${rt.x}px`, top: `${rt.y + 6}px`, height: `${rt.h - 12}px` });
+      const box = make('m-sel', 'jacky');
+      Object.assign(box.style, { left: `${rt.x - 3}px`, top: `${rt.y + 2}px`, height: `${rt.h - 4}px`, width: '6px' });
+      box.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 60, delay: T0 - 80, fill: 'forwards' });
+      caret.animate([{ opacity: 0 }, { opacity: 1 }, { opacity: 0 }, { opacity: 1 }], { duration: 300, delay: T0 - 300, fill: 'forwards' });
+      spans.forEach((s, k) => later(() => {
+        s.style.opacity = '1';
+        caret.style.left = `${rights[k] + 1}px`;
+        box.style.width = `${rights[k] - rt.x + 6}px`;
+      }, T0 + k * per));
+      const typed = T0 + spans.length * per;
+      later(() => { caret.remove(); box.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 250, fill: 'forwards' }); }, typed + 350);
+      later(() => { box.remove(); restore(); }, typed + 700);
+      const J = cursor('jacky');
+      later(() => toText(J), 380);
+      J.querySelector('span')!.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 200, delay: T0 + 80, fill: 'forwards' });
+      track(J, [{ t: 0, x: -30, y: rt.y + 60, o: 0 }, { t: 500, x: rt.x + 2, y: rt.y + rt.h * 0.5 }, { t: T0 + 100, x: rt.x - 12, y: rt.y + rt.h * 0.6 }, { t: typed + 300, x: rt.x - 12, y: rt.y + rt.h * 0.6 }, { t: typed + 600, x: rt.x - 12, y: rt.y + rt.h * 0.6, o: 0 }]);
+      // tags dragged in from the right edge
+      const D0 = 700, DD = 650, dx = vw() - rg.x + 10;
+      const grab = { x: rg.x + rg.w * 0.55, y: rg.y + rg.h * 0.6 };
+      showNow(heroTags);
+      const path: Keyframe[] = [{ transform: `translate(${dx}px, 18px)`, opacity: 0 }, { transform: `translate(${dx * 0.6}px, 14px)`, opacity: 1, offset: 0.25 }, { transform: 'translate(0, 0)', opacity: 1 }];
+      heroTags.animate(path, { duration: DD + 300, delay: D0 - 300, easing: DRAG, fill: 'backwards' });
+      const sg = selection(rg, 'hannah');
+      sg.animate(path.map((k) => ({ ...k, opacity: 1 })), { duration: DD + 300, delay: D0 - 300, easing: DRAG, fill: 'both' });
+      later(() => { sg.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 250, fill: 'forwards' }); later(() => sg.remove(), 300); }, D0 + DD + 250);
+      const H = cursor('hannah');
+      track(H, [{ t: 0, x: vw() + 30, y: grab.y + 18, o: 0 }, { t: D0 - 300, x: grab.x + dx, y: grab.y + 18 }, { t: D0 - 300 + (DD + 300) * 0.25, x: grab.x + dx * 0.6, y: grab.y + 14 }, { t: D0 + DD, x: grab.x, y: grab.y, e: DRAG }, { t: D0 + DD + 300, x: grab.x, y: grab.y }, { t: D0 + DD + 650, x: grab.x + 20, y: grab.y + 20, o: 0 }]);
+    } else {
+      heroParts.forEach((e, i) => fadeIn(e, 100 + i * 90, 400, 6));
+    }
+
+    // ---------- hit areas ----------
+    // Plain blocks start once their top is 70% of the way up the screen.
+    // Built moments wait until the whole group is on screen below the nav (or start
+    // once their top is 35% up, if the group is taller than the screen).
+    // Anything scrolled past without being seen is shown straight away.
+    let busyUntil = 0;
+    const pending = new Set(beats);
+    const inHit = (b: Beat) => {
+      const vh = window.innerHeight, nav = navBottom();
+      const r = b.el.getBoundingClientRect();
+      if (!b.zoneEnd) return r.top < vh * 0.7;
+      const end = b.zoneEnd.getBoundingClientRect();
+      if (end.bottom - r.top > vh - nav - 16) return r.top < vh * 0.35;
+      return r.top >= nav - 4 && end.bottom <= vh - 16;
+    };
+    let frameNo = 0;
+    const check = () => {
+      if (frameNo++ % 2) { requestAnimationFrame(check); return; }
+      const now = performance.now();
+      const nav = navBottom();
+      pending.forEach((b) => {
+        const end = (b.zoneEnd ?? b.el).getBoundingClientRect();
+        if (end.bottom < nav) { pending.delete(b); b.skip(); return; }
+        if (!inHit(b)) return;
+        if (b.cursors && now < busyUntil) return;   // one cursor moment at a time
+        pending.delete(b);
+        sizeLayer();
+        const len = b.run();
+        if (b.cursors && typeof len === 'number') busyUntil = now + len;
+      });
+      if (pending.size) requestAnimationFrame(check);
+    };
+    requestAnimationFrame(check);
+  }
+</script>

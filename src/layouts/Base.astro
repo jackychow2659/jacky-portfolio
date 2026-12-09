@@ -1,6 +1,7 @@
 ---
 import Lightbox from '../components/Lightbox.astro';
 import FitUnderline from '../components/FitUnderline.astro';
+import Motion from '../components/Motion.astro';
 import '@fontsource/nunito-sans/400.css';
 import '@fontsource/nunito-sans/600.css';
 import '@fontsource/nunito-sans/700.css';
@@ -19,9 +20,11 @@ interface Props {
   lang?: Lang;
   /** False for pages with no translated version (404). */
   alternate?: boolean;
+  /** Mobile motion system (case study pages). Set false to switch it off. */
+  motion?: boolean;
 }
 
-const { title, description, active = null, lang = 'en', alternate = true } = Astro.props;
+const { title, description, active = null, lang = 'en', alternate = true, motion = false } = Astro.props;
 const homeTitle = lang === 'zh' ? zh('landing.meta_title') : 'Jacky Chow, Designer';
 const fullTitle = title === 'Jacky Chow' ? homeTitle : `${title} | Jacky Chow`;
 const cleanPath = Astro.url.pathname.replace(/\/index\.html$/, '/').replace(/\.html$/, '');
@@ -47,6 +50,7 @@ const zhHref = otherPath ? new URL(lang === 'zh' ? cleanPath : otherPath, Astro.
       </>
     )}
     <meta name="theme-color" content="#101010" />
+    {motion && <script is:inline src="/motion-flag.js"></script>}
 
     <link rel="icon" href="/favicon.ico" sizes="48x48" />
     <link rel="icon" type="image/png" href="/favicon-for-light.png" media="(prefers-color-scheme: light)" />
@@ -73,5 +77,6 @@ const zhHref = otherPath ? new URL(lang === 'zh' ? cleanPath : otherPath, Astro.
     <Analytics />
     <Lightbox />
     <FitUnderline />
+    {motion && <Motion />}
   </body>
 </html>
