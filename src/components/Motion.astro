@@ -162,12 +162,23 @@
       }, delay + dur - 40);
     };
     // Underline drawing for section titles
+    // Underlines are drawn inside the title itself (not on the overlay layer), so if anything
+    // above shifts while it draws (an image loading, a box opening) the line moves with the title
+    const underline = (title: HTMLElement, from: number, width: number, origin: 'left' | 'right', colour?: string) => {
+      if (getComputedStyle(title).position === 'static') title.style.position = 'relative';
+      const bw = parseFloat(getComputedStyle(title).borderBottomWidth) || 1;
+      const line = document.createElement('span');
+      line.setAttribute('aria-hidden', 'true');
+      Object.assign(line.style, { position: 'absolute', left: `${from}%`, width: `${width}%`, bottom: `${-bw}px`, height: `${bw}px`,
+        background: colour || 'var(--stroke)', transform: 'scaleX(0)', transformOrigin: origin, pointerEvents: 'none' });
+      title.appendChild(line);
+      return line;
+    };
+    const finishLine = (title: HTMLElement, lines: HTMLElement[]) => { title.classList.add('m-lined'); lines.forEach((l) => l.remove()); title.style.position = ''; };
     const drawLine = (title: HTMLElement, delay = 150) => {
-      const b = abs(title);
-      const line = make('m-line');
-      Object.assign(line.style, { left: `${b.x}px`, top: `${b.y + b.h - 1}px`, width: `${b.w}px`, transformOrigin: 'left' });
+      const line = underline(title, 0, 100, 'left');
       line.animate([{ transform: 'scaleX(0)' }, { transform: 'scaleX(1)' }], { duration: 600, delay, easing: DRAG, fill: 'forwards' });
-      later(() => { title.classList.add('m-lined'); line.remove(); }, delay + 620);
+      later(() => finishLine(title, [line]), delay + 620);
     };
 
     // ---------- what's on the page ----------
@@ -200,15 +211,13 @@
           const J = cursor('jacky'), H = cursor('hannah');
           const t = abs(rc), ly = t.y + t.h - 1, mid = t.x + t.w / 2;
           // underline: both start together in the middle and draw outwards to their own side
-          const L = make('m-line'), R = make('m-line');
-          Object.assign(L.style, { left: `${t.x}px`, top: `${ly}px`, width: `${t.w / 2}px`, transformOrigin: 'right', backgroundColor: WHO.jacky.colour });
-          Object.assign(R.style, { left: `${mid}px`, top: `${ly}px`, width: `${t.w / 2}px`, transformOrigin: 'left', backgroundColor: WHO.hannah.colour });
+          const L = underline(rc, 0, 50, 'right', WHO.jacky.colour), R = underline(rc, 50, 50, 'left', WHO.hannah.colour);
           [L, R].forEach((x, i) => {
             x.animate([{ transform: 'scaleX(0)' }, { transform: 'scaleX(1)' }], { duration: 550, delay: 600, easing: DRAG, fill: 'forwards' });   // in step with the cursors
-            const from = i ? WHO.hannah.colour : WHO.jacky.colour;
+            const from = i ? WHO.hannah.colour : WHO.jacky.colour;   // colour settles to the site grey
             later(() => x.animate([{ backgroundColor: from }, { backgroundColor: '#575757' }], { duration: 400, fill: 'forwards' }), 1250);
           });
-          later(() => { rc.classList.add('m-lined'); L.remove(); R.remove(); }, 1700);
+          later(() => finishLine(rc, [L, R]), 1700);
           // one box each, then the last one together from its centre
           const B = rcBoxes.map(abs);
           drawBox(rcBoxes[0], 1400, 'jacky');
