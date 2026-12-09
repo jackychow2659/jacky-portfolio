@@ -175,6 +175,9 @@ const imgStyle = (img: Img) => [img.bg ? `background:${img.bg}` : '', img.fit ? 
       scrollbar-width: none;
       margin-right: calc(var(--gutter) * -1);
       padding-right: var(--gutter);
+      /* Match the end padding, so the last image's snap point is the true end of the track
+         (otherwise a swipe to the end overshot and sprang back) */
+      scroll-padding-right: var(--gutter);
     }
     .cs__images-wrap:not(:has(.cs__captions)) > .cs__images::-webkit-scrollbar { display: none; }
     .cs__images-wrap:not(:has(.cs__captions)) > .cs__images > .cs__img {
