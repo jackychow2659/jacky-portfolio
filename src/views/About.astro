@@ -124,10 +124,11 @@ const t = isZh
     .row { flex-direction: column; align-items: flex-start; gap: 4px; }
     .row__side { flex: none; }
 
-    /* Experience and education: compact cards. Role on top, company and
-       dates share one line underneath (dates pushed right, muted). */
-    .about .rows:has(.row:not(.row--contact)) { gap: 8px; }
-    .row:not(.row--contact) {
+    /* Compact cards across Experience, Education and Contacts.
+       Title on top (18 bold white); underneath, the company and dates
+       share a line, or the contact link sits alone (15, link muted). */
+    .rows { gap: 8px; }
+    .row, .row--contact {
       display: grid;
       grid-template-columns: 1fr auto;
       column-gap: 12px;
@@ -137,8 +138,10 @@ const t = isZh
       padding: 12px 16px;
     }
     .row:not(.row--contact) .row__main { display: contents; }
-    .row:not(.row--contact) .h2 { grid-column: 1 / -1; font-size: 18px; line-height: 24px; text-wrap: pretty; }
-    .row:not(.row--contact) .caption { font-size: 15px; line-height: 20px; min-width: 0; }
+    .row .h2 { grid-column: 1 / -1; font-size: 18px; line-height: 24px; text-wrap: pretty; }
+    .row .caption { font-size: 15px; line-height: 20px; min-width: 0; }
     .row:not(.row--contact) .row__side { font-family: var(--font-body); font-weight: 400; font-size: 13px; line-height: 18px; white-space: nowrap; }
+    .row--contact .h2 { color: var(--text); }
+    .row--contact .contact-link { grid-column: 1 / -1; font-family: var(--font-body); font-weight: 400; font-size: 15px; line-height: 20px; overflow-wrap: anywhere; }
   }
 </style>
