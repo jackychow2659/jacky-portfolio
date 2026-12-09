@@ -137,10 +137,19 @@ const t = isZh
       min-height: 0;
       padding: 12px 16px;
     }
+    /* Experience and education: title on its own line, then company and
+       dates run on as one left-aligned line ("Company · dates"). Inline
+       flow so a long company name wraps before the dates, never leaving
+       the dot at the start of a line. */
+    .row:not(.row--contact) { display: block; }
     .row:not(.row--contact) .row__main { display: contents; }
     .row .h2 { grid-column: 1 / -1; font-size: 18px; line-height: 24px; text-wrap: pretty; }
+    .row:not(.row--contact) .h2 { margin-bottom: 2px; }
     .row .caption { font-size: 15px; line-height: 20px; min-width: 0; }
-    .row:not(.row--contact) .row__side { font-family: var(--font-body); font-weight: 400; font-size: 13px; line-height: 18px; white-space: nowrap; }
+    .row:not(.row--contact) .caption,
+    .row:not(.row--contact) .row__side { display: inline; }
+    .row:not(.row--contact) .caption::after { content: '\00a0\00a0·  '; white-space: pre-wrap; color: var(--muted); }
+    .row:not(.row--contact) .row__side { font-family: var(--font-body); font-weight: 400; font-size: 13px; line-height: 20px; white-space: nowrap; }
     .row--contact .h2 { color: var(--text); }
     .row--contact .contact-link { grid-column: 1 / -1; font-family: var(--font-body); font-weight: 400; font-size: 15px; line-height: 20px; overflow-wrap: anywhere; }
   }
