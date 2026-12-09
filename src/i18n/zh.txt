@@ -100,7 +100,7 @@ Easy Well Life
 平面设计
 
 [other.easywell.button]
-查看网站
+查看线上网站
 
 [other.noritake.title]
 Noritake 海报

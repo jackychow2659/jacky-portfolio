@@ -79,7 +79,7 @@ export const otherWork: OtherWork[] = [
     title: 'Easy Well Life',
     category: 'Graphics',
     link: 'https://easywelllife.com/',
-    button: 'View Site',
+    button: 'View Live Site',
     height: 339,
     rows: [
       [
