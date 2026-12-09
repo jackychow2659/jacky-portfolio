@@ -371,12 +371,13 @@
       const start = lead + (heads.length ? 140 : 0);
       body.forEach((p, i) => focusIn(p, start + Math.min(i, 4) * 90));
     };
-    // Images get their own, more visible entrance: a slower fade that rises and grows slightly
-    // into place. It waits for the image to load, so it never fades in an empty box and then pops.
+    // Images get their own, more visible entrance: they fade in slightly smaller and expand
+    // to fill their space. It waits for the image to load, so it never fades in an empty box and then pops.
     const revealImage = (img: HTMLImageElement, delay: number) => {
+      // Starts slightly smaller and expands to fill its space
       const play = (wait: number) => img.animate(
-        [{ opacity: 0, transform: 'translateY(16px) scale(0.97)' }, { opacity: 1, transform: 'none' }],
-        { duration: 750, delay: wait, easing: EASE, fill: 'backwards' });
+        [{ opacity: 0, transform: 'scale(0.9)' }, { opacity: 1, offset: 0.45 }, { opacity: 1, transform: 'scale(1)' }],
+        { duration: 850, delay: wait, easing: EASE, fill: 'backwards' });
       if (img.complete && img.naturalWidth) { play(delay); return; }
       img.animate([{ opacity: 0 }, { opacity: 0 }], { duration: 10000, fill: 'none' });   // hold hidden until loaded
       const go = () => { img.getAnimations().forEach((a) => a.cancel()); play(0); };
