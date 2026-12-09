@@ -163,31 +163,26 @@ const imgStyle = (img: Img) => [img.bg ? `background:${img.bg}` : '', img.fit ? 
     .cs__spacer { height: 16px; }
 
     /* Image groups become swipe carousels: next image peeks in at the right.
-       Captioned (comparison) groups stay stacked. */
+       Captioned (comparison) groups stay stacked.
+       Swiping is handled in script (a rail moved with transform), not native scroll snapping:
+       iOS Safari's snapping jittered just before it settled. The track clips, the rail moves,
+       and vertical page scrolling is left to the browser (touch-action: pan-y). */
     .cs__images-wrap:not(:has(.cs__captions)) > .cs__images {
+      display: block;
+      overflow: hidden;
+      margin-right: calc(var(--gutter) * -1);
+      touch-action: pan-y;
+    }
+    .cs__images-wrap:not(:has(.cs__captions)) > .cs__images > .cs__img { width: 85%; }
+    /* :global because the rail is created in script, so it has no scoped style attribute */
+    :global(.cs__rail) {
+      position: relative;
       display: flex;
       gap: 16px;
-      overflow-x: auto;
-      scroll-snap-type: x mandatory;
-      -webkit-overflow-scrolling: touch;
-      /* Swiping to the end shouldn't drag the page sideways or trigger the browser's back swipe */
-      overscroll-behavior-x: contain;
-      scrollbar-width: none;
-      margin-right: calc(var(--gutter) * -1);
       padding-right: var(--gutter);
-      /* Match the end padding, so the last image's snap point is the true end of the track
-         (otherwise a swipe to the end overshot and sprang back) */
-      scroll-padding-right: var(--gutter);
+      will-change: transform;
     }
-    .cs__images-wrap:not(:has(.cs__captions)) > .cs__images::-webkit-scrollbar { display: none; }
-    .cs__images-wrap:not(:has(.cs__captions)) > .cs__images > .cs__img {
-      flex: 0 0 85%;
-      scroll-snap-align: start;
-      scroll-snap-stop: always;   /* one image per swipe */
-    }
-    /* The last image can't line up with the left edge (nothing after it to scroll into), which made
-       the snap fight back at the end of the swipe. It snaps to the right edge instead. */
-    .cs__images-wrap:not(:has(.cs__captions)) > .cs__images > .cs__img:last-child { scroll-snap-align: end; }
+    :global(.cs__rail) > .cs__img { flex: 0 0 85%; width: auto; }
   }
 </style>
 
@@ -289,7 +284,9 @@ const imgStyle = (img: Img) => [img.bg ? `background:${img.bg}` : '', img.fit ? 
     setup();
   }
 
-  // Mobile carousels: add dots under each swipeable image group and keep them in sync.
+  // Mobile carousels: swipe between images (one per swipe), with dots underneath.
+  // The images sit on a rail inside the track; swiping moves the rail. Desktop is left as a grid.
+  const carouselMQ = window.matchMedia('(max-width: 900px)');
   document.querySelectorAll<HTMLElement>('.cs__images-wrap').forEach((wrap) => {
     if (wrap.querySelector('.cs__captions')) return;
     const track = wrap.querySelector<HTMLElement>('.cs__images');
@@ -299,31 +296,94 @@ const imgStyle = (img: Img) => [img.bg ? `background:${img.bg}` : '', img.fit ? 
 
     const dots = document.createElement('div');
     dots.className = 'cs__dots';
-    const buttons = slides.map((slide, i) => {
+    let rail: HTMLElement | null = null;
+    let index = 0, x = 0;
+    const buttons = slides.map((_, i) => {
       const b = document.createElement('button');
       b.type = 'button';
       b.className = 'cs__dot';
       b.setAttribute('aria-label', `Show image ${i + 1} of ${slides.length}`);
-      // the last image snaps to the right edge, so its dot scrolls all the way to the end
-      b.addEventListener('click', () => track.scrollTo({ left: i === slides.length - 1 ? track.scrollWidth : slide.offsetLeft - track.offsetLeft, behavior: 'smooth' }));
+      b.addEventListener('click', () => go(i));
       dots.appendChild(b);
       return b;
     });
     wrap.appendChild(dots);
 
-    const update = () => {
-      const left = track.scrollLeft;
-      let active = 0;
-      slides.forEach((s, i) => { if (Math.abs(s.offsetLeft - track.offsetLeft - left) < Math.abs(slides[active].offsetLeft - track.offsetLeft - left)) active = i; });
-      // At the end of the track the last slide can't snap to the start, so treat it as active
-      if (left + track.clientWidth >= track.scrollWidth - 4) active = slides.length - 1;
-      buttons.forEach((b, i) => b.setAttribute('aria-current', String(i === active)));
+    const maxX = () => (rail ? Math.max(0, rail.scrollWidth - track.clientWidth) : 0);
+    // Where each image sits; the last one lines up with the right edge rather than the left
+    const stops = () => slides.map((s) => Math.min(s.offsetLeft - slides[0].offsetLeft, maxX()));
+    const setX = (v: number, animate: boolean) => {
+      if (!rail) return;
+      x = v;
+      // a small overshoot as it settles, in line with the other micro interactions
+      rail.style.transition = animate ? 'transform 420ms cubic-bezier(0.25, 1.15, 0.5, 1)' : 'none';
+      rail.style.transform = `translate3d(${-v}px, 0, 0)`;
     };
-    // Updated straight from scroll events (throttled), not animation frames: iOS Safari can pause
-    // those, which left the dots behind the image you were on
-    let queued = false;
-    track.addEventListener('scroll', () => { if (queued) return; queued = true; setTimeout(() => { queued = false; update(); }, 60); }, { passive: true });
-    track.addEventListener('scrollend', update);
-    update();
+    const mark = () => buttons.forEach((b, i) => b.setAttribute('aria-current', String(i === index)));
+    const go = (i: number) => {
+      index = Math.max(0, Math.min(slides.length - 1, i));
+      setX(stops()[index], true);
+      mark();
+    };
+
+    // Dragging: horizontal moves the rail, vertical is left to the page
+    let startX = 0, startY = 0, startT = 0, base = 0, decided = false, dragging = false;
+    const down = (e: PointerEvent) => {
+      if (!rail || (e.pointerType === 'mouse' && e.button !== 0)) return;
+      startX = e.clientX; startY = e.clientY; startT = performance.now(); base = x; decided = false; dragging = false;
+    };
+    const move = (e: PointerEvent) => {
+      if (!rail || !startT) return;
+      const dx = e.clientX - startX, dy = e.clientY - startY;
+      if (!decided && (Math.abs(dx) > 6 || Math.abs(dy) > 6)) {
+        decided = true;
+        dragging = Math.abs(dx) > Math.abs(dy);
+        if (dragging) track.setPointerCapture(e.pointerId);
+      }
+      if (!dragging) return;
+      let v = base - dx;
+      const max = maxX();
+      if (v < 0) v /= 3; else if (v > max) v = max + (v - max) / 3;   // resist past the ends
+      setX(v, false);
+    };
+    const up = (e: PointerEvent) => {
+      if (!rail || !startT) return;
+      const dx = e.clientX - startX, dt = Math.max(1, performance.now() - startT);
+      startT = 0;
+      if (!dragging) return;
+      dragging = false;
+      const w = slides[0].getBoundingClientRect().width;
+      const fling = dx / dt;   // px per ms
+      if (dx < -w * 0.2 || fling < -0.3) go(index + 1);
+      else if (dx > w * 0.2 || fling > 0.3) go(index - 1);
+      else go(index);
+    };
+
+    const mount = () => {
+      if (rail) return;
+      rail = document.createElement('div');
+      rail.className = 'cs__rail';
+      slides.forEach((s) => rail!.appendChild(s));
+      track.appendChild(rail);
+      track.addEventListener('pointerdown', down);
+      track.addEventListener('pointermove', move);
+      track.addEventListener('pointerup', up);
+      track.addEventListener('pointercancel', up);
+      go(index);
+    };
+    const unmount = () => {
+      if (!rail) return;
+      slides.forEach((s) => track.appendChild(s));
+      rail.remove();
+      rail = null;
+      track.removeEventListener('pointerdown', down);
+      track.removeEventListener('pointermove', move);
+      track.removeEventListener('pointerup', up);
+      track.removeEventListener('pointercancel', up);
+    };
+    const sync = () => (carouselMQ.matches ? mount() : unmount());
+    carouselMQ.addEventListener('change', sync);
+    window.addEventListener('resize', () => { if (rail) setX(stops()[index], false); });
+    sync();
   });
 </script>
