@@ -114,7 +114,8 @@
     // Moves a cursor through timed points (cursor tip lands on x, y). Removes it at the end.
     const track = (c: HTMLElement, pts: Pt[]) => {
       const T = pts[pts.length - 1].t;
-      c.animate(pts.map((p) => ({ transform: `translate(${p.x - 2}px, ${p.y - 1}px)`, opacity: p.o ?? 1, offset: p.t / T, easing: p.e || EASE })), { duration: T, fill: 'forwards' });
+      // A point's `e` is the easing used to travel into it, so cursors move in step with what they drag
+      c.animate(pts.map((p, i) => ({ transform: `translate(${p.x - 2}px, ${p.y - 1}px)`, opacity: p.o ?? 1, offset: p.t / T, easing: pts[i + 1]?.e || EASE })), { duration: T, fill: 'forwards' });
       // Flip the name tag near the right edge; timers rather than animation frames (see the checker note)
       const flip = window.setInterval(() => c.classList.toggle('is-flipped', c.dataset.flip === 'left' || c.getBoundingClientRect().left > vw() - 80), 50);
       later(() => { clearInterval(flip); c.remove(); }, T + 50);
@@ -203,7 +204,7 @@
           Object.assign(L.style, { left: `${t.x}px`, top: `${ly}px`, width: `${t.w / 2}px`, transformOrigin: 'right', backgroundColor: WHO.jacky.colour });
           Object.assign(R.style, { left: `${mid}px`, top: `${ly}px`, width: `${t.w / 2}px`, transformOrigin: 'left', backgroundColor: WHO.hannah.colour });
           [L, R].forEach((x, i) => {
-            x.animate([{ transform: 'scaleX(0)' }, { transform: 'scaleX(1)' }], { duration: 550, delay: 600, easing: EASE, fill: 'forwards' });   // in step with the cursors
+            x.animate([{ transform: 'scaleX(0)' }, { transform: 'scaleX(1)' }], { duration: 550, delay: 600, easing: DRAG, fill: 'forwards' });   // in step with the cursors
             const from = i ? WHO.hannah.colour : WHO.jacky.colour;
             later(() => x.animate([{ backgroundColor: from }, { backgroundColor: '#575757' }], { duration: 400, fill: 'forwards' }), 1250);
           });
@@ -367,16 +368,21 @@
       J.querySelector('span')!.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 200, delay: T0 + 80, fill: 'forwards' });
       track(J, [{ t: 0, x: -30, y: rt.y + 60, o: 0 }, { t: 500, x: rt.x + 2, y: rt.y + rt.h * 0.5 }, { t: T0 + 100, x: rt.x - 12, y: rt.y + rt.h * 0.6 }, { t: typed + 300, x: rt.x - 12, y: rt.y + rt.h * 0.6 }, { t: typed + 600, x: rt.x - 12, y: rt.y + rt.h * 0.6, o: 0 }]);
       // tags dragged in from the right edge
-      const D0 = 700, DD = 650, dx = vw() - rg.x + 10;
+      // One continuous drag: the tags, Hannah's selection and her cursor share the same path,
+      // timing and easing, then the tags settle with a small bounce once dropped
+      const M0 = 400, MD = 900, dx = vw() - rg.x + 10, dy = 14;
       const grab = { x: rg.x + rg.w * 0.55, y: rg.y + rg.h * 0.6 };
       showNow(heroTags);
-      const path: Keyframe[] = [{ transform: `translate(${dx}px, 18px)`, opacity: 0, easing: DRAG }, { transform: `translate(${dx * 0.6}px, 14px)`, opacity: 1, offset: 0.25, easing: BOUNCE }, { transform: 'translate(0, 0)', opacity: 1 }];
-      heroTags.animate(path, { duration: DD + 300, delay: D0 - 300, fill: 'backwards' });
+      const move: Keyframe[] = [{ transform: `translate(${dx}px, ${dy}px)` }, { transform: 'translate(0, 0)' }];
+      heroTags.animate(move, { duration: MD, delay: M0, easing: DRAG, fill: 'backwards' });
+      heroTags.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 150, delay: M0, fill: 'backwards' });
+      heroTags.animate([{ transform: 'translateY(0)' }, { transform: 'translateY(-3px)', offset: 0.4 }, { transform: 'translateY(0)' }], { duration: 260, delay: M0 + MD, easing: BOUNCE });
       const sg = selection(rg, 'hannah');
-      sg.animate(path.map((k) => ({ ...k, opacity: 1 })), { duration: DD + 300, delay: D0 - 300, fill: 'both' });
-      later(() => { sg.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 250, fill: 'forwards' }); later(() => sg.remove(), 300); }, D0 + DD + 250);
+      sg.animate(move, { duration: MD, delay: M0, easing: DRAG, fill: 'both' });
+      sg.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 120, delay: M0, fill: 'both' });
+      later(() => { sg.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 250, fill: 'forwards' }); later(() => sg.remove(), 300); }, M0 + MD + 300);
       const H = cursor('hannah');
-      track(H, [{ t: 0, x: vw() + 30, y: grab.y + 18, o: 0 }, { t: D0 - 300, x: grab.x + dx, y: grab.y + 18 }, { t: D0 - 300 + (DD + 300) * 0.25, x: grab.x + dx * 0.6, y: grab.y + 14 }, { t: D0 + DD, x: grab.x, y: grab.y, e: DRAG }, { t: D0 + DD + 300, x: grab.x, y: grab.y }, { t: D0 + DD + 650, x: grab.x + 20, y: grab.y + 20, o: 0 }]);
+      track(H, [{ t: 0, x: vw() + 30, y: grab.y + dy + 10, o: 0 }, { t: M0, x: grab.x + dx, y: grab.y + dy }, { t: M0 + MD, x: grab.x, y: grab.y, e: DRAG }, { t: M0 + MD + 300, x: grab.x, y: grab.y }, { t: M0 + MD + 650, x: grab.x + 20, y: grab.y + 20, o: 0 }]);
     } else {
       heroParts.forEach((e, i) => fadeIn(e, 100 + i * 90, 400, 6));
     }
