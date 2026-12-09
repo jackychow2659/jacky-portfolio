@@ -114,7 +114,7 @@
       const T = pts[pts.length - 1].t;
       c.animate(pts.map((p) => ({ transform: `translate(${p.x - 2}px, ${p.y - 1}px)`, opacity: p.o ?? 1, offset: p.t / T, easing: p.e || EASE })), { duration: T, fill: 'forwards' });
       // Flip the name tag near the right edge; timers rather than animation frames (see the checker note)
-      const flip = window.setInterval(() => c.classList.toggle('is-flipped', c.getBoundingClientRect().left > vw() - 80), 50);
+      const flip = window.setInterval(() => c.classList.toggle('is-flipped', c.dataset.flip === 'left' || c.getBoundingClientRect().left > vw() - 80), 50);
       later(() => { clearInterval(flip); c.remove(); }, T + 50);
       return T;
     };
@@ -196,12 +196,12 @@
           fadeIn(rc, 0, 350, 6);
           const J = cursor('jacky'), H = cursor('hannah');
           const t = abs(rc), ly = t.y + t.h - 1, mid = t.x + t.w / 2;
-          // underline: each from their own side, meeting in the middle
+          // underline: both start together in the middle and draw outwards to their own side
           const L = make('m-line'), R = make('m-line');
-          Object.assign(L.style, { left: `${t.x}px`, top: `${ly}px`, width: `${t.w / 2}px`, transformOrigin: 'left', backgroundColor: WHO.jacky.colour });
-          Object.assign(R.style, { left: `${mid}px`, top: `${ly}px`, width: `${t.w / 2}px`, transformOrigin: 'right', backgroundColor: WHO.hannah.colour });
+          Object.assign(L.style, { left: `${t.x}px`, top: `${ly}px`, width: `${t.w / 2}px`, transformOrigin: 'right', backgroundColor: WHO.jacky.colour });
+          Object.assign(R.style, { left: `${mid}px`, top: `${ly}px`, width: `${t.w / 2}px`, transformOrigin: 'left', backgroundColor: WHO.hannah.colour });
           [L, R].forEach((x, i) => {
-            x.animate([{ transform: 'scaleX(0)' }, { transform: 'scaleX(1)' }], { duration: 500, delay: 650, easing: DRAG, fill: 'forwards' });
+            x.animate([{ transform: 'scaleX(0)' }, { transform: 'scaleX(1)' }], { duration: 550, delay: 600, easing: EASE, fill: 'forwards' });   // in step with the cursors
             const from = i ? WHO.hannah.colour : WHO.jacky.colour;
             later(() => x.animate([{ backgroundColor: from }, { backgroundColor: '#575757' }], { duration: 400, fill: 'forwards' }), 1250);
           });
@@ -211,10 +211,12 @@
           drawBox(rcBoxes[0], 1400, 'jacky');
           drawBox(rcBoxes[1], 1500, 'hannah');
           drawBox(rcBoxes[2], 2350, undefined, 'c');
-          track(J, [{ t: 0, x: -30, y: ly + 50, o: 0 }, { t: 600, x: t.x, y: ly }, { t: 1150, x: mid - 50, y: ly, e: DRAG }, { t: 1400, x: B[0].x, y: B[0].y },
+          J.dataset.flip = 'left';   // side by side in the middle: Jacky's tag on his left, Hannah's on her right
+          later(() => { delete J.dataset.flip; }, 750);
+          track(J, [{ t: 0, x: -30, y: ly + 50, o: 0 }, { t: 600, x: mid - 1, y: ly }, { t: 1150, x: t.x, y: ly, e: DRAG }, { t: 1400, x: B[0].x, y: B[0].y },
             { t: 1850, x: B[0].x + B[0].w, y: B[0].y + B[0].h, e: DRAG }, { t: 2350, x: B[2].x + B[2].w / 2 - 4, y: B[2].y + B[2].h / 2 }, { t: 2800, x: B[2].x, y: B[2].y, e: DRAG },
             { t: 3000, x: B[2].x, y: B[2].y }, { t: 3400, x: B[2].x, y: B[2].y, o: 0 }]);
-          track(H, [{ t: 0, x: vw() + 30, y: ly + 50, o: 0 }, { t: 600, x: t.x + t.w, y: ly }, { t: 1150, x: mid + 4, y: ly, e: DRAG }, { t: 1500, x: B[1].x, y: B[1].y },
+          track(H, [{ t: 0, x: vw() + 30, y: ly + 50, o: 0 }, { t: 600, x: mid + 1, y: ly }, { t: 1150, x: t.x + t.w, y: ly, e: DRAG }, { t: 1500, x: B[1].x, y: B[1].y },
             { t: 1950, x: B[1].x + B[1].w, y: B[1].y + B[1].h, e: DRAG }, { t: 2350, x: B[2].x + B[2].w / 2 + 4, y: B[2].y + B[2].h / 2 }, { t: 2800, x: B[2].x + B[2].w, y: B[2].y + B[2].h, e: DRAG },
             { t: 3000, x: B[2].x + B[2].w, y: B[2].y + B[2].h }, { t: 3400, x: B[2].x + B[2].w, y: B[2].y + B[2].h, o: 0 }]);
           return 3400;
