@@ -23,6 +23,8 @@ export const projectTags: Record<string, Tag[]> = {
 export const otherWorkTags: Record<string, Tag[]> = {
   easywell: ['graphic'],
   noritake: ['graphic'],
+  pbtech: ['web'],
+  rmit: ['web'],
   'type-specimen': ['graphic'],
   eatful: ['branding'],
 };

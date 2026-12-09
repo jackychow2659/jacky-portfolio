@@ -108,6 +108,18 @@ Noritake 海报
 [other.noritake.category]
 海报
 
+[other.pbtech.title]
+PB Tech 网站重新设计
+
+[other.pbtech.category]
+网页设计
+
+[other.rmit.title]
+RMIT Artist Alley
+
+[other.rmit.category]
+网页设计
+
 [other.type-specimen.title]
 字体样本
 
@@ -366,6 +378,24 @@ Voice of Angel 润喉糖包装袋，放在绿叶之间拍摄
 
 [other.noritake.alt.3]
 一个人物读书的线条插画
+
+[other.pbtech.alt.1]
+笔记本电脑上的 PB Tech 首页重新设计，Apple Watch 横幅下方是最新促销卡片
+
+[other.pbtech.alt.2]
+重新设计的显卡分类页面，以长长的滚动印刷样机从笔记本电脑中延伸出来
+
+[other.pbtech.alt.3]
+PB Tech 与其他四家科技零售商的对比，旁边是促销卡片、分类卡片和产品卡片的前后对比
+
+[other.rmit.alt.1]
+Artist Alley 网站页面，包括独立艺术家介绍、Our Artist 列表和活动信息
+
+[other.rmit.alt.2]
+笔记本电脑上显示的 GMAS x MAAA Artist Alley 网站页头
+
+[other.rmit.alt.3]
+笔记本电脑上的 Artist Alley 网站，艺术家介绍叠在其作品之上
 
 [other.type-specimen.alt.1]
 黑色的 Newsreader 字体样本册封面

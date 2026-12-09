@@ -111,6 +111,34 @@ export const otherWork: OtherWork[] = [
     ],
   },
   {
+    id: 'pbtech',
+    title: 'PB Tech Redesign',
+    category: 'Web',
+    link: 'https://www.behance.net/gallery/183216145/PB-Tech-Redesign',
+    button: 'View on Behance',
+    height: 335.86,
+    rows: [
+      [
+        ow('shared-other-pbtech-01', 'PB Tech homepage redesign on a laptop, with Latest Promotions cards under an Apple Watch banner', 505.1),
+        ow('shared-other-pbtech-02', 'Redesigned video cards category page flowing out of a laptop as a long scrolling print', 447.8),
+        ow('shared-other-pbtech-03', 'PB Tech compared with four other tech retailers, beside before and after versions of its promotion, category and product cards', 475.1),
+      ],
+    ],
+  },
+  {
+    id: 'rmit',
+    title: 'RMIT Artist Alley',
+    category: 'Web',
+    height: 359.82,
+    rows: [
+      [
+        ow('shared-other-rmit-01', 'Artist Alley website pages with solo artist profiles, the Our Artist list and event details', 465.6),
+        ow('shared-other-rmit-02', 'Laptop showing the GMAS x MAAA Artist Alley website header', 490.9),
+        ow('shared-other-rmit-03', 'Artist Alley website on a laptop, with artist profiles laid over their artwork', 471.5),
+      ],
+    ],
+  },
+  {
     id: 'type-specimen',
     title: 'Type Specimen',
     category: 'Graphics',
