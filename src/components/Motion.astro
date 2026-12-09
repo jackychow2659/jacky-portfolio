@@ -456,13 +456,14 @@
     const heroTags = hero?.querySelector<HTMLElement>('.hero__tags') ?? null;
     if (hero && heroTitle && heroTags && page) {
       // Jacky types the title with the text tool; his partner drags the tags into place
-      heroParts.filter((e) => e !== heroTitle && e !== heroTags).forEach((e, i) => fadeIn(e, 1500 + i * 90, 450, 6, BOUNCE));
       const rt = abs(heroTitle), rg = abs(heroTags);
       showNow(heroTitle);
       const { spans, restore } = split(heroTitle, 'char');
       spans.forEach((s) => (s.style.opacity = '0'));
       const rights = spans.map((s) => s.getBoundingClientRect().right + scrollX);
-      const T0 = 650, per = 55;
+      // Quicker pace (was about 1.5s before the rest of the hero appeared): cursor in by 0.3s,
+      // typing from 0.4s at 35ms a letter, tags dragged in over 0.6s from 0.25s
+      const T0 = 400, per = 35;
       const caret = make('m-caret', 'jacky');
       Object.assign(caret.style, { left: `${rt.x}px`, top: `${rt.y + 6}px`, height: `${rt.h - 12}px` });
       const box = make('m-sel', 'jacky');
@@ -475,16 +476,16 @@
         box.style.width = `${rights[k] - rt.x + 6}px`;
       }, T0 + k * per));
       const typed = T0 + spans.length * per;
-      later(() => { caret.remove(); box.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 250, fill: 'forwards' }); }, typed + 350);
-      later(() => { box.remove(); restore(); }, typed + 700);
+      later(() => { caret.remove(); box.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 200, fill: 'forwards' }); }, typed + 200);
+      later(() => { box.remove(); restore(); }, typed + 450);
       const J = cursor('jacky');
-      later(() => toText(J), 380);
+      later(() => toText(J), 230);
       J.querySelector('span')!.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 200, delay: T0 + 80, fill: 'forwards' });
-      track(J, [{ t: 0, x: -30, y: rt.y + 60, o: 0 }, { t: 500, x: rt.x + 2, y: rt.y + rt.h * 0.5 }, { t: T0 + 100, x: rt.x - 12, y: rt.y + rt.h * 0.6 }, { t: typed + 300, x: rt.x - 12, y: rt.y + rt.h * 0.6 }, { t: typed + 600, x: rt.x - 12, y: rt.y + rt.h * 0.6, o: 0 }]);
+      track(J, [{ t: 0, x: -30, y: rt.y + 60, o: 0 }, { t: 300, x: rt.x + 2, y: rt.y + rt.h * 0.5 }, { t: T0 + 80, x: rt.x - 12, y: rt.y + rt.h * 0.6 }, { t: typed + 200, x: rt.x - 12, y: rt.y + rt.h * 0.6 }, { t: typed + 450, x: rt.x - 12, y: rt.y + rt.h * 0.6, o: 0 }]);
       // tags dragged in from the right edge
       // One continuous drag: the tags, the partner's selection and cursor share the same path,
       // timing and easing, then the tags settle with a small bounce once dropped
-      const M0 = 400, MD = 900, dx = vw() - rg.x + 10, dy = 14;
+      const M0 = 250, MD = 600, dx = vw() - rg.x + 10, dy = 14;
       const grab = { x: rg.x + rg.w * 0.55, y: rg.y + rg.h * 0.6 };
       showNow(heroTags);
       const move: Keyframe[] = [{ transform: `translate(${dx}px, ${dy}px)` }, { transform: 'translate(0, 0)' }];
@@ -494,9 +495,12 @@
       const sg = selection(rg, P);
       sg.animate(move, { duration: MD, delay: M0, easing: DRAG, fill: 'both' });
       sg.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 120, delay: M0, fill: 'both' });
-      later(() => { sg.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 250, fill: 'forwards' }); later(() => sg.remove(), 300); }, M0 + MD + 300);
+      later(() => { sg.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 200, fill: 'forwards' }); later(() => sg.remove(), 250); }, M0 + MD + 200);
       const H = cursor(P);
-      track(H, [{ t: 0, x: vw() + 30, y: grab.y + dy + 10, o: 0 }, { t: M0, x: grab.x + dx, y: grab.y + dy }, { t: M0 + MD, x: grab.x, y: grab.y, e: DRAG }, { t: M0 + MD + 300, x: grab.x, y: grab.y }, { t: M0 + MD + 650, x: grab.x + 20, y: grab.y + 20, o: 0 }]);
+      track(H, [{ t: 0, x: vw() + 30, y: grab.y + dy + 10, o: 0 }, { t: M0, x: grab.x + dx, y: grab.y + dy }, { t: M0 + MD, x: grab.x, y: grab.y, e: DRAG }, { t: M0 + MD + 200, x: grab.x, y: grab.y }, { t: M0 + MD + 450, x: grab.x + 20, y: grab.y + 20, o: 0 }]);
+      // the rest of the hero (toggle, button) follows as soon as the title and tags are in
+      const rest = Math.max(typed, M0 + MD) + 50;
+      heroParts.filter((e) => e !== heroTitle && e !== heroTags).forEach((e, i) => fadeIn(e, rest + i * 80, 400, 6, BOUNCE));
     } else {
       heroParts.forEach((e, i) => fadeIn(e, 100 + i * 90, 400, 6));
     }
