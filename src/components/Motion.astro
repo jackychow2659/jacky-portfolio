@@ -328,10 +328,49 @@
     });
 
     // ---------- section titles and plain blocks ----------
+    let lastHeading = -1e9;
     titles.filter((t) => !claimed.has(t)).forEach((t) => {
       claimed.add(t);
-      beats.push({ el: t, skip: () => { showNow(t); t.classList.add('m-lined'); }, run: () => { fadeIn(t, 0, 400, 6); drawLine(t); } });
+      beats.push({ el: t, skip: () => { showNow(t); t.classList.add('m-lined'); }, run: () => { lastHeading = performance.now(); fadeIn(t, 0, 400, 6); drawLine(t); } });
     });
+    // Text: the heading arrives first, then its paragraphs come into focus one after another,
+    // rising a little and sharpening from a soft blur
+    // Jank guard: frame times are watched while a blur is playing. If the phone drops frames
+    // (two frames over 50ms), the blur is switched off for the rest of the visit and text
+    // just rises and fades. ?motiondebug shows the count in the corner.
+    let blurOK = true, blurring = 0, slow = 0, lastFrame = 0;
+    const meter = debug ? document.createElement('div') : null;
+    if (meter) { Object.assign(meter.style, { position: 'fixed', right: '8px', bottom: '90px', zIndex: '99', background: '#000c', color: '#fff', font: '11px monospace', padding: '4px 6px' }); document.body.appendChild(meter); }
+    const watch = (t: number) => {
+      if (lastFrame && t - lastFrame > 50) { slow++; if (slow >= 2) blurOK = false; }
+      lastFrame = t;
+      if (meter) meter.textContent = `blur ${blurOK ? 'on' : 'off'} · slow frames ${slow}`;
+      if (blurring > 0) requestAnimationFrame(watch); else lastFrame = 0;
+    };
+    const focusIn = (el: Element, delay: number) => {
+      const blur = blurOK;
+      const a = el.animate(blur
+        ? [{ opacity: 0, transform: 'translateY(16px)', filter: 'blur(3px)' }, { opacity: 1, transform: 'none', filter: 'blur(0)' }]
+        : [{ opacity: 0, transform: 'translateY(16px)' }, { opacity: 1, transform: 'none' }],
+        { duration: 600, delay, easing: EASE, fill: 'backwards' });
+      if (blur) {
+        later(() => { if (blurring++ === 0) requestAnimationFrame(watch); }, delay);
+        a.finished.then(() => { blurring--; }, () => { blurring--; });
+      }
+      return a;
+    };
+    const textIn = (e: HTMLElement) => {
+      e.classList.add('m-in');
+      // a block that starts right after a section title waits a beat, so the title leads
+      const lead = performance.now() - lastHeading < 300 ? 180 : 0;
+      const self = (sel: string) => (e.matches(sel) ? [e] : []);
+      const heads = [...self('h2, h3, h4'), ...e.querySelectorAll<HTMLElement>('h2, h3, h4')];
+      const body = [...self('p, li, blockquote'), ...[...e.querySelectorAll<HTMLElement>('p, li')].filter((p) => !p.parentElement?.closest('li'))];
+      if (!heads.length && !body.length) { fadeUp(e, lead, 450, 10); return; }
+      heads.forEach((h) => fadeUp(h, lead, 400, 8));
+      const start = lead + (heads.length ? 140 : 0);
+      body.forEach((p, i) => focusIn(p, start + Math.min(i, 4) * 90));
+    };
     // Images get their own, more visible entrance: a slower fade that rises and grows slightly
     // into place. It waits for the image to load, so it never fades in an empty box and then pops.
     const revealImage = (img: HTMLImageElement, delay: number) => {
@@ -356,7 +395,7 @@
           imgs.forEach((img, i) => revealImage(img, 80 + Math.min(i, 2) * 90));
         } });
       } else {
-        beats.push({ el: e, skip: () => showNow(e), run: () => { fadeIn(e, 0, 450, 10); } });
+        beats.push({ el: e, skip: () => showNow(e), run: () => textIn(e) });
       }
     });
     // Start loading images a screen ahead of the hit area, so they're usually ready in time
