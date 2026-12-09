@@ -77,7 +77,7 @@
     const DRAG = 'cubic-bezier(0.4, 0, 0.2, 1)';
     // Small overshoot for micro interactions: things that get placed settle with a little bounce
     const BOUNCE = 'cubic-bezier(0.34, 1.32, 0.64, 1)';
-    const WHO = { jacky: { name: 'Jacky', colour: '#0D99FF' }, hannah: { name: 'Hannah', colour: '#9747FF' } };
+    const WHO = { jacky: { name: 'Jacky', colour: '#0D99FF' }, hannah: { name: 'Hannah', colour: '#9747FF' }, claude: { name: 'Claude', colour: '#D97757' } };
     type Who = keyof typeof WHO;
     type Box = { x: number; y: number; w: number; h: number };
     const vw = () => window.innerWidth;
@@ -187,7 +187,6 @@
     const heroParts = heroAll.filter((e) => getComputedStyle(e).display !== 'none');
     // Collapsed or hidden parts (the description behind "About this project") are simply shown
     heroAll.filter((e) => !heroParts.includes(e)).forEach((e) => e.classList.add('m-in'));
-    const isMomentum = /\/momentum\/?$/.test(location.pathname);
     const titles = [...document.querySelectorAll<HTMLElement>('.role__inner > .underlined, .cs__section > .underlined, .summary__inner > .underlined')];
     const boxes = [...document.querySelectorAll<HTMLElement>('.cs__box')];
 
@@ -195,49 +194,83 @@
     const beats: Beat[] = [];
     const claimed = new Set<Element>();
 
-    // ---------- cursor moments (Momentum+) ----------
-    const rc = isMomentum ? document.getElementById('the-real-constraint') : null;
-    const rcSection = rc?.closest('.cs__section') as HTMLElement | null;
-    const rcCrit = rcSection?.querySelector<HTMLElement>('.cs__criteria-wrap') ?? null;
-    const rcBoxes = rcCrit ? [...rcCrit.querySelectorAll<HTMLElement>('.cs__box')] : [];
-    if (rc && rcCrit && rcBoxes.length >= 3) {
-      claimed.add(rc); claimed.add(rcCrit);
+    // ---------- cursor moments ----------
+    // Which case studies have them, who Jacky built each with, and which parts of the page
+    // carry the moments. Each finder returns nothing on pages (or languages) without that part.
+    const h3 = (text: string) => [...document.querySelectorAll<HTMLElement>('.cs__h2')].find((h) => h.textContent?.trim() === text) ?? null;
+    const blockWith = (text: string) => [...document.querySelectorAll<HTMLElement>('.cs__section > *')].find((b) => [...b.querySelectorAll('h3, h4')].some((h) => h.textContent?.trim() === text)) ?? null;
+    type Page = { partner: Who; boxHeading?: HTMLElement | null; boxGroup?: HTMLElement | null; text?: HTMLElement | null; frameAt?: HTMLElement | null; frameIn?: HTMLElement | null };
+    const pages: Record<string, () => Page> = {
+      momentum: () => {
+        const rc = document.getElementById('the-real-constraint');
+        const sec = rc?.closest('.cs__section');
+        const concept = h3('Concepting');
+        return { partner: 'hannah', boxHeading: rc, boxGroup: sec?.querySelector<HTMLElement>('.cs__criteria-wrap'), text: sec?.querySelector<HTMLElement>('.cs__cols-wrap'),
+          frameAt: concept, frameIn: concept?.nextElementSibling as HTMLElement | null };
+      },
+      'personal-website': () => {
+        const goals = h3('My Future Goals');
+        const spec = h3('Writing the Spec');
+        const rules = blockWith('Where My AI Rules Went Wrong');
+        return { partner: 'claude', boxGroup: goals?.nextElementSibling?.matches('.cs__criteria-wrap') ? goals.nextElementSibling as HTMLElement : null,
+          text: spec?.nextElementSibling?.matches('.cs__cols-wrap') ? spec.nextElementSibling as HTMLElement : null, frameAt: rules, frameIn: rules };
+      },
+    };
+    const slug = location.pathname.replace(/\/$/, '').split('/').pop() || '';
+    const page: Page | null = pages[slug] ? pages[slug]() : null;
+    const P: Who = page?.partner ?? 'hannah';
+
+    // Boxes: with a heading, both start in the middle of its underline and draw outwards first.
+    // Then one box each, and the last one together from its centre.
+    const cHead = page?.boxHeading ?? null;
+    const cGroup = page?.boxGroup ?? null;
+    const cBoxes = cGroup ? [...cGroup.querySelectorAll<HTMLElement>('.cs__box')] : [];
+    if (cGroup && cBoxes.length >= 3) {
+      const trigger = cHead ?? cGroup;
+      claimed.add(cGroup); if (cHead) claimed.add(cHead);
       beats.push({
-        el: rc, zoneEnd: rcCrit, cursors: true,
-        skip: () => { showNow(rc); rc.classList.add('m-lined'); showNow(rcCrit); rcBoxes.forEach((b) => b.classList.add('m-drawn')); },
+        el: trigger, zoneEnd: cGroup, cursors: true,
+        skip: () => { if (cHead) { showNow(cHead); cHead.classList.add('m-lined'); } showNow(cGroup); cBoxes.forEach((b) => b.classList.add('m-drawn')); },
         run: () => {
-          showNow(rcCrit);
-          fadeIn(rc, 0, 350, 6);
-          const J = cursor('jacky'), H = cursor('hannah');
-          const t = abs(rc), ly = t.y + t.h - 1, mid = t.x + t.w / 2;
-          // underline: both start together in the middle and draw outwards to their own side
-          const L = underline(rc, 0, 50, 'right', WHO.jacky.colour), R = underline(rc, 50, 50, 'left', WHO.hannah.colour);
-          [L, R].forEach((x, i) => {
-            x.animate([{ transform: 'scaleX(0)' }, { transform: 'scaleX(1)' }], { duration: 550, delay: 600, easing: DRAG, fill: 'forwards' });   // in step with the cursors
-            const from = i ? WHO.hannah.colour : WHO.jacky.colour;   // colour settles to the site grey
-            later(() => x.animate([{ backgroundColor: from }, { backgroundColor: '#575757' }], { duration: 400, fill: 'forwards' }), 1250);
-          });
-          later(() => finishLine(rc, [L, R]), 1700);
-          // one box each, then the last one together from its centre
-          const B = rcBoxes.map(abs);
-          drawBox(rcBoxes[0], 1400, 'jacky');
-          drawBox(rcBoxes[1], 1500, 'hannah');
-          drawBox(rcBoxes[2], 2350, undefined, 'c');
-          J.dataset.flip = 'left';   // side by side in the middle: Jacky's tag on his left, Hannah's on her right
-          later(() => { delete J.dataset.flip; }, 750);
-          track(J, [{ t: 0, x: -30, y: ly + 50, o: 0 }, { t: 600, x: mid - 1, y: ly }, { t: 1150, x: t.x, y: ly, e: DRAG }, { t: 1400, x: B[0].x, y: B[0].y },
-            { t: 1850, x: B[0].x + B[0].w, y: B[0].y + B[0].h, e: DRAG }, { t: 2350, x: B[2].x + B[2].w / 2 - 4, y: B[2].y + B[2].h / 2 }, { t: 2800, x: B[2].x, y: B[2].y, e: DRAG },
-            { t: 3000, x: B[2].x, y: B[2].y }, { t: 3400, x: B[2].x, y: B[2].y, o: 0 }]);
-          track(H, [{ t: 0, x: vw() + 30, y: ly + 50, o: 0 }, { t: 600, x: mid + 1, y: ly }, { t: 1150, x: t.x + t.w, y: ly, e: DRAG }, { t: 1500, x: B[1].x, y: B[1].y },
-            { t: 1950, x: B[1].x + B[1].w, y: B[1].y + B[1].h, e: DRAG }, { t: 2350, x: B[2].x + B[2].w / 2 + 4, y: B[2].y + B[2].h / 2 }, { t: 2800, x: B[2].x + B[2].w, y: B[2].y + B[2].h, e: DRAG },
-            { t: 3000, x: B[2].x + B[2].w, y: B[2].y + B[2].h }, { t: 3400, x: B[2].x + B[2].w, y: B[2].y + B[2].h, o: 0 }]);
-          return 3400;
+          showNow(cGroup);
+          const J = cursor('jacky'), H = cursor(P);
+          const B = cBoxes.map(abs);
+          // without a heading the line part is skipped and everything starts 1.1s earlier
+          const o = cHead ? 0 : -1100;
+          const pathJ: Pt[] = [], pathH: Pt[] = [];
+          if (cHead) {
+            fadeIn(cHead, 0, 350, 6);
+            const t = abs(cHead), ly = t.y + t.h - 1, mid = t.x + t.w / 2;
+            const L = underline(cHead, 0, 50, 'right', WHO.jacky.colour), R = underline(cHead, 50, 50, 'left', WHO[P].colour);
+            [L, R].forEach((x, i) => {
+              x.animate([{ transform: 'scaleX(0)' }, { transform: 'scaleX(1)' }], { duration: 550, delay: 600, easing: DRAG, fill: 'forwards' });   // in step with the cursors
+              const from = i ? WHO[P].colour : WHO.jacky.colour;   // colour settles to the site grey
+              later(() => x.animate([{ backgroundColor: from }, { backgroundColor: '#575757' }], { duration: 400, fill: 'forwards' }), 1250);
+            });
+            later(() => finishLine(cHead, [L, R]), 1700);
+            J.dataset.flip = 'left';   // side by side in the middle: Jacky's tag on his left, the partner's on their right
+            later(() => { delete J.dataset.flip; }, 750);
+            pathJ.push({ t: 0, x: -30, y: ly + 50, o: 0 }, { t: 600, x: mid - 1, y: ly }, { t: 1150, x: t.x, y: ly, e: DRAG });
+            pathH.push({ t: 0, x: vw() + 30, y: ly + 50, o: 0 }, { t: 600, x: mid + 1, y: ly }, { t: 1150, x: t.x + t.w, y: ly, e: DRAG });
+          } else {
+            pathJ.push({ t: 0, x: -30, y: B[0].y + 40, o: 0 });
+            pathH.push({ t: 0, x: vw() + 30, y: B[1].y + 40, o: 0 });
+          }
+          drawBox(cBoxes[0], 1400 + o, 'jacky');
+          drawBox(cBoxes[1], 1500 + o, P);
+          drawBox(cBoxes[2], 2350 + o, undefined, 'c');
+          pathJ.push({ t: 1400 + o, x: B[0].x, y: B[0].y }, { t: 1850 + o, x: B[0].x + B[0].w, y: B[0].y + B[0].h, e: DRAG }, { t: 2350 + o, x: B[2].x + B[2].w / 2 - 4, y: B[2].y + B[2].h / 2 },
+            { t: 2800 + o, x: B[2].x, y: B[2].y, e: DRAG }, { t: 3000 + o, x: B[2].x, y: B[2].y }, { t: 3400 + o, x: B[2].x, y: B[2].y, o: 0 });
+          pathH.push({ t: 1500 + o, x: B[1].x, y: B[1].y }, { t: 1950 + o, x: B[1].x + B[1].w, y: B[1].y + B[1].h, e: DRAG }, { t: 2350 + o, x: B[2].x + B[2].w / 2 + 4, y: B[2].y + B[2].h / 2 },
+            { t: 2800 + o, x: B[2].x + B[2].w, y: B[2].y + B[2].h, e: DRAG }, { t: 3000 + o, x: B[2].x + B[2].w, y: B[2].y + B[2].h }, { t: 3400 + o, x: B[2].x + B[2].w, y: B[2].y + B[2].h, o: 0 });
+          track(J, pathJ); track(H, pathH);
+          return 3400 + o;
         },
       });
     }
 
-    // Words Before Shapes: text tool, click, caret, words flow in and the text box grows to fit
-    const cols = rcSection?.querySelector<HTMLElement>('.cs__cols-wrap') ?? null;
+    // Text tool: click, caret, words flow in and the text box grows to fit (one paragraph each)
+    const cols = page?.text ?? null;
     const colsHead = cols?.querySelector<HTMLElement>('h4') ?? null;
     const colsP = cols ? [...cols.querySelectorAll<HTMLElement>('p')] : [];
     if (cols && colsP.length >= 2) {
@@ -263,7 +296,7 @@
             let last = -1;
             spans.forEach((w, k) => { const r = w.getBoundingClientRect(); const bottom = r.top + scrollY + r.height - b.y; if (bottom > last + 2) { steps.push({ h: bottom, t: k * per }); last = bottom; } });
             const kf: Keyframe[] = [];
-            steps.forEach((s, j) => { const off = dur ? s.t / dur : 0; if (j > 0) kf.push({ height: `${steps[j - 1].h + 4}px`, offset: Math.max(0, off - 0.001) }); kf.push({ height: `${s.h + 4}px`, offset: off }); });
+            steps.forEach((st, j) => { const off = dur ? st.t / dur : 0; if (j > 0) kf.push({ height: `${steps[j - 1].h + 4}px`, offset: Math.max(0, off - 0.001) }); kf.push({ height: `${st.h + 4}px`, offset: off }); });
             kf.push({ height: `${b.h + 4}px`, offset: 1 });
             const box = make('m-sel', who);
             Object.assign(box.style, { left: `${b.x - 2}px`, top: `${b.y - 2}px`, width: `${b.w + 4}px` });
@@ -274,10 +307,10 @@
             later(() => { box.remove(); caret.remove(); restore(); }, end + 700);
             return { b, end };
           };
-          const J = cursor('jacky'), H = cursor('hannah');
+          const J = cursor('jacky'), H = cursor(P);
           later(() => toText(J), 350);
           later(() => toText(H), 650);
-          const a = place(colsP[0], 'jacky', 450), c = place(colsP[1], 'hannah', 750);
+          const a = place(colsP[0], 'jacky', 450), c = place(colsP[1], P, 750);
           J.querySelector('span')!.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 200, delay: 560, fill: 'forwards' });
           H.querySelector('span')!.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 200, delay: 860, fill: 'forwards' });
           track(J, [{ t: 0, x: -30, y: a.b.y + 20, o: 0 }, { t: 420, x: a.b.x, y: a.b.y + 4 }, { t: 620, x: a.b.x - 14, y: a.b.y + 10 }, { t: a.end, x: a.b.x - 14, y: a.b.y + 10 }, { t: a.end + 300, x: a.b.x - 14, y: a.b.y + 10, o: 0 }]);
@@ -287,28 +320,31 @@
       });
     }
 
-    // Concepting: Hannah draws the frame, Jacky drops the image into it
-    const concept = rcSection ? [...rcSection.querySelectorAll<HTMLElement>('.cs__h2')].find((h) => h.textContent?.trim() === 'Concepting') : null;
-    const conceptImgs = concept?.nextElementSibling as HTMLElement | null;
-    const conceptImg = conceptImgs?.querySelector<HTMLElement>('img') ?? null;
-    if (concept && conceptImgs && conceptImg) {
+    // Image frame: the partner draws the frame, Jacky drops the image into it.
+    // frameAt is what triggers it (a heading, or the block itself); frameIn holds the image.
+    const fAt = page?.frameAt ?? null;
+    const fIn = page?.frameIn ?? null;
+    const fImg = fIn?.querySelector<HTMLImageElement>('img') ?? null;
+    if (fAt && fIn && fImg) {
       // Load the image early: measured before it has loaded, the frame came out the wrong size
       // and left a cut-out strip beside the image (seen on device)
-      conceptImgs.querySelectorAll('img').forEach((i) => { i.loading = 'eager'; });
-      claimed.add(concept); claimed.add(conceptImgs);
+      fIn.querySelectorAll('img').forEach((i) => { i.loading = 'eager'; });
+      claimed.add(fAt); claimed.add(fIn);
+      const sameBlock = fAt === fIn;
       beats.push({
-        el: concept, zoneEnd: conceptImgs, cursors: true,
-        skip: () => { showNow(concept); showNow(conceptImgs); },
+        el: fAt, zoneEnd: fIn, cursors: true,
+        skip: () => { showNow(fAt); showNow(fIn); },
         run: () => {
-          if (!conceptImg.complete || !conceptImg.naturalWidth) { showNow(concept); showNow(conceptImgs); return 0; }
-          fadeIn(concept, 0, 350, 6);
-          showNow(conceptImgs);
-          const bi = abs(conceptImg);
-          conceptImg.animate([{ opacity: 0, transform: 'translate(24px, 10px) scale(0.96)' }, { opacity: 1, transform: 'none' }], { duration: 520, delay: 1150, easing: BOUNCE, fill: 'backwards' });
-          [...conceptImgs.querySelectorAll('img')].filter((i) => i !== conceptImg).forEach((i) => i.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 300, delay: 1450, fill: 'backwards' }));
-          [...conceptImgs.children].filter((o) => !o.querySelector('img') && o.tagName !== 'IMG').forEach((o) => fadeUp(o, 1500, 300, 0));
-          const J = cursor('jacky'), H = cursor('hannah');
-          const r = frame(bi, 'tl', 500, 450, 'hannah', 1);
+          if (!fImg.complete || !fImg.naturalWidth) { showNow(fAt); showNow(fIn); return 0; }
+          if (!sameBlock) fadeIn(fAt, 0, 350, 6);
+          showNow(fIn);
+          const bi = abs(fImg);
+          fImg.animate([{ opacity: 0, transform: 'translate(24px, 10px) scale(0.96)' }, { opacity: 1, transform: 'none' }], { duration: 520, delay: 1150, easing: BOUNCE, fill: 'backwards' });
+          [...fIn.querySelectorAll('img')].filter((i) => i !== fImg).forEach((i) => i.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 300, delay: 1450, fill: 'backwards' }));
+          // everything else in the block (heading and text beside the image, or carousel dots)
+          [...fIn.children].filter((o) => o !== fImg && !o.contains(fImg)).forEach((o, i) => fadeUp(o, sameBlock ? i * 120 : 1500, sameBlock ? 450 : 300, sameBlock ? 8 : 0));
+          const J = cursor('jacky'), H = cursor(P);
+          const r = frame(bi, 'tl', 500, 450, P, 1);
           const sel = selection(bi, 'jacky');
           flash(sel, 1100, 900);
           later(() => r.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 300, fill: 'forwards' }), 1600);
@@ -322,7 +358,7 @@
 
     // ---------- self-drawing boxes everywhere else ----------
     const groups = new Map<HTMLElement, HTMLElement[]>();
-    boxes.filter((b) => !rcBoxes.includes(b)).forEach((b) => {
+    boxes.filter((b) => !cBoxes.includes(b)).forEach((b) => {
       const g = (b.closest('.cs__criteria-wrap') as HTMLElement) || b;
       if (!groups.has(g)) groups.set(g, []);
       groups.get(g)!.push(b);
@@ -418,8 +454,8 @@
     // ---------- hero ----------
     const heroTitle = hero?.querySelector<HTMLElement>('h1') ?? null;
     const heroTags = hero?.querySelector<HTMLElement>('.hero__tags') ?? null;
-    if (hero && heroTitle && heroTags && isMomentum) {
-      // Jacky types the title with the text tool; Hannah drags the tags into place
+    if (hero && heroTitle && heroTags && page) {
+      // Jacky types the title with the text tool; his partner drags the tags into place
       heroParts.filter((e) => e !== heroTitle && e !== heroTags).forEach((e, i) => fadeIn(e, 1500 + i * 90, 450, 6, BOUNCE));
       const rt = abs(heroTitle), rg = abs(heroTags);
       showNow(heroTitle);
@@ -446,7 +482,7 @@
       J.querySelector('span')!.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 200, delay: T0 + 80, fill: 'forwards' });
       track(J, [{ t: 0, x: -30, y: rt.y + 60, o: 0 }, { t: 500, x: rt.x + 2, y: rt.y + rt.h * 0.5 }, { t: T0 + 100, x: rt.x - 12, y: rt.y + rt.h * 0.6 }, { t: typed + 300, x: rt.x - 12, y: rt.y + rt.h * 0.6 }, { t: typed + 600, x: rt.x - 12, y: rt.y + rt.h * 0.6, o: 0 }]);
       // tags dragged in from the right edge
-      // One continuous drag: the tags, Hannah's selection and her cursor share the same path,
+      // One continuous drag: the tags, the partner's selection and cursor share the same path,
       // timing and easing, then the tags settle with a small bounce once dropped
       const M0 = 400, MD = 900, dx = vw() - rg.x + 10, dy = 14;
       const grab = { x: rg.x + rg.w * 0.55, y: rg.y + rg.h * 0.6 };
@@ -455,11 +491,11 @@
       heroTags.animate(move, { duration: MD, delay: M0, easing: DRAG, fill: 'backwards' });
       heroTags.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 150, delay: M0, fill: 'backwards' });
       heroTags.animate([{ transform: 'translateY(0)' }, { transform: 'translateY(-3px)', offset: 0.4 }, { transform: 'translateY(0)' }], { duration: 260, delay: M0 + MD, easing: BOUNCE });
-      const sg = selection(rg, 'hannah');
+      const sg = selection(rg, P);
       sg.animate(move, { duration: MD, delay: M0, easing: DRAG, fill: 'both' });
       sg.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 120, delay: M0, fill: 'both' });
       later(() => { sg.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 250, fill: 'forwards' }); later(() => sg.remove(), 300); }, M0 + MD + 300);
-      const H = cursor('hannah');
+      const H = cursor(P);
       track(H, [{ t: 0, x: vw() + 30, y: grab.y + dy + 10, o: 0 }, { t: M0, x: grab.x + dx, y: grab.y + dy }, { t: M0 + MD, x: grab.x, y: grab.y, e: DRAG }, { t: M0 + MD + 300, x: grab.x, y: grab.y }, { t: M0 + MD + 650, x: grab.x + 20, y: grab.y + 20, o: 0 }]);
     } else {
       heroParts.forEach((e, i) => fadeIn(e, 100 + i * 90, 400, 6));
