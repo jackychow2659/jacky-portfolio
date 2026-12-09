@@ -49,7 +49,28 @@
     Promise.race([document.fonts.ready, new Promise((r) => setTimeout(r, 800))]).then(start);
   }
 
+  // Safety net: if anything goes wrong, drop the motion and show the whole page as normal.
+  const debug = /[?&]motiondebug\b/.test(location.search);
+  const bail = (why: unknown) => {
+    root.classList.remove('motion');
+    document.querySelector('.m-layer')?.remove();
+    if (debug) {
+      const d = document.createElement('pre');
+      d.textContent = `motion stopped: ${why instanceof Error ? `${why.name}: ${why.message}\n${why.stack ?? ''}` : String(why)}`;
+      Object.assign(d.style, { position: 'fixed', left: '8px', right: '8px', bottom: '90px', zIndex: '99', background: '#300', color: '#fff', font: '12px/1.4 monospace', padding: '8px', whiteSpace: 'pre-wrap', maxHeight: '40vh', overflow: 'auto' });
+      document.body.appendChild(d);
+    }
+  };
+  if (root.classList.contains('motion')) {
+    window.addEventListener('error', (e) => bail(e.error || e.message));
+    window.addEventListener('unhandledrejection', (e) => bail(e.reason));
+  }
+
   function start() {
+    try { run(); } catch (e) { bail(e); }
+  }
+
+  function run() {
 
     // ---------- tools ----------
     const EASE = 'cubic-bezier(0.2, 0, 0, 1)';
@@ -86,7 +107,7 @@
       c.innerHTML = ARROW + `<span>${WHO[who].name}</span>`;
       return c;
     };
-    const toText = (c: HTMLElement) => { c.querySelector('svg')!.outerHTML = IBEAM; c.classList.add('is-text'); };
+    const toText = (c: HTMLElement) => { const label = c.querySelector('span')?.outerHTML ?? ''; c.innerHTML = IBEAM + label; c.classList.add('is-text'); };
     type Pt = { t: number; x: number; y: number; o?: number; e?: string };
     // Moves a cursor through timed points (cursor tip lands on x, y). Removes it at the end.
     const track = (c: HTMLElement, pts: Pt[]) => {
@@ -122,8 +143,9 @@
       const original = el.innerHTML;
       const text = el.textContent || '';
       const parts = by === 'char' ? [...text] : text.split(/(\s+)/);
-      const vis = parts.map((p) => (/^\s+$/.test(p) ? p : `<span class="m-w">${p === ' ' ? '&nbsp;' : p}</span>`)).join('');
-      el.innerHTML = `<span class="visually-hidden">${text}</span><span aria-hidden="true">${vis}</span>`;
+      const esc = (t: string) => t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+      const vis = parts.map((p) => (/^\s+$/.test(p) ? p : `<span class="m-w">${p === ' ' ? '&nbsp;' : esc(p)}</span>`)).join('');
+      el.innerHTML = `<span class="visually-hidden">${esc(text)}</span><span aria-hidden="true">${vis}</span>`;
       return { spans: [...el.querySelectorAll<HTMLElement>('.m-w')], restore: () => { el.innerHTML = original; } };
     };
 
@@ -179,11 +201,12 @@
           const t = abs(rc), ly = t.y + t.h - 1, mid = t.x + t.w / 2;
           // underline: each from their own side, meeting in the middle
           const L = make('m-line'), R = make('m-line');
-          Object.assign(L.style, { left: `${t.x}px`, top: `${ly}px`, width: `${t.w / 2}px`, transformOrigin: 'left', background: WHO.jacky.colour });
-          Object.assign(R.style, { left: `${mid}px`, top: `${ly}px`, width: `${t.w / 2}px`, transformOrigin: 'right', background: WHO.hannah.colour });
-          [L, R].forEach((x) => {
+          Object.assign(L.style, { left: `${t.x}px`, top: `${ly}px`, width: `${t.w / 2}px`, transformOrigin: 'left', backgroundColor: WHO.jacky.colour });
+          Object.assign(R.style, { left: `${mid}px`, top: `${ly}px`, width: `${t.w / 2}px`, transformOrigin: 'right', backgroundColor: WHO.hannah.colour });
+          [L, R].forEach((x, i) => {
             x.animate([{ transform: 'scaleX(0)' }, { transform: 'scaleX(1)' }], { duration: 500, delay: 650, easing: DRAG, fill: 'forwards' });
-            later(() => x.animate([{ backgroundColor: x.style.background }, { backgroundColor: getComputedStyle(rc).borderBottomColor || '#575757' }], { duration: 400, fill: 'forwards' }), 1250);
+            const from = i ? WHO.hannah.colour : WHO.jacky.colour;
+            later(() => x.animate([{ backgroundColor: from }, { backgroundColor: '#575757' }], { duration: 400, fill: 'forwards' }), 1250);
           });
           later(() => { rc.classList.add('m-lined'); L.remove(); R.remove(); }, 1700);
           // one box each, then the last one together from its centre
@@ -368,7 +391,14 @@
       return r.top >= nav - 4 && end.bottom <= vh - 16;
     };
     let frameNo = 0;
+    let lastTick = performance.now();
+    // Watchdog: if the checker ever stops running, show everything
+    const dog = window.setInterval(() => {
+      if (!pending.size) { clearInterval(dog); return; }
+      if (performance.now() - lastTick > 2000 && document.visibilityState === 'visible') { clearInterval(dog); bail('checker stopped'); }
+    }, 1000);
     const check = () => {
+      lastTick = performance.now();
       if (frameNo++ % 2) { requestAnimationFrame(check); return; }
       const now = performance.now();
       const nav = navBottom();
@@ -379,8 +409,13 @@
         if (b.cursors && now < busyUntil) return;   // one cursor moment at a time
         pending.delete(b);
         sizeLayer();
-        const len = b.run();
-        if (b.cursors && typeof len === 'number') busyUntil = now + len;
+        try {
+          const len = b.run();
+          if (b.cursors && typeof len === 'number') busyUntil = now + len;
+        } catch (e) {
+          b.skip();
+          if (debug) bail(e);
+        }
       });
       if (pending.size) requestAnimationFrame(check);
     };
