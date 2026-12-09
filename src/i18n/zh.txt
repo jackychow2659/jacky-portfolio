@@ -151,7 +151,7 @@ Jacky Chow 的背影，身穿带灰色兜帽的黑色连帽衫
 教育背景
 
 [about.contacts]
-联系方式
+联系我
 
 [about.present]
 至今
