@@ -6,16 +6,18 @@ import type { Lang } from '../i18n';
 interface Props { item: OtherWork; lang?: Lang }
 const { item, lang = 'en' } = Astro.props;
 const tags = tagLabels(otherWorkTags[item.id], lang);
-const external = item.link.startsWith('http');
+const external = item.link?.startsWith('http') ?? false;
 ---
 <article class="ow">
   <div class="ow__label">
     <h3 class="h3 underlined ow__title">{item.title}</h3>
     <p class="body-muted ow__category">{item.category}</p>
     {tags.length > 0 && <ul class="tags tags--plain ow__tags">{tags.map((t) => <li class="tag">{t}</li>)}</ul>}
-    <a class="btn btn--small ow__btn" href={item.link} target={external ? '_blank' : undefined} rel={external ? 'noopener' : undefined}>
-      {item.button}<span class="visually-hidden">: {item.title}</span>
-    </a>
+    {item.link && (
+      <a class="btn btn--small ow__btn" href={item.link} target={external ? '_blank' : undefined} rel={external ? 'noopener' : undefined}>
+        {item.button}<span class="visually-hidden">: {item.title}</span>
+      </a>
+    )}
   </div>
   <div class="ow__media">
     {item.rows.map((row) => {

@@ -59,8 +59,9 @@ export interface OtherWork {
   id: string;
   title: string;
   category: string;
-  link: string;
-  button: string;
+  /** Leave out link and button for a project with nothing live to link to. */
+  link?: string;
+  button?: string;
   /** Row height in px at desktop width. */
   height: number;
   /** Rows of images, left to right. Widths are from Figma (1428px of image space per row). */
