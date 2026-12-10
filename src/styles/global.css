@@ -189,3 +189,24 @@ html { scroll-padding-top: 96px; }
 }
 /* On a plain dark surface (Other Work), the quieter grey version */
 .tags--plain .tag { border-color: var(--stroke); background: none; color: var(--muted); }
+
+/* Grainy gradient background: preview only, switched on with ?grain (see public/grain-flag.js).
+   Mobile only. One still, fixed layer behind the page: a faint lighter top easing into the page
+   colour, with a barely visible grain over it. Nothing on it moves, so scrolling stays smooth. */
+@media (max-width: 900px) {
+  html.grain {
+    --grad-top: #181818;
+    --grad-bottom: #101010;
+  }
+  html.grain body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background:
+      url('/images/shared/grain.png') repeat,
+      linear-gradient(180deg, var(--grad-top) 0%, var(--grad-bottom) 85%);
+    background-size: 80px 80px, 100% 100%;
+  }
+}

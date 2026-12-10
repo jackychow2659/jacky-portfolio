@@ -61,6 +61,12 @@
   .m-rect { border: 2px solid var(--stroke); }
   .m-sel { border: 1px solid var(--who, rgba(255, 255, 255, 0.8)); }
   .m-line { position: absolute; height: 1px; background: var(--stroke); transform: scaleX(0); }
+  /* Figma-style layout grid (4 columns, faint red) and smart guides, shown while tags snap into place */
+  .m-grid { position: absolute; opacity: 0; display: grid; grid-template-columns: repeat(4, 1fr); column-gap: 16px; }
+  .m-grid::before, .m-grid::after { content: none; }
+  .m-grid span { background: rgba(242, 72, 34, 0.08); }
+  .m-guide { position: absolute; background: #f24822; opacity: 0; }
+  .m-guide-num { position: absolute; opacity: 0; padding: 0 4px; background: #f24822; color: #fff; font: 600 10px/16px var(--font-heading); }
   .m-caret { position: absolute; width: 1.5px; background: var(--who); opacity: 0; }
   .m-w { display: inline-block; }
 </style>
@@ -486,6 +492,14 @@
     // screen (92% down), so the screen never sits half empty waiting for the next card.
     const HIT = 0.92;
     const pageBg = getComputedStyle(document.body).backgroundColor || '#1e1e1e';
+    // Colour of the grainy gradient at a point down the screen (0 top, 1 bottom), for the wipe cover
+    const gradAt = (f: number) => {
+      const hex = (v: string) => { const h = v.trim().replace('#', ''); return [0, 2, 4].map((i) => parseInt(h.slice(i, i + 2), 16)); };
+      const cs = getComputedStyle(root);
+      const a = hex(cs.getPropertyValue('--grad-top') || '#181818'), b = hex(cs.getPropertyValue('--grad-bottom') || '#101010');
+      const t = Math.min(1, Math.max(0, f / 0.85));
+      return `rgb(${a.map((x, i) => Math.round(x + (b[i] - x) * t)).join(',')})`;
+    };
     const settle = (img: HTMLElement | null, delay: number, from: string, to: string) =>
       img?.animate([{ transform: from }, { transform: to }], { duration: 900, delay, easing: EASE, fill: 'backwards' });
     const titleBeat = (t: HTMLElement, colour?: () => string) => beats.push({
@@ -514,6 +528,12 @@
             cover.className = 'm-cover';
             cover.setAttribute('aria-hidden', 'true');
             cover.style.background = pageBg;
+            // With the grainy gradient on, the cover matches the background behind it
+            if (root.classList.contains('grain')) {
+              const r = it.getBoundingClientRect(), vh = window.innerHeight;
+              const top = gradAt(r.top / vh), bottom = gradAt(r.bottom / vh);
+              cover.style.background = `url('/images/shared/grain.png') repeat 0 0 / 80px 80px, linear-gradient(180deg, ${top}, ${bottom})`;
+            }
             it.appendChild(cover);
             showNow(it);
             cover.animate([{ transform: 'scaleX(1)' }, { transform: 'scaleX(0)' }], { duration: 600, delay: d, easing: DRAG, fill: 'both' });
@@ -605,19 +625,87 @@
       const M0 = 250, MD = 600, dx = vw() - rg.x + 10, dy = 14;
       const grab = { x: rg.x + rg.w * 0.55, y: rg.y + rg.h * 0.6 };
       showNow(heroTags);
-      const move: Keyframe[] = [{ transform: `translate(${dx}px, ${dy}px)` }, { transform: 'translate(0, 0)' }];
-      heroTags.animate(move, { duration: MD, delay: M0, easing: DRAG, fill: 'backwards' });
+      // The drag stops just short (a few px off), then snaps into place the way Figma snaps to a guide
+      const SNAP = 0.86, near = { x: 7, y: 4 };
+      const move: Keyframe[] = [
+        { transform: `translate(${dx}px, ${dy}px)`, easing: DRAG },
+        { transform: `translate(${near.x}px, ${near.y}px)`, offset: SNAP, easing: 'cubic-bezier(0.5, 0, 0.2, 1)' },
+        { transform: 'translate(0, 0)' }];
+      // Layout grid and guides while the tags are placed: faint columns across the hero, then
+      // a red alignment guide on the title's left edge and the spacing between title and tags
+      const heroBox = abs(hero);
+      const grid = make('m-grid');
+      grid.innerHTML = '<span></span><span></span><span></span><span></span>';
+      Object.assign(grid.style, { left: `${rt.x}px`, top: `${heroBox.y}px`, width: `${vw() - rt.x * 2}px`, height: `${heroBox.h}px` });
+      grid.animate([{ opacity: 0 }, { opacity: 1, offset: 0.2 }, { opacity: 1, offset: 0.8 }, { opacity: 0 }], { duration: MD + 700, delay: M0 - 150, fill: 'forwards' });
+      const snapAt = M0 + MD * SNAP;
+      const guide = make('m-guide');
+      Object.assign(guide.style, { left: `${rt.x}px`, top: `${rt.y - 10}px`, width: '1px', height: `${rg.y + rg.h - rt.y + 20}px` });
+      const gap = Math.round(rg.y - (rt.y + rt.h));
+      const space = make('m-guide');
+      const sx = rg.x + Math.min(rg.w, 160) / 2;
+      Object.assign(space.style, { left: `${sx}px`, top: `${rt.y + rt.h}px`, width: '1px', height: `${Math.max(gap, 0)}px` });
+      const num = make('m-guide-num');
+      num.textContent = String(gap);
+      Object.assign(num.style, { left: `${sx + 5}px`, top: `${rt.y + rt.h + Math.max(gap, 0) / 2 - 8}px` });
+      [guide, space, num].forEach((g) => g.animate([{ opacity: 0 }, { opacity: 1, offset: 0.1 }, { opacity: 1, offset: 0.7 }, { opacity: 0 }], { duration: 650, delay: snapAt - 60, fill: 'forwards' }));
+      later(() => { [grid, guide, space, num].forEach((g) => g.remove()); }, M0 + MD + 700);
+      heroTags.animate(move, { duration: MD, delay: M0, fill: 'backwards' });
       heroTags.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 150, delay: M0, fill: 'backwards' });
       heroTags.animate([{ transform: 'translateY(0)' }, { transform: 'translateY(-3px)', offset: 0.4 }, { transform: 'translateY(0)' }], { duration: 260, delay: M0 + MD, easing: BOUNCE });
       const sg = selection(rg, P);
-      sg.animate(move, { duration: MD, delay: M0, easing: DRAG, fill: 'both' });
+      sg.animate(move, { duration: MD, delay: M0, fill: 'both' });
       sg.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 120, delay: M0, fill: 'both' });
       later(() => { sg.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 200, fill: 'forwards' }); later(() => sg.remove(), 250); }, M0 + MD + 200);
       const H = cursor(P);
-      track(H, [{ t: 0, x: vw() + 30, y: grab.y + dy + 10, o: 0 }, { t: M0, x: grab.x + dx, y: grab.y + dy }, { t: M0 + MD, x: grab.x, y: grab.y, e: DRAG }, { t: M0 + MD + 200, x: grab.x, y: grab.y }, { t: M0 + MD + 450, x: grab.x + 20, y: grab.y + 20, o: 0 }]);
+      track(H, [{ t: 0, x: vw() + 30, y: grab.y + dy + 10, o: 0 }, { t: M0, x: grab.x + dx, y: grab.y + dy }, { t: snapAt, x: grab.x + near.x, y: grab.y + near.y, e: DRAG }, { t: M0 + MD, x: grab.x, y: grab.y }, { t: M0 + MD + 200, x: grab.x, y: grab.y }, { t: M0 + MD + 450, x: grab.x + 20, y: grab.y + 20, o: 0 }]);
       // the rest of the hero (toggle, button) follows as soon as the title and tags are in
       const rest = Math.max(typed, M0 + MD) + 50;
       heroParts.filter((e) => e !== heroTitle && e !== heroTags).forEach((e, i) => fadeIn(e, rest + i * 80, 400, 6, BOUNCE));
+    } else if (hero && heroTitle && slug === 'artikulate') {
+      // ARtikulate: "language learning app" in Chinese first, then it switches over to the name,
+      // a nod to the app teaching Mandarin. Letters swap one after another.
+      showNow(heroTitle);
+      if (getComputedStyle(heroTitle).position === 'static') heroTitle.style.position = 'relative';
+      const zhName = document.createElement('span');
+      zhName.setAttribute('aria-hidden', 'true');
+      Object.assign(zhName.style, { position: 'absolute', left: '0', top: '0', whiteSpace: 'nowrap', pointerEvents: 'none' });
+      const zhChars = [...'语言学习应用'].map((c) => `<span class="m-w">${c}</span>`).join('');
+      zhName.innerHTML = zhChars;
+      const { spans, restore } = split(heroTitle, 'char');
+      heroTitle.appendChild(zhName);   // after split(), so restore() brings back only the real title
+      const zs = [...zhName.querySelectorAll<HTMLElement>('.m-w')];
+      spans.forEach((sp) => (sp.style.opacity = '0'));
+      zs.forEach((c, k) => c.animate([{ opacity: 0, transform: 'translateY(8px)' }, { opacity: 1, transform: 'none' }], { duration: 350, delay: 100 + k * 40, easing: EASE, fill: 'backwards' }));
+      const OUT = 1100;
+      zs.forEach((c, k) => c.animate([{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'translateY(-8px)' }], { duration: 260, delay: OUT + k * 30, easing: EASE, fill: 'forwards' }));
+      spans.forEach((sp, k) => {
+        later(() => { sp.style.opacity = '1'; }, OUT + 120 + k * 35);
+        sp.animate([{ opacity: 0, transform: 'translateY(8px)' }, { opacity: 1, transform: 'none' }], { duration: 300, delay: OUT + 120 + k * 35, easing: EASE, fill: 'backwards' });
+      });
+      const done = OUT + 120 + spans.length * 35 + 300;
+      later(() => { zhName.remove(); restore(); heroTitle.style.position = ''; }, done + 50);
+      heroParts.filter((e) => e !== heroTitle).forEach((e, i) => fadeIn(e, done - 150 + i * 80, 400, 6));
+    } else if (hero && heroTitle && slug === 'campus-culture') {
+      // Campus Culture: the title gets typed up, letter by letter behind a caret (no cursors)
+      const rt = abs(heroTitle);
+      showNow(heroTitle);
+      const { spans, restore } = split(heroTitle, 'char');
+      spans.forEach((sp) => (sp.style.opacity = '0'));
+      const rights = spans.map((sp) => sp.getBoundingClientRect().right + scrollX);
+      const T0 = 250, per = 45;
+      const caret = make('m-caret');
+      Object.assign(caret.style, { left: `${rt.x}px`, top: `${rt.y + 6}px`, height: `${rt.h - 12}px`, background: '#fff' });
+      caret.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 120, fill: 'forwards' });
+      spans.forEach((sp, k) => later(() => {
+        sp.style.opacity = '1';
+        caret.style.transform = `translateX(${rights[k] + 1 - rt.x}px)`;
+      }, T0 + k * per));
+      const typed = T0 + spans.length * per;
+      // caret blinks twice once the title is done, then goes
+      caret.animate([{ opacity: 1 }, { opacity: 0 }, { opacity: 1 }, { opacity: 0 }, { opacity: 1 }, { opacity: 0 }], { duration: 900, delay: typed, fill: 'forwards' });
+      later(() => { caret.remove(); restore(); }, typed + 950);
+      heroParts.filter((e) => e !== heroTitle).forEach((e, i) => fadeIn(e, typed + 50 + i * 80, 400, 6));
     } else {
       heroParts.forEach((e, i) => fadeIn(e, 100 + i * 90, 400, 6));
     }

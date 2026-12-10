@@ -50,6 +50,7 @@ const zhHref = otherPath ? new URL(lang === 'zh' ? cleanPath : otherPath, Astro.
       </>
     )}
     <meta name="theme-color" content="#101010" />
+    <script is:inline src="/grain-flag.js"></script>
     {motion && <script is:inline src="/motion-flag.js"></script>}
 
     <link rel="icon" href="/favicon.ico" sizes="48x48" />
