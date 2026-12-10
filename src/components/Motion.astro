@@ -74,7 +74,12 @@
   if (root.classList.contains('motion')) {
     root.classList.add('motion-ready');
     // Wait for the fonts (measurements depend on them), but never more than 0.8s
-    Promise.race([document.fonts.ready, new Promise((r) => setTimeout(r, 800))]).then(start);
+    // On the Landing page, wait for the logo reveal to start lifting (at most 3s) so the page's
+    // entrance plays as the panel goes, not hidden underneath it
+    const introWait = root.classList.contains('intro')
+      ? new Promise((r) => { window.addEventListener('intro:lifting', r, { once: true }); window.addEventListener('intro:done', r, { once: true }); setTimeout(r, 3000); })
+      : Promise.resolve();
+    Promise.all([Promise.race([document.fonts.ready, new Promise((r) => setTimeout(r, 800))]), introWait]).then(start);
   }
 
   // Safety net: if anything goes wrong, drop the motion and show the whole page as normal.

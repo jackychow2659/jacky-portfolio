@@ -1,0 +1,81 @@
+---
+// Landing page logo reveal (once per visit, skippable): the name's letters slide up into
+// view, then the whole panel lifts away to show the site, like a curtain.
+// Uses the name in the site font until the wordmark exists; swap the letters for it then.
+// Turned on by Base's `intro` prop (which also loads /intro-flag.js in the head).
+const name = 'JACKY CHOW';
+---
+<div class="intro-panel" aria-hidden="true">
+  <p class="intro__word">{[...name].map((c) => c === ' ' ? <span class="intro__gap"> </span> : <span class="intro__mask"><span class="intro__ch">{c}</span></span>)}</p>
+</div>
+
+<style is:global>
+  .intro-panel { display: none; }
+  html.intro { overflow: hidden; }
+  html.intro .intro-panel {
+    display: flex;
+    position: fixed;
+    inset: 0;
+    z-index: 100;
+    align-items: center;
+    justify-content: center;
+    padding: 0 var(--gutter);
+    background: var(--grain, none), var(--bg);
+    will-change: transform;
+  }
+  .intro__word {
+    margin: 0;
+    display: flex;
+    white-space: nowrap;
+    font-family: var(--font-heading);
+    font-weight: 800;
+    line-height: 1;
+    letter-spacing: -0.01em;
+    color: var(--text);
+  }
+  .intro__mask { display: inline-block; overflow: hidden; padding-bottom: 0.06em; }
+  .intro__ch { display: inline-block; transform: translateY(130%); will-change: transform; }
+  .intro__gap { display: inline-block; width: 0.28em; }
+</style>
+
+<script>
+  const root = document.documentElement;
+  const panel = document.querySelector<HTMLElement>('.intro-panel');
+  if (panel && root.classList.contains('intro')) {
+    root.classList.add('intro-running');
+    const word = panel.querySelector<HTMLElement>('.intro__word')!;
+    const chars = [...panel.querySelectorAll<HTMLElement>('.intro__ch')];
+    const EASE = 'cubic-bezier(0.2, 0, 0, 1)';
+    const DRAG = 'cubic-bezier(0.7, 0, 0.2, 1)';
+    let finished = false;
+    const finish = () => {
+      if (finished) return;
+      finished = true;
+      try { sessionStorage.setItem('introSeen', '1'); } catch { /* private mode */ }
+      root.classList.remove('intro', 'intro-running');
+      panel.remove();
+      window.dispatchEvent(new Event('intro:done'));
+    };
+    // The panel lifts away; the site's own entrance starts as it goes
+    const lift = (delay: number, dur: number) => {
+      panel.animate([{ transform: 'none' }, { transform: 'translateY(-100%)' }], { duration: dur, delay, easing: DRAG, fill: 'forwards' });
+      setTimeout(() => window.dispatchEvent(new Event('intro:lifting')), delay + dur * 0.35);
+      setTimeout(finish, delay + dur);
+    };
+    let lifted = false;
+    const skip = () => { if (lifted) return; lifted = true; chars.forEach((c) => (c.style.transform = 'none')); lift(0, 380); };
+    ['pointerdown', 'wheel', 'touchmove', 'keydown'].forEach((t) => window.addEventListener(t, skip, { once: true, passive: true }));
+    const play = () => {
+      // Fit the name across the screen, inside the page gutters
+      const avail = panel.clientWidth - parseFloat(getComputedStyle(panel).paddingLeft) * 2;
+      word.style.fontSize = '100px';
+      const w = word.scrollWidth || 1;
+      word.style.fontSize = `${Math.min(220, Math.floor((100 * avail) / w))}px`;
+      // Letters slide up out of their masks, one after another (about 0.6s), hold, then lift
+      chars.forEach((c, i) => c.animate([{ transform: 'translateY(130%)' }, { transform: 'none' }], { duration: 520, delay: 80 + i * 40, easing: EASE, fill: 'forwards' }));
+      const lettersIn = 80 + (chars.length - 1) * 40 + 520;
+      setTimeout(() => { if (!lifted) { lifted = true; lift(0, 650); } }, lettersIn + 180);
+    };
+    Promise.race([document.fonts.ready, new Promise((r) => setTimeout(r, 600))]).then(play);
+  }
+</script>

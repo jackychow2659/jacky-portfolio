@@ -2,6 +2,7 @@
 import Lightbox from '../components/Lightbox.astro';
 import FitUnderline from '../components/FitUnderline.astro';
 import Motion from '../components/Motion.astro';
+import Intro from '../components/Intro.astro';
 import '@fontsource/nunito-sans/400.css';
 import '@fontsource/nunito-sans/600.css';
 import '@fontsource/nunito-sans/700.css';
@@ -22,9 +23,11 @@ interface Props {
   alternate?: boolean;
   /** Motion system, mobile and desktop (case studies, Landing, My Projects, About). Set false to switch it off. */
   motion?: boolean;
+  /** Landing page logo reveal (once per visit). */
+  intro?: boolean;
 }
 
-const { title, description, active = null, lang = 'en', alternate = true, motion = false } = Astro.props;
+const { title, description, active = null, lang = 'en', alternate = true, motion = false, intro = false } = Astro.props;
 const homeTitle = lang === 'zh' ? zh('landing.meta_title') : 'Jacky Chow, Designer';
 const fullTitle = title === 'Jacky Chow' ? homeTitle : `${title} | Jacky Chow`;
 const cleanPath = Astro.url.pathname.replace(/\/index\.html$/, '/').replace(/\.html$/, '');
@@ -51,6 +54,7 @@ const zhHref = otherPath ? new URL(lang === 'zh' ? cleanPath : otherPath, Astro.
     )}
     <meta name="theme-color" content="#101010" />
     {motion && <script is:inline src="/motion-flag.js"></script>}
+    {intro && <script is:inline src="/intro-flag.js"></script>}
 
     <link rel="icon" href="/favicon.ico" sizes="48x48" />
     <link rel="icon" type="image/png" href="/favicon-for-light.png" media="(prefers-color-scheme: light)" />
@@ -77,6 +81,7 @@ const zhHref = otherPath ? new URL(lang === 'zh' ? cleanPath : otherPath, Astro.
     <Analytics />
     <Lightbox />
     <FitUnderline />
+    {intro && <Intro />}
     {motion && <Motion />}
   </body>
 </html>
