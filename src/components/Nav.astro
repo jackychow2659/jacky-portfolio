@@ -60,12 +60,14 @@ const switchHref = alternate ? otherLangPath(path, lang) : (lang === 'zh' ? '/' 
       transition: top 0.2s ease, margin 0.2s ease, padding 0.2s ease, border-color 0.2s ease;
     }
     /* At the top of the page the nav sits attached to the top edge, full width, and floats
-       once you scroll. Same total height either way (12 margin + 12 padding, or 24 padding),
-       so nothing on the page jumps when it detaches. */
+       once you scroll. Same total height either way (12 margin + 12 + 12 padding when floating,
+       18 + 18 padding when attached), so nothing on the page jumps when it detaches, and the
+       contents sit centred in the bar. */
     .nav.is-top {
       top: 0;
       margin: 0;
-      padding-top: 24px;
+      padding-top: 18px;
+      padding-bottom: 18px;
       border-color: transparent transparent rgba(255, 255, 255, 0.12);
     }
   }
