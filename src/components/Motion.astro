@@ -56,6 +56,8 @@
   }
   .m-cursor.is-flipped span { left: auto; right: 4px; }
   .m-rect, .m-sel { position: absolute; box-sizing: border-box; opacity: 0; }
+  .m-rect, .m-cover, .m-w { will-change: transform, opacity; }
+  .m-cover { position: absolute; inset: 0; z-index: 10; pointer-events: none; transform-origin: right center; }
   .m-rect { border: 2px solid var(--stroke); }
   .m-sel { border: 1px solid var(--who, rgba(255, 255, 255, 0.8)); }
   .m-line { position: absolute; height: 1px; background: var(--stroke); transform: scaleX(0); }
@@ -145,11 +147,13 @@
     };
     // A frame dragged out from a corner (or the centre) to full size; returns when it's done
     const frame = (b: Box, from: 'tl' | 'c', dur: number, delay: number, who?: Who, width = 2) => {
+      // Grown with transform (scale) rather than width and height, so the phone's compositor
+      // runs it without relaying out the page every frame
       const r = make('m-rect', who);
       r.style.borderWidth = `${width}px`;
       if (who) r.style.borderColor = WHO[who].colour;
-      const startAt = from === 'tl' ? { left: `${b.x}px`, top: `${b.y}px` } : { left: `${b.x + b.w / 2}px`, top: `${b.y + b.h / 2}px` };
-      r.animate([{ ...startAt, width: '0px', height: '0px', opacity: 1 }, { left: `${b.x}px`, top: `${b.y}px`, width: `${b.w}px`, height: `${b.h}px`, opacity: 1 }], { duration: dur, delay, easing: BOUNCE, fill: 'forwards' });
+      Object.assign(r.style, { left: `${b.x}px`, top: `${b.y}px`, width: `${b.w}px`, height: `${b.h}px`, transformOrigin: from === 'tl' ? '0 0' : '50% 50%' });
+      r.animate([{ transform: 'scale(0)', opacity: 1 }, { transform: 'scale(1)', opacity: 1 }], { duration: dur, delay, easing: BOUNCE, fill: 'forwards' });
       return r;
     };
     const selection = (b: Box, who: Who, pad = 3) => {
@@ -409,7 +413,7 @@
     // Jank guard: frame times are watched while a blur is playing. If the phone drops frames
     // (two frames over 50ms), the blur is switched off for the rest of the visit and text
     // just rises and fades. ?motiondebug shows the count in the corner.
-    let blurOK = true, blurring = 0, slow = 0, lastFrame = 0;
+    let blurOK = false, blurring = 0, slow = 0, lastFrame = 0;   // blur off: rise and fade only, for smoothness on phones
     const meter = debug ? document.createElement('div') : null;
     if (meter) { Object.assign(meter.style, { position: 'fixed', right: '8px', bottom: '90px', zIndex: '99', background: '#000c', color: '#fff', font: '11px monospace', padding: '4px 6px' }); document.body.appendChild(meter); }
     const watch = (t: number) => {
@@ -444,6 +448,8 @@
     };
     // Images get their own, more visible entrance: they fade in slightly smaller and expand
     // to fill their space. It waits for the image to load, so it never fades in an empty box and then pops.
+    // Resolves once the images are decoded, or after 400ms at most
+    const ready = (imgs: HTMLImageElement[]) => Promise.race([Promise.all(imgs.map((i) => i.decode().catch(() => {}))), new Promise((r) => setTimeout(r, 400))]);
     const revealImage = (img: HTMLImageElement, delay: number) => {
       // Carousel images off to the side aren't animated: they're simply there when you swipe
       if (img.getBoundingClientRect().left >= window.innerWidth - 8) return;
@@ -451,7 +457,8 @@
       const play = (wait: number) => img.animate(
         [{ opacity: 0, transform: 'scale(0.9)' }, { opacity: 1, offset: 0.45 }, { opacity: 1, transform: 'scale(1)' }],
         { duration: 850, delay: wait, easing: EASE, fill: 'backwards' });
-      if (img.complete && img.naturalWidth) { play(delay); return; }
+      // Decoded first (off the main thread), so the entrance doesn't stall on its first frame
+      if (img.complete && img.naturalWidth) { ready([img]).then(() => play(delay)); return; }
       img.animate([{ opacity: 0 }, { opacity: 0 }], { duration: 10000, fill: 'none' });   // hold hidden until loaded
       const go = () => { img.getAnimations().forEach((a) => a.cancel()); play(0); };
       img.addEventListener('load', go, { once: true });
@@ -478,6 +485,7 @@
     // Bigger hit area than the case studies: a part starts as soon as its top is nearly on
     // screen (92% down), so the screen never sits half empty waiting for the next card.
     const HIT = 0.92;
+    const pageBg = getComputedStyle(document.body).backgroundColor || '#1e1e1e';
     const settle = (img: HTMLElement | null, delay: number, from: string, to: string) =>
       img?.animate([{ transform: from }, { transform: to }], { duration: 900, delay, easing: EASE, fill: 'backwards' });
     const titleBeat = (t: HTMLElement, colour?: () => string) => beats.push({
@@ -498,19 +506,28 @@
         items.forEach((it) => { const img = it.querySelector<HTMLImageElement>('.card__img, .band__img'); if (img) { img.loading = 'eager'; imageBlocks.push({ el: it, imgs: [img] }); } });
         beats.push({ el: set, stagger: true, hit: HIT,
           skip: () => items.forEach((it) => { showNow(it); it.querySelector('.band__title')?.classList.add('m-lined'); }),
-          run: (d0) => items.forEach((it, i) => {
+          run: (d0) => { const imgs = items.map((it) => it.querySelector<HTMLImageElement>('.card__img, .band__img')).filter((x): x is HTMLImageElement => !!x); ready(imgs).then(() => items.forEach((it, i) => {
             const d = d0 + i * 110;
+            // A cover in the page colour shrinks away to the right, uncovering the item left to right.
+            // Transform only (no clip-path), so it runs on the compositor and stays smooth.
+            const cover = document.createElement('span');
+            cover.className = 'm-cover';
+            cover.setAttribute('aria-hidden', 'true');
+            cover.style.background = pageBg;
+            it.appendChild(cover);
             showNow(it);
-            it.animate([{ clipPath: 'inset(0 100% 0 0)' }, { clipPath: 'inset(0 0 0 0)' }], { duration: 600, delay: d, easing: DRAG, fill: 'backwards' });
-            const band = it.matches('.band');
-            settle(it.querySelector<HTMLElement>('.card__img, .band__img'), d, 'scale(1.04)', band ? 'scale(1.01)' : 'none');
+            cover.animate([{ transform: 'scaleX(1)' }, { transform: 'scaleX(0)' }], { duration: 600, delay: d, easing: DRAG, fill: 'both' });
+            later(() => cover.remove(), d + 650);
+            // Card images settle into place; band images are left still (they carry a blur filter,
+            // and scaling a filtered image is expensive on phones)
+            if (!it.matches('.band')) settle(it.querySelector<HTMLElement>('.card__img'), d, 'scale(1.04)', 'none');
             const title = it.querySelector<HTMLElement>('.band__title');
             const bg = getComputedStyle(it).getPropertyValue('--band-bg').trim();
             if (title) drawLine(title, d + 450, bg ? `color-mix(in srgb, ${bg} 55%, #fff)` : undefined);
             it.querySelector('.card__arrow')?.animate(
               [{ opacity: 0, transform: 'translateY(-50%) scale(0.5)' }, { opacity: 1, transform: 'translateY(-50%) scale(1)' }],
               { duration: 450, delay: d + 450, easing: BOUNCE, fill: 'backwards' });
-          }),
+          })); },
         });
         return;
       }
