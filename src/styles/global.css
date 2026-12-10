@@ -198,7 +198,7 @@ html { scroll-padding-top: 96px; }
 html.grain {
   --grad-top: #181818;
   --grad-bottom: #101010;
-  --grain: url('/images/shared/grain.png') repeat 0 0 / 128px 128px;
+  --grain: url('/images/shared/grain.png') repeat 0 0 / 200px 200px;
 }
 html.grain body::before {
   content: '';

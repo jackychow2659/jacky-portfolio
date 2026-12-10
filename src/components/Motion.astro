@@ -531,7 +531,7 @@
             if (root.classList.contains('grain')) {
               const r = it.getBoundingClientRect(), vh = window.innerHeight;
               const top = gradAt(r.top / vh), bottom = gradAt(r.bottom / vh);
-              cover.style.background = `url('/images/shared/grain.png') repeat 0 0 / 128px 128px, linear-gradient(180deg, ${top}, ${bottom})`;
+              cover.style.background = `url('/images/shared/grain.png') repeat 0 0 / 200px 200px, linear-gradient(180deg, ${top}, ${bottom})`;
             }
             it.appendChild(cover);
             showNow(it);
