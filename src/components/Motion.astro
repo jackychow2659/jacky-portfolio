@@ -482,7 +482,7 @@
         beats.push({ el: e, skip: () => showNow(e), run: () => {
           // the block (captions, dots) fades as usual; each visible image gets the image entrance
           fadeIn(e, 0, 450, 10);
-          imgs.forEach((img, i) => revealImage(img, 80 + Math.min(i, 2) * 90));
+          imgs.forEach((img) => revealImage(img, 80));   // images in a group arrive together
         } });
       } else {
         beats.push({ el: e, skip: () => showNow(e), run: () => textIn(e) });
@@ -514,6 +514,31 @@
           skip: () => items.forEach((it) => { showNow(it); it.querySelector('.band__title')?.classList.add('m-lined'); }),
           run: (d0) => { const imgs = items.map((it) => it.querySelector<HTMLImageElement>('.card__img, .band__img')).filter((x): x is HTMLImageElement => !!x); ready(imgs).then(() => {
             set.style.overflow = 'hidden';
+            if (vw() > 900) {
+              // Desktop: the whole set rises out of its bottom edge as one plain strip, then each
+              // segment takes on its own colour and content, top to bottom, splitting the strip
+              // into its projects. Transforms and opacity only, plus one colour change per item.
+              const H = set.getBoundingClientRect().height;
+              const RISE = 650, SEG = d0 + 420;
+              items.forEach((it, i) => {
+                showNow(it);
+                it.animate([{ transform: `translateY(${H}px)` }, { transform: 'none' }], { duration: RISE, delay: d0, easing: DRAG, fill: 'backwards' });
+                const st = SEG + i * 110;
+                const to = getComputedStyle(it).backgroundColor;
+                it.animate([{ backgroundColor: '#1e1e1e' }, { backgroundColor: to }], { duration: 450, delay: st, easing: EASE, fill: 'backwards' });
+                [...it.children].forEach((ch) => {
+                  const base = getComputedStyle(ch).transform;
+                  const b = base && base !== 'none' ? ` ${base}` : '';
+                  ch.animate([{ opacity: 0, transform: `translateY(10px)${b}` }, { opacity: 1, transform: b.trim() || 'none' }], { duration: 450, delay: st + 60, easing: EASE, fill: 'backwards' });
+                });
+                try { it.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 450, delay: st, easing: EASE, fill: 'backwards', pseudoElement: '::before' }); } catch { /* older browsers */ }
+                const title = it.querySelector<HTMLElement>('.band__title');
+                const bg = getComputedStyle(it).getPropertyValue('--band-bg').trim();
+                if (title) drawLine(title, st + 260, bg ? `color-mix(in srgb, ${bg} 55%, #fff)` : undefined);
+              });
+              later(() => { set.style.overflow = ''; }, SEG + (items.length - 1) * 110 + 520);
+              return;
+            }
             later(() => { set.style.overflow = ''; }, d0 + (items.length - 1) * 110 + 650);
             items.forEach((it, i) => {
             const d = d0 + i * 110;
@@ -549,7 +574,7 @@
         imageBlocks.push({ el: e, imgs });
         beats.push({ el: e, hit: HIT, skip: () => { showNow(e); title?.classList.add('m-lined'); }, run: () => {
           fadeIn(e, 0, 450, 10);
-          imgs.forEach((img, i) => revealImage(img, 80 + Math.min(i, 2) * 90));
+          imgs.forEach((img) => revealImage(img, 80));   // images in a group arrive together
           if (title) drawLine(title, 200);
         } });
         return;
