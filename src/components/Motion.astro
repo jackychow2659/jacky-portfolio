@@ -10,8 +10,8 @@
 //    Boxes draw themselves in from the top-left corner, then their text fades in.
 // 3. Cursor moments (Momentum+ only): Jacky and Hannah build parts of the page in
 //    their own colours, the way the work was made in Figma. Colour clears once placed.
-// Landing, My Projects and About use layers 1 and 2 only (no cursors): cards rise in and
-// bands cut in from the left, one after another, titles draw their underline, About's cards draw their frame.
+// Landing, My Projects and About use layers 1 and 2 only (no cursors): the Landing cards and
+// the bands cut in from the left as one set, titles draw their underline, About's cards draw their frame.
 ---
 <style is:global>
   @media (max-width: 900px) {
@@ -497,32 +497,30 @@
     const PARTS = '.landing__hero > *, .landing__heading, .card, .projects-head .underlined, .band, #other-work, .ow, .about__section > .underlined, .intro__img, .intro__text, .row';
     document.querySelectorAll<HTMLElement>(PARTS).forEach((e) => {
       if (e.matches('.landing__heading, .projects-head .underlined, #other-work, .about__section > .underlined')) { titleBeat(e); return; }
-      if (e.matches('.card')) {
-        const img = e.querySelector<HTMLImageElement>('.card__img');
-        if (img) imageBlocks.push({ el: e, imgs: [img] });
-        beats.push({ el: e, stagger: true, hit: HIT, skip: () => showNow(e), run: (d) => {
-          fadeIn(e, d, 500, 10);
-          settle(img, d, 'scale(1.04)', 'none');
-          const text = e.querySelector('.card__text');
-          if (text) fadeUp(text, d + 150, 450, 8);
-          e.querySelector('.card__arrow')?.animate(
-            [{ opacity: 0, transform: 'translateY(-50%) scale(0.5)' }, { opacity: 1, transform: 'translateY(-50%) scale(1)' }],
-            { duration: 450, delay: d + 350, easing: BOUNCE, fill: 'backwards' });
-        } });
-        return;
-      }
-      if (e.matches('.band')) {
-        const img = e.querySelector<HTMLImageElement>('.band__img');
-        const title = e.querySelector<HTMLElement>('.band__title');
-        if (img) imageBlocks.push({ el: e, imgs: [img] });
-        beats.push({ el: e, stagger: true, hit: HIT, skip: () => { showNow(e); title?.classList.add('m-lined'); }, run: (d) => {
-          // Bands cut in from the left edge to the right (a wipe, no fade)
-          showNow(e);
-          e.animate([{ clipPath: 'inset(0 100% 0 0)' }, { clipPath: 'inset(0 0 0 0)' }], { duration: 600, delay: d, easing: DRAG, fill: 'backwards' });
-          settle(img, d, 'scale(1.04)', 'scale(1.01)');
-          const bg = getComputedStyle(e).getPropertyValue('--band-bg').trim();
-          if (title) drawLine(title, d + 450, bg ? `color-mix(in srgb, ${bg} 55%, #fff)` : undefined);
-        } });
+      // Landing cards and My Projects bands: the whole set cuts in together, left to right,
+      // each one 110ms after the one above (a wipe, no fade), however much of it is on screen
+      if (e.matches('.card, .band')) {
+        const set = e.parentElement!;
+        if (claimed.has(set)) return;
+        claimed.add(set);
+        const items = [...set.children].filter((c): c is HTMLElement => c.matches('.card, .band'));
+        items.forEach((it) => { const img = it.querySelector<HTMLImageElement>('.card__img, .band__img'); if (img) { img.loading = 'eager'; imageBlocks.push({ el: it, imgs: [img] }); } });
+        beats.push({ el: set, stagger: true, hit: HIT,
+          skip: () => items.forEach((it) => { showNow(it); it.querySelector('.band__title')?.classList.add('m-lined'); }),
+          run: (d0) => items.forEach((it, i) => {
+            const d = d0 + i * 110;
+            showNow(it);
+            it.animate([{ clipPath: 'inset(0 100% 0 0)' }, { clipPath: 'inset(0 0 0 0)' }], { duration: 600, delay: d, easing: DRAG, fill: 'backwards' });
+            const band = it.matches('.band');
+            settle(it.querySelector<HTMLElement>('.card__img, .band__img'), d, 'scale(1.04)', band ? 'scale(1.01)' : 'none');
+            const title = it.querySelector<HTMLElement>('.band__title');
+            const bg = getComputedStyle(it).getPropertyValue('--band-bg').trim();
+            if (title) drawLine(title, d + 450, bg ? `color-mix(in srgb, ${bg} 55%, #fff)` : undefined);
+            it.querySelector('.card__arrow')?.animate(
+              [{ opacity: 0, transform: 'translateY(-50%) scale(0.5)' }, { opacity: 1, transform: 'translateY(-50%) scale(1)' }],
+              { duration: 450, delay: d + 450, easing: BOUNCE, fill: 'backwards' });
+          }),
+        });
         return;
       }
       if (e.matches('.ow')) {
