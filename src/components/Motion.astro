@@ -10,8 +10,8 @@
 //    Boxes draw themselves in from the top-left corner, then their text fades in.
 // 3. Cursor moments (Momentum+ only): Jacky and Hannah build parts of the page in
 //    their own colours, the way the work was made in Figma. Colour clears once placed.
-// Landing, My Projects and About use layers 1 and 2 only (no cursors): cards and bands
-// rise in one after another, titles draw their underline, About's cards draw their frame.
+// Landing, My Projects and About use layers 1 and 2 only (no cursors): cards rise in and
+// bands cut in from the left, one after another, titles draw their underline, About's cards draw their frame.
 ---
 <style is:global>
   @media (max-width: 900px) {
@@ -513,10 +513,12 @@
         const title = e.querySelector<HTMLElement>('.band__title');
         if (img) imageBlocks.push({ el: e, imgs: [img] });
         beats.push({ el: e, stagger: true, skip: () => { showNow(e); title?.classList.add('m-lined'); }, run: (d) => {
-          fadeIn(e, d, 550, 14);
+          // Bands cut in from the left edge to the right (a wipe, no fade)
+          showNow(e);
+          e.animate([{ clipPath: 'inset(0 100% 0 0)' }, { clipPath: 'inset(0 0 0 0)' }], { duration: 600, delay: d, easing: DRAG, fill: 'backwards' });
           settle(img, d, 'scale(1.08)', 'scale(1.01)');
           const bg = getComputedStyle(e).getPropertyValue('--band-bg').trim();
-          if (title) drawLine(title, d + 250, bg ? `color-mix(in srgb, ${bg} 55%, #fff)` : undefined);
+          if (title) drawLine(title, d + 450, bg ? `color-mix(in srgb, ${bg} 55%, #fff)` : undefined);
         } });
         return;
       }
