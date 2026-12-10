@@ -212,7 +212,7 @@
     const titles = [...document.querySelectorAll<HTMLElement>('.role__inner > .underlined, .cs__section > .underlined, .summary__inner > .underlined')];
     const boxes = [...document.querySelectorAll<HTMLElement>('.cs__box')];
 
-    type Beat = { el: Element; run: (stagger: number) => number | void; zoneEnd?: Element; cursors?: boolean; skip: () => void; stagger?: boolean };
+    type Beat = { el: Element; run: (stagger: number) => number | void; zoneEnd?: Element; cursors?: boolean; skip: () => void; stagger?: boolean; hit?: number };
     const beats: Beat[] = [];
     const claimed = new Set<Element>();
 
@@ -475,10 +475,13 @@
     // ---------- Landing, My Projects and About ----------
     // Same language as the case studies, quieter: no cursors. Parts that arrive together
     // (cards, bands, About's cards) follow each other down the page, 110ms apart.
+    // Bigger hit area than the case studies: a part starts as soon as its top is nearly on
+    // screen (92% down), so the screen never sits half empty waiting for the next card.
+    const HIT = 0.92;
     const settle = (img: HTMLElement | null, delay: number, from: string, to: string) =>
       img?.animate([{ transform: from }, { transform: to }], { duration: 900, delay, easing: EASE, fill: 'backwards' });
     const titleBeat = (t: HTMLElement, colour?: () => string) => beats.push({
-      el: t, stagger: true,
+      el: t, stagger: true, hit: HIT,
       skip: () => { showNow(t); t.classList.add('m-lined'); },
       run: (d) => { lastHeading = performance.now(); fadeIn(t, d, 400, 6); drawLine(t, d + 150, colour?.()); },
     });
@@ -497,9 +500,9 @@
       if (e.matches('.card')) {
         const img = e.querySelector<HTMLImageElement>('.card__img');
         if (img) imageBlocks.push({ el: e, imgs: [img] });
-        beats.push({ el: e, stagger: true, skip: () => showNow(e), run: (d) => {
-          fadeIn(e, d, 600, 16);
-          settle(img, d, 'scale(1.08)', 'none');
+        beats.push({ el: e, stagger: true, hit: HIT, skip: () => showNow(e), run: (d) => {
+          fadeIn(e, d, 500, 10);
+          settle(img, d, 'scale(1.04)', 'none');
           const text = e.querySelector('.card__text');
           if (text) fadeUp(text, d + 150, 450, 8);
           e.querySelector('.card__arrow')?.animate(
@@ -512,11 +515,11 @@
         const img = e.querySelector<HTMLImageElement>('.band__img');
         const title = e.querySelector<HTMLElement>('.band__title');
         if (img) imageBlocks.push({ el: e, imgs: [img] });
-        beats.push({ el: e, stagger: true, skip: () => { showNow(e); title?.classList.add('m-lined'); }, run: (d) => {
+        beats.push({ el: e, stagger: true, hit: HIT, skip: () => { showNow(e); title?.classList.add('m-lined'); }, run: (d) => {
           // Bands cut in from the left edge to the right (a wipe, no fade)
           showNow(e);
           e.animate([{ clipPath: 'inset(0 100% 0 0)' }, { clipPath: 'inset(0 0 0 0)' }], { duration: 600, delay: d, easing: DRAG, fill: 'backwards' });
-          settle(img, d, 'scale(1.08)', 'scale(1.01)');
+          settle(img, d, 'scale(1.04)', 'scale(1.01)');
           const bg = getComputedStyle(e).getPropertyValue('--band-bg').trim();
           if (title) drawLine(title, d + 450, bg ? `color-mix(in srgb, ${bg} 55%, #fff)` : undefined);
         } });
@@ -526,7 +529,7 @@
         const imgs = [...e.querySelectorAll<HTMLImageElement>('img')];
         const title = e.querySelector<HTMLElement>('.ow__title');
         imageBlocks.push({ el: e, imgs });
-        beats.push({ el: e, skip: () => { showNow(e); title?.classList.add('m-lined'); }, run: () => {
+        beats.push({ el: e, hit: HIT, skip: () => { showNow(e); title?.classList.add('m-lined'); }, run: () => {
           fadeIn(e, 0, 450, 10);
           imgs.forEach((img, i) => revealImage(img, 80 + Math.min(i, 2) * 90));
           if (title) drawLine(title, 200);
@@ -536,13 +539,13 @@
       if (e.matches('.intro__img')) {
         const img = e as HTMLImageElement;
         imageBlocks.push({ el: e, imgs: [img] });
-        beats.push({ el: e, skip: () => showNow(e), run: () => { showNow(e); revealImage(img, 0); } });
+        beats.push({ el: e, hit: HIT, skip: () => showNow(e), run: () => { showNow(e); revealImage(img, 0); } });
         return;
       }
-      if (e.matches('.intro__text')) { beats.push({ el: e, skip: () => showNow(e), run: () => textIn(e) }); return; }
-      if (e.matches('.row')) { beats.push({ el: e, stagger: true, skip: () => showNow(e), run: (d) => drawRow(e, d) }); return; }
+      if (e.matches('.intro__text')) { beats.push({ el: e, hit: HIT, skip: () => showNow(e), run: () => textIn(e) }); return; }
+      if (e.matches('.row')) { beats.push({ el: e, stagger: true, hit: HIT, skip: () => showNow(e), run: (d) => drawRow(e, d) }); return; }
       // Landing hero lines
-      beats.push({ el: e, stagger: true, skip: () => showNow(e), run: (d) => { fadeIn(e, d + 100, 450, 8); } });
+      beats.push({ el: e, stagger: true, hit: HIT, skip: () => showNow(e), run: (d) => { fadeIn(e, d + 100, 450, 8); } });
     });
 
     // Start loading images a screen ahead of the hit area, so they're usually ready in time
@@ -615,7 +618,7 @@
     const inHit = (b: Beat) => {
       const vh = window.innerHeight, nav = navBottom();
       const r = b.el.getBoundingClientRect();
-      if (!b.zoneEnd) return r.top < vh * 0.7;
+      if (!b.zoneEnd) return r.top < vh * (b.hit ?? 0.7);
       const end = b.zoneEnd.getBoundingClientRect();
       if (r.top < nav - 4) return false;
       // A built moment starts once the whole group is on screen, or once its top is 70% of the
