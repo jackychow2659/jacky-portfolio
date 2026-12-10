@@ -190,10 +190,10 @@ html { scroll-padding-top: 96px; }
 /* On a plain dark surface (Other Work), the quieter grey version */
 .tags--plain .tag { border-color: var(--stroke); background: none; color: var(--muted); }
 
-/* Grainy gradient background: preview only, switched on with ?grain (see public/grain-flag.js).
-   One still, fixed layer behind the page: a faint lighter top easing into the page colour,
-   with grain over it. The panels that paint their own background (My role, More Projects
-   rows, footer) carry the same grain so it reads across the whole page.
+/* Grainy gradient background (on for everyone, 11 Dec; remove class="grain" from <html> in
+   Base.astro to switch it off). One still, fixed layer behind the page: a faint lighter top
+   easing into the page colour, with sparse fine specks of grain. The panels that paint their
+   own background (My role, More Projects rows, footer) carry the same grain.
    Nothing on it moves, so scrolling stays smooth. */
 html.grain {
   --grad-top: #181818;

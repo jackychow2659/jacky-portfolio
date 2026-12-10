@@ -11,7 +11,7 @@
 // 3. Cursor moments (Momentum+ only): Jacky and Hannah build parts of the page in
 //    their own colours, the way the work was made in Figma. Colour clears once placed.
 // Landing, My Projects and About use layers 1 and 2 only (no cursors): the Landing cards and
-// the bands cut in from the left as one set, titles draw their underline, About's cards arrive as a quick cascade.
+// the bands fill in from the left as one set, titles draw their underline, About's cards arrive as a quick cascade.
 ---
 <style is:global>
   html.motion .hero__inner > *:not(.m-in),
@@ -55,8 +55,7 @@
   }
   .m-cursor.is-flipped span { left: auto; right: 4px; }
   .m-rect, .m-sel { position: absolute; box-sizing: border-box; opacity: 0; }
-  .m-rect, .m-cover, .m-w { will-change: transform, opacity; }
-  .m-cover { position: absolute; inset: 0; z-index: 10; pointer-events: none; transform-origin: right center; }
+  .m-rect, .m-w { will-change: transform, opacity; }
   .m-rect { border: 2px solid var(--stroke); }
   .m-sel { border: 1px solid var(--who, rgba(255, 255, 255, 0.8)); }
   .m-line { position: absolute; height: 1px; background: var(--stroke); transform: scaleX(0); }
@@ -490,15 +489,6 @@
     // Bigger hit area than the case studies: a part starts as soon as its top is nearly on
     // screen (92% down), so the screen never sits half empty waiting for the next card.
     const HIT = 0.92;
-    const pageBg = getComputedStyle(document.body).backgroundColor || '#1e1e1e';
-    // Colour of the grainy gradient at a point down the screen (0 top, 1 bottom), for the wipe cover
-    const gradAt = (f: number) => {
-      const hex = (v: string) => { const h = v.trim().replace('#', ''); return [0, 2, 4].map((i) => parseInt(h.slice(i, i + 2), 16)); };
-      const cs = getComputedStyle(root);
-      const a = hex(cs.getPropertyValue('--grad-top') || '#181818'), b = hex(cs.getPropertyValue('--grad-bottom') || '#101010');
-      const t = Math.min(1, Math.max(0, f / 0.85));
-      return `rgb(${a.map((x, i) => Math.round(x + (b[i] - x) * t)).join(',')})`;
-    };
     const settle = (img: HTMLElement | null, delay: number, from: string, to: string) =>
       img?.animate([{ transform: from }, { transform: to }], { duration: 900, delay, easing: EASE, fill: 'backwards' });
     const titleBeat = (t: HTMLElement, colour?: () => string) => beats.push({
@@ -521,22 +511,10 @@
           skip: () => items.forEach((it) => { showNow(it); it.querySelector('.band__title')?.classList.add('m-lined'); }),
           run: (d0) => { const imgs = items.map((it) => it.querySelector<HTMLImageElement>('.card__img, .band__img')).filter((x): x is HTMLImageElement => !!x); ready(imgs).then(() => items.forEach((it, i) => {
             const d = d0 + i * 110;
-            // A cover in the page colour shrinks away to the right, uncovering the item left to right.
-            // Transform only (no clip-path), so it runs on the compositor and stays smooth.
-            const cover = document.createElement('span');
-            cover.className = 'm-cover';
-            cover.setAttribute('aria-hidden', 'true');
-            cover.style.background = pageBg;
-            // With the grainy gradient on, the cover matches the background behind it
-            if (root.classList.contains('grain')) {
-              const r = it.getBoundingClientRect(), vh = window.innerHeight;
-              const top = gradAt(r.top / vh), bottom = gradAt(r.bottom / vh);
-              cover.style.background = `url('/images/shared/grain.png') repeat 0 0 / 200px 200px, linear-gradient(180deg, ${top}, ${bottom})`;
-            }
-            it.appendChild(cover);
+            // The item fills in from its left edge to the right: a reveal, so the content stays
+            // still and the empty space is filled (a cover sliding away read as pushing the space)
             showNow(it);
-            cover.animate([{ transform: 'scaleX(1)' }, { transform: 'scaleX(0)' }], { duration: 600, delay: d, easing: DRAG, fill: 'both' });
-            later(() => cover.remove(), d + 650);
+            it.animate([{ clipPath: 'inset(0 100% 0 0)' }, { clipPath: 'inset(0 0 0 0)' }], { duration: 600, delay: d, easing: DRAG, fill: 'backwards' });
             // Card images settle into place; band images are left still (they carry a blur filter,
             // and scaling a filtered image is expensive on phones)
             if (!it.matches('.band')) settle(it.querySelector<HTMLElement>('.card__img'), d, 'scale(1.04)', 'none');
