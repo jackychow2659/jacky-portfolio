@@ -32,7 +32,7 @@ const t = isZh
   ? { metaTitle: zh('about.meta_title'), desc: zh('about.meta_description'), title: zh('about.title'), alt: zh('about.portrait_alt'), who: zh('about.who'), intro: zh('about.intro'), exp: zh('about.experience'), edu: zh('about.education'), contacts: zh('about.contacts') }
   : { metaTitle: 'About Me', desc: 'About Jacky Chow: an Interaction Design graduate in Auckland, working across web design, brand and graphic design.', title: 'A bit about myself', alt: 'Jacky Chow from behind, wearing a black hoodie with a grey hood', who: 'Who am I?', intro: "I started out doing graphic design for fun, making art for friends and for my own hobbies. Over time I noticed something: the more I designed, the more I found myself drawn to structure. I started appreciating systems and organisation as much as the visuals themselves. That's what made the pivot to web design feel natural. It let me bring creativity and systematic thinking together, instead of choosing between them.", exp: 'My Experience', edu: 'My Education', contacts: 'Contact Me' };
 ---
-<Base title={t.metaTitle} active="about" description={t.desc} lang={lang}>
+<Base title={t.metaTitle} active="about" description={t.desc} lang={lang} motion>
   <div class="wrap about">
     <section class="about__section">
       <h1 class="h1 underlined">{t.title}</h1>

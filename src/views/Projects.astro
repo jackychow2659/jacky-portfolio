@@ -12,7 +12,7 @@ const t = lang === 'zh'
   ? { title: zh('projects.title'), desc: zh('projects.meta_description'), other: zh('projects.other_work') }
   : { title: 'My Projects', desc: 'Case studies by Jacky Chow: Momentum+, Campus Culture, ARtikulate and this portfolio website, plus other graphic and branding work.', other: 'More Projects' };
 ---
-<Base title={t.title} active="projects" description={t.desc} lang={lang}>
+<Base title={t.title} active="projects" description={t.desc} lang={lang} motion>
   <header class="projects-head">
     <div class="wrap">
       <h1 class="h1 underlined">{t.title}</h1>

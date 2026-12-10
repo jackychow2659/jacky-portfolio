@@ -12,7 +12,7 @@ const t = isZh
   ? { desc: zh('landing.meta_description'), title: zh('landing.title'), sub: zh('landing.subtitle'), featured: zh('landing.featured') }
   : { desc: 'Portfolio of Jacky Chow, an Auckland designer working across web, brand and graphic design. Showing the process behind the work, including the parts that didn’t work.', title: 'I’m Jacky, a designer', sub: '', featured: 'Featured Projects' };
 ---
-<Base title="Jacky Chow" description={t.desc} lang={lang}>
+<Base title="Jacky Chow" description={t.desc} lang={lang} motion>
   <div class="wrap landing">
     <div class="landing__hero">
       <h1 class="h1">{t.title}</h1>

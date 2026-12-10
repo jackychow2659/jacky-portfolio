@@ -1,7 +1,8 @@
 ---
-// Mobile motion system for the case study pages.
+// Mobile motion system: the case study pages, plus Landing, My Projects and About.
 // Turned on per page by Base's `motion` prop (which also loads /motion-flag.js in the head).
-// To switch it off everywhere: remove `motion` from CaseStudy.astro and zh/[slug].astro.
+// To switch it off: remove `motion` from CaseStudy.astro and zh/[slug].astro (case studies)
+// and from the Base tag in views/Landing.astro, views/Projects.astro and views/About.astro.
 //
 // Three layers, quietest to loudest:
 // 1. Default: blocks fade up a few px once they reach the hit area.
@@ -9,6 +10,8 @@
 //    Boxes draw themselves in from the top-left corner, then their text fades in.
 // 3. Cursor moments (Momentum+ only): Jacky and Hannah build parts of the page in
 //    their own colours, the way the work was made in Figma. Colour clears once placed.
+// Landing, My Projects and About use layers 1 and 2 only (no cursors): cards and bands
+// rise in one after another, titles draw their underline, About's cards draw their frame.
 ---
 <style is:global>
   @media (max-width: 900px) {
@@ -21,6 +24,25 @@
     html.motion .role__inner > .underlined:not(.m-lined),
     html.motion .cs__section > .underlined:not(.m-lined),
     html.motion .summary__inner > .underlined:not(.m-lined) { border-bottom-color: transparent; }
+
+    /* Landing, My Projects and About */
+    html.motion .landing__hero > *:not(.m-in),
+    html.motion .landing__heading:not(.m-in),
+    html.motion .card:not(.m-in),
+    html.motion .projects-head .underlined:not(.m-in),
+    html.motion .band:not(.m-in),
+    html.motion #other-work:not(.m-in),
+    html.motion .ow:not(.m-in),
+    html.motion .about__section > .underlined:not(.m-in),
+    html.motion .intro__img:not(.m-in),
+    html.motion .intro__text:not(.m-in),
+    html.motion .row:not(.m-in) { opacity: 0; }
+    html.motion .landing__heading:not(.m-lined),
+    html.motion .projects-head .underlined:not(.m-lined),
+    html.motion #other-work:not(.m-lined),
+    html.motion .band__title:not(.m-lined),
+    html.motion .ow__title:not(.m-lined),
+    html.motion .about__section > .underlined:not(.m-lined) { border-bottom-color: transparent; }
   }
   .m-layer { position: absolute; top: 0; left: 0; width: 100%; z-index: 40; pointer-events: none; overflow: hidden; }
   .m-cursor { position: absolute; left: 0; top: 0; opacity: 0; will-change: transform; }
@@ -175,8 +197,8 @@
       return line;
     };
     const finishLine = (title: HTMLElement, lines: HTMLElement[]) => { title.classList.add('m-lined'); lines.forEach((l) => l.remove()); title.style.position = ''; };
-    const drawLine = (title: HTMLElement, delay = 150) => {
-      const line = underline(title, 0, 100, 'left');
+    const drawLine = (title: HTMLElement, delay = 150, colour?: string) => {
+      const line = underline(title, 0, 100, 'left', colour);
       line.animate([{ transform: 'scaleX(0)' }, { transform: 'scaleX(1)' }], { duration: 600, delay, easing: DRAG, fill: 'forwards' });
       later(() => finishLine(title, [line]), delay + 620);
     };
@@ -190,7 +212,7 @@
     const titles = [...document.querySelectorAll<HTMLElement>('.role__inner > .underlined, .cs__section > .underlined, .summary__inner > .underlined')];
     const boxes = [...document.querySelectorAll<HTMLElement>('.cs__box')];
 
-    type Beat = { el: Element; run: () => number | void; zoneEnd?: Element; cursors?: boolean; skip: () => void };
+    type Beat = { el: Element; run: (stagger: number) => number | void; zoneEnd?: Element; cursors?: boolean; skip: () => void; stagger?: boolean };
     const beats: Beat[] = [];
     const claimed = new Set<Element>();
 
@@ -450,6 +472,77 @@
         beats.push({ el: e, skip: () => showNow(e), run: () => textIn(e) });
       }
     });
+    // ---------- Landing, My Projects and About ----------
+    // Same language as the case studies, quieter: no cursors. Parts that arrive together
+    // (cards, bands, About's cards) follow each other down the page, 110ms apart.
+    const settle = (img: HTMLElement | null, delay: number, from: string, to: string) =>
+      img?.animate([{ transform: from }, { transform: to }], { duration: 900, delay, easing: EASE, fill: 'backwards' });
+    const titleBeat = (t: HTMLElement, colour?: () => string) => beats.push({
+      el: t, stagger: true,
+      skip: () => { showNow(t); t.classList.add('m-lined'); },
+      run: (d) => { lastHeading = performance.now(); fadeIn(t, d, 400, 6); drawLine(t, d + 150, colour?.()); },
+    });
+    // About's cards: the frame draws itself in from the top-left, then the card fades in under it
+    const drawRow = (row: HTMLElement, delay: number) => {
+      const r = frame(abs(row), 'tl', 420, delay, undefined, 1);
+      later(() => {
+        row.classList.add('m-in');
+        row.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 300, fill: 'backwards' });
+        later(() => r.remove(), 320);
+      }, delay + 380);
+    };
+    const PARTS = '.landing__hero > *, .landing__heading, .card, .projects-head .underlined, .band, #other-work, .ow, .about__section > .underlined, .intro__img, .intro__text, .row';
+    document.querySelectorAll<HTMLElement>(PARTS).forEach((e) => {
+      if (e.matches('.landing__heading, .projects-head .underlined, #other-work, .about__section > .underlined')) { titleBeat(e); return; }
+      if (e.matches('.card')) {
+        const img = e.querySelector<HTMLImageElement>('.card__img');
+        if (img) imageBlocks.push({ el: e, imgs: [img] });
+        beats.push({ el: e, stagger: true, skip: () => showNow(e), run: (d) => {
+          fadeIn(e, d, 600, 16);
+          settle(img, d, 'scale(1.08)', 'none');
+          const text = e.querySelector('.card__text');
+          if (text) fadeUp(text, d + 150, 450, 8);
+          e.querySelector('.card__arrow')?.animate(
+            [{ opacity: 0, transform: 'translateY(-50%) scale(0.5)' }, { opacity: 1, transform: 'translateY(-50%) scale(1)' }],
+            { duration: 450, delay: d + 350, easing: BOUNCE, fill: 'backwards' });
+        } });
+        return;
+      }
+      if (e.matches('.band')) {
+        const img = e.querySelector<HTMLImageElement>('.band__img');
+        const title = e.querySelector<HTMLElement>('.band__title');
+        if (img) imageBlocks.push({ el: e, imgs: [img] });
+        beats.push({ el: e, stagger: true, skip: () => { showNow(e); title?.classList.add('m-lined'); }, run: (d) => {
+          fadeIn(e, d, 550, 14);
+          settle(img, d, 'scale(1.08)', 'scale(1.01)');
+          const bg = getComputedStyle(e).getPropertyValue('--band-bg').trim();
+          if (title) drawLine(title, d + 250, bg ? `color-mix(in srgb, ${bg} 55%, #fff)` : undefined);
+        } });
+        return;
+      }
+      if (e.matches('.ow')) {
+        const imgs = [...e.querySelectorAll<HTMLImageElement>('img')];
+        const title = e.querySelector<HTMLElement>('.ow__title');
+        imageBlocks.push({ el: e, imgs });
+        beats.push({ el: e, skip: () => { showNow(e); title?.classList.add('m-lined'); }, run: () => {
+          fadeIn(e, 0, 450, 10);
+          imgs.forEach((img, i) => revealImage(img, 80 + Math.min(i, 2) * 90));
+          if (title) drawLine(title, 200);
+        } });
+        return;
+      }
+      if (e.matches('.intro__img')) {
+        const img = e as HTMLImageElement;
+        imageBlocks.push({ el: e, imgs: [img] });
+        beats.push({ el: e, skip: () => showNow(e), run: () => { showNow(e); revealImage(img, 0); } });
+        return;
+      }
+      if (e.matches('.intro__text')) { beats.push({ el: e, skip: () => showNow(e), run: () => textIn(e) }); return; }
+      if (e.matches('.row')) { beats.push({ el: e, stagger: true, skip: () => showNow(e), run: (d) => drawRow(e, d) }); return; }
+      // Landing hero lines
+      beats.push({ el: e, stagger: true, skip: () => showNow(e), run: (d) => { fadeIn(e, d + 100, 450, 8); } });
+    });
+
     // Start loading images a screen ahead of the hit area, so they're usually ready in time
     const preload = () => imageBlocks.forEach((b) => {
       if (b.el.getBoundingClientRect().top < window.innerHeight * 2) b.imgs.forEach((i) => { if (i.loading === 'lazy') i.loading = 'eager'; });
@@ -534,6 +627,7 @@
       preload();
       const now = performance.now();
       const nav = navBottom();
+      let wave = 0;   // parts starting in the same check follow each other down the page
       pending.forEach((b) => {
         try {
           const end = (b.zoneEnd ?? b.el).getBoundingClientRect();
@@ -552,7 +646,7 @@
           }
           pending.delete(b);
           sizeLayer();
-          const len = b.run();
+          const len = b.run(b.stagger ? wave++ * 110 : 0);
           if (b.cursors && typeof len === 'number') busyUntil = now + len;
         } catch (e) {
           pending.delete(b);
