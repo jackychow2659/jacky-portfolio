@@ -190,15 +190,12 @@ html { scroll-padding-top: 96px; }
 /* On a plain dark surface (Other Work), the quieter grey version */
 .tags--plain .tag { border-color: var(--stroke); background: none; color: var(--muted); }
 
-/* Grainy gradient background (on for everyone, 11 Dec; remove class="grain" from <html> in
-   Base.astro to switch it off). One still, fixed layer behind the page: a faint lighter top
-   easing into the page colour, with sparse fine specks of grain. The panels that paint their
-   own background (My role, More Projects rows, footer) carry the same grain.
-   Nothing on it moves, so scrolling stays smooth. */
+/* Background gradient (11 Dec): one still, fixed layer behind the page, a faint lighter top
+   easing into the page colour. The grain that sat on it was removed the same day.
+   Remove class="grain" from <html> in Base.astro to switch it off. */
 html.grain {
   --grad-top: #181818;
   --grad-bottom: #101010;
-  --grain: url('/images/shared/grain.png') repeat 0 0 / 200px 200px;
 }
 html.grain body::before {
   content: '';
@@ -206,8 +203,5 @@ html.grain body::before {
   inset: 0;
   z-index: -1;
   pointer-events: none;
-  background: var(--grain), linear-gradient(180deg, var(--grad-top) 0%, var(--grad-bottom) 85%);
+  background: linear-gradient(180deg, var(--grad-top) 0%, var(--grad-bottom) 85%);
 }
-html.grain .role,
-html.grain .ow,
-html.grain .footer { background: var(--grain), var(--surface); }
