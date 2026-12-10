@@ -1,5 +1,5 @@
 ---
-// Mobile motion system: the case study pages, plus Landing, My Projects and About.
+// Motion system (mobile and desktop): the case study pages, plus Landing, My Projects and About.
 // Turned on per page by Base's `motion` prop (which also loads /motion-flag.js in the head).
 // To switch it off: remove `motion` from CaseStudy.astro and zh/[slug].astro (case studies)
 // and from the Base tag in views/Landing.astro, views/Projects.astro and views/About.astro.
@@ -14,36 +14,35 @@
 // the bands cut in from the left as one set, titles draw their underline, About's cards arrive as a quick cascade.
 ---
 <style is:global>
-  @media (max-width: 900px) {
-    html.motion .hero__inner > *:not(.m-in),
-    html.motion .role__inner > *:not(.m-in),
-    html.motion .cs__section > *:not(.m-in),
-    html.motion .summary__inner > *:not(.m-in) { opacity: 0; }
-    html.motion .cs__box:not(.m-drawn) { border-color: transparent; }
-    html.motion .cs__box:not(.m-drawn) > * { opacity: 0; }
-    html.motion .role__inner > .underlined:not(.m-lined),
-    html.motion .cs__section > .underlined:not(.m-lined),
-    html.motion .summary__inner > .underlined:not(.m-lined) { border-bottom-color: transparent; }
+  html.motion .hero__inner > *:not(.m-in),
+  html.motion .role__inner > *:not(.m-in),
+  html.motion .cs__section > *:not(.m-in),
+  html.motion .summary__inner > *:not(.m-in) { opacity: 0; }
+  html.motion .cs__box:not(.m-drawn) { border-color: transparent; }
+  html.motion .cs__box:not(.m-drawn) > * { opacity: 0; }
+  html.motion .role__inner > .underlined:not(.m-lined),
+  html.motion .cs__section > .underlined:not(.m-lined),
+  html.motion .summary__inner > .underlined:not(.m-lined),
+  html.motion .hero__inner > .underlined:not(.m-lined) { border-bottom-color: transparent; }
 
-    /* Landing, My Projects and About */
-    html.motion .landing__hero > *:not(.m-in),
-    html.motion .landing__heading:not(.m-in),
-    html.motion .card:not(.m-in),
-    html.motion .projects-head .underlined:not(.m-in),
-    html.motion .band:not(.m-in),
-    html.motion #other-work:not(.m-in),
-    html.motion .ow:not(.m-in),
-    html.motion .about__section > .underlined:not(.m-in),
-    html.motion .intro__img:not(.m-in),
-    html.motion .intro__text:not(.m-in),
-    html.motion .row:not(.m-in) { opacity: 0; }
-    html.motion .landing__heading:not(.m-lined),
-    html.motion .projects-head .underlined:not(.m-lined),
-    html.motion #other-work:not(.m-lined),
-    html.motion .band__title:not(.m-lined),
-    html.motion .ow__title:not(.m-lined),
-    html.motion .about__section > .underlined:not(.m-lined) { border-bottom-color: transparent; }
-  }
+  /* Landing, My Projects and About */
+  html.motion .landing__hero > *:not(.m-in),
+  html.motion .landing__heading:not(.m-in),
+  html.motion .card:not(.m-in),
+  html.motion .projects-head .underlined:not(.m-in),
+  html.motion .band:not(.m-in),
+  html.motion #other-work:not(.m-in),
+  html.motion .ow:not(.m-in),
+  html.motion .about__section > .underlined:not(.m-in),
+  html.motion .intro__img:not(.m-in),
+  html.motion .intro__text:not(.m-in),
+  html.motion .row:not(.m-in) { opacity: 0; }
+  html.motion .landing__heading:not(.m-lined),
+  html.motion .projects-head .underlined:not(.m-lined),
+  html.motion #other-work:not(.m-lined),
+  html.motion .band__title:not(.m-lined),
+  html.motion .ow__title:not(.m-lined),
+  html.motion .about__section > .underlined:not(.m-lined) { border-bottom-color: transparent; }
   .m-layer { position: absolute; top: 0; left: 0; width: 100%; z-index: 40; pointer-events: none; overflow: hidden; }
   .m-cursor { position: absolute; left: 0; top: 0; opacity: 0; will-change: transform; }
   .m-cursor svg { display: block; width: 18px; height: 18px; filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.5)); }
@@ -61,7 +60,7 @@
   .m-rect { border: 2px solid var(--stroke); }
   .m-sel { border: 1px solid var(--who, rgba(255, 255, 255, 0.8)); }
   .m-line { position: absolute; height: 1px; background: var(--stroke); transform: scaleX(0); }
-  /* Figma-style layout grid (4 columns, faint red) and smart guides, shown while tags snap into place */
+  /* Figma-style layout grid (4 columns on phones, 12 on desktop, faint red) and smart guides, shown while tags snap into place */
   .m-grid { position: absolute; opacity: 0; display: grid; grid-template-columns: repeat(4, 1fr); column-gap: 16px; }
   .m-grid::before, .m-grid::after { content: none; }
   .m-grid span { background: rgba(242, 72, 34, 0.08); }
@@ -532,7 +531,7 @@
             if (root.classList.contains('grain')) {
               const r = it.getBoundingClientRect(), vh = window.innerHeight;
               const top = gradAt(r.top / vh), bottom = gradAt(r.bottom / vh);
-              cover.style.background = `url('/images/shared/grain.png') repeat 0 0 / 80px 80px, linear-gradient(180deg, ${top}, ${bottom})`;
+              cover.style.background = `url('/images/shared/grain.png') repeat 0 0 / 128px 128px, linear-gradient(180deg, ${top}, ${bottom})`;
             }
             it.appendChild(cover);
             showNow(it);
@@ -590,7 +589,15 @@
 
     // ---------- hero ----------
     const heroTitle = hero?.querySelector<HTMLElement>('h1') ?? null;
-    const heroTags = hero?.querySelector<HTMLElement>('.hero__tags') ?? null;
+    // The title's underline (desktop only; phones have none) draws in once the title is in
+    const heroLine = (at: number) => {
+      if (!heroTitle) return;
+      const cs = getComputedStyle(heroTitle);
+      if (cs.borderBottomStyle === 'none' || !parseFloat(cs.borderBottomWidth)) { heroTitle.classList.add('m-lined'); return; }
+      later(() => drawLine(heroTitle, 0), at);
+    };
+    // Hannah (or Claude) drags in the tags on mobile, the label on desktop: whichever is showing
+    const heroTags = [...(hero?.querySelectorAll<HTMLElement>('.hero__tags, .hero__label') ?? [])].find((e) => getComputedStyle(e).display !== 'none') ?? null;
     if (hero && heroTitle && heroTags && page) {
       // Jacky types the title with the text tool; his partner drags the tags into place
       const rt = abs(heroTitle), rg = abs(heroTags);
@@ -615,6 +622,7 @@
       const typed = T0 + spans.length * per;
       later(() => { caret.remove(); box.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 200, fill: 'forwards' }); }, typed + 200);
       later(() => { box.remove(); restore(); }, typed + 450);
+      heroLine(typed + 460);
       const J = cursor('jacky');
       later(() => toText(J), 230);
       J.querySelector('span')!.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 200, delay: T0 + 80, fill: 'forwards' });
@@ -635,7 +643,10 @@
       // a red alignment guide on the title's left edge and the spacing between title and tags
       const heroBox = abs(hero);
       const grid = make('m-grid');
-      grid.innerHTML = '<span></span><span></span><span></span><span></span>';
+      const cols = vw() > 900 ? 12 : 4;   // 4-column grid on phones, 12 on desktop
+      grid.style.gridTemplateColumns = `repeat(${cols}, 1fr)`;
+      if (cols === 12) grid.style.columnGap = '24px';
+      grid.innerHTML = '<span></span>'.repeat(cols);
       Object.assign(grid.style, { left: `${rt.x}px`, top: `${heroBox.y}px`, width: `${vw() - rt.x * 2}px`, height: `${heroBox.h}px` });
       grid.animate([{ opacity: 0 }, { opacity: 1, offset: 0.2 }, { opacity: 1, offset: 0.8 }, { opacity: 0 }], { duration: MD + 700, delay: M0 - 150, fill: 'forwards' });
       const snapAt = M0 + MD * SNAP;
@@ -689,6 +700,7 @@
       });
       const done = OUT + 120 + spans.length * 35 + 300;
       later(() => { zhName.remove(); restore(); heroTitle.style.position = ''; }, done + 50);
+      heroLine(done + 60);
       heroParts.filter((e) => e !== heroTitle).forEach((e, i) => fadeIn(e, done - 150 + i * 80, 400, 6));
     } else if (hero && heroTitle && slug === 'campus-culture') {
       // Campus Culture: the title gets typed up, letter by letter behind a caret (no cursors)
@@ -708,10 +720,13 @@
       const typed = T0 + spans.length * per;
       // caret blinks twice once the title is done, then goes
       caret.animate([{ opacity: 1 }, { opacity: 0 }, { opacity: 1 }, { opacity: 0 }, { opacity: 1 }, { opacity: 0 }], { duration: 900, delay: typed, fill: 'forwards' });
-      later(() => { caret.remove(); restore(); }, typed + 950);
+      later(() => restore(), typed + 20);
+      later(() => caret.remove(), typed + 950);
+      heroLine(typed + 40);
       heroParts.filter((e) => e !== heroTitle).forEach((e, i) => fadeIn(e, typed + 50 + i * 80, 400, 6));
     } else {
       heroParts.forEach((e, i) => fadeIn(e, 100 + i * 90, 400, 6));
+      heroLine(250);
     }
 
     // ---------- hit areas ----------
@@ -725,6 +740,9 @@
     const inHit = (b: Beat) => {
       const vh = window.innerHeight, nav = navBottom();
       const r = b.el.getBoundingClientRect();
+      // At the very bottom of the page nothing can scroll any higher, so whatever is on screen starts
+      const atBottom = window.scrollY + vh >= document.documentElement.scrollHeight - 4;
+      if (atBottom && r.top < vh) return true;
       if (!b.zoneEnd) return r.top < vh * (b.hit ?? 0.7);
       const end = b.zoneEnd.getBoundingClientRect();
       if (r.top < nav - 4) return false;

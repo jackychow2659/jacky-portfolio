@@ -1,4 +1,4 @@
-// Preview switch for the grainy gradient background (mobile only, see global.css).
+// Preview switch for the grainy gradient background (see global.css).
 // Open any page with ?grain to turn it on for this visit, ?nograin to turn it off.
 (function () {
   try {
