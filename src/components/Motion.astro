@@ -643,13 +643,17 @@
       Object.assign(guide.style, { left: `${rt.x}px`, top: `${rt.y - 10}px`, width: '1px', height: `${rg.y + rg.h - rt.y + 20}px` });
       const gap = Math.round(rg.y - (rt.y + rt.h));
       const space = make('m-guide');
-      const sx = rg.x + Math.min(rg.w, 160) / 2;
+      // marker sits over the right end of the tags, clear of the name labels on the left
+      const sx = rg.x + rg.w - 12;
       Object.assign(space.style, { left: `${sx}px`, top: `${rt.y + rt.h}px`, width: '1px', height: `${Math.max(gap, 0)}px` });
       const num = make('m-guide-num');
       num.textContent = String(gap);
       Object.assign(num.style, { left: `${sx + 5}px`, top: `${rt.y + rt.h + Math.max(gap, 0) / 2 - 8}px` });
-      [guide, space, num].forEach((g) => g.animate([{ opacity: 0 }, { opacity: 1, offset: 0.1 }, { opacity: 1, offset: 0.7 }, { opacity: 0 }], { duration: 650, delay: snapAt - 60, fill: 'forwards' }));
-      later(() => { [grid, guide, space, num].forEach((g) => g.remove()); }, M0 + MD + 700);
+      // Guides only appear once the tags have snapped, so they confirm the alignment
+      // rather than showing while the tags are still a few px off
+      const snapped = M0 + MD;
+      [guide, space, num].forEach((g) => g.animate([{ opacity: 0 }, { opacity: 1, offset: 0.08 }, { opacity: 1, offset: 0.75 }, { opacity: 0 }], { duration: 700, delay: snapped, fill: 'forwards' }));
+      later(() => { [grid, guide, space, num].forEach((g) => g.remove()); }, M0 + MD + 750);
       heroTags.animate(move, { duration: MD, delay: M0, fill: 'backwards' });
       heroTags.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 150, delay: M0, fill: 'backwards' });
       heroTags.animate([{ transform: 'translateY(0)' }, { transform: 'translateY(-3px)', offset: 0.4 }, { transform: 'translateY(0)' }], { duration: 260, delay: M0 + MD, easing: BOUNCE });
