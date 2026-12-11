@@ -37,6 +37,10 @@ const name = 'JACKY CHOW';
   .intro__ch { display: inline-block; transform: translateY(130%); will-change: transform; }
   .intro__gap { display: inline-block; width: 0.28em; }
   .intro__guide { position: absolute; background: #f24822; opacity: 0.7; pointer-events: none; will-change: transform; }
+  .intro__grid { position: absolute; top: 0; bottom: 0; display: grid; pointer-events: none; z-index: 0; }
+  .intro-panel .intro__word { position: relative; z-index: 1; }   /* letters sit above the grid, guides above both */
+  .intro__guide { z-index: 2; }
+  .intro__grid span { background: rgba(242, 72, 34, 0.07); }
 </style>
 
 <script>
@@ -66,84 +70,118 @@ const name = 'JACKY CHOW';
     let lifted = false;
     const skip = () => { if (lifted) return; lifted = true; chars.forEach((c) => (c.style.transform = 'none')); lift(0, 380); };
     ['pointerdown', 'wheel', 'touchmove', 'keydown'].forEach((t) => window.addEventListener(t, skip, { once: true, passive: true }));
-    // Cap height, baseline and the word's edges, measured from the type as it's laid out.
-    // The baseline comes from the page itself (a zero-size marker sitting on the baseline of the
-    // first letter), not from font metrics, which iPhone Safari reports differently.
-    const drawGuides = (): HTMLElement[] | null => {
+    // ---- Measuring the type -------------------------------------------------------------
+    // Everything is measured from the letters as drawn, not from font metrics (which iPhone
+    // Safari reports differently): the letters J, W and H are drawn in the loaded font on a
+    // scratch canvas to find where their shapes start and end, and the baseline is read from
+    // the page itself (a zero-size marker sitting on the first letter's baseline).
+    const family = getComputedStyle(word).fontFamily.split(',')[0].trim();   // the site font, not the fallbacks
+    const scan = (ch: string, fs: number) => {
+      const c = document.createElement('canvas');
+      const W = Math.ceil(fs * 2), Hh = Math.ceil(fs * 1.6);
+      c.width = W; c.height = Hh;
+      const x = c.getContext('2d', { willReadFrequently: true });
+      if (!x) return null;
+      x.font = `800 ${fs}px ${family}`;
+      x.fillStyle = '#fff';
+      const ox = Math.round(fs * 0.4), base = Math.round(fs * 1.2);
+      x.fillText(ch, ox, base);
+      const d = x.getImageData(0, 0, W, Hh).data;
+      let minX = W, maxX = -1, minY = Hh;
+      for (let yy = 0; yy < Hh; yy++) for (let xx = 0; xx < W; xx++) {
+        if (d[(yy * W + xx) * 4 + 3] > 96) { if (xx < minX) minX = xx; if (xx > maxX) maxX = xx; if (yy < minY) minY = yy; }
+      }
+      return maxX < 0 ? null : { left: minX - ox, right: maxX + 1 - ox, top: base - minY };
+    };
+    const masks = [...panel.querySelectorAll<HTMLElement>('.intro__mask')];
+    // Ink edges of the word in page coordinates at the current size (J's hook past its box is
+    // clipped by its mask, so its visible edge is never left of the box)
+    // Letter shapes are measured once, large (400px), and scaled, so rounding at small sizes
+    // can't throw the edges out by a pixel or two
+    // (measured when the intro plays, once the site font has loaded, never before)
+    const REF = 400;
+    let jRef: ReturnType<typeof scan> = null, wRef: ReturnType<typeof scan> = null, hRef: ReturnType<typeof scan> = null;
+    const measureLetters = () => { jRef = scan('J', REF); wRef = scan('W', REF); hRef = scan('H', REF); };
+    const inkEdges = (fs: number) => {
+      const k = fs / REF;
+      const j = jRef && { left: jRef.left * k }, w = wRef && { right: wRef.right * k };
+      const first = masks[0].getBoundingClientRect(), last = masks[masks.length - 1].getBoundingClientRect();
+      if (!j || !w) return { left: first.left, right: last.right };
+      return { left: first.left + Math.max(0, j.left), right: last.left + w.right };
+    };
+    const gutter = () => parseFloat(getComputedStyle(panel).paddingLeft) || 24;
+
+    // Fit the name so its ink runs exactly from one page gutter to the other, and line it up
+    // on the grid's outer edges
+    const fit = () => {
+      const pr = panel.getBoundingClientRect();
+      const avail = pr.width - gutter() * 2;
+      word.style.transform = '';
+      // two passes: size from a first measurement, then correct for rounding at the real size
+      let fs = 100;
+      word.style.fontSize = `${fs}px`;
+      let e = inkEdges(fs);
+      for (let pass = 0; pass < 2; pass++) {
+        fs = Math.min(220, (fs * avail) / Math.max(1, e.right - e.left));
+        word.style.fontSize = `${fs}px`;
+        e = inkEdges(fs);
+      }
+      word.style.transform = `translateX(${Math.round((pr.left + gutter() - e.left) * 10) / 10}px)`;
+      return fs;
+    };
+
+    // Grid columns (4 on phones, 12 on desktop) and type guides: cap height, baseline and the
+    // word's ink edges. Same red as the guides in the case study heroes.
+    const drawGuides = (fs: number): HTMLElement[] => {
+      const out: HTMLElement[] = [];
       try {
-        const fs = parseFloat(word.style.fontSize);
         const pr = panel.getBoundingClientRect();
-        const masks = [...panel.querySelectorAll<HTMLElement>('.intro__mask')];
-        if (!masks.length) return null;
+        const g = gutter();
+        const cols = pr.width > 900 ? 12 : 4, gap = pr.width > 900 ? 24 : 16;
+        const grid = document.createElement('div');
+        grid.className = 'intro__grid';
+        Object.assign(grid.style, { left: `${g}px`, right: `${g}px`, gridTemplateColumns: `repeat(${cols}, 1fr)`, columnGap: `${gap}px` });
+        grid.innerHTML = '<span></span>'.repeat(cols);
+        panel.appendChild(grid);
+        grid.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 300, easing: EASE, fill: 'backwards' });
+        out.push(grid);
+
         const probe = document.createElement('span');
         Object.assign(probe.style, { display: 'inline-block', width: '0', height: '0', verticalAlign: 'baseline' });
         masks[0].appendChild(probe);
         const baseline = probe.getBoundingClientRect().top - pr.top;
         probe.remove();
-        // Cap height and the ink edges of J and W from the font, when the browser can measure
-        // the loaded font; otherwise Nunito Sans' own cap height (0.705 of the size) and the letter boxes
-        const family = getComputedStyle(word).fontFamily.split(',')[0].trim();   // the site font only, not the fallbacks
-        // Ink edges: draw J and W in the loaded font on a scratch canvas and find where the
-        // letter shapes actually start and end (font metrics alone disagreed by a few px)
-        let capRatio = 0.705, jInk = 0, wInk = 0, wAdv = 0;
-        const fontOk = document.fonts.check(`800 ${fs}px ${family}`);
-        const scan = (ch: string) => {
-          const c = document.createElement('canvas');
-          const W = Math.ceil(fs * 2), Hh = Math.ceil(fs * 1.6);
-          c.width = W; c.height = Hh;
-          const x = c.getContext('2d', { willReadFrequently: true });
-          if (!x) return null;
-          x.font = `800 ${fs}px ${family}`;
-          x.fillStyle = '#fff';
-          const ox = Math.round(fs * 0.4), base = Math.round(fs * 1.2);
-          x.fillText(ch, ox, base);
-          const d = x.getImageData(0, 0, W, Hh).data;
-          let minX = W, maxX = -1, minY = Hh;
-          for (let yy = 0; yy < Hh; yy++) for (let xx = 0; xx < W; xx++) {
-            if (d[(yy * W + xx) * 4 + 3] > 96) { if (xx < minX) minX = xx; if (xx > maxX) maxX = xx; if (yy < minY) minY = yy; }
-          }
-          if (maxX < 0) return null;
-          return { left: minX - ox, right: maxX + 1 - ox, top: base - minY, adv: x.measureText(ch).width };
-        };
-        if (fontOk) {
-          const j = scan('J'), w = scan('W'), h = scan('H');
-          if (j && w && h && h.top / fs > 0.6 && h.top / fs < 0.8) { capRatio = h.top / fs; jInk = Math.max(0, j.left); wInk = w.right; wAdv = w.adv; }   // J's hook past its box is clipped by its mask, so never left of the box
-        }
+        const capRatio = hRef && hRef.top / REF > 0.6 && hRef.top / REF < 0.8 ? hRef.top / REF : 0.705;
         const capY = baseline - capRatio * fs;
-        const first = masks[0].getBoundingClientRect(), lastMask = masks[masks.length - 1].getBoundingClientRect();
-        const left = first.left - pr.left + jInk;
-        const right = wAdv ? lastMask.left - pr.left + wInk : masks[masks.length - 1].querySelector<HTMLElement>('.intro__ch')!.getBoundingClientRect().right - pr.left;
+        const e = inkEdges(fs);
         const line = (css: Partial<CSSStyleDeclaration>, from: string, delay: number) => {
-          const g = document.createElement('span');
-          g.className = 'intro__guide';
-          Object.assign(g.style, css);
-          panel.appendChild(g);
-          g.animate([{ transform: from }, { transform: 'none' }], { duration: 420, delay, easing: EASE, fill: 'backwards' });
-          return g;
+          const el = document.createElement('span');
+          el.className = 'intro__guide';
+          Object.assign(el.style, css);
+          panel.appendChild(el);
+          el.animate([{ transform: from }, { transform: 'none' }], { duration: 420, delay, easing: EASE, fill: 'backwards' });
+          out.push(el);
         };
-        return [
-          line({ left: '0', right: '0', top: `${Math.round(capY)}px`, height: '1px', transformOrigin: 'left center' }, 'scaleX(0)', 0),
-          line({ left: '0', right: '0', top: `${Math.round(baseline)}px`, height: '1px', transformOrigin: 'left center' }, 'scaleX(0)', 60),
-          line({ top: '0', bottom: '0', left: `${Math.round(left)}px`, width: '1px', transformOrigin: 'center top' }, 'scaleY(0)', 120),
-          line({ top: '0', bottom: '0', left: `${Math.round(right)}px`, width: '1px', transformOrigin: 'center top' }, 'scaleY(0)', 180),
-        ];
-      } catch { return null; }
+        line({ left: '0', right: '0', top: `${Math.round(capY)}px`, height: '1px', transformOrigin: 'left center' }, 'scaleX(0)', 60);
+        line({ left: '0', right: '0', top: `${Math.round(baseline)}px`, height: '1px', transformOrigin: 'left center' }, 'scaleX(0)', 120);
+        void e;
+        // side guides on the grid's outer edges, which the name is fitted to
+        line({ top: '0', bottom: '0', left: `${g}px`, width: '1px', transformOrigin: 'center top' }, 'scaleY(0)', 180);
+        line({ top: '0', bottom: '0', left: `${pr.width - g - 1}px`, width: '1px', transformOrigin: 'center top' }, 'scaleY(0)', 240);
+      } catch { /* guides are decoration; the name still plays */ }
+      return out;
     };
+
     const play = () => {
-      // Fit the name across the screen, inside the page gutters
-      const avail = panel.clientWidth - parseFloat(getComputedStyle(panel).paddingLeft) * 2;
-      word.style.fontSize = '100px';
-      const w = word.scrollWidth || 1;
-      word.style.fontSize = `${Math.min(220, Math.floor((100 * avail) / w))}px`;
-      // Guide lines first, the way type is set up in Figma: the cap height and baseline draw
-      // across the screen, the word's left and right edges draw down, then the letters rise
-      // onto them. Same red as the guides in the case study heroes.
-      const guides = drawGuides();
-      const START = guides ? 260 : 80;
+      measureLetters();
+      const fs = fit();
+      // Grid and guides first, the way type is set up in Figma, then the letters rise onto them
+      const guides = drawGuides(fs);
+      const START = guides.length ? 320 : 80;
       // Letters slide up out of their masks, one after another (about 0.6s), hold, then lift
       chars.forEach((c, i) => c.animate([{ transform: 'translateY(130%)' }, { transform: 'none' }], { duration: 520, delay: START + i * 40, easing: EASE, fill: 'forwards' }));
       const lettersIn = START + (chars.length - 1) * 40 + 520;
-      setTimeout(() => { guides?.forEach((g) => g.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 200, fill: 'forwards' })); }, lettersIn);
+      setTimeout(() => { guides.forEach((el) => el.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 200, fill: 'forwards' })); }, lettersIn);
       setTimeout(() => { if (!lifted) { lifted = true; lift(0, 650); } }, lettersIn + 180);
     };
     Promise.race([document.fonts.ready, new Promise((r) => setTimeout(r, 600))]).then(play);
