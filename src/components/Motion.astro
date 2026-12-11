@@ -539,7 +539,10 @@
               later(() => { set.style.overflow = ''; }, SEG + (items.length - 1) * 110 + 520);
               return;
             }
-            later(() => { set.style.overflow = ''; }, d0 + (items.length - 1) * 110 + 650);
+            // Phones: no clipping on the set. The cards and bands run edge to edge past the set's
+            // own box (which sits inside the page gutters), so clipping to it made the fill start
+            // 24px in from the screen edge. They start fully off screen to the left anyway.
+            set.style.overflow = '';
             items.forEach((it, i) => {
             const d = d0 + i * 110;
             // The item fills in from its left edge to the right: the content stays still and the
