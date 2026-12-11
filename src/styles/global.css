@@ -116,7 +116,19 @@ h1, h2, h3, h4, p, dl, dd { margin: 0; }
     text-align: justify;
     -webkit-hyphens: auto;
     hyphens: auto;
+    /* Even out the word spacing justification leaves: hyphenate a little more readily
+       (words of 6+ letters, at least 3 before and 2 after the break), and let the browser
+       balance the lines so a paragraph doesn't end on one stranded word */
+    hyphenate-limit-chars: 6 3 2;
+    -webkit-hyphenate-limit-before: 3;
+    -webkit-hyphenate-limit-after: 2;
+    text-wrap: pretty;
   }
+  /* A paragraph on its own lines up with the two-column grid: it stops at the first
+     column's edge (half the width less the 25px gap) instead of running past it */
+  .cs__section > .cs__p.cs__p { max-width: min(var(--readable), calc((100% - 25px) / 2)); }
+  /* More Projects rows: the grey panel runs out to the left edge of the screen */
+  .ow { box-shadow: -50vw 0 0 0 var(--surface); }
 }
 
 /* Desktop: text sits in the vertical middle of its row; image/table stays pinned

@@ -1,9 +1,8 @@
 ---
-// Tap-to-enlarge for images on mobile (Other Work strips and case study pages).
-// Opens on the tapped image; swipe sideways to move through the rest of that group.
+// Click or tap to enlarge images (More Projects rows and case study pages), on every screen size.
+// Opens on the chosen image; swipe sideways, or use the arrows and arrow keys, to move through its group.
 ---
 <script>
-  const mq = window.matchMedia('(max-width: 900px)');
   const zh = document.documentElement.lang.startsWith('zh');
   let dialog: HTMLDialogElement | null = null;
 
@@ -14,11 +13,17 @@
     dialog.setAttribute('aria-label', zh ? '图片查看器' : 'Image viewer');
     dialog.innerHTML = `
       <button class="ow-lightbox__close" aria-label="${zh ? '关闭图片' : 'Close image'}">&times;</button>
+      <button class="ow-lightbox__nav ow-lightbox__prev" aria-label="${zh ? '上一张' : 'Previous image'}"></button>
+      <button class="ow-lightbox__nav ow-lightbox__next" aria-label="${zh ? '下一张' : 'Next image'}"></button>
       <div class="ow-lightbox__track"></div>
       <p class="ow-lightbox__count" aria-live="polite"></p>`;
     const track = dialog.querySelector<HTMLElement>('.ow-lightbox__track')!;
-    // A tap (not a swipe) anywhere closes the viewer
+    // A tap (not a swipe) anywhere closes the viewer; the arrows move between images
     dialog.addEventListener('click', () => dialog!.close());
+    const step = (dir: number) => track.scrollBy({ left: dir * track.clientWidth, behavior: 'smooth' });
+    dialog.querySelector('.ow-lightbox__prev')!.addEventListener('click', (e) => { e.stopPropagation(); step(-1); });
+    dialog.querySelector('.ow-lightbox__next')!.addEventListener('click', (e) => { e.stopPropagation(); step(1); });
+    dialog.addEventListener('keydown', (e) => { if (e.key === 'ArrowLeft') step(-1); if (e.key === 'ArrowRight') step(1); });
     track.addEventListener('scroll', () => requestAnimationFrame(updateCount), { passive: true });
     document.body.appendChild(dialog);
     return dialog;
@@ -29,6 +34,7 @@
     const track = dialog.querySelector<HTMLElement>('.ow-lightbox__track')!;
     const total = track.children.length;
     const count = dialog.querySelector<HTMLElement>('.ow-lightbox__count')!;
+    dialog.classList.toggle('is-single', total < 2);
     if (total < 2) { count.textContent = ''; return; }
     const i = Math.round(track.scrollLeft / track.clientWidth) + 1;
     count.textContent = `${Math.min(Math.max(i, 1), total)} / ${total}`;
@@ -42,7 +48,6 @@
 
   document.querySelectorAll<HTMLImageElement>('.ow__row img, .cs img').forEach((img) => {
     img.addEventListener('click', () => {
-      if (!mq.matches) return;
       const d = getDialog();
       const track = d.querySelector<HTMLElement>('.ow-lightbox__track')!;
       const images = groupOf(img);
@@ -70,9 +75,7 @@
 </script>
 
 <style is:global>
-  @media (max-width: 900px) {
-    .ow__row img, .cs img { cursor: zoom-in; }
-  }
+  .ow__row img, .cs img { cursor: zoom-in; }
   /* Sized to the actual screen (fixed, inset 0) rather than vw units, which iOS Safari measures differently */
   .ow-lightbox {
     position: fixed;
@@ -143,5 +146,36 @@
     background: transparent;
     border: 1px solid #575757;
     cursor: pointer;
+  }
+  /* Previous / next arrows: desktop only (phones swipe) */
+  .ow-lightbox__nav {
+    display: none;
+    position: absolute;
+    top: 50%;
+    z-index: 1;
+    width: 48px;
+    height: 48px;
+    margin-top: -24px;
+    background: rgba(0, 0, 0, 0.35);
+    border: 1px solid #575757;
+    cursor: pointer;
+  }
+  .ow-lightbox__nav::before {
+    content: '';
+    display: block;
+    width: 10px;
+    height: 10px;
+    margin: auto;
+    border-top: 2px solid #fff;
+    border-right: 2px solid #fff;
+  }
+  .ow-lightbox__prev { left: 24px; }
+  .ow-lightbox__prev::before { transform: translateX(2px) rotate(-135deg); }
+  .ow-lightbox__next { right: 24px; }
+  .ow-lightbox__next::before { transform: translateX(-2px) rotate(45deg); }
+  @media (min-width: 901px) {
+    .ow-lightbox__nav { display: block; }
+    .ow-lightbox.is-single .ow-lightbox__nav { display: none; }
+    .ow-lightbox__slide { padding: 72px 96px; }
   }
 </style>
