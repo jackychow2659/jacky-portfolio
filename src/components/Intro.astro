@@ -40,6 +40,9 @@ const name = 'JACKY CHOW';
   .intro__grid { position: absolute; top: 0; bottom: 0; display: grid; pointer-events: none; z-index: 0; }
   .intro-panel .intro__word { position: relative; z-index: 1; }   /* letters sit above the grid, guides above both */
   .intro__guide { z-index: 2; }
+  .intro__wire { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; }
+  .intro__wire rect, .intro__wire line { fill: none; stroke: #3d3d3d; stroke-width: 1; }
+  .intro__wire rect[rx] { fill: #1c1c1c; stroke: #333; }
   .intro__measure { opacity: 1; }
   .intro__num {
     position: absolute; z-index: 3; transform: translateX(-50%);
@@ -203,16 +206,90 @@ const name = 'JACKY CHOW';
       return out;
     };
 
+    // Wireframe of the home page, drawn behind the name at the real positions of the page under
+    // the panel (nav, headline, subline, heading, the four project cards), in thin grey
+    // strokes: text as bars, cards as image placeholders with a cross. When the panel lifts,
+    // the finished page is sitting exactly where its wireframe was.
+    const SVGNS = 'http://www.w3.org/2000/svg';
+    const drawWireframe = (): Element | null => {
+      try {
+        const vw = panel.clientWidth, vh = panel.clientHeight;
+        const svg = document.createElementNS(SVGNS, 'svg');
+        svg.setAttribute('class', 'intro__wire');
+        svg.setAttribute('viewBox', `0 0 ${vw} ${vh}`);
+        svg.setAttribute('aria-hidden', 'true');
+        const shapes: SVGGeometryElement[] = [];
+        const add = (tag: string, attrs: Record<string, string | number>) => {
+          const el = document.createElementNS(SVGNS, tag) as SVGGeometryElement;
+          Object.entries(attrs).forEach(([k, v]) => el.setAttribute(k, String(v)));
+          svg.appendChild(el);
+          shapes.push(el);
+          return el;
+        };
+        const onScreen = (r: DOMRect) => r.width > 0 && r.height > 0 && r.top < vh && r.bottom > 0;
+        const box = (r: DOMRect) => add('rect', { x: r.left + 0.5, y: r.top + 0.5, width: Math.max(0, r.width - 1), height: Math.max(0, r.height - 1) });
+        // text: one bar per line, the height of the type's x-height band
+        const bars = (el: Element | null) => {
+          if (!el) return;
+          const range = document.createRange();
+          range.selectNodeContents(el);
+          const seen = new Set<number>();
+          [...range.getClientRects()].forEach((r) => {
+            const key = Math.round(r.top);
+            if (seen.has(key) || !onScreen(r) || r.width < 4) return;
+            seen.add(key);
+            const lines = [...range.getClientRects()].filter((q) => Math.round(q.top) === key);
+            const left = Math.min(...lines.map((q) => q.left)), right = Math.max(...lines.map((q) => q.right));
+            const h = r.height * 0.42;
+            add('rect', { x: left, y: r.top + (r.height - h) / 2, width: right - left, height: h, rx: 1 });
+          });
+        };
+        const nav = document.querySelector('.nav')?.getBoundingClientRect();
+        if (nav && onScreen(nav)) box(nav);
+        bars(document.querySelector('.landing__hero h1'));
+        bars(document.querySelector('.landing__hero p'));
+        const heading = document.querySelector('.landing__heading');
+        if (heading) {
+          bars(heading);
+          const r = heading.getBoundingClientRect();
+          if (onScreen(r)) add('line', { x1: r.left, y1: r.bottom - 0.5, x2: r.right, y2: r.bottom - 0.5 });
+        }
+        document.querySelectorAll('.card').forEach((c) => {
+          const r = c.getBoundingClientRect();
+          if (!onScreen(r)) return;
+          box(r);
+          // image placeholder: a cross over the image half of the card
+          const ix = r.left + r.width * 0.45;
+          add('line', { x1: ix, y1: r.top, x2: r.right, y2: r.bottom });
+          add('line', { x1: ix, y1: r.bottom, x2: r.right, y2: r.top });
+          bars(c.querySelector('.card__title'));
+        });
+        if (!shapes.length) return null;
+        panel.insertBefore(svg, panel.firstChild);
+        // each shape draws its outline in (stroke drawn along its length), one after another
+        shapes.forEach((sh, i) => {
+          let len = 0;
+          try { len = sh.getTotalLength(); } catch { len = 0; }
+          if (!len) return;
+          sh.style.strokeDasharray = `${len}`;
+          sh.animate([{ strokeDashoffset: len }, { strokeDashoffset: 0 }], { duration: 520, delay: 100 + Math.min(i, 14) * 45, easing: EASE, fill: 'backwards' });
+        });
+        return svg;
+      } catch { return null; }
+    };
+
     const play = () => {
       measureLetters();
       const fs = fit();
       // Grid and guides first, the way type is set up in Figma, then the letters rise onto them
       const guides = drawGuides(fs);
+      const wire = drawWireframe();
       const START = guides.length ? 320 : 80;
       // Letters slide up out of their masks, one after another (about 0.6s), hold, then lift
       chars.forEach((c, i) => c.animate([{ transform: 'translateY(130%)' }, { transform: 'none' }], { duration: 520, delay: START + i * 40, easing: EASE, fill: 'forwards' }));
       const lettersIn = START + (chars.length - 1) * 40 + 520;
       setTimeout(() => { guides.forEach((el) => el.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 200, fill: 'forwards' })); }, lettersIn);
+      void wire;   // the wireframe stays on the panel and lifts away with it
       setTimeout(() => { if (!lifted) { lifted = true; lift(0, 650); } }, lettersIn + 180);
     };
     Promise.race([document.fonts.ready, new Promise((r) => setTimeout(r, 600))]).then(play);
