@@ -623,6 +623,9 @@
       if (hero && heroTitle && heroTags && page) {
         // Jacky types the title with the text tool; his partner drags the tags into place
         const rt = abs(heroTitle), rg = abs(heroTags);
+        // Hold the title's height while it's split into letters: on iPhone the letter spans can
+        // make the line a few px taller, which moved the tags off their guides
+        heroTitle.style.height = `${heroTitle.getBoundingClientRect().height}px`;
         showNow(heroTitle);
         const { spans, restore } = split(heroTitle, 'char');
         spans.forEach((s) => (s.style.opacity = '0'));
@@ -643,7 +646,7 @@
         }, T0 + k * per));
         const typed = T0 + spans.length * per;
         later(() => { caret.remove(); box.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 200, fill: 'forwards' }); }, typed + 200);
-        later(() => { box.remove(); restore(); }, typed + 450);
+        later(() => { box.remove(); restore(); heroTitle.style.height = ''; }, typed + 450);
         heroLine(typed + 460);
         const J = cursor('jacky');
         later(() => toText(J), 230);
@@ -672,28 +675,39 @@
         Object.assign(grid.style, { left: `${rt.x}px`, top: `${heroBox.y}px`, width: `${vw() - rt.x * 2}px`, height: `${heroBox.h}px` });
         grid.animate([{ opacity: 0 }, { opacity: 1, offset: 0.2 }, { opacity: 1, offset: 0.8 }, { opacity: 0 }], { duration: MD + 700, delay: M0 - 150, fill: 'forwards' });
         const snapAt = M0 + MD * SNAP;
-        const guide = make('m-guide');
-        Object.assign(guide.style, { left: `${rt.x}px`, top: `${rt.y - 10}px`, width: '1px', height: `${rg.y + rg.h - rt.y + 20}px` });
-        const gap = Math.round(rg.y - (rt.y + rt.h));
-        const space = make('m-guide');
-        // marker sits over the right end of the tags, clear of the name labels on the left
-        const sx = rg.x + rg.w - 12;
-        Object.assign(space.style, { left: `${sx}px`, top: `${rt.y + rt.h}px`, width: '1px', height: `${Math.max(gap, 0)}px` });
-        const num = make('m-guide-num');
-        num.textContent = String(gap);
-        Object.assign(num.style, { left: `${sx + 5}px`, top: `${rt.y + rt.h + Math.max(gap, 0) / 2 - 8}px` });
-        // Guides only appear once the tags have snapped, so they confirm the alignment
-        // rather than showing while the tags are still a few px off
+        const guide = make('m-guide'), space = make('m-guide'), num = make('m-guide-num');
+        // Guides only appear once the tags have snapped, so they confirm the alignment rather
+        // than showing while the tags are still a few px off. They're measured from the page as
+        // it is at that moment (not at the start), so a late font or layout change can't put
+        // them out of line with where the title and tags actually sit.
         const snapped = M0 + MD;
-        [guide, space, num].forEach((g) => g.animate([{ opacity: 0 }, { opacity: 1, offset: 0.08 }, { opacity: 1, offset: 0.75 }, { opacity: 0 }], { duration: 700, delay: snapped, fill: 'forwards' }));
+        later(() => {
+          const t = abs(heroTitle), g = abs(heroTags);
+          Object.assign(guide.style, { left: `${t.x}px`, top: `${t.y - 10}px`, width: '1px', height: `${g.y + g.h - t.y + 20}px` });
+          const gap = Math.round(g.y - (t.y + t.h));
+          // marker sits over the right end of the tags, clear of the name labels on the left
+          const sx = g.x + g.w - 12;
+          Object.assign(space.style, { left: `${sx}px`, top: `${t.y + t.h}px`, width: '1px', height: `${Math.max(gap, 0)}px` });
+          num.textContent = String(gap);
+          Object.assign(num.style, { left: `${sx + 5}px`, top: `${t.y + t.h + Math.max(gap, 0) / 2 - 8}px` });
+          [guide, space, num].forEach((el) => el.animate([{ opacity: 0 }, { opacity: 1, offset: 0.08 }, { opacity: 1, offset: 0.75 }, { opacity: 0 }], { duration: 700, fill: 'forwards' }));
+        }, snapped);
         later(() => { [grid, guide, space, num].forEach((g) => g.remove()); }, M0 + MD + 750);
         heroTags.animate(move, { duration: MD, delay: M0, fill: 'backwards' });
         heroTags.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 150, delay: M0, fill: 'backwards' });
         // no bounce after the snap: the snap is the landing, so the tags stay exactly on the guides
-        const sg = selection(rg, P);
-        sg.animate(move, { duration: MD, delay: M0, fill: 'both' });
+        // The partner's selection box sits inside the tags themselves, so it travels and lands
+        // with them exactly, whatever the layout does
+        const sg = document.createElement('span');
+        sg.className = 'm-sel';
+        sg.setAttribute('aria-hidden', 'true');
+        sg.style.setProperty('--who', WHO[P].colour);
+        Object.assign(sg.style, { left: '-3px', top: '-3px', right: '-3px', bottom: '-3px', pointerEvents: 'none' });
+        const tagsWasStatic = getComputedStyle(heroTags).position === 'static';
+        if (tagsWasStatic) heroTags.style.position = 'relative';
+        heroTags.appendChild(sg);
         sg.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 120, delay: M0, fill: 'both' });
-        later(() => { sg.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 200, fill: 'forwards' }); later(() => sg.remove(), 250); }, M0 + MD + 200);
+        later(() => { sg.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 200, fill: 'forwards' }); later(() => { sg.remove(); if (tagsWasStatic) heroTags.style.position = ''; }, 250); }, M0 + MD + 200);
         const H = cursor(P);
         track(H, [{ t: 0, x: vw() + 30, y: grab.y + dy + 10, o: 0 }, { t: M0, x: grab.x + dx, y: grab.y + dy }, { t: snapAt, x: grab.x + near.x, y: grab.y + near.y, e: DRAG }, { t: M0 + MD, x: grab.x, y: grab.y }, { t: M0 + MD + 200, x: grab.x, y: grab.y }, { t: M0 + MD + 450, x: grab.x + 20, y: grab.y + 20, o: 0 }]);
         // the rest of the hero (toggle, button) follows as soon as the title and tags are in
