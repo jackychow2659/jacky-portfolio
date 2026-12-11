@@ -14,6 +14,7 @@
 // the bands fill in from the left as one set, titles draw their underline, About's cards arrive as a quick cascade.
 ---
 <style is:global>
+  html.motion .hero:not(.m-in),
   html.motion .hero__inner > *:not(.m-in),
   html.motion .role__inner > *:not(.m-in),
   html.motion .cs__section > *:not(.m-in),
@@ -609,146 +610,182 @@
     });
 
     // ---------- hero ----------
-    const heroTitle = hero?.querySelector<HTMLElement>('h1') ?? null;
-    // The title's underline (desktop only; phones have none) draws in once the title is in
-    const heroLine = (at: number) => {
-      if (!heroTitle) return;
-      const cs = getComputedStyle(heroTitle);
-      if (cs.borderBottomStyle === 'none' || !parseFloat(cs.borderBottomWidth)) { heroTitle.classList.add('m-lined'); return; }
-      later(() => drawLine(heroTitle, 0), at);
-    };
-    // Hannah (or Claude) drags in the tags on mobile, the label on desktop: whichever is showing
-    const heroTags = [...(hero?.querySelectorAll<HTMLElement>('.hero__tags, .hero__label') ?? [])].find((e) => getComputedStyle(e).display !== 'none') ?? null;
-    if (hero && heroTitle && heroTags && page) {
-      // Jacky types the title with the text tool; his partner drags the tags into place
-      const rt = abs(heroTitle), rg = abs(heroTags);
-      showNow(heroTitle);
-      const { spans, restore } = split(heroTitle, 'char');
-      spans.forEach((s) => (s.style.opacity = '0'));
-      const rights = spans.map((s) => s.getBoundingClientRect().right + scrollX);
-      // Quicker pace (was about 1.5s before the rest of the hero appeared): cursor in by 0.3s,
-      // typing from 0.4s at 35ms a letter, tags dragged in over 0.6s from 0.25s
-      const T0 = 400, per = 35;
-      const caret = make('m-caret', 'jacky');
-      Object.assign(caret.style, { left: `${rt.x}px`, top: `${rt.y + 6}px`, height: `${rt.h - 12}px` });
-      const box = make('m-sel', 'jacky');
-      Object.assign(box.style, { left: `${rt.x - 3}px`, top: `${rt.y + 2}px`, height: `${rt.h - 4}px`, width: '6px' });
-      box.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 60, delay: T0 - 80, fill: 'forwards' });
-      caret.animate([{ opacity: 0 }, { opacity: 1 }, { opacity: 0 }, { opacity: 1 }], { duration: 300, delay: T0 - 300, fill: 'forwards' });
-      spans.forEach((s, k) => later(() => {
-        s.style.opacity = '1';
-        caret.style.left = `${rights[k] + 1}px`;
-        box.style.width = `${rights[k] - rt.x + 6}px`;
-      }, T0 + k * per));
-      const typed = T0 + spans.length * per;
-      later(() => { caret.remove(); box.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 200, fill: 'forwards' }); }, typed + 200);
-      later(() => { box.remove(); restore(); }, typed + 450);
-      heroLine(typed + 460);
-      const J = cursor('jacky');
-      later(() => toText(J), 230);
-      J.querySelector('span')!.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 200, delay: T0 + 80, fill: 'forwards' });
-      track(J, [{ t: 0, x: -30, y: rt.y + 60, o: 0 }, { t: 300, x: rt.x + 2, y: rt.y + rt.h * 0.5 }, { t: T0 + 80, x: rt.x - 12, y: rt.y + rt.h * 0.6 }, { t: typed + 200, x: rt.x - 12, y: rt.y + rt.h * 0.6 }, { t: typed + 450, x: rt.x - 12, y: rt.y + rt.h * 0.6, o: 0 }]);
-      // tags dragged in from the right edge
-      // One continuous drag: the tags, the partner's selection and cursor share the same path,
-      // timing and easing, then the tags settle with a small bounce once dropped
-      const M0 = 250, MD = 600, dx = vw() - rg.x + 10, dy = 14;
-      const grab = { x: rg.x + rg.w * 0.55, y: rg.y + rg.h * 0.6 };
-      showNow(heroTags);
-      // The drag stops just short (a few px off), then snaps into place the way Figma snaps to a guide
-      const SNAP = 0.86, near = { x: 7, y: 4 };
-      const move: Keyframe[] = [
-        { transform: `translate(${dx}px, ${dy}px)`, easing: DRAG },
-        { transform: `translate(${near.x}px, ${near.y}px)`, offset: SNAP, easing: 'cubic-bezier(0.5, 0, 0.2, 1)' },
-        { transform: 'translate(0, 0)' }];
-      // Layout grid and guides while the tags are placed: faint columns across the hero, then
-      // a red alignment guide on the title's left edge and the spacing between title and tags
-      const heroBox = abs(hero);
-      const grid = make('m-grid');
-      const cols = vw() > 900 ? 12 : 4;   // 4-column grid on phones, 12 on desktop
-      grid.style.gridTemplateColumns = `repeat(${cols}, 1fr)`;
-      if (cols === 12) grid.style.columnGap = '24px';
-      grid.innerHTML = '<span></span>'.repeat(cols);
-      Object.assign(grid.style, { left: `${rt.x}px`, top: `${heroBox.y}px`, width: `${vw() - rt.x * 2}px`, height: `${heroBox.h}px` });
-      grid.animate([{ opacity: 0 }, { opacity: 1, offset: 0.2 }, { opacity: 1, offset: 0.8 }, { opacity: 0 }], { duration: MD + 700, delay: M0 - 150, fill: 'forwards' });
-      const snapAt = M0 + MD * SNAP;
-      const guide = make('m-guide');
-      Object.assign(guide.style, { left: `${rt.x}px`, top: `${rt.y - 10}px`, width: '1px', height: `${rg.y + rg.h - rt.y + 20}px` });
-      const gap = Math.round(rg.y - (rt.y + rt.h));
-      const space = make('m-guide');
-      // marker sits over the right end of the tags, clear of the name labels on the left
-      const sx = rg.x + rg.w - 12;
-      Object.assign(space.style, { left: `${sx}px`, top: `${rt.y + rt.h}px`, width: '1px', height: `${Math.max(gap, 0)}px` });
-      const num = make('m-guide-num');
-      num.textContent = String(gap);
-      Object.assign(num.style, { left: `${sx + 5}px`, top: `${rt.y + rt.h + Math.max(gap, 0) / 2 - 8}px` });
-      // Guides only appear once the tags have snapped, so they confirm the alignment
-      // rather than showing while the tags are still a few px off
-      const snapped = M0 + MD;
-      [guide, space, num].forEach((g) => g.animate([{ opacity: 0 }, { opacity: 1, offset: 0.08 }, { opacity: 1, offset: 0.75 }, { opacity: 0 }], { duration: 700, delay: snapped, fill: 'forwards' }));
-      later(() => { [grid, guide, space, num].forEach((g) => g.remove()); }, M0 + MD + 750);
-      heroTags.animate(move, { duration: MD, delay: M0, fill: 'backwards' });
-      heroTags.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 150, delay: M0, fill: 'backwards' });
-      heroTags.animate([{ transform: 'translateY(0)' }, { transform: 'translateY(-3px)', offset: 0.4 }, { transform: 'translateY(0)' }], { duration: 260, delay: M0 + MD, easing: BOUNCE });
-      const sg = selection(rg, P);
-      sg.animate(move, { duration: MD, delay: M0, fill: 'both' });
-      sg.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 120, delay: M0, fill: 'both' });
-      later(() => { sg.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 200, fill: 'forwards' }); later(() => sg.remove(), 250); }, M0 + MD + 200);
-      const H = cursor(P);
-      track(H, [{ t: 0, x: vw() + 30, y: grab.y + dy + 10, o: 0 }, { t: M0, x: grab.x + dx, y: grab.y + dy }, { t: snapAt, x: grab.x + near.x, y: grab.y + near.y, e: DRAG }, { t: M0 + MD, x: grab.x, y: grab.y }, { t: M0 + MD + 200, x: grab.x, y: grab.y }, { t: M0 + MD + 450, x: grab.x + 20, y: grab.y + 20, o: 0 }]);
-      // the rest of the hero (toggle, button) follows as soon as the title and tags are in
-      const rest = Math.max(typed, M0 + MD) + 50;
-      heroParts.filter((e) => e !== heroTitle && e !== heroTags).forEach((e, i) => fadeIn(e, rest + i * 80, 400, 6, BOUNCE));
-    } else if (hero && heroTitle && slug === 'artikulate') {
-      // ARtikulate: "language learning app" in Chinese first, then it switches over to the name,
-      // a nod to the app teaching Mandarin. Letters swap one after another.
-      showNow(heroTitle);
-      if (getComputedStyle(heroTitle).position === 'static') heroTitle.style.position = 'relative';
-      const zhName = document.createElement('span');
-      zhName.setAttribute('aria-hidden', 'true');
-      Object.assign(zhName.style, { position: 'absolute', left: '0', top: '0', whiteSpace: 'nowrap', pointerEvents: 'none' });
-      const zhChars = [...'语言学习应用'].map((c) => `<span class="m-w">${c}</span>`).join('');
-      zhName.innerHTML = zhChars;
-      const { spans, restore } = split(heroTitle, 'char');
-      heroTitle.appendChild(zhName);   // after split(), so restore() brings back only the real title
-      const zs = [...zhName.querySelectorAll<HTMLElement>('.m-w')];
-      spans.forEach((sp) => (sp.style.opacity = '0'));
-      zs.forEach((c, k) => c.animate([{ opacity: 0, transform: 'translateY(8px)' }, { opacity: 1, transform: 'none' }], { duration: 350, delay: 100 + k * 40, easing: EASE, fill: 'backwards' }));
-      const OUT = 1100;
-      zs.forEach((c, k) => c.animate([{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'translateY(-8px)' }], { duration: 260, delay: OUT + k * 30, easing: EASE, fill: 'forwards' }));
-      spans.forEach((sp, k) => {
-        later(() => { sp.style.opacity = '1'; }, OUT + 120 + k * 35);
-        sp.animate([{ opacity: 0, transform: 'translateY(8px)' }, { opacity: 1, transform: 'none' }], { duration: 300, delay: OUT + 120 + k * 35, easing: EASE, fill: 'backwards' });
+    // Expanding frame: the hero opens as a small frame in the middle and grows to full size,
+    // like a Figma frame being resized, then its title moment plays as it lands.
+    // Transforms only: the hero scales up while its contents scale down by the same amount
+    // each step, so the image and text stay still while the frame grows around them.
+    const expandHero = (): number => {
+      if (!hero) return 0;
+      const r = hero.getBoundingClientRect();
+      const SX = 0.42, SY = 0.32, DUR = 700, N = 24;
+      const ease = (t: number) => 1 - Math.pow(1 - t, 4);
+      const outer: Keyframe[] = [], inner: { sx: number; sy: number; offset: number }[] = [];
+      for (let i = 0; i <= N; i++) {
+        const t = i / N, e = ease(t);
+        const sx = SX + (1 - SX) * e, sy = SY + (1 - SY) * e;
+        outer.push({ transform: `scale(${sx}, ${sy})`, offset: t });
+        inner.push({ sx, sy, offset: t });
+      }
+      showNow(hero);
+      hero.style.transformOrigin = '50% 50%';
+      hero.animate(outer, { duration: DUR, easing: 'linear', fill: 'backwards' });
+      [...hero.children].forEach((node) => {
+        const c = node as HTMLElement;
+        const base = getComputedStyle(c).transform;
+        const b = base && base !== 'none' ? ` ${base}` : '';
+        // scale about the hero's centre, expressed in this child's own coordinates
+        c.style.transformOrigin = `${r.width / 2 - c.offsetLeft}px ${r.height / 2 - c.offsetTop}px`;
+        c.animate(inner.map((k) => ({ transform: `scale(${1 / k.sx}, ${1 / k.sy})${b}`, offset: k.offset })), { duration: DUR, easing: 'linear', fill: 'backwards' });
+        later(() => { c.style.transformOrigin = ''; }, DUR + 50);
       });
-      const done = OUT + 120 + spans.length * 35 + 300;
-      later(() => { zhName.remove(); restore(); heroTitle.style.position = ''; }, done + 50);
-      heroLine(done + 60);
-      heroParts.filter((e) => e !== heroTitle).forEach((e, i) => fadeIn(e, done - 150 + i * 80, 400, 6));
-    } else if (hero && heroTitle && slug === 'campus-culture') {
-      // Campus Culture: the title gets typed up, letter by letter behind a caret (no cursors)
-      const rt = abs(heroTitle);
-      showNow(heroTitle);
-      const { spans, restore } = split(heroTitle, 'char');
-      spans.forEach((sp) => (sp.style.opacity = '0'));
-      const rights = spans.map((sp) => sp.getBoundingClientRect().right + scrollX);
-      const T0 = 250, per = 45;
-      const caret = make('m-caret');
-      Object.assign(caret.style, { left: `${rt.x}px`, top: `${rt.y + 6}px`, height: `${rt.h - 12}px`, background: '#fff' });
-      caret.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 120, fill: 'forwards' });
-      spans.forEach((sp, k) => later(() => {
-        sp.style.opacity = '1';
-        caret.style.transform = `translateX(${rights[k] + 1 - rt.x}px)`;
-      }, T0 + k * per));
-      const typed = T0 + spans.length * per;
-      // caret blinks twice once the title is done, then goes
-      caret.animate([{ opacity: 1 }, { opacity: 0 }, { opacity: 1 }, { opacity: 0 }, { opacity: 1 }, { opacity: 0 }], { duration: 900, delay: typed, fill: 'forwards' });
-      later(() => restore(), typed + 20);
-      later(() => caret.remove(), typed + 950);
-      heroLine(typed + 40);
-      heroParts.filter((e) => e !== heroTitle).forEach((e, i) => fadeIn(e, typed + 50 + i * 80, 400, 6));
-    } else {
-      heroParts.forEach((e, i) => fadeIn(e, 100 + i * 90, 400, 6));
-      heroLine(250);
-    }
+      later(() => { hero.style.transformOrigin = ''; }, DUR + 50);
+      return DUR;
+    };
+    const heroIn = () => {
+      const heroTitle = hero?.querySelector<HTMLElement>('h1') ?? null;
+      // The title's underline (desktop only; phones have none) draws in once the title is in
+      const heroLine = (at: number) => {
+        if (!heroTitle) return;
+        const cs = getComputedStyle(heroTitle);
+        if (cs.borderBottomStyle === 'none' || !parseFloat(cs.borderBottomWidth)) { heroTitle.classList.add('m-lined'); return; }
+        later(() => drawLine(heroTitle, 0), at);
+      };
+      // Hannah (or Claude) drags in the tags on mobile, the label on desktop: whichever is showing
+      const heroTags = [...(hero?.querySelectorAll<HTMLElement>('.hero__tags, .hero__label') ?? [])].find((e) => getComputedStyle(e).display !== 'none') ?? null;
+      if (hero && heroTitle && heroTags && page) {
+        // Jacky types the title with the text tool; his partner drags the tags into place
+        const rt = abs(heroTitle), rg = abs(heroTags);
+        showNow(heroTitle);
+        const { spans, restore } = split(heroTitle, 'char');
+        spans.forEach((s) => (s.style.opacity = '0'));
+        const rights = spans.map((s) => s.getBoundingClientRect().right + scrollX);
+        // Quicker pace (was about 1.5s before the rest of the hero appeared): cursor in by 0.3s,
+        // typing from 0.4s at 35ms a letter, tags dragged in over 0.6s from 0.25s
+        const T0 = 400, per = 35;
+        const caret = make('m-caret', 'jacky');
+        Object.assign(caret.style, { left: `${rt.x}px`, top: `${rt.y + 6}px`, height: `${rt.h - 12}px` });
+        const box = make('m-sel', 'jacky');
+        Object.assign(box.style, { left: `${rt.x - 3}px`, top: `${rt.y + 2}px`, height: `${rt.h - 4}px`, width: '6px' });
+        box.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 60, delay: T0 - 80, fill: 'forwards' });
+        caret.animate([{ opacity: 0 }, { opacity: 1 }, { opacity: 0 }, { opacity: 1 }], { duration: 300, delay: T0 - 300, fill: 'forwards' });
+        spans.forEach((s, k) => later(() => {
+          s.style.opacity = '1';
+          caret.style.left = `${rights[k] + 1}px`;
+          box.style.width = `${rights[k] - rt.x + 6}px`;
+        }, T0 + k * per));
+        const typed = T0 + spans.length * per;
+        later(() => { caret.remove(); box.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 200, fill: 'forwards' }); }, typed + 200);
+        later(() => { box.remove(); restore(); }, typed + 450);
+        heroLine(typed + 460);
+        const J = cursor('jacky');
+        later(() => toText(J), 230);
+        J.querySelector('span')!.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 200, delay: T0 + 80, fill: 'forwards' });
+        track(J, [{ t: 0, x: -30, y: rt.y + 60, o: 0 }, { t: 300, x: rt.x + 2, y: rt.y + rt.h * 0.5 }, { t: T0 + 80, x: rt.x - 12, y: rt.y + rt.h * 0.6 }, { t: typed + 200, x: rt.x - 12, y: rt.y + rt.h * 0.6 }, { t: typed + 450, x: rt.x - 12, y: rt.y + rt.h * 0.6, o: 0 }]);
+        // tags dragged in from the right edge
+        // One continuous drag: the tags, the partner's selection and cursor share the same path,
+        // timing and easing, then the tags settle with a small bounce once dropped
+        const M0 = 250, MD = 600, dx = vw() - rg.x + 10, dy = 14;
+        const grab = { x: rg.x + rg.w * 0.55, y: rg.y + rg.h * 0.6 };
+        showNow(heroTags);
+        // The drag stops just short (a few px off), then snaps into place the way Figma snaps to a guide
+        const SNAP = 0.86, near = { x: 7, y: 4 };
+        const move: Keyframe[] = [
+          { transform: `translate(${dx}px, ${dy}px)`, easing: DRAG },
+          { transform: `translate(${near.x}px, ${near.y}px)`, offset: SNAP, easing: 'cubic-bezier(0.5, 0, 0.2, 1)' },
+          { transform: 'translate(0, 0)' }];
+        // Layout grid and guides while the tags are placed: faint columns across the hero, then
+        // a red alignment guide on the title's left edge and the spacing between title and tags
+        const heroBox = abs(hero);
+        const grid = make('m-grid');
+        const cols = vw() > 900 ? 12 : 4;   // 4-column grid on phones, 12 on desktop
+        grid.style.gridTemplateColumns = `repeat(${cols}, 1fr)`;
+        if (cols === 12) grid.style.columnGap = '24px';
+        grid.innerHTML = '<span></span>'.repeat(cols);
+        Object.assign(grid.style, { left: `${rt.x}px`, top: `${heroBox.y}px`, width: `${vw() - rt.x * 2}px`, height: `${heroBox.h}px` });
+        grid.animate([{ opacity: 0 }, { opacity: 1, offset: 0.2 }, { opacity: 1, offset: 0.8 }, { opacity: 0 }], { duration: MD + 700, delay: M0 - 150, fill: 'forwards' });
+        const snapAt = M0 + MD * SNAP;
+        const guide = make('m-guide');
+        Object.assign(guide.style, { left: `${rt.x}px`, top: `${rt.y - 10}px`, width: '1px', height: `${rg.y + rg.h - rt.y + 20}px` });
+        const gap = Math.round(rg.y - (rt.y + rt.h));
+        const space = make('m-guide');
+        // marker sits over the right end of the tags, clear of the name labels on the left
+        const sx = rg.x + rg.w - 12;
+        Object.assign(space.style, { left: `${sx}px`, top: `${rt.y + rt.h}px`, width: '1px', height: `${Math.max(gap, 0)}px` });
+        const num = make('m-guide-num');
+        num.textContent = String(gap);
+        Object.assign(num.style, { left: `${sx + 5}px`, top: `${rt.y + rt.h + Math.max(gap, 0) / 2 - 8}px` });
+        // Guides only appear once the tags have snapped, so they confirm the alignment
+        // rather than showing while the tags are still a few px off
+        const snapped = M0 + MD;
+        [guide, space, num].forEach((g) => g.animate([{ opacity: 0 }, { opacity: 1, offset: 0.08 }, { opacity: 1, offset: 0.75 }, { opacity: 0 }], { duration: 700, delay: snapped, fill: 'forwards' }));
+        later(() => { [grid, guide, space, num].forEach((g) => g.remove()); }, M0 + MD + 750);
+        heroTags.animate(move, { duration: MD, delay: M0, fill: 'backwards' });
+        heroTags.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 150, delay: M0, fill: 'backwards' });
+        heroTags.animate([{ transform: 'translateY(0)' }, { transform: 'translateY(-3px)', offset: 0.4 }, { transform: 'translateY(0)' }], { duration: 260, delay: M0 + MD, easing: BOUNCE });
+        const sg = selection(rg, P);
+        sg.animate(move, { duration: MD, delay: M0, fill: 'both' });
+        sg.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 120, delay: M0, fill: 'both' });
+        later(() => { sg.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 200, fill: 'forwards' }); later(() => sg.remove(), 250); }, M0 + MD + 200);
+        const H = cursor(P);
+        track(H, [{ t: 0, x: vw() + 30, y: grab.y + dy + 10, o: 0 }, { t: M0, x: grab.x + dx, y: grab.y + dy }, { t: snapAt, x: grab.x + near.x, y: grab.y + near.y, e: DRAG }, { t: M0 + MD, x: grab.x, y: grab.y }, { t: M0 + MD + 200, x: grab.x, y: grab.y }, { t: M0 + MD + 450, x: grab.x + 20, y: grab.y + 20, o: 0 }]);
+        // the rest of the hero (toggle, button) follows as soon as the title and tags are in
+        const rest = Math.max(typed, M0 + MD) + 50;
+        heroParts.filter((e) => e !== heroTitle && e !== heroTags).forEach((e, i) => fadeIn(e, rest + i * 80, 400, 6, BOUNCE));
+      } else if (hero && heroTitle && slug === 'artikulate') {
+        // ARtikulate: "language learning app" in Chinese first, then it switches over to the name,
+        // a nod to the app teaching Mandarin. Letters swap one after another.
+        showNow(heroTitle);
+        if (getComputedStyle(heroTitle).position === 'static') heroTitle.style.position = 'relative';
+        const zhName = document.createElement('span');
+        zhName.setAttribute('aria-hidden', 'true');
+        Object.assign(zhName.style, { position: 'absolute', left: '0', top: '0', whiteSpace: 'nowrap', pointerEvents: 'none' });
+        const zhChars = [...'语言学习应用'].map((c) => `<span class="m-w">${c}</span>`).join('');
+        zhName.innerHTML = zhChars;
+        const { spans, restore } = split(heroTitle, 'char');
+        heroTitle.appendChild(zhName);   // after split(), so restore() brings back only the real title
+        const zs = [...zhName.querySelectorAll<HTMLElement>('.m-w')];
+        spans.forEach((sp) => (sp.style.opacity = '0'));
+        zs.forEach((c, k) => c.animate([{ opacity: 0, transform: 'translateY(8px)' }, { opacity: 1, transform: 'none' }], { duration: 350, delay: 100 + k * 40, easing: EASE, fill: 'backwards' }));
+        const OUT = 1100;
+        zs.forEach((c, k) => c.animate([{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'translateY(-8px)' }], { duration: 260, delay: OUT + k * 30, easing: EASE, fill: 'forwards' }));
+        spans.forEach((sp, k) => {
+          later(() => { sp.style.opacity = '1'; }, OUT + 120 + k * 35);
+          sp.animate([{ opacity: 0, transform: 'translateY(8px)' }, { opacity: 1, transform: 'none' }], { duration: 300, delay: OUT + 120 + k * 35, easing: EASE, fill: 'backwards' });
+        });
+        const done = OUT + 120 + spans.length * 35 + 300;
+        later(() => { zhName.remove(); restore(); heroTitle.style.position = ''; }, done + 50);
+        heroLine(done + 60);
+        heroParts.filter((e) => e !== heroTitle).forEach((e, i) => fadeIn(e, done - 150 + i * 80, 400, 6));
+      } else if (hero && heroTitle && slug === 'campus-culture') {
+        // Campus Culture: the title gets typed up, letter by letter behind a caret (no cursors)
+        const rt = abs(heroTitle);
+        showNow(heroTitle);
+        const { spans, restore } = split(heroTitle, 'char');
+        spans.forEach((sp) => (sp.style.opacity = '0'));
+        const rights = spans.map((sp) => sp.getBoundingClientRect().right + scrollX);
+        const T0 = 250, per = 45;
+        const caret = make('m-caret');
+        Object.assign(caret.style, { left: `${rt.x}px`, top: `${rt.y + 6}px`, height: `${rt.h - 12}px`, background: '#fff' });
+        caret.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 120, fill: 'forwards' });
+        spans.forEach((sp, k) => later(() => {
+          sp.style.opacity = '1';
+          caret.style.transform = `translateX(${rights[k] + 1 - rt.x}px)`;
+        }, T0 + k * per));
+        const typed = T0 + spans.length * per;
+        // caret blinks twice once the title is done, then goes
+        caret.animate([{ opacity: 1 }, { opacity: 0 }, { opacity: 1 }, { opacity: 0 }, { opacity: 1 }, { opacity: 0 }], { duration: 900, delay: typed, fill: 'forwards' });
+        later(() => restore(), typed + 20);
+        later(() => caret.remove(), typed + 950);
+        heroLine(typed + 40);
+        heroParts.filter((e) => e !== heroTitle).forEach((e, i) => fadeIn(e, typed + 50 + i * 80, 400, 6));
+      } else {
+        heroParts.forEach((e, i) => fadeIn(e, 100 + i * 90, 400, 6));
+        heroLine(250);
+      }
+    };
+    const grow = expandHero();
+    // The title moment starts as the frame lands (it's measured then, so the frame is at full size)
+    if (grow) later(() => { try { heroIn(); } catch (e) { heroParts.forEach(showNow); if (debug) bail(e); } }, grow - 150); else heroIn();
 
     // ---------- hit areas ----------
     // Plain blocks start once their top is 70% of the way up the screen.
