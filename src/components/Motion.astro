@@ -610,7 +610,7 @@
     });
 
     // ---------- hero ----------
-    // Expanding frame: the hero opens as a small frame in the middle and grows to full size,
+    // Expanding frame: the hero opens as a small frame at the bottom middle and grows up and out to full size,
     // like a Figma frame being resized, then its title moment plays as it lands.
     // Transforms only: the hero scales up while its contents scale down by the same amount
     // each step, so the image and text stay still while the frame grows around them.
@@ -627,14 +627,14 @@
         inner.push({ sx, sy, offset: t });
       }
       showNow(hero);
-      hero.style.transformOrigin = '50% 50%';
+      hero.style.transformOrigin = '50% 100%';
       hero.animate(outer, { duration: DUR, easing: 'linear', fill: 'backwards' });
       [...hero.children].forEach((node) => {
         const c = node as HTMLElement;
         const base = getComputedStyle(c).transform;
         const b = base && base !== 'none' ? ` ${base}` : '';
-        // scale about the hero's centre, expressed in this child's own coordinates
-        c.style.transformOrigin = `${r.width / 2 - c.offsetLeft}px ${r.height / 2 - c.offsetTop}px`;
+        // scale about the hero's bottom middle, expressed in this child's own coordinates
+        c.style.transformOrigin = `${r.width / 2 - c.offsetLeft}px ${r.height - c.offsetTop}px`;
         c.animate(inner.map((k) => ({ transform: `scale(${1 / k.sx}, ${1 / k.sy})${b}`, offset: k.offset })), { duration: DUR, easing: 'linear', fill: 'backwards' });
         later(() => { c.style.transformOrigin = ''; }, DUR + 50);
       });
