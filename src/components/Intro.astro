@@ -66,23 +66,53 @@ const name = 'JACKY CHOW';
     let lifted = false;
     const skip = () => { if (lifted) return; lifted = true; chars.forEach((c) => (c.style.transform = 'none')); lift(0, 380); };
     ['pointerdown', 'wheel', 'touchmove', 'keydown'].forEach((t) => window.addEventListener(t, skip, { once: true, passive: true }));
-    // Cap height, baseline and the word's edges, measured from the type itself
+    // Cap height, baseline and the word's edges, measured from the type as it's laid out.
+    // The baseline comes from the page itself (a zero-size marker sitting on the baseline of the
+    // first letter), not from font metrics, which iPhone Safari reports differently.
     const drawGuides = (): HTMLElement[] | null => {
       try {
         const fs = parseFloat(word.style.fontSize);
-        const ctx = document.createElement('canvas').getContext('2d');
-        if (!ctx) return null;
-        ctx.font = `800 ${fs}px ${getComputedStyle(word).fontFamily}`;
-        const m = ctx.measureText('JACKY CHOW');
-        const fa = m.fontBoundingBoxAscent, fd = m.fontBoundingBoxDescent, cap = m.actualBoundingBoxAscent;
-        if (!fa || !cap) return null;
         const pr = panel.getBoundingClientRect();
-        const first = panel.querySelector<HTMLElement>('.intro__mask')!.getBoundingClientRect();
         const masks = [...panel.querySelectorAll<HTMLElement>('.intro__mask')];
-        const last = masks[masks.length - 1].getBoundingClientRect();
-        const baseline = first.top - pr.top + (fs - (fa + fd)) / 2 + fa;
-        const capY = baseline - cap;
-        const left = first.left - pr.left, right = last.right - pr.left;
+        if (!masks.length) return null;
+        const probe = document.createElement('span');
+        Object.assign(probe.style, { display: 'inline-block', width: '0', height: '0', verticalAlign: 'baseline' });
+        masks[0].appendChild(probe);
+        const baseline = probe.getBoundingClientRect().top - pr.top;
+        probe.remove();
+        // Cap height and the ink edges of J and W from the font, when the browser can measure
+        // the loaded font; otherwise Nunito Sans' own cap height (0.705 of the size) and the letter boxes
+        const family = getComputedStyle(word).fontFamily.split(',')[0].trim();   // the site font only, not the fallbacks
+        // Ink edges: draw J and W in the loaded font on a scratch canvas and find where the
+        // letter shapes actually start and end (font metrics alone disagreed by a few px)
+        let capRatio = 0.705, jInk = 0, wInk = 0, wAdv = 0;
+        const fontOk = document.fonts.check(`800 ${fs}px ${family}`);
+        const scan = (ch: string) => {
+          const c = document.createElement('canvas');
+          const W = Math.ceil(fs * 2), Hh = Math.ceil(fs * 1.6);
+          c.width = W; c.height = Hh;
+          const x = c.getContext('2d', { willReadFrequently: true });
+          if (!x) return null;
+          x.font = `800 ${fs}px ${family}`;
+          x.fillStyle = '#fff';
+          const ox = Math.round(fs * 0.4), base = Math.round(fs * 1.2);
+          x.fillText(ch, ox, base);
+          const d = x.getImageData(0, 0, W, Hh).data;
+          let minX = W, maxX = -1, minY = Hh;
+          for (let yy = 0; yy < Hh; yy++) for (let xx = 0; xx < W; xx++) {
+            if (d[(yy * W + xx) * 4 + 3] > 96) { if (xx < minX) minX = xx; if (xx > maxX) maxX = xx; if (yy < minY) minY = yy; }
+          }
+          if (maxX < 0) return null;
+          return { left: minX - ox, right: maxX + 1 - ox, top: base - minY, adv: x.measureText(ch).width };
+        };
+        if (fontOk) {
+          const j = scan('J'), w = scan('W'), h = scan('H');
+          if (j && w && h && h.top / fs > 0.6 && h.top / fs < 0.8) { capRatio = h.top / fs; jInk = Math.max(0, j.left); wInk = w.right; wAdv = w.adv; }   // J's hook past its box is clipped by its mask, so never left of the box
+        }
+        const capY = baseline - capRatio * fs;
+        const first = masks[0].getBoundingClientRect(), lastMask = masks[masks.length - 1].getBoundingClientRect();
+        const left = first.left - pr.left + jInk;
+        const right = wAdv ? lastMask.left - pr.left + wInk : masks[masks.length - 1].querySelector<HTMLElement>('.intro__ch')!.getBoundingClientRect().right - pr.left;
         const line = (css: Partial<CSSStyleDeclaration>, from: string, delay: number) => {
           const g = document.createElement('span');
           g.className = 'intro__guide';
