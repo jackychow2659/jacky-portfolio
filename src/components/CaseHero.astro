@@ -71,6 +71,10 @@ const t = lang === 'zh'
      shrink-to-fit column iPhone Safari balanced "Personal Website" onto two lines even though it
      fits on one. It still wraps where it genuinely doesn't fit (iPhone SE). */
   .hero h1 { text-wrap: wrap; }
+  /* Some iPhone Safari versions (seen on an iPhone 17 Pro) still broke it onto two lines with
+     room to spare, so from 360px wide, where the longest title (Personal Website, 295px) fits
+     with room to spare, the title is held on one line */
+  @media (min-width: 360px) { .hero h1 { white-space: nowrap; } }
   .hero__meta { display: flex; align-items: center; gap: 5px; }
   .hero__sep { width: 1px; height: 16px; background: var(--text); }
   .hero__meta .btn { font-size: 16px; }
