@@ -40,6 +40,12 @@ const name = 'JACKY CHOW';
   .intro__grid { position: absolute; top: 0; bottom: 0; display: grid; pointer-events: none; z-index: 0; }
   .intro-panel .intro__word { position: relative; z-index: 1; }   /* letters sit above the grid, guides above both */
   .intro__guide { z-index: 2; }
+  .intro__measure { opacity: 1; }
+  .intro__num {
+    position: absolute; z-index: 3; transform: translateX(-50%);
+    padding: 0 4px; background: #f24822; color: #fff;
+    font: 600 10px/16px var(--font-heading); letter-spacing: 0.02em; white-space: nowrap; pointer-events: none;
+  }
   .intro__grid span { background: rgba(242, 72, 34, 0.07); }
 </style>
 
@@ -168,6 +174,31 @@ const name = 'JACKY CHOW';
         // side guides on the grid's outer edges, which the name is fitted to
         line({ top: '0', bottom: '0', left: `${g}px`, width: '1px', transformOrigin: 'center top' }, 'scaleY(0)', 180);
         line({ top: '0', bottom: '0', left: `${pr.width - g - 1}px`, width: '1px', transformOrigin: 'center top' }, 'scaleY(0)', 240);
+        // Pixel numbers, Figma style: the page gutter, the name's width (gutter to gutter) and
+        // its cap height, each with a measurement line and a small red label
+        const mark = (css: Partial<CSSStyleDeclaration>, label: string, at: { x: number; y: number }, delay: number) => {
+          const m = document.createElement('span');
+          m.className = 'intro__guide intro__measure';
+          Object.assign(m.style, css);
+          panel.appendChild(m);
+          const n = document.createElement('span');
+          n.className = 'intro__num';
+          n.textContent = label;
+          Object.assign(n.style, { left: `${at.x}px`, top: `${at.y}px` });
+          panel.appendChild(n);
+          [m, n].forEach((el) => el.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 200, delay, easing: EASE, fill: 'backwards' }));
+          out.push(m, n);
+        };
+        const capH = Math.round(baseline - capY);
+        const width = Math.round(pr.width - g * 2);
+        const below = Math.round(baseline) + Math.max(14, Math.round(fs * 0.25));
+        const sideX = Math.round(pr.width - g / 2);
+        // gutter: from the screen edge to the grid, just below the baseline
+        mark({ left: '0', width: `${g}px`, top: `${below}px`, height: '1px' }, String(Math.round(g)), { x: g / 2, y: below - 10 }, 300);
+        // width of the name, along the same line
+        mark({ left: `${g}px`, width: `${width}px`, top: `${below}px`, height: '1px' }, String(width), { x: g + width / 2, y: below - 10 }, 340);
+        // cap height, in the right-hand gutter
+        mark({ left: `${sideX}px`, width: '1px', top: `${Math.round(capY)}px`, height: `${capH}px` }, String(capH), { x: sideX, y: Math.round(capY + capH / 2) - 10 }, 380);
       } catch { /* guides are decoration; the name still plays */ }
       return out;
     };
