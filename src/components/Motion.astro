@@ -14,7 +14,6 @@
 // the bands fill in from the left as one set, titles draw their underline, About's cards arrive as a quick cascade.
 ---
 <style is:global>
-  html.motion .hero:not(.m-in),
   html.motion .hero__inner > *:not(.m-in),
   html.motion .role__inner > *:not(.m-in),
   html.motion .cs__section > *:not(.m-in),
@@ -610,37 +609,6 @@
     });
 
     // ---------- hero ----------
-    // Expanding frame: the hero opens as a small frame at the bottom middle and grows up and out to full size,
-    // like a Figma frame being resized, then its title moment plays as it lands.
-    // Transforms only: the hero scales up while its contents scale down by the same amount
-    // each step, so the image and text stay still while the frame grows around them.
-    const expandHero = (): number => {
-      if (!hero) return 0;
-      const r = hero.getBoundingClientRect();
-      const SX = 0.42, SY = 0.32, DUR = 700, N = 24;
-      const ease = (t: number) => 1 - Math.pow(1 - t, 4);
-      const outer: Keyframe[] = [], inner: { sx: number; sy: number; offset: number }[] = [];
-      for (let i = 0; i <= N; i++) {
-        const t = i / N, e = ease(t);
-        const sx = SX + (1 - SX) * e, sy = SY + (1 - SY) * e;
-        outer.push({ transform: `scale(${sx}, ${sy})`, offset: t });
-        inner.push({ sx, sy, offset: t });
-      }
-      showNow(hero);
-      hero.style.transformOrigin = '50% 100%';
-      hero.animate(outer, { duration: DUR, easing: 'linear', fill: 'backwards' });
-      [...hero.children].forEach((node) => {
-        const c = node as HTMLElement;
-        const base = getComputedStyle(c).transform;
-        const b = base && base !== 'none' ? ` ${base}` : '';
-        // scale about the hero's bottom middle, expressed in this child's own coordinates
-        c.style.transformOrigin = `${r.width / 2 - c.offsetLeft}px ${r.height - c.offsetTop}px`;
-        c.animate(inner.map((k) => ({ transform: `scale(${1 / k.sx}, ${1 / k.sy})${b}`, offset: k.offset })), { duration: DUR, easing: 'linear', fill: 'backwards' });
-        later(() => { c.style.transformOrigin = ''; }, DUR + 50);
-      });
-      later(() => { hero.style.transformOrigin = ''; }, DUR + 50);
-      return DUR;
-    };
     const heroIn = () => {
       const heroTitle = hero?.querySelector<HTMLElement>('h1') ?? null;
       // The title's underline (desktop only; phones have none) draws in once the title is in
@@ -783,9 +751,7 @@
         heroLine(250);
       }
     };
-    const grow = expandHero();
-    // The title moment starts as the frame lands (it's measured then, so the frame is at full size)
-    if (grow) later(() => { try { heroIn(); } catch (e) { heroParts.forEach(showNow); if (debug) bail(e); } }, grow - 150); else heroIn();
+    heroIn();
 
     // ---------- hit areas ----------
     // Plain blocks start once their top is 70% of the way up the screen.
