@@ -67,6 +67,10 @@ const t = lang === 'zh'
     align-items: flex-start;
     gap: 8px;
   }
+  /* Plain wrapping for the title, not the balanced wrapping other mobile headings use: in this
+     shrink-to-fit column iPhone Safari balanced "Personal Website" onto two lines even though it
+     fits on one. It still wraps where it genuinely doesn't fit (iPhone SE). */
+  .hero h1 { text-wrap: wrap; }
   .hero__meta { display: flex; align-items: center; gap: 5px; }
   .hero__sep { width: 1px; height: 16px; background: var(--text); }
   .hero__meta .btn { font-size: 16px; }
