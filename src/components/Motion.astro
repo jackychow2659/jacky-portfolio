@@ -689,7 +689,7 @@
         later(() => { [grid, guide, space, num].forEach((g) => g.remove()); }, M0 + MD + 750);
         heroTags.animate(move, { duration: MD, delay: M0, fill: 'backwards' });
         heroTags.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 150, delay: M0, fill: 'backwards' });
-        heroTags.animate([{ transform: 'translateY(0)' }, { transform: 'translateY(-3px)', offset: 0.4 }, { transform: 'translateY(0)' }], { duration: 260, delay: M0 + MD, easing: BOUNCE });
+        // no bounce after the snap: the snap is the landing, so the tags stay exactly on the guides
         const sg = selection(rg, P);
         sg.animate(move, { duration: MD, delay: M0, fill: 'both' });
         sg.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 120, delay: M0, fill: 'both' });
