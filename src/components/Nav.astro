@@ -54,6 +54,23 @@ const switchHref = alternate ? otherLangPath(path, lang) : (lang === 'zh' ? '/' 
     backdrop-filter: blur(14px);
     border: 1px solid rgba(255, 255, 255, 0.12);
   }
+  /* Desktop: same as phones. At the top of the page the nav runs edge to edge, attached to the
+     top, and shrinks to the floating panel once you scroll. Same total height either way
+     (16 margin + 14 + 14 padding floating, 22 + 22 attached), and the contents stay exactly
+     where they are: the inner row is held to the floating panel's inner width. */
+  @media (min-width: 901px) {
+    .nav {
+      transition: top 0.25s ease, margin 0.25s ease, padding 0.25s ease, width 0.25s ease, border-color 0.25s ease;
+    }
+    .nav .nav__inner { max-width: calc(var(--content) - 50px); }   /* floating panel minus its padding and border */
+    .nav.is-top {
+      top: 0;
+      width: 100%;
+      margin: 0;
+      padding: 22px calc(var(--gutter) + 24px);
+      border-color: transparent transparent rgba(255, 255, 255, 0.12);
+    }
+  }
   @media (max-width: 900px) {
     .nav {
       top: 12px; width: auto; margin: 12px 12px 0; padding: 12px 16px;

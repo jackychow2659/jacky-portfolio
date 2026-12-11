@@ -1,12 +1,16 @@
 ---
-// Landing page logo reveal (once per visit, skippable): the name's letters slide up into
-// view, then the whole panel lifts away to show the site, like a curtain.
-// Uses the name in the site font until the wordmark exists; swap the letters for it then.
+// Landing page logo reveal (once per visit, skippable). On a white sheet, a thin grey line
+// sketches the outline of "JACKY CHOW" letter by letter. Once drawn, the sheet fades to the
+// site's dark colour and the letters fill in, then the panel lifts away like a curtain.
+// The letter outlines are Nunito Sans 800 (the heading font), pre-drawn as SVG paths in
+// src/data/intro-name.json, so nothing waits for the font. Swap them for the wordmark later.
 // Turned on by Base's `intro` prop (which also loads /intro-flag.js in the head).
-const name = 'JACKY CHOW';
+import name from '../data/intro-name.json';
 ---
 <div class="intro-panel" aria-hidden="true">
-  <p class="intro__word">{[...name].map((c) => c === ' ' ? <span class="intro__gap"> </span> : <span class="intro__mask"><span class="intro__ch">{c}</span></span>)}</p>
+  <svg class="intro__name" viewBox={name.viewBox} preserveAspectRatio="xMidYMid meet">
+    {name.letters.map((l) => <path d={l.d} pathLength="1" />)}
+  </svg>
 </div>
 
 <style is:global>
@@ -20,42 +24,25 @@ const name = 'JACKY CHOW';
     align-items: center;
     justify-content: center;
     padding: 0 var(--gutter);
-    /* starts as a white sketch, then fades to the site's dark colour once built */
+    /* starts as a white sheet, fades to the site's dark colour once the name is drawn */
     background: #f2f2f0;
     transition: background-color 450ms cubic-bezier(0.2, 0, 0, 1);
     will-change: transform;
   }
-  .intro__word {
-    margin: 0;
-    display: flex;
-    white-space: nowrap;
-    font-family: var(--font-heading);
-    font-weight: 800;
-    line-height: 1;
-    letter-spacing: -0.01em;
-    color: var(--text);
+  .intro__name { display: block; width: 100%; max-width: 1464px; height: auto; overflow: visible; }
+  .intro__name path {
+    fill: var(--text);
+    fill-opacity: 0;
+    stroke: #8c8c8c;
+    stroke-width: 6;            /* replaced with a 1.25px line once the size is known */
+    stroke-linejoin: round;
+    stroke-linecap: round;
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;       /* hidden until drawn */
+    transition: fill-opacity 450ms cubic-bezier(0.2, 0, 0, 1), stroke-opacity 450ms cubic-bezier(0.2, 0, 0, 1);
   }
-  .intro__mask { display: inline-block; overflow: hidden; padding-bottom: 0.06em; }
-  .intro__ch { display: inline-block; transform: translateY(130%); will-change: transform; }
-  .intro__gap { display: inline-block; width: 0.28em; }
-  .intro__guide { position: absolute; background: #8c8c8c; opacity: 0.7; pointer-events: none; will-change: transform; transition: background-color 450ms; }
-  .intro__grid { position: absolute; top: 0; bottom: 0; display: grid; pointer-events: none; z-index: 0; }
-  .intro-panel .intro__word { position: relative; z-index: 1; }   /* letters sit above the grid, guides above both */
-  .intro__guide { z-index: 2; }
-  .intro__measure { opacity: 1; }
-  .intro__num {
-    position: absolute; z-index: 3; transform: translateX(-50%);
-    padding: 0 4px; background: #8c8c8c; color: #fff; transition: background-color 450ms;
-    font: 600 10px/16px var(--font-heading); letter-spacing: 0.02em; white-space: nowrap; pointer-events: none;
-  }
-  .intro__grid span { background: rgba(0, 0, 0, 0.05); transition: background-color 450ms; }
-  .intro__ph { position: absolute; z-index: 1; overflow: visible; pointer-events: none; transition: opacity 250ms; }
-  .intro__ph rect, .intro__ph line { fill: none; stroke: #8c8c8c; stroke-width: 1; }
-  /* built: dark panel, red guides and grid, placeholder gone */
   html.intro .intro-panel.is-built { background-color: var(--bg); }
-  .is-built .intro__guide, .is-built .intro__num { background-color: #f24822; }
-  .is-built .intro__grid span { background-color: rgba(242, 72, 34, 0.07); }
-  .is-built .intro__ph { opacity: 0; }
+  .is-built .intro__name path { fill-opacity: 1; stroke-opacity: 0; stroke-dashoffset: 0; }
 </style>
 
 <script>
@@ -63,10 +50,10 @@ const name = 'JACKY CHOW';
   const panel = document.querySelector<HTMLElement>('.intro-panel');
   if (panel && root.classList.contains('intro')) {
     root.classList.add('intro-running');
-    const word = panel.querySelector<HTMLElement>('.intro__word')!;
-    const chars = [...panel.querySelectorAll<HTMLElement>('.intro__ch')];
-    const EASE = 'cubic-bezier(0.2, 0, 0, 1)';
+    const svg = panel.querySelector<SVGSVGElement>('.intro__name')!;
+    const paths = [...svg.querySelectorAll<SVGPathElement>('path')];
     const DRAG = 'cubic-bezier(0.7, 0, 0.2, 1)';
+    const SKETCH = 'cubic-bezier(0.45, 0, 0.25, 1)';
     let finished = false;
     const finish = () => {
       if (finished) return;
@@ -82,172 +69,33 @@ const name = 'JACKY CHOW';
       setTimeout(() => window.dispatchEvent(new Event('intro:lifting')), delay + dur * 0.35);
       setTimeout(finish, delay + dur);
     };
+    const drawn: Animation[] = [];
     let lifted = false;
-    const skip = () => { if (lifted) return; lifted = true; panel.classList.add('is-built'); chars.forEach((c) => (c.style.transform = 'none')); lift(0, 380); };
+    const build = () => panel.classList.add('is-built');
+    const skip = () => {
+      if (lifted) return;
+      lifted = true;
+      drawn.forEach((a) => a.finish());
+      build();
+      lift(0, 380);
+    };
     ['pointerdown', 'wheel', 'touchmove', 'keydown'].forEach((t) => window.addEventListener(t, skip, { once: true, passive: true }));
-    // ---- Measuring the type -------------------------------------------------------------
-    // Everything is measured from the letters as drawn, not from font metrics (which iPhone
-    // Safari reports differently): the letters J, W and H are drawn in the loaded font on a
-    // scratch canvas to find where their shapes start and end, and the baseline is read from
-    // the page itself (a zero-size marker sitting on the first letter's baseline).
-    const family = getComputedStyle(word).fontFamily.split(',')[0].trim();   // the site font, not the fallbacks
-    const scan = (ch: string, fs: number) => {
-      const c = document.createElement('canvas');
-      const W = Math.ceil(fs * 2), Hh = Math.ceil(fs * 1.6);
-      c.width = W; c.height = Hh;
-      const x = c.getContext('2d', { willReadFrequently: true });
-      if (!x) return null;
-      x.font = `800 ${fs}px ${family}`;
-      x.fillStyle = '#fff';
-      const ox = Math.round(fs * 0.4), base = Math.round(fs * 1.2);
-      x.fillText(ch, ox, base);
-      const d = x.getImageData(0, 0, W, Hh).data;
-      let minX = W, maxX = -1, minY = Hh;
-      for (let yy = 0; yy < Hh; yy++) for (let xx = 0; xx < W; xx++) {
-        if (d[(yy * W + xx) * 4 + 3] > 96) { if (xx < minX) minX = xx; if (xx > maxX) maxX = xx; if (yy < minY) minY = yy; }
-      }
-      return maxX < 0 ? null : { left: minX - ox, right: maxX + 1 - ox, top: base - minY };
-    };
-    const masks = [...panel.querySelectorAll<HTMLElement>('.intro__mask')];
-    // Ink edges of the word in page coordinates at the current size (J's hook past its box is
-    // clipped by its mask, so its visible edge is never left of the box)
-    // Letter shapes are measured once, large (400px), and scaled, so rounding at small sizes
-    // can't throw the edges out by a pixel or two
-    // (measured when the intro plays, once the site font has loaded, never before)
-    const REF = 400;
-    let jRef: ReturnType<typeof scan> = null, wRef: ReturnType<typeof scan> = null, hRef: ReturnType<typeof scan> = null;
-    const measureLetters = () => { jRef = scan('J', REF); wRef = scan('W', REF); hRef = scan('H', REF); };
-    const inkEdges = (fs: number) => {
-      const k = fs / REF;
-      const j = jRef && { left: jRef.left * k }, w = wRef && { right: wRef.right * k };
-      const first = masks[0].getBoundingClientRect(), last = masks[masks.length - 1].getBoundingClientRect();
-      if (!j || !w) return { left: first.left, right: last.right };
-      return { left: first.left + Math.max(0, j.left), right: last.left + w.right };
-    };
-    const gutter = () => parseFloat(getComputedStyle(panel).paddingLeft) || 24;
 
-    // Fit the name so its ink runs exactly from one page gutter to the other, and line it up
-    // on the grid's outer edges
-    const fit = () => {
-      const pr = panel.getBoundingClientRect();
-      const avail = pr.width - gutter() * 2;
-      word.style.transform = '';
-      // two passes: size from a first measurement, then correct for rounding at the real size
-      let fs = 100;
-      word.style.fontSize = `${fs}px`;
-      let e = inkEdges(fs);
-      for (let pass = 0; pass < 2; pass++) {
-        fs = Math.min(220, (fs * avail) / Math.max(1, e.right - e.left));
-        word.style.fontSize = `${fs}px`;
-        e = inkEdges(fs);
-      }
-      word.style.transform = `translateX(${Math.round((pr.left + gutter() - e.left) * 10) / 10}px)`;
-      return fs;
-    };
+    // A 1.25px pencil line whatever size the name is drawn at
+    const vbW = svg.viewBox.baseVal.width;
+    const w = svg.getBoundingClientRect().width || 1;
+    const sw = String(Math.round(((1.25 * vbW) / w) * 100) / 100);
+    paths.forEach((p) => (p.style.strokeWidth = sw));
 
-    // Grid columns (4 on phones, 12 on desktop) and type guides: cap height, baseline and the
-    // word's ink edges. Same red as the guides in the case study heroes.
-    const drawGuides = (fs: number): HTMLElement[] => {
-      const out: HTMLElement[] = [];
-      try {
-        const pr = panel.getBoundingClientRect();
-        const g = gutter();
-        const cols = pr.width > 900 ? 12 : 4, gap = pr.width > 900 ? 24 : 16;
-        const grid = document.createElement('div');
-        grid.className = 'intro__grid';
-        Object.assign(grid.style, { left: `${g}px`, right: `${g}px`, gridTemplateColumns: `repeat(${cols}, 1fr)`, columnGap: `${gap}px` });
-        grid.innerHTML = '<span></span>'.repeat(cols);
-        panel.appendChild(grid);
-        grid.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 300, easing: EASE, fill: 'backwards' });
-        out.push(grid);
-
-        const probe = document.createElement('span');
-        Object.assign(probe.style, { display: 'inline-block', width: '0', height: '0', verticalAlign: 'baseline' });
-        masks[0].appendChild(probe);
-        const baseline = probe.getBoundingClientRect().top - pr.top;
-        probe.remove();
-        const capRatio = hRef && hRef.top / REF > 0.6 && hRef.top / REF < 0.8 ? hRef.top / REF : 0.705;
-        const capY = baseline - capRatio * fs;
-        const e = inkEdges(fs);
-        const line = (css: Partial<CSSStyleDeclaration>, from: string, delay: number) => {
-          const el = document.createElement('span');
-          el.className = 'intro__guide';
-          Object.assign(el.style, css);
-          panel.appendChild(el);
-          el.animate([{ transform: from }, { transform: 'none' }], { duration: 420, delay, easing: EASE, fill: 'backwards' });
-          out.push(el);
-        };
-        line({ left: '0', right: '0', top: `${Math.round(capY)}px`, height: '1px', transformOrigin: 'left center' }, 'scaleX(0)', 60);
-        line({ left: '0', right: '0', top: `${Math.round(baseline)}px`, height: '1px', transformOrigin: 'left center' }, 'scaleX(0)', 120);
-        void e;
-        // side guides on the grid's outer edges, which the name is fitted to
-        line({ top: '0', bottom: '0', left: `${g}px`, width: '1px', transformOrigin: 'center top' }, 'scaleY(0)', 180);
-        line({ top: '0', bottom: '0', left: `${pr.width - g - 1}px`, width: '1px', transformOrigin: 'center top' }, 'scaleY(0)', 240);
-        // Pixel numbers, Figma style: the page gutter, the name's width (gutter to gutter) and
-        // its cap height, each with a measurement line and a small red label
-        const mark = (css: Partial<CSSStyleDeclaration>, label: string, at: { x: number; y: number }, delay: number) => {
-          const m = document.createElement('span');
-          m.className = 'intro__guide intro__measure';
-          Object.assign(m.style, css);
-          panel.appendChild(m);
-          const n = document.createElement('span');
-          n.className = 'intro__num';
-          n.textContent = label;
-          Object.assign(n.style, { left: `${at.x}px`, top: `${at.y}px` });
-          panel.appendChild(n);
-          [m, n].forEach((el) => el.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 200, delay, easing: EASE, fill: 'backwards' }));
-          out.push(m, n);
-        };
-        // Name placeholder: a box with a cross where the name will sit, drawn line by line
-        const SVGNS = 'http://www.w3.org/2000/svg';
-        const ph = document.createElementNS(SVGNS, 'svg');
-        ph.setAttribute('class', 'intro__ph');
-        ph.setAttribute('aria-hidden', 'true');
-        const bx = g, by = Math.round(capY), bw = Math.round(pr.width - g * 2), bh = Math.round(baseline - capY);
-        Object.assign((ph as unknown as HTMLElement).style, { left: `${bx}px`, top: `${by}px`, width: `${bw}px`, height: `${bh}px` });
-        ph.setAttribute('viewBox', `0 0 ${bw} ${bh}`);
-        [['rect', { x: 0.5, y: 0.5, width: bw - 1, height: bh - 1 }], ['line', { x1: 0, y1: 0, x2: bw, y2: bh }], ['line', { x1: 0, y1: bh, x2: bw, y2: 0 }]].forEach(([tag, attrs], k) => {
-          const el = document.createElementNS(SVGNS, tag as string) as SVGGeometryElement;
-          Object.entries(attrs as Record<string, number>).forEach(([a, v]) => el.setAttribute(a, String(v)));
-          ph.appendChild(el);
-          const len = tag === 'rect' ? 2 * (bw + bh) : Math.hypot(bw, bh);
-          el.style.strokeDasharray = `${len}`;
-          el.animate([{ strokeDashoffset: len }, { strokeDashoffset: 0 }], { duration: 480, delay: 200 + k * 90, easing: EASE, fill: 'backwards' });
-        });
-        panel.appendChild(ph);
-        // the placeholder leaves when the panel is built (CSS fades it), not with the guides later
-        new MutationObserver((_, obs) => { if (panel.classList.contains('is-built')) { obs.disconnect(); setTimeout(() => ph.remove(), 300); } }).observe(panel, { attributes: true, attributeFilter: ['class'] });
-        const capH = Math.round(baseline - capY);
-        const width = Math.round(pr.width - g * 2);
-        const below = Math.round(baseline) + Math.max(14, Math.round(fs * 0.25));
-        const sideX = Math.round(pr.width - g / 2);
-        // gutter: from the screen edge to the grid, just below the baseline
-        mark({ left: '0', width: `${g}px`, top: `${below}px`, height: '1px' }, String(Math.round(g)), { x: g / 2, y: below - 10 }, 300);
-        // width of the name, along the same line
-        mark({ left: `${g}px`, width: `${width}px`, top: `${below}px`, height: '1px' }, String(width), { x: g + width / 2, y: below - 10 }, 340);
-        // cap height, in the right-hand gutter
-        mark({ left: `${sideX}px`, width: '1px', top: `${Math.round(capY)}px`, height: `${capH}px` }, String(capH), { x: sideX, y: Math.round(capY + capH / 2) - 10 }, 380);
-      } catch { /* guides are decoration; the name still plays */ }
-      return out;
-    };
-
-    const play = () => {
-      measureLetters();
-      const fs = fit();
-      // 1. Sketch: on white, like a wireframe being built: grid, type guides, the pixel numbers
-      //    and a placeholder box for the name, all in grey
-      const guides = drawGuides(fs);
-      // 2. Built: the panel fades from white to the site's dark colour, the guides turn red,
-      //    the placeholder goes and the name rises onto the guides
-      const BUILD = guides.length ? 700 : 0;
-      setTimeout(() => panel.classList.add('is-built'), BUILD);
-      const START = BUILD + 120;
-      // Letters slide up out of their masks, one after another, hold, then lift
-      chars.forEach((c, i) => c.animate([{ transform: 'translateY(130%)' }, { transform: 'none' }], { duration: 520, delay: START + i * 30, easing: EASE, fill: 'forwards' }));
-      const lettersIn = START + (chars.length - 1) * 30 + 520;
-      setTimeout(() => { guides.forEach((el) => el.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 200, fill: 'forwards' })); }, lettersIn);
-      setTimeout(() => { if (!lifted) { lifted = true; lift(0, 650); } }, lettersIn + 180);
-    };
-    Promise.race([document.fonts.ready, new Promise((r) => setTimeout(r, 600))]).then(play);
+    // 1. Sketch: each letter's outline is traced in grey, one after another, overlapping
+    const DRAW = 600, STAGGER = 60;
+    paths.forEach((p, i) => {
+      drawn.push(p.animate([{ strokeDashoffset: 1 }, { strokeDashoffset: 0 }], { duration: DRAW, delay: 80 + i * STAGGER, easing: SKETCH, fill: 'forwards' }));
+    });
+    const drawnAt = 80 + (paths.length - 1) * STAGGER + DRAW;
+    // 2. Built: the sheet fades to the dark site colour as the letters fill in
+    setTimeout(() => { if (!lifted) build(); }, drawnAt);
+    // 3. Lift
+    setTimeout(() => { if (!lifted) { lifted = true; lift(0, 650); } }, drawnAt + 450 + 150);
   }
 </script>

@@ -74,20 +74,17 @@ const t = lang === 'zh'
   .hero__muted { color: var(--hero-muted); }
   .hero__more { display: none; }
   .hero__btn-mob { display: none; }
-  /* Desktop: the hero is an inset panel on the content width (lining up with the nav and the
-     page content), not an edge-to-edge band; its text sits 40px inside the panel */
+  /* Desktop: full-width band. Below about 1660px wide, cropping the image to fill the band
+     pushed the mockups under the text, so it's shown whole, anchored bottom right, with the
+     band's own colour (the same as the image background) filling the space above */
   @media (min-width: 901px) {
-    .hero {
-      width: min(var(--content), calc(100% - var(--gutter) * 2));
-      margin: 16px auto 0;
-      padding: 64px 40px;
-    }
-    .hero__inner { max-width: none; }
-    /* The hero images were made for a full-width band; in the narrower panel, cropping them
-       pushed the mockups under the text. Shown whole instead, anchored bottom right, with the
-       panel's own colour (the same as the image background) filling the space above */
     .hero__img { object-fit: contain; object-position: right bottom; }
     .hero__desc { max-width: 420px; }   /* keeps the description clear of the mockups */
+  }
+  /* Narrower desktops: the image shrinks into the right-hand side so the mockups (which start
+     about a third of the way into each image) stay clear of the 500px text column */
+  @media (min-width: 901px) and (max-width: 1450px) {
+    .hero__img { left: auto; right: 0; width: min(100%, calc((100% - 500px) / 0.65)); }
   }
 
   @media (max-width: 900px) {
