@@ -180,8 +180,35 @@
       const parts = by === 'char' ? [...text] : text.split(/(\s+)/);
       const esc = (t: string) => t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
       const vis = parts.map((p) => (/^\s+$/.test(p) ? p : `<span class="m-w">${p === ' ' ? '&nbsp;' : esc(p)}</span>`)).join('');
+      // Letters as separate boxes lose the font's kerning (e.g. "We" or "Pe" spread apart), so
+      // note where each letter sits in the real text first and nudge the boxes back onto it
+      const natural: { x: number; y: number }[] = [];
+      if (by === 'char') {
+        const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+        const r = document.createRange();
+        for (let n = walker.nextNode() as Text | null; n; n = walker.nextNode() as Text | null) {
+          let i = 0;
+          for (const ch of n.data) {
+            if (!/\s/.test(ch)) { r.setStart(n, i); r.setEnd(n, i + ch.length); const b = r.getBoundingClientRect(); natural.push({ x: b.left, y: b.top }); }
+            i += ch.length;
+          }
+        }
+      }
       el.innerHTML = `<span class="visually-hidden">${esc(text)}</span><span aria-hidden="true">${vis}</span>`;
-      return { spans: [...el.querySelectorAll<HTMLElement>('.m-w')], restore: () => { el.innerHTML = original; } };
+      const spans = [...el.querySelectorAll<HTMLElement>('.m-w')];
+      if (by === 'char' && natural.length === spans.length) {
+        // one letter at a time, left to right: each nudge moves everything after it
+        spans.forEach((sp, k) => {
+          if (k === 0) return;
+          const prevN = natural[k - 1], curN = natural[k];
+          if (Math.abs(prevN.y - curN.y) > 2) return;   // new line: nothing to match
+          const a = spans[k - 1].getBoundingClientRect(), b = sp.getBoundingClientRect();
+          if (Math.abs(a.top - b.top) > 2) return;
+          const off = (curN.x - prevN.x) - (b.left - a.left);
+          if (Math.abs(off) > 0.05) sp.style.marginLeft = `${off}px`;
+        });
+      }
+      return { spans, restore: () => { el.innerHTML = original; } };
     };
 
     // Box drawing without cursors: frame grows, then the real border and contents take over
