@@ -204,6 +204,12 @@ IT 技术员兼内部设计师
 [about.contact.cv_value]
 下载（PDF，英文）
 
+[about.contact.portfolio]
+作品集
+
+[about.contact.portfolio_value]
+下载（PDF，英文）
+
 
 # ===== Case study pages (shared) =====
 

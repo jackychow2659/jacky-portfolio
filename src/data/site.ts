@@ -5,6 +5,7 @@ export const links = {
   behance: 'https://www.behance.net/jackychowdesigns',
   email: 'jackychow2659@gmail.com',
   cv: '/Jacky-Chow-CV-2026.pdf',
+  portfolio: '/Jacky-Chow-Portfolio-2026.pdf',
 };
 
 export interface Project {
