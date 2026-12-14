@@ -1,25 +1,26 @@
 ---
 // Landing page logo reveal (once per visit, skippable). On a white sheet, a thin grey line
-// sketches the outline of "JACKY CHOW" letter by letter. Once drawn, the sheet fades to the
-// site's dark colour and the letters fill in, then the panel lifts away like a curtain.
-// The letter outlines are Nunito Sans 800 (the heading font), pre-drawn as SVG paths in
-// src/data/intro-name.json, so nothing waits for the font.
-// The seal (trial, 14 Dec) sits before the name as a lockup and is sketched first, its three
-// shapes outlined in the same pencil line as the letters, then filled with them.
+// sketches the seal (周, trial from 14 Dec) shape by shape. Once drawn, the sheet fades to the
+// site's dark colour, the seal fills in and CHOW appears right below it, then the panel lifts
+// away like a curtain. CHOW is Nunito Sans 800 (the heading font) pre-drawn as SVG paths in
+// src/data/intro-chow.json, as wide as the seal, so nothing waits for the font.
 // Turned on by Base's `intro` prop (which also loads /intro-flag.js in the head).
-import name from '../data/intro-name.json';
+import chow from '../data/intro-chow.json';
 import { sealPaths } from '../data/seal';
-const [vx, vy, vw, vh] = name.viewBox.split(' ').map(Number);
-const S = vh - 8;                 // seal as tall as the name's caps
-const GAP = Math.round(S * 0.42);
-const sx = vx - GAP - S;
-const seal = sealPaths(S / 64, sx, vy + 4);
-const viewBox = [sx - 4, vy, vw + S + GAP + 4, vh].join(' ');
+const W = chow.width;                 // seal as wide as CHOW
+const GAP = Math.round(W * 0.14);
+const PAD = 40;
+const K = W / 56;                     // the seal's ink runs 4 to 60 on its 64 grid: line its edges up with CHOW's
+const seal = sealPaths(K, -4 * K, -4 * K);
+const chowY = W + GAP + chow.height;  // CHOW's baseline
+const viewBox = [-PAD, -PAD, W + PAD * 2, chowY + PAD * 2].join(' ');
 ---
 <div class="intro-panel" aria-hidden="true">
   <svg class="intro__name" viewBox={viewBox} preserveAspectRatio="xMidYMid meet">
-    {seal.map((d) => <path d={d} pathLength="1" fill-rule="evenodd" />)}
-    {name.letters.map((l) => <path d={l.d} pathLength="1" />)}
+    {seal.map((d) => <path class="intro__draw" d={d} pathLength="1" fill-rule="evenodd" />)}
+    <g transform={`translate(0 ${chowY})`}>
+      {chow.letters.map((l) => <path class="intro__appear" d={l.d} />)}
+    </g>
   </svg>
 </div>
 
@@ -39,7 +40,7 @@ const viewBox = [sx - 4, vy, vw + S + GAP + 4, vh].join(' ');
     transition: background-color 450ms cubic-bezier(0.2, 0, 0, 1);
     will-change: transform;
   }
-  .intro__name { display: block; width: 100%; max-width: 1760px; height: auto; overflow: visible; }
+  .intro__name { display: block; width: min(46vw, 280px); height: auto; overflow: visible; }
   .intro__name path {
     fill: var(--text);
     fill-opacity: 0;
@@ -53,6 +54,8 @@ const viewBox = [sx - 4, vy, vw + S + GAP + 4, vh].join(' ');
   }
   html.intro .intro-panel.is-built { background-color: var(--bg); }
   .is-built .intro__name path { fill-opacity: 1; stroke-opacity: 0; stroke-dashoffset: 0; }
+  /* CHOW isn't sketched: it's simply there once the seal is built */
+  .intro__name .intro__appear { stroke: none; }
 </style>
 
 <script>
@@ -61,7 +64,7 @@ const viewBox = [sx - 4, vy, vw + S + GAP + 4, vh].join(' ');
   if (panel && root.classList.contains('intro')) {
     root.classList.add('intro-running');
     const svg = panel.querySelector<SVGSVGElement>('.intro__name')!;
-    const paths = [...svg.querySelectorAll<SVGPathElement>('path')];
+    const paths = [...svg.querySelectorAll<SVGPathElement>('path.intro__draw')];
     const DRAG = 'cubic-bezier(0.7, 0, 0.2, 1)';
     const SKETCH = 'cubic-bezier(0.45, 0, 0.25, 1)';
     let finished = false;
@@ -98,7 +101,7 @@ const viewBox = [sx - 4, vy, vw + S + GAP + 4, vh].join(' ');
     paths.forEach((p) => (p.style.strokeWidth = sw));
 
     // 1. Sketch: each letter's outline is traced in grey, one after another, overlapping
-    const DRAW = 600, STAGGER = 60;
+    const DRAW = 700, STAGGER = 140;   // three shapes, so each gets a little longer
     paths.forEach((p, i) => {
       drawn.push(p.animate([{ strokeDashoffset: 1 }, { strokeDashoffset: 0 }], { duration: DRAW, delay: 80 + i * STAGGER, easing: SKETCH, fill: 'forwards' }));
     });
