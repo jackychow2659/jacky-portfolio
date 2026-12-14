@@ -23,6 +23,9 @@ export interface ProtoScreen {
   cut?: true;
   /** Live motion recreated from the Figma prototype */
   fx?: 'spin' | 'slider' | 'waves';
+  /** Pick as many options as you like: taps toggle them, and a Continue button (blue or white)
+      appears once one is picked, leading to `next`. `art` fades the illustration out to make room */
+  multi?: { next: string; cta: 'blue' | 'white'; art?: true };
 }
 
 type Box = [number, number, number, number];
@@ -55,7 +58,7 @@ const hobbies: [string, string, Box][] = [
 
 // How each screen is drawn: its blue circle, and for most screens a content-only image
 // (background keyed out) so the background can move between screens the way Smart Animate does.
-const LOOK: Record<string, { blob: [number, number, number]; cut?: string; fx?: ProtoScreen['fx'] }> = {
+const LOOK: Record<string, { blob: [number, number, number]; cut?: string; fx?: ProtoScreen['fx']; multi?: ProtoScreen['multi'] }> = {
   load: { blob: [426.8, -0.8, 0], cut: 'load', fx: 'spin' },
   welcome: { blob: [426.8, -0.8, 175.4], cut: 'welcome' },
   continent: { blob: [465, -39, 1000], cut: 'continent' },
@@ -63,11 +66,11 @@ const LOOK: Record<string, { blob: [number, number, number]; cut?: string; fx?: 
   know: { blob: [465, -39, 1000], cut: 'know' },
   practice: { blob: [465, -39, 1000], cut: 'practice' },
   level: { blob: [465, -39, 1000], cut: 'level' },
-  goals: { blob: [465, -39, 1000], cut: 'goals' },
+  goals: { blob: [465, -39, 1000], cut: 'goals', multi: { next: 'time', cta: 'white', art: true } },
   time: { blob: [465, -39, 1000], cut: 'time' },
   know2: { blob: [465, -39, 1000], cut: 'know2' },
   when: { blob: [465, -39, 136.5], cut: 'when', fx: 'slider' },
-  hobbies: { blob: [465, -39, 136.5], cut: 'hobbies' },
+  hobbies: { blob: [465, -39, 136.5], cut: 'hobbies', multi: { next: 'age', cta: 'blue' } },
   age: { blob: [465, -39, 1000], cut: 'age' },
   success: { blob: [465, -39, 1000], cut: 'success' },
   ar: { blob: [465, -39, 136.5], cut: 'ar' },
@@ -144,7 +147,7 @@ const screens: (Omit<ProtoScreen, 'blob'> & Partial<Pick<ProtoScreen, 'blob'>>)[
   },
   {
     id: 'goals', src: src('goals'), alt: 'What are your goals, select all that apply', altZh: '你的目标是什么，可多选',
-    guide: 'Pick any goal.', guideZh: '选择任意一个目标。',
+    guide: 'Pick as many goals as you like, then tap Continue.', guideZh: '可以选择多个目标，然后点击继续。',
     hotspots: [back(), ...rows(212, [
       ['Have conversations in Chinese', '用中文对话'], ['Speak Chinese fluently', '说流利的中文'], ['Be able to read Chinese', '能读中文'],
       ['Be able to write Chinese', '能写中文'], ['Understand Cantonese culture', '了解粤语文化'], ['Interact with family and friends', '和家人朋友交流'],
@@ -167,7 +170,7 @@ const screens: (Omit<ProtoScreen, 'blob'> & Partial<Pick<ProtoScreen, 'blob'>>)[
   },
   {
     id: 'hobbies', src: src('hobbies'), alt: 'What are some of your hobbies and interests', altZh: '你有哪些爱好和兴趣',
-    guide: 'Pick any hobby. It helps the AI personalise tasks.', guideZh: '选择任意一个爱好，AI 会据此个性化学习任务。',
+    guide: 'Pick as many hobbies as you like, then tap Continue. It helps the AI personalise tasks.', guideZh: '可以选择多个爱好，然后点击继续。AI 会据此个性化学习任务。',
     hotspots: [back([18, 20, 44, 44]), ...hobbies.map(([en, zh, box]) => hs(box, en, zh, 'age'))],
   },
   {
@@ -262,6 +265,6 @@ export const proto = {
   start: 'load',
   screens: screens.map((s): ProtoScreen => {
     const l = LOOK[s.id];
-    return { ...s, blob: l.blob, ...(l.cut ? { cut: true as const, src: `/images/artikulate/proto/cut/${l.cut}.webp` } : {}), ...(l.fx ? { fx: l.fx } : {}) };
+    return { ...s, blob: l.blob, ...(l.cut ? { cut: true as const, src: `/images/artikulate/proto/cut/${l.cut}.webp` } : {}), ...(l.fx ? { fx: l.fx } : {}), ...(l.multi ? { multi: l.multi } : {}) };
   }),
 };

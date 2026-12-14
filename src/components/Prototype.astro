@@ -23,6 +23,7 @@ const data = {
     blob: s.blob,
     ...(s.cut ? { cut: true } : {}),
     ...(s.fx ? { fx: s.fx } : {}),
+    ...(s.multi ? { multi: s.multi } : {}),
     hotspots: s.hotspots.map((h) => ({
       x: h.x, y: h.y, w: h.w, h: h.h,
       label: zh ? h.labelZh : h.label,
@@ -132,6 +133,31 @@ const t = zh
     pointer-events: none;
     -webkit-user-drag: none;
   }
+  /* Picked options (goals, hobbies) take a light blue fill, like the app's selected state */
+  .proto__phone :global(.proto__sel) {
+    position: absolute;
+    border-radius: 999px;
+    background: rgba(100, 149, 237, 0.26);
+    opacity: 0;
+  }
+  /* Continue appears once something is picked */
+  .proto__phone :global(.proto__cta) {
+    position: absolute;
+    left: 6.92%;
+    width: 85.9%;
+    top: 83.41%;
+    height: 6.04%;
+    border-radius: 999px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Nunito Sans', system-ui, sans-serif;
+    font-weight: 700;
+    font-size: 3.9cqi;
+    opacity: 0;
+  }
+  .proto__phone :global(.proto__cta--blue) { background: #6495ed; color: #fff; }
+  .proto__phone :global(.proto__cta--white) { background: #fff; color: #6495ed; }
   /* Start time slider, drawn live (the 12:00 AM text and the slider were taken out of the image) */
   .proto__phone :global(.proto__time) {
     position: absolute;
@@ -208,6 +234,7 @@ const t = zh
   .proto__hit :global(.proto__hot--all::before),
   .proto__hit :global(.proto__hot--back::before) { display: none; }
   .proto__hit :global(.proto__hot.is-pressed::before) { opacity: 1; transition-duration: 0.05s; }
+  .proto__hit :global(.proto__hot[hidden]) { display: none; }
   .proto__hit :global(.proto__slider) {
     position: absolute;
     left: 5%;
@@ -287,6 +314,7 @@ const t = zh
   interface Screen {
     id: string; src: string; alt: string; guide: string; auto?: { after: number; to: string }; tapAnywhere?: string; end?: true;
     hotspots: Hotspot[]; blob: [number, number, number]; cut?: true; fx?: 'spin' | 'slider' | 'waves';
+    multi?: { next: string; cta: 'blue' | 'white'; art?: true };
   }
 
   const EASE = 'cubic-bezier(0.2, 0, 0, 1)';
@@ -383,6 +411,27 @@ const t = zh
         Object.assign(slider, { label, fill, thumb });
         placeSlider(false);
       }
+      if (s.multi && !layer.querySelector('.proto__cta')) {
+        if (s.multi.art) {
+          const art = mkImg(s.src.replace(/\.webp$/, '-art.webp'));
+          art.dataset.art = '';
+          art.setAttribute('aria-hidden', 'true');
+          layer.appendChild(art);
+        }
+        toggles(s).forEach((h, i) => {
+          const sel = document.createElement('div');
+          sel.className = 'proto__sel';
+          sel.dataset.i = String(i);
+          Object.assign(sel.style, { left: pct(h.x, FW), top: pct(h.y, FH), width: pct(h.w, FW), height: pct(h.h, FH) });
+          layer!.appendChild(sel);
+        });
+        const cta = document.createElement('div');
+        cta.className = `proto__cta proto__cta--${s.multi.cta}`;
+        cta.setAttribute('aria-hidden', 'true');
+        cta.textContent = 'Continue';   // part of the app screen, which is in English
+        layer.appendChild(cta);
+        applyPicks(id, false);
+      }
       return layer;
     };
     const imgsOf = (layer: HTMLElement) => [...layer.querySelectorAll<HTMLImageElement>('img')];
@@ -418,6 +467,35 @@ const t = zh
       fxStops.set(id, () => { anims.forEach((a) => a.cancel()); fxStops.delete(id); });
     };
     const stopFx = (id: string) => fxStops.get(id)?.();
+
+    // ---------- pick as many as you like (goals, hobbies) ----------
+    const picks = new Map<string, Set<number>>();
+    const toggles = (s: Screen) => s.hotspots.filter((h) => !h.back && h.note === undefined);
+    const CTA = { x: 27, y: 704, w: 335, h: 51 };
+    function applyPicks(id: string, animate: boolean) {
+      const layer = layers.get(id);
+      const s = screens.get(id);
+      if (!layer || !s?.multi) return;
+      const set = picks.get(id) ?? new Set<number>();
+      const on = set.size > 0;
+      const run = (el: Element | null, to: number, dur: number, dy = 0) => {
+        if (!el) return;
+        const from = Number(getComputedStyle(el).opacity);
+        el.getAnimations().forEach((a) => a.cancel());
+        const end = { opacity: to, transform: 'none' };
+        if (!animate || still.matches || from === to) { el.animate([end], { duration: 0, fill: 'forwards' }); return; }
+        const start = { opacity: from, transform: to > from && dy ? `translateY(${dy * k()}px)` : 'none' };
+        el.animate([start, end], { duration: dur, easing: EASE, fill: 'forwards' });
+      };
+      layer.querySelectorAll<HTMLElement>('.proto__sel').forEach((el) => run(el, set.has(Number(el.dataset.i)) ? 1 : 0, 150));
+      run(layer.querySelector('.proto__cta'), on ? 1 : 0, 260, 6);
+      run(layer.querySelector('[data-art]'), on ? 0 : 1, 220);
+      if (id === current) {
+        hit.querySelectorAll<HTMLElement>('[data-toggle]').forEach((b) => b.setAttribute('aria-pressed', String(set.has(Number(b.dataset.toggle)))));
+        const go = hit.querySelector<HTMLElement>('[data-cta]');
+        if (go) go.hidden = !on;
+      }
+    }
 
     // ---------- start time slider ----------
     const thumbX = (v: number) => THUMB0 + ((THUMB1 - THUMB0) * v) / 23;
@@ -529,15 +607,31 @@ const t = zh
         b.style.inset = '0';
         b.style.borderRadius = 'inherit';
       } else {
+        const multi = s.multi;
+        const tg = multi ? toggles(s) : [];
         s.hotspots.forEach((h) => {
+          const ti = tg.indexOf(h);
           const b = make(h.label, () => {
             if (h.note !== undefined) { showToast(h.note); flash(true); }
             else if (h.back) back();
+            else if (ti >= 0) {
+              const set = picks.get(s.id) ?? new Set<number>();
+              if (set.has(ti)) set.delete(ti); else set.add(ti);
+              picks.set(s.id, set);
+              applyPicks(s.id, true);
+            }
             else if (h.to && screens.has(h.to)) go(h.to);
           }, h.back ? 'proto__hot--back' : '');
+          if (ti >= 0) b.dataset.toggle = String(ti);
           if (h.note !== undefined) b.dataset.note = '';
           Object.assign(b.style, { left: pct(h.x, FW), top: pct(h.y, FH), width: pct(h.w, FW), height: pct(h.h, FH) });
         });
+      }
+      if (s.multi) {
+        const next = s.multi.next;
+        const b = make(continueLabel, () => go(next));
+        b.dataset.cta = '';
+        Object.assign(b.style, { left: pct(CTA.x, FW), top: pct(CTA.y, FH), width: pct(CTA.w, FW), height: pct(CTA.h, FH) });
       }
       if (s.fx === 'slider') {
         const c = document.createElement('div');
@@ -566,6 +660,7 @@ const t = zh
         });
         hit.appendChild(c);
       }
+      if (s.multi) applyPicks(s.id, false);
       // Keyboard users keep their place: focus moves to the new screen's first control
       if (hadFocus) (hit.querySelector<HTMLElement>('.proto__hot, .proto__slider') ?? phone).focus({ preventScroll: true });
     };
@@ -664,6 +759,10 @@ const t = zh
 
     restart.addEventListener('click', () => {
       history = [];
+      // A fresh run: nothing picked, the start time back at 12:00 AM
+      picks.clear();
+      layers.forEach((_, id) => applyPicks(id, false));
+      if (slider.label) { slider.value = 0; slider.label.textContent = HOURS[0]; placeSlider(false); }
       stopTimer();
       if (current === data.start) { startTimer(); return; }
       show(data.start);
