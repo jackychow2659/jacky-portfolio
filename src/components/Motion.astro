@@ -166,7 +166,8 @@
       r.animate([{ transform: 'scale(0)', opacity: 1 }, { transform: 'scale(1)', opacity: 1 }], { duration: dur, delay, easing: EASE, fill: 'forwards' });
       return r;
     };
-    const selection = (b: Box, who: Who, pad = 3) => {
+    // Sits right on the edge of what's selected, the way Figma draws it (it used to sit 3px outside)
+    const selection = (b: Box, who: Who, pad = 0) => {
       const s = make('m-sel', who);
       Object.assign(s.style, { left: `${b.x - pad}px`, top: `${b.y - pad}px`, width: `${b.w + pad * 2}px`, height: `${b.h + pad * 2}px` });
       return s;
