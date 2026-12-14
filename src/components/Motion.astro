@@ -162,7 +162,8 @@
       r.style.borderWidth = `${width}px`;
       if (who) r.style.borderColor = WHO[who].colour;
       Object.assign(r.style, { left: `${b.x}px`, top: `${b.y}px`, width: `${b.w}px`, height: `${b.h}px`, transformOrigin: from === 'tl' ? '0 0' : '50% 50%' });
-      r.animate([{ transform: 'scale(0)', opacity: 1 }, { transform: 'scale(1)', opacity: 1 }], { duration: dur, delay, easing: BOUNCE, fill: 'forwards' });
+      // no overshoot: the frame stops at its final size instead of growing past it and snapping back
+      r.animate([{ transform: 'scale(0)', opacity: 1 }, { transform: 'scale(1)', opacity: 1 }], { duration: dur, delay, easing: EASE, fill: 'forwards' });
       return r;
     };
     const selection = (b: Box, who: Who, pad = 3) => {
@@ -405,7 +406,9 @@
           if (!sameBlock) fadeIn(fAt, 0, 350, 6);
           showNow(fIn);
           const bi = abs(fImg);
-          fImg.animate([{ opacity: 0, transform: 'translate(24px, 10px) scale(0.96)' }, { opacity: 1, transform: 'none' }], { duration: 520, delay: 1150, easing: BOUNCE, fill: 'backwards' });
+          // The image is either there or not: it cuts in, in its final place, the moment Jacky drops it
+          // (it used to slide and bounce in from off-centre, then snap into place)
+          fImg.animate([{ opacity: 0 }, { opacity: 0 }], { duration: 1150, fill: 'backwards' });
           [...fIn.querySelectorAll('img')].filter((i) => i !== fImg).forEach((i) => i.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 300, delay: 1450, fill: 'backwards' }));
           // everything else in the block (heading and text beside the image, or carousel dots)
           [...fIn.children].filter((o) => o !== fImg && !o.contains(fImg)).forEach((o, i) => fadeUp(o, sameBlock ? i * 120 : 1500, sameBlock ? 450 : 300, sameBlock ? 8 : 0));
