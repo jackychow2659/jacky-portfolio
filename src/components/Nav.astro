@@ -63,6 +63,9 @@ const switchHref = alternate ? otherLangPath(path, lang) : (lang === 'zh' ? '/' 
     .nav {
       transition: top 0.25s ease, margin 0.25s ease, padding 0.25s ease, width 0.25s ease, border-color 0.25s ease;
     }
+    /* Side margins as numbers, not auto, so they animate with the width instead of snapping
+       (auto can't animate, which made the bar jump to the left edge before spreading out) */
+    .nav { margin: 16px calc((100% - min(var(--content), 100% - var(--gutter) * 2)) / 2) 0; }
     .nav .nav__inner { max-width: calc(var(--content) - 50px); }   /* floating panel minus its padding and border */
     .nav.is-top {
       top: 0;

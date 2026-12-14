@@ -193,6 +193,8 @@ const t = zh
   interface Screen { id: string; src: string; alt: string; guide: string; auto?: { after: number; to: string }; tapAnywhere?: string; end?: true; hotspots: Hotspot[] }
 
   const EASE = 'cubic-bezier(0.2, 0, 0, 1)';
+  // Figma's "Slow" spring (stiffness 80, damping 20), fitted as a curve. It never overshoots
+  const SLOW = 'cubic-bezier(0.21, 0.18, 0.17, 0.99)';
   const FW = 390, FH = 844;
   const still = window.matchMedia('(prefers-reduced-motion: reduce)');
 
@@ -332,6 +334,10 @@ const t = zh
       if (!s) return;
       stopTimer();
       hideToast();
+      // Figma's timings: the loading frames step with a quick linear 0.3s,
+      // everything else uses Smart Animate's "Slow" curve over 0.83s
+      const from = screens.get(current);
+      const quick = !!from?.auto && from.auto.after <= 1200 && !!s.auto;
       current = id;
       arrivedAt = 0;
       const my = ++token;
@@ -357,7 +363,7 @@ const t = zh
         next.classList.add('is-on');
         if (still.matches || !shown) { done(); return; }
         // The new screen fades in over the old one, then the old one is put away
-        const a = next.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 240, easing: EASE });
+        const a = next.animate([{ opacity: 0 }, { opacity: 1 }], { duration: quick ? 300 : 833, easing: quick ? 'linear' : SLOW });
         fade = { a, done };
         a.finished.then(() => { if (fade?.a === a) { fade = null; done(); } }, () => {});
       });
