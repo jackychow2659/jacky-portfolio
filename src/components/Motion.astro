@@ -533,6 +533,8 @@
     const imageBlocks: { el: HTMLElement; imgs: HTMLImageElement[] }[] = [];
     document.querySelectorAll<HTMLElement>('.role__inner > *, .cs__section > *, .summary__inner > *').forEach((e) => {
       if (claimed.has(e)) return;
+      // The clickable prototype just fades in as one piece: its screen is a phone, not a picture to expand
+      if (e.matches('.proto')) { beats.push({ el: e, skip: () => showNow(e), run: () => fadeIn(e, 0, 450, 10) }); return; }
       const imgs = [...e.querySelectorAll<HTMLImageElement>('img')];
       if (imgs.length) {
         imageBlocks.push({ el: e, imgs });

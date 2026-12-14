@@ -1,8 +1,9 @@
 ---
 // Renders the content sections of a case study from its content file.
 import type { Section, Img } from '../data/types';
-interface Props { sections: Section[] }
-const { sections } = Astro.props;
+import Prototype from './Prototype.astro';
+interface Props { sections: Section[]; lang?: 'en' | 'zh' }
+const { sections, lang = 'en' } = Astro.props;
 // Heading ids: English titles become slugs; Chinese ones (no a-z) fall back to their section number
 const slugify = (s: string, i = 0) => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '') || `section-${i + 1}`;
 const imgStyle = (img: Img) => [img.bg ? `background:${img.bg}` : '', img.fit ? `object-fit:${img.fit}` : ''].filter(Boolean).join(';');
@@ -92,6 +93,8 @@ const imgStyle = (img: Img) => [img.bg ? `background:${img.bg}` : '', img.fit ? 
             return <div class="cs__spacer" aria-hidden="true"></div>;
           case 'wide':
             return <img class="cs__wide" src={b.img.src} alt={b.img.alt} style={imgStyle(b.img)} loading="lazy" decoding="async" />;
+          case 'prototype':
+            return <Prototype lang={lang} />;
         }
       })}
     </section>

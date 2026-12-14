@@ -370,3 +370,6 @@ ZH: 如果我重新做这个项目，我不会做更多页面。我会做一个�
 
 EN: What Could've Changed?
 ZH: 本可以改变什么？
+
+EN: Try the onboarding yourself below. It follows the Cantonese path, the language I grew up speaking at home.
+ZH: 下面可以亲自体验引导流程。它走的是粤语路径，也就是我从小在家里说的语言。

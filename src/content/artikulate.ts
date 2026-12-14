@@ -161,6 +161,8 @@ const study: CaseStudy = {
         { type: 'h2', text: 'Four Flows at High Fidelity' },
         { type: 'label', text: 'Onboarding' },
         { type: 'wide', img: img('21-flow-onboarding', 'Strip of onboarding screens from language selection to the first lesson') },
+        { type: 'p', text: ['Try the onboarding yourself below. It follows the Cantonese path, the language I grew up speaking at home.'] },
+        { type: 'prototype' },
         {
           type: 'media', side: 'left',
           img: img('22-learning-experience', 'Account setup screens ending on a success screen'),

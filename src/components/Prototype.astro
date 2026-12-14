@@ -1,0 +1,398 @@
+---
+// Clickable onboarding prototype (ARtikulate), the way a Figma prototype behaves:
+// tap the hotspots on each screen to move through the flow. A tap that misses flashes
+// the screen's hotspots in blue. Screens and hotspots come from src/data/artikulate-proto.ts.
+// Only the first screen is in the HTML; the script loads the rest as they become reachable.
+import { proto } from '../data/artikulate-proto';
+
+interface Props { lang?: 'en' | 'zh' }
+const { lang = 'en' } = Astro.props;
+const zh = lang === 'zh';
+
+// Only what the script needs, already in the page's language
+const data = {
+  start: proto.start,
+  screens: proto.screens.map((s) => ({
+    id: s.id,
+    src: s.src,
+    alt: zh ? s.altZh : s.alt,
+    guide: zh ? s.guideZh : s.guide,
+    ...(s.auto ? { auto: s.auto } : {}),
+    ...(s.tapAnywhere ? { tapAnywhere: s.tapAnywhere } : {}),
+    ...(s.end ? { end: true } : {}),
+    hotspots: s.hotspots.map((h) => ({
+      x: h.x, y: h.y, w: h.w, h: h.h,
+      label: zh ? h.labelZh : h.label,
+      ...(h.to ? { to: h.to } : {}),
+      ...(h.back ? { back: true } : {}),
+      ...(h.note ? { note: zh ? (h.noteZh ?? h.note) : h.note } : {}),
+    })),
+  })),
+};
+const first = proto.screens.find((s) => s.id === proto.start) ?? proto.screens[0];
+const t = zh
+  ? { label: '交互原型 · 点击体验', group: 'ARtikulate 引导流程原型', restart: '重新开始', go: '继续' }
+  : { label: 'Interactive prototype · tap through it', group: 'ARtikulate onboarding prototype', restart: 'Restart', go: 'Continue' };
+---
+<div class="proto" data-proto={JSON.stringify(data)} data-continue={t.go}>
+  <p class="proto__label">{t.label}</p>
+  <div class="proto__frame">
+    <div class="proto__phone" role="group" aria-label={t.group} tabindex="-1">
+      <img
+        class="proto__img is-on"
+        data-id={first.id}
+        src={first.src}
+        alt={zh ? first.altZh : first.alt}
+        width="780"
+        height="1688"
+        loading="eager"
+        decoding="async"
+      />
+      <div class="proto__hit"></div>
+      <p class="proto__toast" aria-live="polite"></p>
+    </div>
+  </div>
+  <p class="proto__guide" aria-live="polite">{zh ? first.guideZh : first.guide}</p>
+  <button type="button" class:list={['proto__restart', { 'is-primary': first.end }]}>{t.restart}</button>
+</div>
+
+<style>
+  .proto {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+    width: 100%;
+  }
+  .proto__label {
+    font-family: var(--font-body);
+    font-size: 13px;
+    line-height: 18px;
+    color: var(--muted);
+    text-align: center;
+  }
+  .proto__frame {
+    /* Fit the phone, label, caption and Restart in one screen height */
+    width: min(340px, calc((100svh - 230px) * 390 / 844));
+    max-width: 100%;
+    container-type: inline-size;
+  }
+  .proto__phone {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 390 / 844;
+    border: 1px solid var(--stroke);
+    border-radius: 36px;
+    border-radius: 10.6cqi;   /* 36px at 340 wide, scales with the phone */
+    overflow: hidden;
+    background: #fff;
+    /* Safari: keep the rounded clip on the images while they fade */
+    isolation: isolate;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .proto__phone:focus-visible { outline: none; }
+  /* All screens sit on top of each other; only the current one is shown.
+     No pointer events: taps go to the hit layer above (and the lightbox never opens on them). */
+  .proto__phone :global(.proto__img) {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    visibility: hidden;
+    pointer-events: none;
+    user-select: none;
+    -webkit-user-drag: none;
+  }
+  .proto__phone :global(.proto__img.is-on) { visibility: visible; }
+  .proto__hit {
+    position: absolute;
+    inset: 0;
+    z-index: 3;
+  }
+  .proto__hit :global(.proto__hot) {
+    position: absolute;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .proto__hit :global(.proto__hot:focus-visible) {
+    outline: 2px solid #6796EB;
+    outline-offset: 2px;
+    border-radius: 4px;
+  }
+  .proto__hit :global(.proto__hot--all:focus-visible) { outline-offset: -4px; border-radius: inherit; }
+  /* Figma's misclick hint: hotspots flash as blue rectangles */
+  .proto__hit :global(.proto__hl) {
+    position: absolute;
+    inset: 0;
+    border: 1px solid #6796EB;
+    border-radius: 4px;
+    background: rgba(103, 150, 235, 0.35);
+    opacity: 0;
+    pointer-events: none;
+  }
+  .proto__toast {
+    position: absolute;
+    left: 50%;
+    bottom: 6%;
+    z-index: 4;
+    transform: translateX(-50%);
+    width: max-content;
+    max-width: calc(100% - 32px);
+    padding: 8px 12px;
+    border-radius: 999px;
+    background: rgba(16, 16, 16, 0.85);
+    color: #fff;
+    font-family: var(--font-body);
+    font-size: 13px;
+    line-height: 18px;
+    text-align: center;
+    opacity: 0;
+    pointer-events: none;
+  }
+  .proto__toast:empty { padding: 0; }
+  .proto__guide {
+    max-width: 340px;
+    min-height: 42px;   /* two lines, so the layout holds still as the text changes */
+    font-family: var(--font-body);
+    font-size: 15px;
+    line-height: 21px;
+    color: var(--muted);
+    text-align: center;
+    text-wrap: balance;
+  }
+  .proto__restart {
+    margin: 0;
+    padding: 4px 2px;
+    border: 0;
+    background: none;
+    font-family: var(--font-body);
+    font-size: 14px;
+    line-height: 19px;
+    color: var(--text);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    cursor: pointer;
+  }
+  /* On the last screen, Restart is the thing to do next */
+  .proto__restart.is-primary {
+    font-weight: 700;
+    text-decoration-thickness: 2px;
+  }
+  @media (max-width: 700px) {
+    .proto__frame { width: min(300px, 100%, calc((100svh - 200px) * 390 / 844)); }
+  }
+</style>
+
+<script>
+  interface Hotspot { x: number; y: number; w: number; h: number; label: string; to?: string; back?: true; note?: string }
+  interface Screen { id: string; src: string; alt: string; guide: string; auto?: { after: number; to: string }; tapAnywhere?: string; end?: true; hotspots: Hotspot[] }
+
+  const EASE = 'cubic-bezier(0.2, 0, 0, 1)';
+  const FW = 390, FH = 844;
+  const still = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+  document.querySelectorAll<HTMLElement>('.proto').forEach((root) => {
+    let data: { start: string; screens: Screen[] };
+    try { data = JSON.parse(root.dataset.proto || ''); } catch { return; }
+    const screens = new Map(data.screens.map((s) => [s.id, s]));
+    const phone = root.querySelector<HTMLElement>('.proto__phone')!;
+    const hit = root.querySelector<HTMLElement>('.proto__hit')!;
+    const toast = root.querySelector<HTMLElement>('.proto__toast')!;
+    const guide = root.querySelector<HTMLElement>('.proto__guide')!;
+    const restart = root.querySelector<HTMLButtonElement>('.proto__restart')!;
+    const continueLabel = root.dataset.continue || 'Continue';
+
+    // ---------- screen images: created on demand, kept once made ----------
+    const imgs = new Map<string, HTMLImageElement>();
+    const firstImg = phone.querySelector<HTMLImageElement>('.proto__img');
+    if (firstImg?.dataset.id) imgs.set(firstImg.dataset.id, firstImg);
+    const imgFor = (id: string) => {
+      let img = imgs.get(id);
+      if (img) return img;
+      const s = screens.get(id)!;
+      img = document.createElement('img');
+      img.className = 'proto__img';
+      img.dataset.id = id;
+      img.alt = s.alt;
+      img.width = 780;
+      img.height = 1688;
+      img.loading = 'eager';
+      img.decoding = 'async';
+      img.src = s.src;
+      phone.insertBefore(img, hit);
+      imgs.set(id, img);
+      return img;
+    };
+    // Resolves once the image can be shown (or after 1.5s, so a slow image never blocks the flow)
+    const ready = (img: HTMLImageElement) => Promise.race([
+      img.complete && img.naturalWidth ? Promise.resolve() : img.decode().catch(() => {}),
+      new Promise((r) => setTimeout(r, 1500)),
+    ]);
+    const nextIds = (s: Screen) => [
+      ...s.hotspots.map((h) => h.to), s.auto?.to, s.tapAnywhere,
+    ].filter((id): id is string => !!id && screens.has(id));
+
+    // ---------- state ----------
+    let current = '';
+    let history: string[] = [];
+    let shown: HTMLImageElement | null = firstImg;   // the image fully on screen
+    let fade: { a: Animation; done: () => void } | null = null;   // a crossfade in progress
+    let token = 0;
+    let timer = 0;
+    let visible = false;
+    let arrivedAt = 0;   // set once the current screen's image is up
+
+    // ---------- auto-advance (only while the prototype is on screen) ----------
+    const stopTimer = () => { if (timer) { clearTimeout(timer); timer = 0; } };
+    const startTimer = () => {
+      stopTimer();
+      const s = screens.get(current);
+      if (!s?.auto || !visible || !arrivedAt || document.hidden) return;
+      const to = s.auto.to;
+      timer = window.setTimeout(() => { timer = 0; go(to); }, s.auto.after);
+    };
+
+    // ---------- feedback: hotspot flash and the note toast ----------
+    const flash = (onlyReal: boolean) => {
+      const s = screens.get(current);
+      if (!s || s.auto || s.tapAnywhere) return;
+      hit.querySelectorAll<HTMLElement>('.proto__hot').forEach((b) => {
+        if (onlyReal && b.dataset.note !== undefined) return;
+        const hl = b.querySelector<HTMLElement>('.proto__hl');
+        if (!hl) return;
+        hl.getAnimations().forEach((a) => a.cancel());
+        hl.animate(still.matches
+          ? [{ opacity: 1 }, { opacity: 1 }]
+          : [{ opacity: 0 }, { opacity: 1, offset: 80 / 600 }, { opacity: 1, offset: 0.6 }, { opacity: 0 }],
+        { duration: 600, easing: 'linear' });
+      });
+    };
+    let toastTimer = 0;
+    const hideToast = () => {
+      clearTimeout(toastTimer);
+      toast.getAnimations().forEach((a) => a.cancel());
+      toast.textContent = '';
+    };
+    const showToast = (text: string) => {
+      hideToast();
+      toast.textContent = text;
+      const quick = still.matches ? 0 : 160;
+      toast.animate([{ opacity: 0 }, { opacity: 1 }], { duration: quick, easing: EASE, fill: 'forwards' });
+      toastTimer = window.setTimeout(() => {
+        toast.animate([{ opacity: 1 }, { opacity: 0 }], { duration: quick, easing: EASE, fill: 'forwards' })
+          .finished.then(() => { if (toast.textContent === text) hideToast(); }, () => {});
+      }, quick + 2200);
+    };
+
+    // ---------- hotspots ----------
+    const pct = (v: number, of: number) => `${(v / of) * 100}%`;
+    const buildHotspots = (s: Screen) => {
+      const hadFocus = hit.contains(document.activeElement) || document.activeElement === phone;
+      hit.replaceChildren();
+      const make = (label: string, onClick: () => void, cls = '') => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = `proto__hot ${cls}`.trim();
+        b.setAttribute('aria-label', label);
+        const hl = document.createElement('span');
+        hl.className = 'proto__hl';
+        b.appendChild(hl);
+        b.addEventListener('click', onClick);
+        hit.appendChild(b);
+        return b;
+      };
+      if (s.tapAnywhere) {
+        const to = s.tapAnywhere;
+        const b = make(continueLabel, () => go(to), 'proto__hot--all');
+        b.style.inset = '0';
+        b.style.borderRadius = 'inherit';
+      } else {
+        s.hotspots.forEach((h) => {
+          const b = make(h.label, () => {
+            if (h.note !== undefined) { showToast(h.note); flash(true); }
+            else if (h.back) back();
+            else if (h.to && screens.has(h.to)) go(h.to);
+          });
+          if (h.note !== undefined) b.dataset.note = '';
+          Object.assign(b.style, { left: pct(h.x, FW), top: pct(h.y, FH), width: pct(h.w, FW), height: pct(h.h, FH) });
+        });
+      }
+      // Keyboard users keep their place: focus moves to the new screen's first hotspot
+      if (hadFocus) (hit.querySelector<HTMLElement>('.proto__hot') ?? phone).focus({ preventScroll: true });
+    };
+
+    // ---------- moving between screens ----------
+    const show = (id: string) => {
+      const s = screens.get(id);
+      if (!s) return;
+      stopTimer();
+      hideToast();
+      current = id;
+      arrivedAt = 0;
+      const my = ++token;
+      buildHotspots(s);
+      if (guide.textContent !== s.guide) guide.textContent = s.guide;
+      restart.classList.toggle('is-primary', !!s.end);
+      nextIds(s).forEach(imgFor);   // start loading where this screen can lead
+
+      const next = imgFor(id);
+      // A crossfade still running finishes at once, so there are only ever two screens in play
+      if (fade) { const f = fade; fade = null; f.a.cancel(); f.done(); }
+      const done = () => {
+        imgs.forEach((img) => { if (img !== next) img.classList.remove('is-on'); });
+        next.style.zIndex = '1';
+        shown = next;
+      };
+      ready(next).then(() => {
+        if (my !== token) return;
+        arrivedAt = performance.now();
+        startTimer();
+        if (next === shown) { done(); return; }
+        next.style.zIndex = '2';
+        next.classList.add('is-on');
+        if (still.matches || !shown) { done(); return; }
+        // The new screen fades in over the old one, then the old one is put away
+        const a = next.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 240, easing: EASE });
+        fade = { a, done };
+        a.finished.then(() => { if (fade?.a === a) { fade = null; done(); } }, () => {});
+      });
+    };
+    const go = (id: string) => {
+      if (!screens.has(id) || id === current) return;
+      if (current) history.push(current);
+      show(id);
+    };
+    const back = () => {
+      const id = history.pop();
+      if (id) show(id);
+    };
+
+    // A tap on the screen that misses every hotspot shows where the hotspots are
+    hit.addEventListener('click', (e) => { if (e.target === hit) flash(false); });
+
+    restart.addEventListener('click', () => {
+      history = [];
+      stopTimer();
+      if (current === data.start) { startTimer(); return; }
+      show(data.start);
+    });
+
+    // Auto-advance waits until at least 40% of the prototype is on screen, and pauses while it's off
+    const io = new IntersectionObserver((entries) => {
+      const e = entries[entries.length - 1];
+      const now = e.isIntersecting && (e.intersectionRatio >= 0.4 || e.intersectionRect.height >= window.innerHeight * 0.6);
+      if (now === visible) return;
+      visible = now;
+      if (visible) startTimer(); else stopTimer();
+    }, { threshold: [0, 0.2, 0.4, 0.6, 0.8, 1] });
+    io.observe(root);
+    document.addEventListener('visibilitychange', () => { if (document.hidden) stopTimer(); else startTimer(); });
+
+    show(screens.has(data.start) ? data.start : data.screens[0]?.id);
+  });
+</script>

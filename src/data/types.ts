@@ -29,7 +29,9 @@ export type Block =
   /** One image across the full content width, at its own ratio. */
   | { type: 'wide'; img: Img }
   /** Extra space, to make a 96px gap between groups inside a section. */
-  | { type: 'spacer' };
+  | { type: 'spacer' }
+  /** Clickable onboarding prototype. */
+  | { type: 'prototype' };
 
 export interface Section {
   /** Underlined h1 heading. Leave out for a section without one. */
