@@ -59,7 +59,7 @@
   .m-rect { border: 2px solid var(--stroke); }
   .m-sel { border: 1px solid var(--who, rgba(255, 255, 255, 0.8)); }
   /* Figma's empty image fill: a light grey checkerboard */
-  .m-check { position: absolute; opacity: 0; background-color: #fff; background-image: repeating-conic-gradient(#e5e5e5 0 25%, #fff 0 50%); background-size: 16px 16px; }
+  .m-check { position: absolute; inset: 0; opacity: 0; background-color: #fff; background-image: repeating-conic-gradient(#e5e5e5 0 25%, #fff 0 50%); background-size: 16px 16px; }
   .m-line { position: absolute; height: 1px; background: var(--stroke); transform: scaleX(0); }
   /* Figma-style layout grid (4 columns on phones, 12 on desktop, faint red) and smart guides, shown while tags snap into place */
   .m-grid { position: absolute; opacity: 0; display: grid; grid-template-columns: repeat(4, 1fr); column-gap: 16px; }
@@ -417,17 +417,35 @@
           [...fIn.querySelectorAll('img')].filter((i) => i !== fImg).forEach((i) => i.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 300, delay: DROP + 300, fill: 'backwards' }));
           // everything else in the block (heading and text beside the image, or carousel dots)
           [...fIn.children].filter((o) => o !== fImg && !o.contains(fImg)).forEach((o, i) => fadeUp(o, sameBlock ? i * 120 : DROP + 350, sameBlock ? 450 : 300, sameBlock ? 8 : 0));
-          // the checkerboard sits under the frame line and the cursors; shown only between the frame finishing and the drop,
-          // on the same clock as the image so there's never a gap or an overlap between them
-          const chk = make('m-check');
-          Object.assign(chk.style, { left: `${bi.x}px`, top: `${bi.y}px`, width: `${bi.w}px`, height: `${bi.h}px` });
-          chk.animate([{ opacity: 1 }, { opacity: 1 }], { duration: DROP - 950, delay: 950, fill: 'none' });
+          // Hannah's frame, drawn out from the top-left corner with Figma's empty-image checkerboard
+          // inside it. Built as a sliding mask so everything runs on transforms (the same clock as her
+          // cursor, so the corner stays under it) and the squares and 1px lines keep their real size:
+          //   clip: fixed at the image's box, hides anything outside it
+          //   mover: slides from up-left into place, carrying the right and bottom edges
+          //   inner: slides the opposite way so it stays put, carrying the top and left edges and the
+          //          checkerboard; the mover clips it, so only the drawn-out part shows
+          // The checkerboard goes the moment the image is dropped; the line stays until Jacky's
+          // selection takes over. Made before the cursors so they draw on top.
+          const line = `1px solid ${WHO[P].colour}`;
+          const r = make('m-rect', P);
+          Object.assign(r.style, { left: `${bi.x}px`, top: `${bi.y}px`, width: `${bi.w}px`, height: `${bi.h}px`, border: '0', overflow: 'hidden' });
+          const mover = document.createElement('div');
+          Object.assign(mover.style, { position: 'absolute', inset: '0', overflow: 'hidden', borderRight: line, borderBottom: line, boxSizing: 'border-box' });
+          const inner = document.createElement('div');
+          Object.assign(inner.style, { position: 'absolute', left: '0', top: '0', width: `${bi.w}px`, height: `${bi.h}px`, borderTop: line, borderLeft: line, boxSizing: 'border-box' });
+          const chk = document.createElement('div');
+          chk.className = 'm-check';
+          inner.appendChild(chk); mover.appendChild(inner); r.appendChild(mover);
+          const DRAW = { duration: 500, delay: 450, easing: DRAG, fill: 'forwards' as FillMode };   // DRAG: same as Hannah's cursor
+          r.animate([{ opacity: 1 }, { opacity: 1 }], { duration: 1, delay: 450, fill: 'forwards' });
+          mover.animate([{ transform: `translate(${-bi.w}px, ${-bi.h}px)` }, { transform: 'none' }], DRAW);
+          inner.animate([{ transform: `translate(${bi.w}px, ${bi.h}px)` }, { transform: 'none' }], DRAW);
+          chk.animate([{ opacity: 1 }, { opacity: 1 }], { duration: DROP, fill: 'none' });
           const J = cursor('jacky'), H = cursor(P);
-          const r = frame(bi, 'tl', 500, 450, P, 1);
           const sel = selection(bi, 'jacky');
           flash(sel, DROP - 50, 900);
           later(() => r.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 300, fill: 'forwards' }), DROP + 450);
-          later(() => { r.remove(); sel.remove(); chk.remove(); }, DROP + 950);
+          later(() => { r.remove(); sel.remove(); }, DROP + 950);
           track(H, [{ t: 0, x: -30, y: bi.y + 40, o: 0 }, { t: 450, x: bi.x, y: bi.y }, { t: 950, x: bi.x + bi.w, y: bi.y + bi.h, e: DRAG }, { t: 1250, x: bi.x + bi.w, y: bi.y + bi.h }, { t: 1600, x: bi.x + bi.w, y: bi.y + bi.h + 20, o: 0 }]);
           track(J, [{ t: 0, x: vw() + 30, y: bi.y + bi.h * 0.7, o: 0 }, { t: 1000, x: bi.x + bi.w * 0.75, y: bi.y + bi.h * 0.6 }, { t: DROP, x: bi.x + bi.w * 0.55, y: bi.y + bi.h * 0.45, e: DRAG }, { t: DROP + 350, x: bi.x + bi.w * 0.55, y: bi.y + bi.h * 0.45 }, { t: DROP + 700, x: bi.x + bi.w * 0.55, y: bi.y + bi.h * 0.45, o: 0 }]);
           return DROP + 950;
