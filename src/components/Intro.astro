@@ -41,6 +41,8 @@ const viewBox = [-PAD, -PAD, W + PAD * 2, chowY + PAD * 2].join(' ');
     will-change: transform;
   }
   .intro__name { display: block; width: min(46vw, 280px); height: auto; overflow: visible; }
+  /* Desktop: sized by the screen's height, so the seal is about 40% as tall as the screen */
+  @media (min-width: 901px) { .intro__name { width: min(40vh, 46vw); } }
   .intro__name path {
     fill: var(--text);
     fill-opacity: 0;
@@ -63,6 +65,14 @@ const viewBox = [-PAD, -PAD, W + PAD * 2, chowY + PAD * 2].join(' ');
     transition: opacity 450ms cubic-bezier(0.2, 0, 0, 1);
   }
   html.intro .intro-panel.is-built::before { opacity: 0; }
+  /* Large screens: a coarser, denser grain (two offset layers at a larger tile) so it still reads as paper */
+  @media (min-width: 901px) {
+    html.intro .intro-panel::before {
+      background-image: url('/intro-paper.png'), url('/intro-paper.png');
+      background-size: 192px 192px, 256px 256px;
+      background-position: 0 0, 71px 113px;
+    }
+  }
   .intro__name { position: relative; }
   html.intro .intro-panel.is-built { background-color: var(--bg); }
   .is-built .intro__name path { fill-opacity: 1; stroke-opacity: 0; stroke-dashoffset: 0; }
