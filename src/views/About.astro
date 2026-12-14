@@ -25,8 +25,8 @@ const education = [
 const contacts = [
   { label: isZh ? zh('about.contact.email') : 'Email', value: links.email, href: `mailto:${links.email}` },
   { label: 'LinkedIn', value: 'linkedin.com/in/jackychowdesigns', href: links.linkedin, external: true },
-  { label: isZh ? zh('about.contact.cv') : 'CV', value: isZh ? zh('about.contact.cv_value') : 'Download (PDF)', href: links.cv, download: 'Jacky-Chow-CV-2026.pdf' },
-  { label: isZh ? zh('about.contact.portfolio') : 'Portfolio', value: isZh ? zh('about.contact.portfolio_value') : 'Download (PDF)', href: links.portfolio, download: 'Jacky-Chow-Portfolio-2026.pdf' },
+  { label: isZh ? zh('about.contact.cv') : 'CV', value: isZh ? zh('about.contact.cv_value') : 'Download (PDF)', href: links.cv, external: true },
+  { label: isZh ? zh('about.contact.portfolio') : 'Portfolio', value: isZh ? zh('about.contact.portfolio_value') : 'Download (PDF)', href: links.portfolio, external: true },
 ];
 
 const t = isZh
@@ -84,8 +84,7 @@ const t = isZh
             <h3 class="h2 row__main muted">{c.label}</h3>
             <a class="h3 row__side contact-link" href={c.href}
               target={c.external ? '_blank' : undefined}
-              rel={c.external ? 'noopener' : undefined}
-              download={c.download || undefined}>{c.value}</a>
+              rel={c.external ? 'noopener' : undefined}>{c.value}</a>
           </li>
         ))}
       </ul>
