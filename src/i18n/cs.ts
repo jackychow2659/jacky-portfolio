@@ -38,6 +38,8 @@ export function zhSections(slug: string, sections: Section[]): Section[] {
       case 'media': return { ...b, img: ti(b.img), heading: tm(b.heading), label: tm(b.label), text: b.text.map(t) };
       case 'images': return { ...b, imgs: b.imgs.map(ti), captions: b.captions?.map(t) };
       case 'wide': return { ...b, img: ti(b.img) };
+      case 'video': return { ...b, clip: { ...b.clip, label: t(b.clip.label), caption: tm(b.clip.caption) } };
+      case 'videos': return { ...b, clips: b.clips.map((c) => ({ ...c, label: t(c.label), caption: tm(c.caption) })) };
       default: return b;
     }
   };

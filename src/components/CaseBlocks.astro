@@ -91,6 +91,23 @@ const imgStyle = (img: Img) => [img.bg ? `background:${img.bg}` : '', img.fit ? 
             );
           case 'spacer':
             return <div class="cs__spacer" aria-hidden="true"></div>;
+          case 'video':
+            return (
+              <video class="cs__wide cs__video" src={b.clip.src} poster={b.clip.poster} aria-label={b.clip.label}
+                width={b.clip.width} height={b.clip.height} muted loop playsinline preload="metadata"></video>
+            );
+          case 'videos':
+            return (
+              <div class="cs__videos">
+                {b.clips.map((c) => (
+                  <figure class="cs__clip">
+                    <video class="cs__video" src={c.src} poster={c.poster} aria-label={c.label}
+                      width={c.width} height={c.height} muted loop playsinline preload="metadata"></video>
+                    {c.caption && <figcaption class="caption muted">{c.caption}</figcaption>}
+                  </figure>
+                ))}
+              </div>
+            );
           case 'wide':
             return <img class="cs__wide" src={b.img.src} alt={b.img.alt} style={imgStyle(b.img)} loading="lazy" decoding="async" />;
           case 'prototype':
@@ -137,6 +154,13 @@ const imgStyle = (img: Img) => [img.bg ? `background:${img.bg}` : '', img.fit ? 
     text-align: center;
   }
   .cs__callout p { max-width: var(--readable); }
+  /* Screen-recorded loops: same frames as images, captions under each in a row */
+  .cs__video { display: block; width: 100%; height: auto; background: #101010; }
+  .cs__videos { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; }
+  .cs__clip { margin: 0; display: flex; flex-direction: column; gap: 12px; }
+  .cs__clip .cs__video { aspect-ratio: 3 / 2; object-fit: cover; }
+  .cs__clip figcaption { text-align: center; }
+  @media (max-width: 900px) { .cs__videos { grid-template-columns: 1fr; } }
   .cs__box-text.is-clamped { display: -webkit-box; -webkit-box-orient: vertical; overflow: hidden; }
   .cs__box :global(.cs__more) {
     font-family: var(--font-body);
@@ -356,6 +380,18 @@ const imgStyle = (img: Img) => [img.bg ? `background:${img.bg}` : '', img.fit ? 
     wide.addEventListener('change', refit);
     let w = window.innerWidth;
     window.addEventListener('resize', () => { if (window.innerWidth !== w) { w = window.innerWidth; refit(); } });
+  }
+
+  // Loops play only while on screen, and not at all with reduced motion (the first frame shows instead)
+  {
+    const vids = [...document.querySelectorAll<HTMLVideoElement>('.cs__video')];
+    const still = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const io = new IntersectionObserver((entries) => entries.forEach((e) => {
+      const v = e.target as HTMLVideoElement;
+      if (e.isIntersecting && !still.matches) v.play().catch(() => {}); else v.pause();
+    }), { threshold: 0.35 });
+    vids.forEach((v) => { v.muted = true; io.observe(v); });
+    still.addEventListener('change', () => vids.forEach((v) => { if (still.matches) v.pause(); }));
   }
 
   // Mobile carousels: swipe between images (one per swipe), with dots underneath.

@@ -9,6 +9,9 @@ export interface Img {
   fit?: 'cover' | 'contain';
 }
 
+/** A short silent loop. `label` describes it for screen readers; `caption` sits under it in a row. */
+export interface Clip { src: string; poster: string; label: string; caption?: string; width: number; height: number }
+
 export type Block =
   | { type: 'h2'; text: string }
   | { type: 'h3'; text: string }
@@ -28,6 +31,10 @@ export type Block =
   | { type: 'images'; imgs: Img[]; captions?: string[] }
   /** One image across the full content width, at its own ratio. */
   | { type: 'wide'; img: Img }
+  /** Silent looping screen recording across the full content width, at its own ratio. */
+  | { type: 'video'; clip: Clip }
+  /** Row of silent looping screen recordings in 3:2 frames, each with a short caption. */
+  | { type: 'videos'; clips: Clip[] }
   /** Extra space, to make a 96px gap between groups inside a section. */
   | { type: 'spacer' }
   /** Clickable onboarding prototype. */
