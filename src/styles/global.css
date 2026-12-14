@@ -217,3 +217,10 @@ html.grain body::before {
   pointer-events: none;
   background: linear-gradient(180deg, var(--grad-top) 0%, var(--grad-bottom) 85%);
 }
+/* Paper grain (trial, Landing only): the intro's paper tooth in light flecks, over the same gradient.
+   One fixed layer, so it costs nothing while scrolling. */
+html.paper body::before {
+  background:
+    url('/paper-dark.png') repeat 0 0 / 128px 128px,
+    linear-gradient(180deg, var(--grad-top) 0%, var(--grad-bottom) 85%);
+}

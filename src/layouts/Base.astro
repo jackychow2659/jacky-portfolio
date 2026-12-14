@@ -25,9 +25,11 @@ interface Props {
   motion?: boolean;
   /** Landing page logo reveal (once per visit). */
   intro?: boolean;
+  /** Paper grain over the background gradient (trial on Landing, 14 Dec). */
+  paper?: boolean;
 }
 
-const { title, description, active = null, lang = 'en', alternate = true, motion = false, intro = false } = Astro.props;
+const { title, description, active = null, lang = 'en', alternate = true, motion = false, intro = false, paper = false } = Astro.props;
 const homeTitle = lang === 'zh' ? zh('landing.meta_title') : 'Jacky Chow, Designer';
 const fullTitle = title === 'Jacky Chow' ? homeTitle : `${title} | Jacky Chow`;
 const cleanPath = Astro.url.pathname.replace(/\/index\.html$/, '/').replace(/\.html$/, '');
@@ -38,7 +40,7 @@ const enHref = otherPath ? new URL(lang === 'en' ? cleanPath : otherPath, Astro.
 const zhHref = otherPath ? new URL(lang === 'zh' ? cleanPath : otherPath, Astro.site) : null;
 ---
 <!doctype html>
-<html lang={lang === 'zh' ? 'zh-Hans' : 'en-NZ'} class="grain">
+<html lang={lang === 'zh' ? 'zh-Hans' : 'en-NZ'} class={paper ? "grain paper" : "grain"}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
