@@ -143,11 +143,11 @@ ZH: Campus Culture 页面打印在一张弧形纸上，放在一块深色方块�
 EN: Where the Website Stands
 ZH: 网站现状
 
-EN: The website is still a work in progress. Testing so far has been internal, focused mainly on visual design and user experience.
-ZH: 网站仍在进行中。到目前为止的测试都是内部进行的，主要集中在视觉设计和用户体验上。
+EN: The website is live in beta. Testing so far has been internal, focused mainly on visual design and user experience.
+ZH: 网站目前以测试版（beta）上线。到目前为止的测试都是内部进行的，主要集中在视觉设计和用户体验上。
 
-EN: The next step is launching it properly, then running real testing against it, specifically A/B testing this version against the old site to see which one actually performs better.
-ZH: 下一步是正式上线，然后进行真正的测试，特别是把这个版本和旧网站做 A/B 测试，看哪一个实际表现更好。
+EN: The next step is a full launch out of beta, then running real testing against it, specifically A/B testing this version against the old site to see which one actually performs better.
+ZH: 下一步是结束测试版、正式上线，然后进行真正的测试，特别是把这个版本和旧网站做 A/B 测试，看哪一个实际表现更好。
 
 EN: The real lesson was that a written spec is a starting point, not a ceiling. Ethan's specs told me what he wanted, but the work was in finding what the site actually needed and making that case in a way he could agree with.
 ZH: 真正的收获是，一份文字需求是起点，而不是上限。Ethan 的需求告诉了我他想要什么，但真正的工作在于找出网站实际需要什么，并用他能认同的方式提出来。

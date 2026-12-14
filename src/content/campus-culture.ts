@@ -135,8 +135,8 @@ const study: CaseStudy = {
           title: 'Where the Website Stands',
           centerTitle: true,
           items: [
-            { title: 'Technical', text: 'The website is still a work in progress. Testing so far has been internal, focused mainly on visual design and user experience.' },
-            { title: 'Next Steps', text: 'The next step is launching it properly, then running real testing against it, specifically A/B testing this version against the old site to see which one actually performs better.' },
+            { title: 'Technical', text: 'The website is live in beta. Testing so far has been internal, focused mainly on visual design and user experience.' },
+            { title: 'Next Steps', text: 'The next step is a full launch out of beta, then running real testing against it, specifically A/B testing this version against the old site to see which one actually performs better.' },
             { title: 'Reflection', text: 'The real lesson was that a written spec is a starting point, not a ceiling. Ethan\'s specs told me what he wanted, but the work was in finding what the site actually needed and making that case in a way he could agree with.' },
           ],
         },
