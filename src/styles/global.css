@@ -181,6 +181,13 @@ html[lang^='zh'] * { letter-spacing: normal; }
 /* Leave room for the floating nav when jumping to a section */
 html { scroll-padding-top: 96px; }
 
+/* Reduced motion: the scripted entrances and the intro already stay off (motion-flag.js,
+   intro-flag.js); this switches off the CSS transitions too (the nav detaching, the
+   carousel slide, chevrons), so everything changes state at once */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition-duration: 0s !important; transition-delay: 0s !important; }
+}
+
 /* Universal discipline tags (src/data/tags.ts). Hidden by default; each component
    switches them on at its mobile breakpoint in place of its long label. */
 .tags { display: none; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0; list-style: none; }
@@ -217,7 +224,7 @@ html.grain body::before {
   pointer-events: none;
   background: linear-gradient(180deg, var(--grad-top) 0%, var(--grad-bottom) 85%);
 }
-/* Paper grain (trial, Landing only): the intro's paper tooth in light flecks, over the same gradient.
+/* Paper grain on every page: the intro's paper tooth in light flecks, over the same gradient.
    One fixed layer, so it costs nothing while scrolling. */
 html.paper body::before {
   background:

@@ -287,7 +287,12 @@ const imgStyle = (img: Img) => [img.bg ? `background:${img.bg}` : '', img.fit ? 
       if (!box) return;
       if (box.classList.contains('is-open')) { await close(box); return; }
       const others = [...(box.parentElement?.querySelectorAll<HTMLElement>('.cs__box--acc.is-open') ?? [])].filter((o) => o !== box);
+      // The tapped title stays under the finger: when an open box above it closes, the page
+      // scrolls by the same amount (it used to jump up by the closed text's height, about 56px)
+      const before = title.getBoundingClientRect().top;
       await Promise.all(others.map(close));
+      const moved = title.getBoundingClientRect().top - before;
+      if (Math.abs(moved) > 1) window.scrollBy(0, moved);
       await open(box);
     };
     document.addEventListener('click', (e) => {

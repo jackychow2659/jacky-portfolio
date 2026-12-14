@@ -26,7 +26,10 @@ const viewBox = [-PAD, -PAD, W + PAD * 2, chowY + PAD * 2].join(' ');
 
 <style is:global>
   .intro-panel { display: none; }
-  html.intro { overflow: hidden; }
+  /* The page can scroll again as soon as the panel starts to lift, while it still covers the page:
+     with a classic scrollbar (Windows) the page narrows by 15px when it can scroll, and doing that
+     once the panel had gone shifted everything 7px sideways in the middle of the page's entrance */
+  html.intro:not(.intro-lifting) { overflow: hidden; }
   html.intro .intro-panel {
     display: flex;
     position: fixed;
@@ -94,12 +97,13 @@ const viewBox = [-PAD, -PAD, W + PAD * 2, chowY + PAD * 2].join(' ');
       if (finished) return;
       finished = true;
       try { sessionStorage.setItem('introSeen', '1'); } catch { /* private mode */ }
-      root.classList.remove('intro', 'intro-running');
+      root.classList.remove('intro', 'intro-running', 'intro-lifting');
       panel.remove();
       window.dispatchEvent(new Event('intro:done'));
     };
     // The panel lifts away; the site's own entrance starts as it goes
     const lift = (delay: number, dur: number) => {
+      setTimeout(() => root.classList.add('intro-lifting'), delay);
       panel.animate([{ transform: 'none' }, { transform: 'translateY(-100%)' }], { duration: dur, delay, easing: DRAG, fill: 'forwards' });
       setTimeout(() => window.dispatchEvent(new Event('intro:lifting')), delay + dur * 0.35);
       setTimeout(finish, delay + dur);

@@ -43,7 +43,8 @@
   html.motion .band__title:not(.m-lined),
   html.motion .ow__title:not(.m-lined),
   html.motion .about__section > .underlined:not(.m-lined) { border-bottom-color: transparent; }
-  .m-layer { position: absolute; top: 0; left: 0; width: 100%; z-index: 40; pointer-events: none; overflow: hidden; }
+  /* One below the nav (40): level with it, the layer came later in the page and drew cursors and frames over the nav as they scrolled under it */
+  .m-layer { position: absolute; top: 0; left: 0; width: 100%; z-index: 39; pointer-events: none; overflow: hidden; }
   .m-cursor { position: absolute; left: 0; top: 0; opacity: 0; will-change: transform; }
   .m-cursor svg { display: block; width: 18px; height: 18px; filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.5)); }
   .m-cursor svg path { fill: var(--who); stroke: #fff; stroke-width: 1.2; }
@@ -110,7 +111,7 @@
     // ---------- tools ----------
     const EASE = 'cubic-bezier(0.2, 0, 0, 1)';
     const DRAG = 'cubic-bezier(0.4, 0, 0.2, 1)';
-    // Small overshoot for micro interactions: things that get placed settle with a little bounce
+    // No overshoot anywhere: things that get placed stop exactly where they belong
     const WHO = { jacky: { name: 'Jacky', colour: '#0D99FF' }, hannah: { name: 'Hannah', colour: '#9747FF' }, claude: { name: 'Claude', colour: '#D97757' } };
     type Who = keyof typeof WHO;
     type Box = { x: number; y: number; w: number; h: number };
@@ -150,8 +151,19 @@
       const T = pts[pts.length - 1].t;
       // A point's `e` is the easing used to travel into it, so cursors move in step with what they drag
       c.animate(pts.map((p, i) => ({ transform: `translate(${p.x - 2}px, ${p.y - 1}px)`, opacity: p.o ?? 1, offset: p.t / T, easing: pts[i + 1]?.e || EASE })), { duration: T, fill: 'forwards' });
-      // Flip the name tag near the right edge; timers rather than animation frames (see the checker note)
-      const flip = window.setInterval(() => c.classList.toggle('is-flipped', c.dataset.flip === 'left' || c.getBoundingClientRect().left > vw() - 80), 100);
+      // Flip the name tag near the right edge; timers rather than animation frames (see the checker note).
+      // It flips once the cursor is on screen near the edge and heading for it, and flips back once it
+      // has left the edge: going by where it was alone, a cursor coming in from the right flicked its
+      // tag to the left and back as it came in
+      const t0 = performance.now();
+      const side = () => {
+        const next = pts.find((p) => p.t > performance.now() - t0) ?? pts[pts.length - 1];
+        const x = c.getBoundingClientRect().left, edge = vw() - 80, near = x > edge && x < vw();
+        c.classList.toggle('is-flipped', c.dataset.flip === 'left' || (near && (c.classList.contains('is-flipped') || next.x - 2 > edge)));
+      };
+      side();
+      pts.forEach((p) => later(side, p.t + 1));   // on the beat, as each move starts
+      const flip = window.setInterval(side, 100);
       later(() => { clearInterval(flip); c.remove(); }, T + 50);
       return T;
     };
@@ -523,8 +535,14 @@
       const play = (wait: number) => img.animate(
         [{ opacity: 0, transform: 'scale(0.9)' }, { opacity: 1, offset: 0.45 }, { opacity: 1, transform: 'scale(1)' }],
         { duration: 850, delay: wait, easing: EASE, fill: 'backwards' });
-      // Decoded first (off the main thread), so the entrance doesn't stall on its first frame
-      if (img.complete && img.naturalWidth) { ready([img]).then(() => play(delay)); return; }
+      // Decoded first (off the main thread), so the entrance doesn't stall on its first frame.
+      // Held hidden while it decodes: shown as it was, About's portrait flashed up at full strength,
+      // vanished and then faded in
+      if (img.complete && img.naturalWidth) {
+        const hold = img.animate([{ opacity: 0 }, { opacity: 0 }], { duration: 10000, fill: 'none' });
+        ready([img]).then(() => { hold.cancel(); play(delay); });
+        return;
+      }
       img.animate([{ opacity: 0 }, { opacity: 0 }], { duration: 10000, fill: 'none' });   // hold hidden until loaded
       const go = () => { img.getAnimations().forEach((a) => a.cancel()); play(0); };
       img.addEventListener('load', go, { once: true });
@@ -688,7 +706,10 @@
         showNow(heroTitle);
         const { spans, restore } = split(heroTitle, 'char');
         spans.forEach((s) => (s.style.opacity = '0'));
-        const rights = spans.map((s) => s.getBoundingClientRect().right + scrollX);
+        // Each letter's edge is measured as it's typed, not up front: if the web font lands mid-way
+        // (it can take longer than the 0.8s the motion waits), the line reflows and an up-front
+        // measurement left the caret and box up to 20px inside the text
+        const rightOf = (k: number) => spans[k].getBoundingClientRect().right + scrollX;
         // Quicker pace (was about 1.5s before the rest of the hero appeared): cursor in by 0.3s,
         // typing from 0.4s at 35ms a letter, tags dragged in over 0.6s from 0.25s
         const T0 = 400, per = 35;
@@ -698,13 +719,18 @@
         Object.assign(box.style, { left: `${rt.x - 3}px`, top: `${rt.y + 2}px`, height: `${rt.h - 4}px`, width: '6px' });
         box.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 60, delay: T0 - 80, fill: 'forwards' });
         caret.animate([{ opacity: 0 }, { opacity: 1 }, { opacity: 0 }, { opacity: 1 }], { duration: 300, delay: T0 - 300, fill: 'forwards' });
-        spans.forEach((s, k) => later(() => {
-          s.style.opacity = '1';
-          caret.style.left = `${rights[k] + 1}px`;
-          box.style.width = `${rights[k] - rt.x + 6}px`;
-        }, T0 + k * per));
+        let at = -1;   // the last letter typed
+        const sync = () => {
+          if (at < 0) return;
+          const right = rightOf(at);
+          caret.style.left = `${right + 1}px`;
+          box.style.width = `${right - rt.x + 6}px`;
+        };
+        // and again if the font lands after the last letter, so the caret and box don't stay behind
+        document.fonts.addEventListener('loadingdone', sync);
+        spans.forEach((s, k) => later(() => { s.style.opacity = '1'; at = k; sync(); }, T0 + k * per));
         const typed = T0 + spans.length * per;
-        later(() => { caret.remove(); box.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 200, fill: 'forwards' }); }, typed + 200);
+        later(() => { document.fonts.removeEventListener('loadingdone', sync); caret.remove(); box.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 200, fill: 'forwards' }); }, typed + 200);
         later(() => { box.remove(); restore(); heroTitle.style.height = ''; }, typed + 450);
         heroLine(typed + 460);
         const J = cursor('jacky');
@@ -713,7 +739,7 @@
         track(J, [{ t: 0, x: -30, y: rt.y + 60, o: 0 }, { t: 300, x: rt.x + 2, y: rt.y + rt.h * 0.5 }, { t: T0 + 80, x: rt.x - 12, y: rt.y + rt.h * 0.6 }, { t: typed + 200, x: rt.x - 12, y: rt.y + rt.h * 0.6 }, { t: typed + 450, x: rt.x - 12, y: rt.y + rt.h * 0.6, o: 0 }]);
         // tags dragged in from the right edge
         // One continuous drag: the tags, the partner's selection and cursor share the same path,
-        // timing and easing, then the tags settle with a small bounce once dropped
+        // timing and easing
         const M0 = 250, MD = 600, dx = vw() - rg.x + 10, dy = 14;
         const grab = { x: rg.x + rg.w * 0.55, y: rg.y + rg.h * 0.6 };
         showNow(heroTags);
@@ -803,16 +829,25 @@
         showNow(heroTitle);
         const { spans, restore } = split(heroTitle, 'char');
         spans.forEach((sp) => (sp.style.opacity = '0'));
-        const rights = spans.map((sp) => sp.getBoundingClientRect().right + scrollX);
+        // measured as each letter is typed (see the cursor hero above: the font can land mid-way),
+        // and from the restored title's own text while the caret blinks after it
+        const rightOf = (k: number) => {
+          if (spans[k].isConnected) return spans[k].getBoundingClientRect().right + scrollX;
+          const r = document.createRange();
+          r.selectNodeContents(heroTitle);
+          const rs = [...r.getClientRects()];
+          return (rs.length ? rs[rs.length - 1].right : rt.x - scrollX) + scrollX;
+        };
         const T0 = 250, per = 45;
         const caret = make('m-caret');
         Object.assign(caret.style, { left: `${rt.x}px`, top: `${rt.y + 6}px`, height: `${rt.h - 12}px`, background: '#fff' });
         caret.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 120, fill: 'forwards' });
-        spans.forEach((sp, k) => later(() => {
-          sp.style.opacity = '1';
-          caret.style.transform = `translateX(${rights[k] + 1 - rt.x}px)`;
-        }, T0 + k * per));
+        let at = -1;
+        const sync = () => { if (at >= 0) caret.style.transform = `translateX(${rightOf(at) + 1 - rt.x}px)`; };
+        document.fonts.addEventListener('loadingdone', sync);
+        spans.forEach((sp, k) => later(() => { sp.style.opacity = '1'; at = k; sync(); }, T0 + k * per));
         const typed = T0 + spans.length * per;
+        later(() => document.fonts.removeEventListener('loadingdone', sync), typed + 950);
         // caret blinks twice once the title is done, then goes
         caret.animate([{ opacity: 1 }, { opacity: 0 }, { opacity: 1 }, { opacity: 0 }, { opacity: 1 }, { opacity: 0 }], { duration: 900, delay: typed, fill: 'forwards' });
         later(() => restore(), typed + 20);

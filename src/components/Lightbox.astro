@@ -4,6 +4,7 @@
 ---
 <script>
   const zh = document.documentElement.lang.startsWith('zh');
+  const still = window.matchMedia('(prefers-reduced-motion: reduce)');
   let dialog: HTMLDialogElement | null = null;
 
   function getDialog() {
@@ -20,7 +21,8 @@
     const track = dialog.querySelector<HTMLElement>('.ow-lightbox__track')!;
     // A tap (not a swipe) anywhere closes the viewer; the arrows move between images
     dialog.addEventListener('click', () => dialog!.close());
-    const step = (dir: number) => track.scrollBy({ left: dir * track.clientWidth, behavior: 'smooth' });
+    // Glides to the next image, or jumps straight there when the visitor has asked for reduced motion
+    const step = (dir: number) => track.scrollBy({ left: dir * track.clientWidth, behavior: still.matches ? 'auto' : 'smooth' });
     dialog.querySelector('.ow-lightbox__prev')!.addEventListener('click', (e) => { e.stopPropagation(); step(-1); });
     dialog.querySelector('.ow-lightbox__next')!.addEventListener('click', (e) => { e.stopPropagation(); step(1); });
     dialog.addEventListener('keydown', (e) => { if (e.key === 'ArrowLeft') step(-1); if (e.key === 'ArrowRight') step(1); });
