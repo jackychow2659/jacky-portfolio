@@ -1,5 +1,6 @@
 ---
 import { type Lang, base, otherLangPath, zh } from '../i18n';
+import Seal from './Seal.astro';
 interface Props { active: 'projects' | 'about' | null; lang?: Lang; alternate?: boolean }
 const { active, lang = 'en', alternate = true } = Astro.props;
 const b = base(lang);
@@ -13,8 +14,8 @@ const switchHref = alternate ? otherLangPath(path, lang) : (lang === 'zh' ? '/' 
 <header class="nav is-top">
   <div class="nav__inner">
     <a class="nav__name" href={b || '/'} aria-label={t.home}>
+      <Seal class="nav__seal" />
       <span class="nav__name-text">Jacky Chow</span>
-      <img class="nav__mark" src="/images/shared/nav-mark.png" alt="" width="131" height="96" />
     </a>
     <nav class="nav__links" aria-label="Main">
       <a href={`${b}/projects`} class:list={['nav__link', { 'is-active': active === 'projects' }]} aria-current={active === 'projects' ? 'page' : undefined}>{t.projects}</a>
@@ -108,11 +109,12 @@ const switchHref = alternate ? otherLangPath(path, lang) : (lang === 'zh' ? '/' 
     text-decoration: none;
   }
   .nav__name { font-weight: 600; display: flex; align-items: center; }
-  .nav__mark { display: none; }
+  /* The seal (trial): before the name on desktop, on its own on phones where the name is hidden */
+  .nav__name :global(.nav__seal) { display: block; width: 22px; height: 22px; flex: none; margin-right: 10px; }
   /* Mobile: the JC mark replaces the name */
   @media (max-width: 700px) {
     .nav__name-text { display: none; }
-    .nav__mark { display: block; height: 22px; width: auto; }
+    .nav__name :global(.nav__seal) { margin-right: 0; }
   }
   .nav__links { display: flex; gap: 24px; }
   .nav__link { font-weight: 700; border-bottom: 1px solid transparent; }

@@ -1,0 +1,9 @@
+---
+// Jacky's seal mark (周), drawn in the current text colour. Trial, 14 Dec.
+import { SEAL_PATHS } from '../data/seal';
+interface Props { class?: string; size?: number }
+const { class: cls, size = 22 } = Astro.props;
+---
+<svg class={cls} width={size} height={size} viewBox="0 0 64 64" aria-hidden="true" focusable="false">
+  {SEAL_PATHS.map((d) => <path d={d} fill="currentColor" fill-rule="evenodd" />)}
+</svg>

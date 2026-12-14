@@ -3,12 +3,22 @@
 // sketches the outline of "JACKY CHOW" letter by letter. Once drawn, the sheet fades to the
 // site's dark colour and the letters fill in, then the panel lifts away like a curtain.
 // The letter outlines are Nunito Sans 800 (the heading font), pre-drawn as SVG paths in
-// src/data/intro-name.json, so nothing waits for the font. Swap them for the wordmark later.
+// src/data/intro-name.json, so nothing waits for the font.
+// The seal (trial, 14 Dec) sits before the name as a lockup and is sketched first, its three
+// shapes outlined in the same pencil line as the letters, then filled with them.
 // Turned on by Base's `intro` prop (which also loads /intro-flag.js in the head).
 import name from '../data/intro-name.json';
+import { sealPaths } from '../data/seal';
+const [vx, vy, vw, vh] = name.viewBox.split(' ').map(Number);
+const S = vh - 8;                 // seal as tall as the name's caps
+const GAP = Math.round(S * 0.42);
+const sx = vx - GAP - S;
+const seal = sealPaths(S / 64, sx, vy + 4);
+const viewBox = [sx - 4, vy, vw + S + GAP + 4, vh].join(' ');
 ---
 <div class="intro-panel" aria-hidden="true">
-  <svg class="intro__name" viewBox={name.viewBox} preserveAspectRatio="xMidYMid meet">
+  <svg class="intro__name" viewBox={viewBox} preserveAspectRatio="xMidYMid meet">
+    {seal.map((d) => <path d={d} pathLength="1" fill-rule="evenodd" />)}
     {name.letters.map((l) => <path d={l.d} pathLength="1" />)}
   </svg>
 </div>
@@ -29,7 +39,7 @@ import name from '../data/intro-name.json';
     transition: background-color 450ms cubic-bezier(0.2, 0, 0, 1);
     will-change: transform;
   }
-  .intro__name { display: block; width: 100%; max-width: 1464px; height: auto; overflow: visible; }
+  .intro__name { display: block; width: 100%; max-width: 1760px; height: auto; overflow: visible; }
   .intro__name path {
     fill: var(--text);
     fill-opacity: 0;
