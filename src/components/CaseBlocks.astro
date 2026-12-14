@@ -3,13 +3,14 @@
 import type { Section, Img } from '../data/types';
 interface Props { sections: Section[] }
 const { sections } = Astro.props;
-const slugify = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '');
+// Heading ids: English titles become slugs; Chinese ones (no a-z) fall back to their section number
+const slugify = (s: string, i = 0) => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '') || `section-${i + 1}`;
 const imgStyle = (img: Img) => [img.bg ? `background:${img.bg}` : '', img.fit ? `object-fit:${img.fit}` : ''].filter(Boolean).join(';');
 ---
 <div class="cs">
-  {sections.map((section) => (
-    <section class="cs__section" aria-labelledby={section.title ? slugify(section.title) : undefined}>
-      {section.title && <h2 id={slugify(section.title)} class="h1 underlined">{section.title}</h2>}
+  {sections.map((section, si) => (
+    <section class="cs__section" aria-labelledby={section.title ? slugify(section.title, si) : undefined}>
+      {section.title && <h2 id={slugify(section.title, si)} class="h1 underlined">{section.title}</h2>}
       {section.blocks.map((b) => {
         switch (b.type) {
           case 'h2':
@@ -302,7 +303,7 @@ const imgStyle = (img: Img) => [img.bg ? `background:${img.bg}` : '', img.fit ? 
       const b = document.createElement('button');
       b.type = 'button';
       b.className = 'cs__dot';
-      b.setAttribute('aria-label', `Show image ${i + 1} of ${slides.length}`);
+      b.setAttribute('aria-label', document.documentElement.lang.startsWith('zh') ? `显示第 ${i + 1} 张图片，共 ${slides.length} 张` : `Show image ${i + 1} of ${slides.length}`);
       b.addEventListener('click', () => go(i));
       dots.appendChild(b);
       return b;

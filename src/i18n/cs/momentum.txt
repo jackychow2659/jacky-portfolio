@@ -1,0 +1,366 @@
+# Chinese for the full momentum case study. Each EN line is the English text exactly as it is in
+# src/content/momentum.ts; the ZH line under it is what the Chinese page shows. Edit ZH lines freely.
+# If an EN line no longer matches the English page, the build stops and names it.
+
+EN: The Brief, and What It Didn't Say
+ZH: 设计简报，以及它没说的部分
+
+EN: The Ask
+ZH: 需求
+
+EN: Conceptual clarity, cohesive visual identity, architectural restraint.
+ZH: 概念清晰、视觉识别统一、建筑般的克制。
+
+EN: The Feel
+ZH: 感觉
+
+EN: Editorial, spatial, emotionally calm. Not commercial or marketplace-driven.
+ZH: 有编辑感、有空间感、情绪平静。不商业化，也不以卖场为导向。
+
+EN: The Position
+ZH: 定位
+
+EN: A contemporary design platform rather than a commerce store.
+ZH: 一个当代设计平台，而不是一家电商店铺。
+
+EN: Troy envisioned a site that wouldn't take away from the work it held. Consistent typography. Refined whitespace. Image-forward. Material-focused storytelling.
+ZH: Troy 设想的网站不会抢走它所承载作品的风头。统一的字体，讲究的留白，图片优先，以材料为核心讲故事。
+
+EN: What the Brief Asked For
+ZH: 简报要求的是什么
+
+EN: Moodboard of logos, type and references gathered during the idea phase
+ZH: 构思阶段收集的标志、字体和参考资料情绪板
+
+EN: The goal wasn't just a storefront. We wanted to build a hub where other designers could publish their work.
+ZH: 目标不只是一个店铺。我们想打造一个平台，让其他设计师也能在这里发布他们的作品。
+
+EN: Bigger Than a Storefront
+ZH: 不只是一个店铺
+
+EN: Laptop showing the Designer's Journal page with a contributor profile
+ZH: 笔记本电脑上显示设计师日志页面和一位投稿者的简介
+
+EN: A brand that hosts other designers' work has a problem most brands don't. It has to be distinctive enough to be a brand, and neutral enough not to flatten whatever it frames. Too much personality and every hosted piece looks like a Momentum+ product. Too little and there's no brand at all.
+ZH: 一个承载其他设计师作品的品牌，面临着大多数品牌没有的问题。它要有足够的辨识度才能成为一个品牌，又要足够中性，才不会压过它所呈现的作品。个性太强，每件展示的作品看起来都像 Momentum+ 的产品；个性太弱，就根本没有品牌可言。
+
+EN: The Part That Wasn't Written Down
+ZH: 没有写下来的部分
+
+EN: Momentum+ About page printed on a long curved sheet running from a laptop over a concrete block
+ZH: Momentum+ 关于页面打印在一张长长的弧形纸上，从笔记本电脑延伸到一块混凝土上
+
+EN: Not the market gap. Troy had that. The problem I owned was making a brand that could hold its own while framing work that isn't its own. That tension shaped almost everything that followed.
+ZH: 不是市场空缺，那是 Troy 已经找到的。我要解决的问题，是打造一个既能站得住脚、又能衬托不属于它自己的作品的品牌。这种张力几乎决定了之后的一切。
+
+EN: What Are We Solving?
+ZH: 我们要解决什么？
+
+EN: The Real Constraint
+ZH: 真正的限制
+
+EN: Distinctive
+ZH: 有辨识度
+
+EN: The brand has to be recognisable as itself, or it isn't a brand.
+ZH: 品牌必须一眼就能认出来，否则就不是品牌。
+
+EN: Neutral
+ZH: 中性
+
+EN: It has to frame other designers' work without absorbing it.
+ZH: 它要衬托其他设计师的作品，而不是把它们吞掉。
+
+EN: Calm
+ZH: 平静
+
+EN: The brief asked for emotional calm and architectural restraint. Both pull against distinctiveness.
+ZH: 简报要求情绪上的平静和建筑般的克制，而这两者都会削弱辨识度。
+
+EN: Words Before Shapes
+ZH: 先有文字，再有形状
+
+EN: Before designing anything, we worked with the words themselves, terms that blended momentum and architecture and suggested both concepts at a glance. We used those words as the test for typeface selection. They pushed us toward sharper lines, uniform shaping and straighter angles. That narrowed our lens before a single specimen was created.
+ZH: 在设计任何东西之前，我们先从文字本身入手，寻找能把动量和建筑融合在一起、一眼就能同时联想到两个概念的词语。我们用这些词来检验字体的选择。它们把我们推向更锐利的线条、统一的造型和更直的角度。在做出第一个字体样本之前，我们的视野就已经收窄了。
+
+EN: Momentum itself stood for two concepts: an object in motion building energy over time, and accumulation, the idea that small decisions compound into something bigger. The + signified wanting no limitation, something further.
+ZH: Momentum 本身代表两个概念：一个运动中的物体随着时间积累能量；以及积累本身，也就是小的决定会叠加成更大的东西。+ 号代表不设限制，追求更进一步。
+
+EN: Concepting
+ZH: 概念构思
+
+EN: Numbered sheet of M+ logo ideas next to Momentum+ wordmark sketches
+ZH: 编了号的 M+ 标志构思草图，旁边是 Momentum+ 文字标志草稿
+
+EN: Grid of Momentum wordmark variations in different weights and layouts
+ZH: 不同字重和排版的 Momentum 文字标志变体网格
+
+EN: Low Fidelity Ideation
+ZH: 低保真构思
+
+EN: Rough wordmark explorations in black on white
+ZH: 黑白的文字标志初步探索
+
+EN: Three numbered wordmark directions with hand-drawn notes
+ZH: 三个编了号的文字标志方向，附手写笔记
+
+EN: Our Strongest Concepts
+ZH: 我们最强的几个概念
+
+EN: Circular mark with a stool and a small plus
+ZH: 圆形标志，里面是一张凳子和一个小小的加号
+
+EN: Extruded M with a plus at the top right
+ZH: 立体的 M，右上角有一个加号
+
+EN: Black square with MOMENTUM split over two lines and a plus
+ZH: 黑色方块，MOMENTUM 分成两行，加一个加号
+
+EN: Visual Identity / Branding
+ZH: 视觉识别 / 品牌
+
+EN: Identity / The Wordmark
+ZH: 视觉识别 / 文字标志
+
+EN: Momentum+ wordmark three times with the plus at the same weight as the letters
+ZH: 三个 Momentum+ 文字标志，加号与字母字重相同
+
+EN: Momentum+ wordmark three times with a heavier plus
+ZH: 三个 Momentum+ 文字标志，加号更粗
+
+EN: Making the + Carry Equal Weight
+ZH: 让 + 号承担同等分量
+
+EN: Troy wanted one key rule: Momentum and the + had to carry equal weight and value while still reading as one word. We tested the + top-aligned and bottom-aligned first. Both read as "momentum, plus." Middle held closest to a single word, so that stayed. From there the question became weight: could the + sit level with the letterforms rather than beside them?
+ZH: Troy 只要求一条关键规则：Momentum 和 + 号要有同等的分量和价值，同时仍然读起来是一个词。我们先测试了 + 号顶部对齐和底部对齐，两种都读成了“Momentum，加”。居中对齐最接近一个完整的词，所以保留了下来。接下来的问题是字重：+ 号能不能和字母平齐，而不是站在它们旁边？
+
+EN: The solution was optical. Set the + heavier, not for emphasis, but because a plus glyph at the same stroke weight reads lighter than the letterforms next to it. The extra weight is what creates the balance. It's set in Be Vietnam Pro at tight tracking, with a baseline rule that terminates as the +.
+ZH: 答案在于视觉补偿。把 + 号设得更粗，不是为了强调，而是因为笔画粗细相同的加号，看起来会比旁边的字母更轻。正是这份额外的粗细带来了平衡。字体是 Be Vietnam Pro，字距收紧，底部有一条基线，末端收成 + 号。
+
+EN: Identity / The Icon
+ZH: 视觉识别 / 图标
+
+EN: Three extruded M+ icon options with the plus in different places
+ZH: 三个立体 M+ 图标方案，加号位置各不相同
+
+EN: Four extruded M+ icon options with the plus at the top right
+ZH: 四个立体 M+ 图标方案，加号都在右上角
+
+EN: The M+ mark ran through the same criteria and came out somewhere else. Middle alignment, which worked for the wordmark, read as "M, plus" once the word was gone. Top right resolved it.
+ZH: M+ 标志按同样的标准测试，却得出了不同的结论。居中对齐在文字标志上行得通，但一旦去掉整个词，就读成了“M，加”。放在右上角解决了这个问题。
+
+EN: Same Rule, Different Answer
+ZH: 同样的规则，不同的答案
+
+EN: The Icon
+ZH: 图标
+
+EN: Final M+ icon in black on a white background
+ZH: 最终的 M+ 图标，白底黑色
+
+EN: Final M+ icon in white on a black background
+ZH: 最终的 M+ 图标，黑底白色
+
+EN: Why This Icon?
+ZH: 为什么是这个图标？
+
+EN: M+ went through ten rounds of ideation. Each explored a different property: minimalism stripped to the least possible detail, architectural drawing lines, weight and angling, the plus incorporated inside the M, linework with transparency, and combinations of those. At the time I rated three of them strongest, on the grounds that they mixed calm, tactile and precise best. None of them became the mark.
+ZH: M+ 经过了十轮构思，每一轮探索不同的方向：极简到尽可能少的细节、建筑制图线条、字重与角度、把加号融入 M 里面、带透明度的线条，以及这些方向的组合。当时我认为其中三个最强，理由是它们把平静、触感和精准结合得最好。但最后没有一个成为正式标志。
+
+EN: Troy proposed going 3D isometric. I'd pinned references and noted that dimension reads more like an object, which is more relevant to furniture, but the direction was his. What I did was resolve it: stop using drawing lines to describe form and build the form into the character itself. No gradient on the side, the + subtracted from the M in white, geometry kept simple.
+ZH: Troy 提出做成 3D 等轴测。我之前收集过参考，也注意到立体感更像一个实物，和家具更相关，但这个方向是他提出的。我做的是把它落实：不再用制图线条去描述形体，而是把形体直接做进字符本身。侧面不加渐变，+ 号以白色从 M 中减去，几何形状保持简洁。
+
+EN: The Rules
+ZH: 使用规范
+
+EN: Clear space equal to the height of the M. A construction grid. A minimum of 10px padding between the logo and the edge of its container. Two colours only: primary black and primary white, with four approved backgrounds. Explicit misuse cases: no stretching, no gradients, no angle or perspective. This is the first point in the project where I was building something enforceable rather than making a mark.
+ZH: 留白区域等于 M 的高度。一套构造网格。标志与容器边缘之间至少保留 10px 的间距。只用两种颜色：主黑和主白，以及四种认可的背景。明确列出错误用法：不拉伸、不加渐变、不加角度或透视。这是整个项目中我第一次在搭建一套可以执行的规范，而不只是在做一个标志。
+
+EN: Making It Enforceable
+ZH: 让规范可以执行
+
+EN: Logo rules sheet showing clear space, the construction grid, minimum padding and incorrect usage
+ZH: 标志规范页，展示留白区域、构造网格、最小间距和错误用法
+
+EN: Why Blue Stopped Working
+ZH: 为什么蓝色不再适用
+
+EN: Grid of the M+ icon in blues, browns and greens
+ZH: 不同蓝色、棕色和绿色的 M+ 图标网格
+
+EN: Momentum+ wordmark and icon tested in black, white and several blues
+ZH: Momentum+ 文字标志和图标在黑、白和几种蓝色下的测试
+
+EN: Colour Choices
+ZH: 颜色选择
+
+EN: Troy and I established five words to form the criteria we would test every concept against. In atomic terms, these were the atoms: calm, tactile, precise, atmospheric, restrained. Each derived either from the architectural background of the project or from the materials themselves. We tested colour first, since colour carries brand identity more directly than anything else. Forest green and a bright blue were visually compelling but held no real meaning.
+ZH: Troy 和我定下了五个词，作为检验每个概念的标准。用原子设计的说法，这些就是原子：平静、触感、精准、氛围、克制。每个词要么来自项目的建筑背景，要么来自材料本身。我们先测试颜色，因为颜色比任何东西都更直接地承载品牌识别。森林绿和亮蓝色在视觉上很吸引人，但没有任何真正的含义。
+
+EN: They distracted from the imagery. Visual overload on the thing we wanted the user to focus on. The blue from the early stages couldn't stay. It failed two of the five criteria. Precise: its usage was never consistent, and it started to feel forced rather than intentional, like it was there to make a statement. Restrained: blue creates a sense of calm, but it never felt integrated. The palette that replaced it came out of the website work.
+ZH: 它们分散了对图片的注意力，在我们最希望用户关注的地方造成视觉过载。早期的蓝色留不住，它没通过五个标准中的两个。精准：它的用法从来不统一，开始显得刻意而不是有意为之，像是为了表态才放在那里。克制：蓝色能带来平静感，但始终没有融为一体。取代它的配色来自网站设计的过程。
+
+EN: Visual Identity / Website
+ZH: 视觉识别 / 网站
+
+EN: Where It Started
+ZH: 起点
+
+EN: Troy wanted the site minimal. Product page, designer's journal. He wanted the focus on why we stand out rather than boring the user with fluff. The catalogue and about pages became essential for establishing the brand and what we do.
+ZH: Troy 希望网站保持极简：产品页、设计师日志。他希望重点放在我们为什么与众不同，而不是用空洞的内容让用户觉得无聊。产品目录和关于页面成为建立品牌、说明我们在做什么的关键。
+
+EN: Our Brief
+ZH: 我们的简报
+
+EN: Designing Without Copy
+ZH: 在没有文案的情况下设计
+
+EN: The product and the brand were being developed alongside the website, so we had no copy to work with. Only an identity. Everything needed to be modular. Interchangeable sections had to flow, and sizing, responsiveness and accommodation all had to be thought about actively while designing. Only the journal and product page had any basic copy. The rest we designed.
+ZH: 产品和品牌是和网站同时开发的，所以我们手上没有文案，只有一套视觉识别。所有东西都必须模块化。可替换的区块要衔接自然，尺寸、响应式和适配都要在设计过程中主动考虑。只有日志和产品页有一些基本文案，其余部分都是我们设计出来的。
+
+EN: Same Rule, Different Media
+ZH: 同样的规则，不同的媒介
+
+EN: Grey wireframes of modular page sections
+ZH: 灰色的模块化页面区块线框图
+
+EN: The first iteration was built using one product shot, focusing on wordmark usage. Wordmark large, wordmark split, wordmark cropped. Copy left, copy right, copy stacked. Running that many variants sounds excessive, but it was the fastest way to find out which arrangements held and which only worked at one size.
+ZH: 第一轮迭代只用了一张产品图，重点放在文字标志的用法上。文字标志放大、拆分、裁切；文案靠左、靠右、堆叠。跑这么多变体听起来有点过头，但这是最快找出哪些排列站得住、哪些只在某一个尺寸下成立的方法。
+
+EN: Twenty-Five Versions of the Same Page
+ZH: 同一个页面的二十五个版本
+
+EN: Twenty-five versions of the landing page testing wordmark size and copy position
+ZH: 测试文字标志大小和文案位置的二十五个首页版本
+
+EN: The second and fourth iterations tested colour at full page scale rather than as swatches. A red version, a green version, a blue version. Hannah and I liked the green. Troy liked the blue. Neither matched the direction. The blue created a sense of calm and order but lacked contrast once content sat inside it. The green suggested a connection to nature but got lost when content was applied.
+ZH: 第二轮和第四轮迭代在整页尺度上测试颜色，而不只是色块。红色版、绿色版、蓝色版。Hannah 和我喜欢绿色，Troy 喜欢蓝色，但都不符合方向。蓝色带来平静和秩序感，但放进内容后对比度不够；绿色让人联想到自然，但加上内容后就被淹没了。
+
+EN: The notes on that sheet list what we were deciding: finish one complete concept, work out colour, decide what pages belong on the home page, and find out which parts of each version Troy responded to rather than which version he preferred.
+ZH: 那张页面上的笔记列出了我们当时要决定的事：完成一个完整的概念，确定颜色，决定首页上放哪些页面，以及弄清楚 Troy 回应的是每个版本中的哪些部分，而不是他更喜欢哪个版本。
+
+EN: Testing Colour as a Whole Page
+ZH: 在整页上测试颜色
+
+EN: The landing page tested in green, blue and red
+ZH: 首页的绿色、蓝色和红色测试版本
+
+EN: That's what sent us back to fundamentals. What is Momentum+ about? The object, the concept, the materials. We sampled hex codes directly from the materials Troy was working with: concrete, machined steel and aluminium. The greys, whites and blacks the site runs on came out of that.
+ZH: 这让我们回到了基本问题：Momentum+ 到底是什么？物件、概念、材料。我们直接从 Troy 使用的材料中提取色值：混凝土、机加工钢材和铝。网站使用的灰、白、黑就是这样来的。
+
+EN: Back to the Materials
+ZH: 回到材料本身
+
+EN: Four versions of the four-section landing page in greys, whites and blacks
+ZH: 四个版本的四分区首页，用灰、白、黑三色
+
+EN: The same process led us to texture and gradients, derived from machined steel and its surface. Troy connected it back to one of the five words: tactile. The intent was to create a sense that the site isn't a screen but an experience. Sharp angles carry the same reference, the machined edge.
+ZH: 同样的过程也让我们找到了质感和渐变，它们来自机加工钢材及其表面。Troy 把它和五个词中的一个联系起来：触感。目的是让人觉得网站不是一块屏幕，而是一种体验。锐利的角度也指向同一个参照：机加工的边缘。
+
+EN: Two side tables in brushed aluminium and frosted glass, the materials the palette was sampled from
+ZH: 两张拉丝铝和磨砂玻璃边桌，配色就是从这些材料中提取的
+
+EN: The four-section landing was the strongest concept early on, and it held. It also scored best against the five words, restrained above all. The + forming the divisions came out of the layout rather than being the reason for it. We kept working on that design, and the mark appeared in the negative space between the quadrants.
+ZH: 四分区首页很早就是最强的概念，而且一直站得住。它在五个词的检验中也得分最高，尤其是克制。+ 号形成分区，是从版式中自然产生的，而不是做这个版式的理由。我们继续深化这个设计，标志就出现在四个区块之间的负空间里。
+
+EN: Four Sections
+ZH: 四个分区
+
+EN: Laptop showing the four-section Momentum+ landing page
+ZH: 笔记本电脑上显示四分区的 Momentum+ 首页
+
+EN: This was the hardest page. How much freedom does each contributor get? What sizes can their imagery be? Is it a blog we write or a journal they write? Does it become a virtual museum?
+ZH: 这是最难的一页。每位投稿者能有多少自由？他们的图片可以是什么尺寸？这是我们写的博客，还是他们写的日志？它会不会变成一个虚拟博物馆？
+
+EN: We resolved it as contributor entries rather than articles. Portrait, name, discipline, short description, expandable. Images scale by aspect ratio inside a fixed system, which gave enough variation without opening the layout up. Momentum+ produces the content from the artist's work rather than contributors publishing themselves.
+ZH: 我们最后把它定为投稿者条目，而不是文章。肖像、名字、领域、简短介绍，可以展开。图片在固定的系统里按比例缩放，既有足够的变化，又不会让版式失控。内容由 Momentum+ 根据艺术家的作品制作，而不是投稿者自己发布。
+
+EN: The Designer's Journal
+ZH: 设计师日志
+
+EN: Laptop on stone steps showing the Designer's Journal page
+ZH: 放在石阶上的笔记本电脑，显示设计师日志页面
+
+EN: The approach is collapsible columns, which works because each page carries a limited amount of information to begin with. The behaviour is now settled across all four breakpoints.
+ZH: 做法是可折叠的栏位，这之所以可行，是因为每个页面本身承载的信息就不多。现在四个断点下的表现都已经确定。
+
+EN: Breakpoints
+ZH: 断点
+
+EN: Product catalogue wireframes at four breakpoints, from desktop to mobile
+ZH: 四个断点下的产品目录线框图，从桌面到手机
+
+EN: The design survived the build. Figma to Framer carried the layers across directly. I also taught Hannah auto layout during this phase, which is what kept it from being much slower.
+ZH: 设计在搭建过程中保留了下来。从 Figma 到 Framer，图层可以直接搬过去。这个阶段我还教了 Hannah 自动布局，这也是进度没有慢很多的原因。
+
+EN: Building It
+ZH: 搭建
+
+EN: Product page and product catalogue concepts laid out in Framer
+ZH: 在 Framer 中排好的产品页和产品目录概念
+
+EN: Outcome and Findings
+ZH: 结果与发现
+
+EN: Outcomes
+ZH: 结果
+
+EN: The five words became a working rubric for the site: minimalism, sharpness, image-focused, restrained. Minimalism and restraint pull in the same direction, so in practice they act as one rule. By extension, these formed the molecules. We designed systematically. Everything follows these rules and constraints.
+ZH: 这五个词成为了网站的实用评估标准：极简、锐利、以图片为中心、克制。极简和克制方向一致，所以实际上算作一条规则。进一步来说，这些构成了分子。我们以系统的方式设计，所有东西都遵循这些规则和限制。
+
+EN: Layout put the landing page first. A four-section divided layout was the most on-brand and most effective answer, and it let us introduce the + as an animation forming the divisions. The responsive layout was built across four distinct breakpoints. Leading with a collapsing layout rather than restacking kept the intent and the style guide intact at every size.
+ZH: 版式上首页优先。四分区的布局是最符合品牌、也最有效的答案，还让我们可以把 + 号做成形成分区的动画。响应式布局按四个不同的断点搭建。以折叠而不是重新堆叠的方式处理布局，让设计意图和风格指南在每个尺寸下都保持完整。
+
+EN: Findings
+ZH: 发现
+
+EN: Cards fill their space, use sharp angles, and use negative space to isolate the object. Minimal by design, so the product stays the focus. Type is used sparingly, to guide the eye through the experience. Copy gives context and detail. The product and the imagery lead.
+ZH: 卡片填满自己的空间，使用锐利的角度，并用负空间把物件单独呈现出来。刻意保持极简，让产品始终是焦点。文字用得很克制，只用来引导视线。文案提供背景和细节，由产品和图片来主导。
+
+EN: The interesting challenge was where concepts clashed. Restraint wants stillness, tactile wants response. Minimalism wants flatness, the mark is extruded. Balancing those is what produced what we have.
+ZH: 有意思的挑战在于概念之间的冲突。克制要求静止，触感要求回应；极简要求扁平，标志却是立体的。在这些之间找到平衡，才有了现在的样子。
+
+EN: High Fidelity Prototypes
+ZH: 高保真原型
+
+EN: The site is live, though only the first round of pages. There are still a number of smaller pages to build. The design award submission the brief was aimed at is still ahead. Targeted for next year, currently on hold while logistics are resolved.
+ZH: 网站已经上线，不过只是第一批页面，还有不少小页面要做。简报所瞄准的设计奖投稿还在前面，原定明年提交，目前在解决后勤问题，暂时搁置。
+
+EN: Where It Stands
+ZH: 现在的进展
+
+EN: Laptop on a wooden stool showing the Momentum+ landing page
+ZH: 放在木凳上的笔记本电脑，显示 Momentum+ 首页
+
+EN: Laptop in a dark room showing the Momentum+ about page with a large M
+ZH: 暗室里的笔记本电脑，显示带有大 M 的 Momentum+ 关于页面
+
+EN: Laptop on a dark desk showing a product page
+ZH: 深色桌面上的笔记本电脑，显示一个产品页面
+
+EN: Floating laptop against concrete showing the Designer's Journal
+ZH: 悬浮在混凝土前的笔记本电脑，显示设计师日志
+
+EN: Hands holding a tablet showing the product catalogue
+ZH: 双手拿着平板电脑，显示产品目录
+
+EN: What I Learnt
+ZH: 我学到了什么
+
+EN: Technical
+ZH: 技术
+
+EN: Material-to-interface translation. Sampling colour and texture from physical materials rather than choosing a palette.
+ZH: 从材料到界面的转换。从实体材料中提取颜色和质感，而不是凭空选一套配色。
+
+EN: Problem Solved
+ZH: 解决的问题
+
+EN: A brand that frames other designers' work without flattening it, solved through restraint in palette and type weight rather than visual invention.
+ZH: 一个能衬托其他设计师作品、又不会压过它们的品牌，靠的是配色和字重上的克制，而不是视觉上的花样。
+
+EN: Reflection
+ZH: 反思
+
+EN: The position was arrived at, not set. Next time it gets stated upfront and applied deliberately.
+ZH: 这个定位是一步步摸索出来的，不是一开始就定好的。下次要在一开始就把它说清楚，并有意识地去执行。

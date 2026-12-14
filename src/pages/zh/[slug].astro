@@ -1,8 +1,10 @@
 ---
-// Chinese case study page: translated hero and role, a short summary, and a link to the full English write-up.
+// Chinese case study page: the full case study in Chinese (hero and role from zh.txt, the rest from src/i18n/cs/<slug>.txt).
 import Base from '../../layouts/Base.astro';
 import CaseHero from '../../components/CaseHero.astro';
 import RoleSection from '../../components/RoleSection.astro';
+import CaseBlocks from '../../components/CaseBlocks.astro';
+import { zhSections } from '../../i18n/cs';
 import ZhFonts from '../../components/ZhFonts.astro';
 import type { CaseStudy } from '../../data/types';
 import { zh, zhParas } from '../../i18n';
@@ -33,44 +35,12 @@ const cs: CaseStudy = {
     [zh('cs.table.timeline'), zh(k('timeline'))],
   ],
   seoDescription: zh(k('meta_description')),
+  sections: zhSections(en.slug, en.sections),
 };
-const summary = zhParas(k('summary'));
 ---
 <ZhFonts />
 <Base title={cs.title} active="projects" description={cs.seoDescription} motion lang="zh">
   <CaseHero cs={cs} lang="zh" />
   <RoleSection cs={cs} lang="zh" />
-  <section class="summary" aria-labelledby="summary">
-    <div class="summary__inner">
-      <h2 id="summary" class="h1 underlined">{zh('cs.summary')}</h2>
-      <div class="summary__text">
-        {summary.map((p) => <p class="body-muted">{p}</p>)}
-      </div>
-      <div class="summary__note">
-        <p class="caption muted">{zh('cs.english_note')}</p>
-        <a class="btn btn--large" href={`/${en.slug}`} hreflang="en">{zh('cs.read_english')}</a>
-      </div>
-    </div>
-  </section>
+  <CaseBlocks sections={cs.sections} />
 </Base>
-
-<style>
-  .summary { padding: 96px var(--gutter); }
-  .summary__inner { max-width: var(--content); margin: 0 auto; display: flex; flex-direction: column; align-items: flex-start; gap: 48px; }
-  .summary__text { max-width: var(--readable); display: flex; flex-direction: column; gap: 24px; }
-  .summary__note {
-    width: 100%;
-    max-width: var(--readable);
-    border: 2px solid var(--stroke);
-    padding: 24px;
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 16px;
-  }
-  @media (max-width: 900px) {
-    .summary { padding: 64px var(--gutter); }
-    .summary__inner { gap: 32px; }
-    .summary__note .btn { width: 100%; min-height: 44px; }
-  }
-</style>

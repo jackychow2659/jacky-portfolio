@@ -6,7 +6,6 @@
 # - Lines starting with # are notes and are ignored.
 # - Project names (Momentum+, Campus Culture, ARtikulate) and people's names stay in English.
 
-
 # ===== Site-wide =====
 
 [nav.projects]
@@ -20,7 +19,6 @@ Jacky Chow，返回首页
 
 [lightbox.close]
 关闭图片
-
 
 # ===== Landing page =====
 
@@ -38,7 +36,6 @@ Jacky Chow 的作品集。他是一名常驻奥克兰的设计师，涉及网页
 
 [landing.featured]
 精选项目
-
 
 # ===== Project names, labels and image descriptions =====
 
@@ -77,7 +74,6 @@ ARtikulate
 
 [project.personal-website.alt]
 这个作品集网站展示在两台笔记本电脑上
-
 
 # ===== My Projects page =====
 
@@ -134,7 +130,6 @@ Eatful
 
 [other.behance_button]
 在 Behance 上查看
-
 
 # ===== About Me page =====
 
@@ -210,7 +205,6 @@ IT 技术员兼内部设计师
 [about.contact.portfolio_value]
 下载（PDF，英文）
 
-
 # ===== Case study pages (shared) =====
 
 [cs.my_role]
@@ -234,16 +228,6 @@ IT 技术员兼内部设计师
 [cs.view_live]
 查看线上网站
 
-[cs.summary]
-项目概述
-
-[cs.english_note]
-完整的案例研究目前只有英文版，包含全部过程、图片与反思。
-
-[cs.read_english]
-阅读英文完整版
-
-
 # ===== Case study: Momentum+ =====
 
 [cs.momentum.role]
@@ -264,14 +248,6 @@ Momentum+ 来找我时，概念已经成形。Troy 是一名建筑师，他发�
 [cs.momentum.timeline]
 2026 年至今
 
-[cs.momentum.summary]
-Troy 想要的不只是一个网店，而是一个其他设计师也能发布作品的平台。这带来了一个大多数品牌不会遇到的难题：品牌必须足够鲜明，才能成为品牌；又必须足够中性，才不会盖过它所承载的作品。
-
-在动手设计之前，我们先从文字入手，用一组兼顾“动量”与“建筑”的关键词来筛选字体，方向因此转向更锐利的线条和更平直的角度。文字标志中，Momentum 与“+”需要同等分量，同时读作一个词。最终靠光学调整解决：把“+”设得更粗，因为同样笔画粗细的加号看起来会比字母更轻。
-
-网站在没有文案的情况下与品牌同步开发，所以一切都必须模块化。最后，这些关键词成了整个网站的评判标准：极简、锐利、以图像为主、克制。首页采用四分区布局，并在四个断点下保持同一套设计意图。
-
-
 # ===== Case study: Campus Culture =====
 
 [cs.campus-culture.role]
@@ -291,12 +267,6 @@ Campus Culture 是一家面向新西兰和澳大利亚高校的学生应用初�
 
 [cs.campus-culture.timeline]
 2026 年至今
-
-[cs.campus-culture.summary]
-吉祥物 Blob 承载着品牌的社区感、亲和力与可靠感。我加入时，这个定位已经存在，但执行还没跟上：Blob 只是被贴在素材上，而不是融入其中；配色里有一个与品牌不符的黄色；规范文档也几乎只有名字。我的工作是写出一份真正能用的规范，让 Blob 在帖子、快拍和印刷品中都显得自然，也让另一位设计师能按规范产出一致的作品。
-
-网站方面，Ethan 以文字形式逐段写出每个页面的需求。我不仅要执行，还要发现他看不到的结构问题，比如重复的按钮和过于密集的信息，同时推动网站从单纯引导下载应用的漏斗，转变为一个本身就值得访问的地方。
-
 
 # ===== Case study: ARtikulate =====
 
@@ -320,14 +290,6 @@ Campus Culture 是一家面向新西兰和澳大利亚高校的学生应用初�
 [cs.artikulate.timeline]
 2023
 
-[cs.artikulate.summary]
-我尝试用传统方法重新学习，但总是记不长久：课本内容缺乏语境，考试形式又让学习变成了压力。现有的语言学习应用大多只教孤立的字词，发音练习也依赖自我评估。当时 AR 技术已经存在，但还没有语言学习应用把它和 AI 结合起来。
-
-ARtikulate 的思路是用语境解决问题：在 AR 场景中与 AI 角色进行角色扮演对话，按 HSK 等级组织学习模块，并在仪表盘上显示进度和薄弱环节。设计围绕两个用户画像展开：一个觉得现有应用太像儿童游戏，另一个只想在有把握之后才开口说外语。
-
-用户测试指出信息量过大、元素尺寸偏小，我据此调整了设计。我曾尝试用 Bezel 制作可交互的 AR 原型，但当时的测试版无法在 AR 模式下交互，所以这个概念最核心的部分没能完成测试。
-
-
 # ===== Case study: Personal Website =====
 
 [cs.personal-website.role]
@@ -347,14 +309,6 @@ ARtikulate 的思路是用语境解决问题：在 AR 场景中与 AI 角色进�
 
 [cs.personal-website.timeline]
 2026 年 7 月至今
-
-[cs.personal-website.summary]
-第一版完成后，整体感觉不对。同行的反馈帮我找到了问题：字体层级混乱，有些标题比下面的副标题还细，间距也毫无规律。逐页修补只会在每一页重复同样的工作，所以下一版需要一套系统。
-
-我先做审查，把感觉变成数字：七种字号，垂直内边距在 64、59、35 和 0 之间跳动，正文颜色的对比度只有约 2.3:1，低于 WCAG AA 标准。然后编写规范：五种字号、以 8 为基数的间距体系、符合对比度要求的颜色，再在 Figma 中用变量和组件重建并测试。改动一个变量，就能同步到整个页面。
-
-这个项目最大的收获是：先建立系统，再做网站。这也是我真正学会自动布局、变量和组件的地方。
-
 
 # ===== Other Work image descriptions (in order, left to right, top row first) =====
 
@@ -423,7 +377,6 @@ Newsreader 字体样本翻开在目录页
 
 [other.eatful.alt.3]
 Eatful 网站页头，写着 A Modern Twist on Classics
-
 
 # ===== My Projects page: jump links (mobile) =====
 

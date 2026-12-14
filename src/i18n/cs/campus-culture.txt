@@ -1,0 +1,153 @@
+# Chinese for the full campus-culture case study. Each EN line is the English text exactly as it is in
+# src/content/campus-culture.ts; the ZH line under it is what the Chinese page shows. Edit ZH lines freely.
+# If an EN line no longer matches the English page, the build stops and names it.
+
+EN: Brand Identity
+ZH: 品牌识别
+
+EN: Blob exists as a vessel for the brand, meant to carry community, friendliness and reliability into everything Campus Culture makes. When I came on, that purpose was already there, but the execution wasn't. Blob was being added onto assets rather than built into them, and the real challenge was working out how to manipulate different media formats (posts, stories, print) so Blob felt native to each one rather than pasted on top. On top of that, the palette carried a yellow that didn't fit the identity, and there was nothing to guide any of these decisions beyond a spec sheet that existed in name only.
+ZH: Blob 是品牌的载体，要把社群感、亲和力和可靠感带进 Campus Culture 做的每一样东西。我加入的时候，这个目的已经有了，但执行没有跟上。Blob 是被加到素材上，而不是融入其中。真正的挑战，是弄清楚如何处理不同的媒体格式（帖子、快拍、印刷品），让 Blob 在每一种格式里都像是原生的，而不是贴上去的。除此之外，配色里有一种黄色和品牌识别不搭，而且除了一份有名无实的规范表之外，没有任何东西可以指导这些决定。
+
+EN: Scattered, Not Systematic
+ZH: 零散，而不是系统
+
+EN: Two Campus Culture Instagram grids showing posts with Blob in different styles
+ZH: 两个 Campus Culture Instagram 主页网格，帖子里的 Blob 风格各不相同
+
+EN: I was also directing a second designer, briefing her work and reviewing it, without anything shared between us to point to. I led the visual identity while also working on the website, so my own output naturally stayed consistent with itself. Hers had no reason to match mine without something we both worked from. It was not a skill gap. It was a coordination gap.
+ZH: 我同时还在指导另一位设计师，给她布置任务、审核她的作品，但我们之间没有任何共享的参考可以依据。我负责视觉识别，同时也在做网站，所以我自己的产出自然前后一致。而她的作品，在没有共同依据的情况下，没有理由和我的一致。这不是能力上的差距，而是协作上的差距。
+
+EN: Directing Without a Document
+ZH: 在没有文档的情况下做指导
+
+EN: A post before the spec sheet next to a post after it
+ZH: 规范表之前的一篇帖子，旁边是规范表之后的一篇
+
+EN: Instagram post style guide with type usage, colours, logo and Blob usage
+ZH: Instagram 帖子风格指南，包含字体用法、颜色、标志和 Blob 的用法
+
+EN: Library of Blob characters with different expressions
+ZH: 不同表情的 Blob 角色库
+
+EN: Making It Cohere
+ZH: 让一切连贯起来
+
+EN: I redid the spec sheet to match the direction we were heading toward. A colour palette labelled by role. A type scale. Core components. A texture library. The Blob library organised by expression. One of the rules to come out of it was a shape-based contrasting background, using blob shapes, circles or stars behind text or Blob to create visual separation.
+ZH: 我重做了规范表，让它和我们要走的方向一致。按用途标注的配色、一套字号层级、核心组件、一个质感素材库，还有按表情整理的 Blob 角色库。其中一条规则是用形状做对比背景：在文字或 Blob 后面放 Blob 形状、圆形或星形，形成视觉上的区隔。
+
+EN: Consistent, Not Uniform
+ZH: 一致，而不是千篇一律
+
+EN: Before the spec: my post next to two posts by the second designer
+ZH: 规范表之前：我的帖子，旁边是另一位设计师的两篇帖子
+
+EN: After the spec: my post next to a post by the second designer
+ZH: 规范表之后：我的帖子，旁边是另一位设计师的一篇帖子
+
+EN: Before
+ZH: 之前
+
+EN: After
+ZH: 之后
+
+EN: Before the spec, her posts were flat and mismatched against mine, two visibly different design voices under one brand. After it, you can still tell who designed what, but the work now reads as one consistent identity.
+ZH: 有规范表之前，她的帖子显得扁平，和我的对不上，同一个品牌下出现了两种明显不同的设计语言。有了规范表之后，你仍然能看出谁设计了哪一篇，但整体读起来是一套统一的品牌识别。
+
+EN: Mocked-Up Content
+ZH: 实际应用效果
+
+EN: Campus Culture posts shown on a phone and floating panels
+ZH: Campus Culture 帖子展示在手机和悬浮面板上
+
+EN: Three Campus Culture Instagram posts side by side
+ZH: 三篇 Campus Culture Instagram 帖子并排展示
+
+EN: Phone showing a Campus Culture post on a teal background
+ZH: 手机上显示一篇青绿色背景的 Campus Culture 帖子
+
+EN: Phones showing Campus Culture study tips posts
+ZH: 手机上显示 Campus Culture 学习技巧帖子
+
+EN: Where the Brand Stands
+ZH: 品牌现状
+
+EN: Technical
+ZH: 技术
+
+EN: The spec sheet exists now, but the work ahead is applying it actively, not just having it on file. Consistency has to be built through use, not assumed from documentation alone.
+ZH: 规范表现在已经有了，但接下来的工作是主动去应用它，而不只是把它存档。一致性要靠使用来建立，不能只靠文档来假定。
+
+EN: Next Steps
+ZH: 下一步
+
+EN: New Blobs will be created using the established formula, building on the current library rather than starting fresh each time, so the character grows more accurate and controlled as it expands.
+ZH: 新的 Blob 会按照既定的公式来创作，在现有角色库的基础上扩展，而不是每次从头开始，这样角色在扩充的同时会越来越准确、越来越可控。
+
+EN: Reflection
+ZH: 反思
+
+EN: The real lesson wasn't designing Blob or the palette. It was learning how to build a spec sheet that a non-designer, like Ethan, could actually use, not just one that made sense to another designer.
+ZH: 真正的收获不是设计 Blob 或配色，而是学会如何做一份非设计师（比如 Ethan）也真的能用的规范表，而不只是另一位设计师看得懂的规范表。
+
+EN: Website & Design System
+ZH: 网站与设计系统
+
+EN: Ethan generated the page specs for Partnerships, Waitlist and Club Partnerships as text, section by section. He knows the platform, but not design, so the only context I had for each page was a text-based description of what he wanted.
+ZH: Ethan 把合作伙伴、等候名单和社团合作这几页的页面需求，一节一节地用文字写了出来。他了解这个平台，但不懂设计，所以每个页面我唯一的依据，就是一段描述他想要什么的文字。
+
+EN: Written, Not Designed
+ZH: 写出来的，而不是设计出来的
+
+EN: Email from Ethan with the website page specs written as text
+ZH: Ethan 的邮件，网站页面需求以文字形式写出
+
+EN: Working from Ethan's specs meant more than executing someone else's plan. I had to catch structural problems he could not see, like the duplicate buttons and the overwhelming information density, while also building toward a different strategy than the one his specs assumed. He had written a text-only funnel to the app. I believed the website needed to be a destination in its own right. Making that case meant translating his intent into something buildable, without simply overriding it.
+ZH: 按照 Ethan 的需求工作，不只是执行别人的计划。我要发现他看不到的结构问题，比如重复的按钮和过高的信息密度，同时还要朝着一个与他的需求所设想的不同的策略去搭建。他写的是一个纯文字的、把用户导向 App 的漏斗。我认为网站本身就应该是一个目的地。要说服他，就意味着把他的意图转化成可以落地的东西，而不是直接推翻它。
+
+EN: Built From a Written Script
+ZH: 根据文字脚本搭建
+
+EN: Original website design next to the updated design
+ZH: 原网站设计，旁边是更新后的设计
+
+EN: Changing Format, Not Formula
+ZH: 换的是形式，不是公式
+
+EN: Original Campus Culture design system with colours, typography, spacing, icons and cards
+ZH: 原来的 Campus Culture 设计系统，包含颜色、字体、间距、图标和卡片
+
+EN: Redesigned Campus Culture design system with colours, typography, components, icons and states
+ZH: 重新设计的 Campus Culture 设计系统，包含颜色、字体、组件、图标和状态
+
+EN: Competitor analysis on Circula, MyUniClub, Quad and Campusverse showed all four were app-first, treating their websites as advertisements funnelling users toward the app. I argued Campus Culture's website should double as a hub instead, building app functions like club pages, following clubs, and news feeds directly into the site. Ethan agreed and rewrote the site script around it.
+ZH: 对 Circula、MyUniClub、Quad 和 Campusverse 的竞品分析显示，这四个都是以 App 为主，把网站当作广告，把用户导向 App。我主张 Campus Culture 的网站应该同时作为一个中心，把社团页面、关注社团、动态资讯这些 App 功能直接做进网站里。Ethan 同意了，并围绕这一点重写了网站脚本。
+
+EN: Long subsections, mostly ones that would have needed a lot of skimming, were compressed into clickable media cards. Content that used to live on a separate linked page now sits as a card that navigates through to it.
+ZH: 那些很长、大多需要大量快速浏览的小节，被压缩成了可以点击的媒体卡片。原本放在另一个链接页面上的内容，现在变成一张卡片，点进去就能看到。
+
+EN: High Fidelity Prototypes
+ZH: 高保真原型
+
+EN: Laptop on a dark desk showing the Campus Culture website
+ZH: 深色桌面上的笔记本电脑，显示 Campus Culture 网站
+
+EN: Close-up of a laptop showing the Campus Culture landing page
+ZH: 笔记本电脑特写，显示 Campus Culture 首页
+
+EN: Laptop on a white desk showing a Campus Culture page
+ZH: 白色桌面上的笔记本电脑，显示一个 Campus Culture 页面
+
+EN: Campus Culture page printed on a curved sheet over a dark block
+ZH: Campus Culture 页面打印在一张弧形纸上，放在一块深色方块上
+
+EN: Where the Website Stands
+ZH: 网站现状
+
+EN: The website is still a work in progress. Testing so far has been internal, focused mainly on visual design and user experience.
+ZH: 网站仍在进行中。到目前为止的测试都是内部进行的，主要集中在视觉设计和用户体验上。
+
+EN: The next step is launching it properly, then running real testing against it, specifically A/B testing this version against the old site to see which one actually performs better.
+ZH: 下一步是正式上线，然后进行真正的测试，特别是把这个版本和旧网站做 A/B 测试，看哪一个实际表现更好。
+
+EN: The real lesson was that a written spec is a starting point, not a ceiling. Ethan's specs told me what he wanted, but the work was in finding what the site actually needed and making that case in a way he could agree with.
+ZH: 真正的收获是，一份文字需求是起点，而不是上限。Ethan 的需求告诉了我他想要什么，但真正的工作在于找出网站实际需要什么，并用他能认同的方式提出来。
