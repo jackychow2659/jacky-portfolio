@@ -61,7 +61,8 @@ const switchHref = alternate ? otherLangPath(path, lang) : (lang === 'zh' ? '/' 
      where they are: the inner row is held to the floating panel's inner width. */
   @media (min-width: 901px) {
     .nav {
-      transition: top 0.25s ease, margin 0.25s ease, padding 0.25s ease, width 0.25s ease, border-color 0.25s ease;
+      /* the site's EASE (Motion.astro), 250ms on desktop and phones alike */
+      transition: top 250ms cubic-bezier(0.2, 0, 0, 1), margin 250ms cubic-bezier(0.2, 0, 0, 1), padding 250ms cubic-bezier(0.2, 0, 0, 1), width 250ms cubic-bezier(0.2, 0, 0, 1), border-color 250ms cubic-bezier(0.2, 0, 0, 1);
     }
     /* Side margins as numbers, not auto, so they animate with the width instead of snapping
        (auto can't animate, which made the bar jump to the left edge before spreading out) */
@@ -80,7 +81,7 @@ const switchHref = alternate ? otherLangPath(path, lang) : (lang === 'zh' ? '/' 
       /* side padding puts the JC mark and the language switch on the page's 24px column
          (12 margin + 1 border + 11 padding), so they line up with the content below */
       top: 12px; width: auto; margin: 12px 12px 0; padding: 12px calc(var(--gutter) - 13px);
-      transition: top 0.2s ease, margin 0.2s ease, padding 0.2s ease, border-color 0.2s ease;
+      transition: top 250ms cubic-bezier(0.2, 0, 0, 1), margin 250ms cubic-bezier(0.2, 0, 0, 1), padding 250ms cubic-bezier(0.2, 0, 0, 1), border-color 250ms cubic-bezier(0.2, 0, 0, 1);
     }
     /* At the top of the page the nav sits attached to the top edge, full width, and floats
        once you scroll. Same total height either way (12 margin + 12 + 12 padding when floating,

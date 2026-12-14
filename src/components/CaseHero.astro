@@ -32,11 +32,27 @@ const t = lang === 'zh'
 </header>
 
 <script>
+  // Same fades as the case study accordions (CaseBlocks.astro): opening, the text settles in from
+  // 4px above over 220ms; closing, it fades out over 110ms before the description folds away
+  const still = window.matchMedia('(prefers-reduced-motion: reduce)');
   document.querySelectorAll<HTMLButtonElement>('.hero__more').forEach((btn) => {
     btn.addEventListener('click', () => {
       const hero = btn.closest('.hero')!;
-      const open = hero.classList.toggle('is-open');
+      const desc = hero.querySelector<HTMLElement>('.hero__desc');
+      const open = btn.getAttribute('aria-expanded') !== 'true';   // from the button, so a tap mid-fade turns it straight back
       btn.setAttribute('aria-expanded', String(open));
+      desc?.getAnimations().forEach((a) => a.cancel());
+      if (open) {
+        hero.classList.add('is-open');
+        if (desc && !still.matches) desc.animate([{ opacity: 0, transform: 'translateY(-4px)' }, { opacity: 1, transform: 'none' }], { duration: 220, easing: 'cubic-bezier(0.2, 0, 0, 1)' });
+        return;
+      }
+      if (!desc || still.matches) { hero.classList.remove('is-open'); return; }
+      desc.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 110, easing: 'ease-out', fill: 'forwards' }).finished.then((a) => {
+        // only if it wasn't opened again meanwhile
+        if (btn.getAttribute('aria-expanded') === 'false') hero.classList.remove('is-open');
+        a.cancel();
+      }, () => {});
     });
   });
 </script>

@@ -62,7 +62,7 @@
   /* Figma's empty image fill: a light grey checkerboard */
   .m-check { position: absolute; inset: 0; opacity: 0; background-color: #fff; background-image: repeating-conic-gradient(#e5e5e5 0 25%, #fff 0 50%); background-size: 16px 16px; }
   .m-line { position: absolute; height: 1px; background: var(--stroke); transform: scaleX(0); }
-  /* Figma-style layout grid (4 columns on phones, 12 on desktop, faint red) and smart guides, shown while tags snap into place */
+  /* Figma-style layout grid (4 columns on phones, 12 on desktop, faint red) and smart guides, shown while the tags are placed */
   .m-grid { position: absolute; opacity: 0; display: grid; grid-template-columns: repeat(4, 1fr); column-gap: 16px; }
   .m-grid::before, .m-grid::after { content: none; }
   .m-grid span { background: rgba(242, 72, 34, 0.08); }
@@ -487,7 +487,7 @@
       beats.push({ el: t, skip: () => { showNow(t); t.classList.add('m-lined'); }, run: () => { lastHeading = performance.now(); fadeIn(t, 0, 400, 6); drawLine(t); } });
     });
     // Text: the heading arrives first, then its paragraphs come into focus one after another,
-    // rising a little and sharpening from a soft blur
+    // rising a little (10px over 450ms, like every other block) and sharpening from a soft blur
     // Jank guard: frame times are watched while a blur is playing. If the phone drops frames
     // (two frames over 50ms), the blur is switched off for the rest of the visit and text
     // just rises and fades. ?motiondebug shows the count in the corner.
@@ -503,9 +503,9 @@
     const focusIn = (el: Element, delay: number) => {
       const blur = blurOK;
       const a = el.animate(blur
-        ? [{ opacity: 0, transform: 'translateY(16px)', filter: 'blur(3px)' }, { opacity: 1, transform: 'none', filter: 'blur(0)' }]
-        : [{ opacity: 0, transform: 'translateY(16px)' }, { opacity: 1, transform: 'none' }],
-        { duration: 600, delay, easing: EASE, fill: 'backwards' });
+        ? [{ opacity: 0, transform: 'translateY(10px)', filter: 'blur(3px)' }, { opacity: 1, transform: 'none', filter: 'blur(0)' }]
+        : [{ opacity: 0, transform: 'translateY(10px)' }, { opacity: 1, transform: 'none' }],
+        { duration: 450, delay, easing: EASE, fill: 'backwards' });
       if (blur) {
         later(() => { if (blurring++ === 0) requestAnimationFrame(watch); }, delay);
         a.finished.then(() => { blurring--; }, () => { blurring--; });
@@ -534,7 +534,7 @@
       // Starts slightly smaller and expands to fill its space
       const play = (wait: number) => img.animate(
         [{ opacity: 0, transform: 'scale(0.9)' }, { opacity: 1, offset: 0.45 }, { opacity: 1, transform: 'scale(1)' }],
-        { duration: 850, delay: wait, easing: EASE, fill: 'backwards' });
+        { duration: 600, delay: wait, easing: EASE, fill: 'backwards' });
       // Decoded first (off the main thread), so the entrance doesn't stall on its first frame.
       // Held hidden while it decodes: shown as it was, About's portrait flashed up at full strength,
       // vanished and then faded in
@@ -743,11 +743,9 @@
         const M0 = 250, MD = 600, dx = vw() - rg.x + 10, dy = 14;
         const grab = { x: rg.x + rg.w * 0.55, y: rg.y + rg.h * 0.6 };
         showNow(heroTags);
-        // The drag stops just short (a few px off), then snaps into place the way Figma snaps to a guide
-        const SNAP = 0.86, near = { x: 7, y: 4 };
+        // One move that lands on the tags' place: no stopping a few px short and snapping in after
         const move: Keyframe[] = [
           { transform: `translate(${dx}px, ${dy}px)`, easing: DRAG },
-          { transform: `translate(${near.x}px, ${near.y}px)`, offset: SNAP, easing: 'cubic-bezier(0.5, 0, 0.2, 1)' },
           { transform: 'translate(0, 0)' }];
         // Layout grid and guides while the tags are placed: faint columns across the hero, then
         // a red alignment guide on the title's left edge and the spacing between title and tags
@@ -759,13 +757,12 @@
         grid.innerHTML = '<span></span>'.repeat(cols);
         Object.assign(grid.style, { left: `${rt.x}px`, top: `${heroBox.y}px`, width: `${vw() - rt.x * 2}px`, height: `${heroBox.h}px` });
         grid.animate([{ opacity: 0 }, { opacity: 1, offset: 0.2 }, { opacity: 1, offset: 0.8 }, { opacity: 0 }], { duration: MD + 700, delay: M0 - 150, fill: 'forwards' });
-        const snapAt = M0 + MD * SNAP;
         const guide = make('m-guide'), space = make('m-guide'), num = make('m-guide-num');
-        // Guides only appear once the tags have snapped, so they confirm the alignment rather
-        // than showing while the tags are still a few px off. They're measured from the page as
+        // Guides only appear once the tags have landed, so they confirm the alignment rather
+        // than showing while the tags are still moving. They're measured from the page as
         // it is at that moment (not at the start), so a late font or layout change can't put
         // them out of line with where the title and tags actually sit.
-        const snapped = M0 + MD;
+        const landed = M0 + MD;
         later(() => {
           const t = abs(heroTitle), g = abs(heroTags);
           Object.assign(guide.style, { left: `${t.x}px`, top: `${t.y - 10}px`, width: '1px', height: `${g.y + g.h - t.y + 20}px` });
@@ -776,11 +773,11 @@
           num.textContent = String(gap);
           Object.assign(num.style, { left: `${sx + 5}px`, top: `${t.y + t.h + Math.max(gap, 0) / 2 - 8}px` });
           [guide, space, num].forEach((el) => el.animate([{ opacity: 0 }, { opacity: 1, offset: 0.08 }, { opacity: 1, offset: 0.75 }, { opacity: 0 }], { duration: 700, fill: 'forwards' }));
-        }, snapped);
+        }, landed);
         later(() => { [grid, guide, space, num].forEach((g) => g.remove()); }, M0 + MD + 750);
         heroTags.animate(move, { duration: MD, delay: M0, fill: 'backwards' });
         heroTags.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 150, delay: M0, fill: 'backwards' });
-        // no bounce after the snap: the snap is the landing, so the tags stay exactly on the guides
+        // no bounce after landing, so the tags stay exactly on the guides
         // The partner's selection box sits inside the tags themselves, so it travels and lands
         // with them exactly, whatever the layout does
         const sg = document.createElement('span');
@@ -794,7 +791,7 @@
         sg.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 120, delay: M0, fill: 'both' });
         later(() => { sg.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 200, fill: 'forwards' }); later(() => { sg.remove(); if (tagsWasStatic) heroTags.style.position = ''; }, 250); }, M0 + MD + 200);
         const H = cursor(P);
-        track(H, [{ t: 0, x: vw() + 30, y: grab.y + dy + 10, o: 0 }, { t: M0, x: grab.x + dx, y: grab.y + dy }, { t: snapAt, x: grab.x + near.x, y: grab.y + near.y, e: DRAG }, { t: M0 + MD, x: grab.x, y: grab.y }, { t: M0 + MD + 200, x: grab.x, y: grab.y }, { t: M0 + MD + 450, x: grab.x + 20, y: grab.y + 20, o: 0 }]);
+        track(H, [{ t: 0, x: vw() + 30, y: grab.y + dy + 10, o: 0 }, { t: M0, x: grab.x + dx, y: grab.y + dy }, { t: M0 + MD, x: grab.x, y: grab.y, e: DRAG }, { t: M0 + MD + 200, x: grab.x, y: grab.y }, { t: M0 + MD + 450, x: grab.x + 20, y: grab.y + 20, o: 0 }]);
         // the rest of the hero (toggle, button) follows as soon as the title and tags are in
         const rest = Math.max(typed, M0 + MD) + 50;
         heroParts.filter((e) => e !== heroTitle && e !== heroTags).forEach((e, i) => fadeIn(e, rest + i * 80, 400, 6, EASE));
