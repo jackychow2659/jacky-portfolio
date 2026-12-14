@@ -121,12 +121,22 @@ const t = isZh
   .row__main { flex: 1 1 0; min-width: 0; }
   .row__side { flex: 1 1 0; min-width: 0; }
   .row--contact .h2 { font-weight: 700; }
-  .contact-link { text-decoration: underline; color: var(--muted); font-weight: 600; }
+  .contact-link { text-decoration: none; color: var(--muted); font-weight: 600; transition: color var(--mi-out) var(--ease), opacity var(--mi-press) linear; }
   /* CV and portfolio: a download icon after the text, in the link's colour; only the text is underlined */
-  .contact-link:has(.contact-link__icon) { text-decoration: none; display: inline-flex; align-items: center; gap: 8px; }
-  .contact-link:has(.contact-link__icon) .contact-link__text { text-decoration: underline; }
+  .contact-link:has(.contact-link__icon) { display: inline-flex; align-items: center; gap: 8px; }
   .contact-link__icon { width: 0.85em; height: 0.85em; flex: none; fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: square; stroke-linejoin: miter; }
-  .contact-link:hover { color: var(--text); }
+  /* A resting underline in the link's grey, with a white one that draws in over it on hover */
+  .contact-link__text {
+    background:
+      linear-gradient(var(--text), var(--text)) 0 100% / 0% 1px no-repeat,
+      linear-gradient(currentColor, currentColor) 0 100% / 100% 1px no-repeat;
+    transition: background-size var(--mi-out) var(--ease);
+  }
+  @media (hover: hover) {
+    .contact-link:hover { color: var(--text); transition-duration: var(--mi-in), var(--mi-press); }
+    .contact-link:hover .contact-link__text { background-size: 100% 1px, 100% 1px; transition-duration: var(--mi-in); }
+  }
+  .contact-link:active { opacity: 0.7; }
 
   @media (max-width: 900px) {
     .about { gap: 48px; padding-top: 48px; }

@@ -37,6 +37,9 @@ import { links } from '../data/site';
     letter-spacing: -0.03em;
   }
   .footer__social { display: flex; }
-  .footer__social a { display: block; transition: opacity 0.15s ease; }
-  .footer__social a:hover { opacity: 0.7; }
+  .footer__social a { display: block; transition: opacity var(--mi-out) var(--ease); }
+  @media (hover: hover) {
+    .footer__social a:hover { opacity: 0.7; transition-duration: var(--mi-in); }
+  }
+  .footer__social a:active { opacity: 0.5; transition-duration: var(--mi-press); }
 </style>

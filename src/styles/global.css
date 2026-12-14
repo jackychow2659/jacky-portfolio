@@ -81,15 +81,79 @@ h1, h2, h3, h4, p, dl, dd { margin: 0; }
   border: 2px solid var(--text);
   background: transparent;
   padding: 4px;
-  transition: background-color 0.15s ease, color 0.15s ease;
+  transition: background-color var(--mi-out) var(--ease), color var(--mi-out) var(--ease);
   white-space: nowrap;
 }
-.btn:hover,
+@media (hover: hover) {
+  .btn:hover { background: var(--text); color: var(--bg); transition-duration: var(--mi-in); }
+}
 .btn:focus-visible { background: var(--text); color: var(--bg); }
+.btn:active { background: #bdbdbd; border-color: #bdbdbd; color: var(--bg); transition-duration: var(--mi-press); }
 .btn--large { width: 173px; height: 41px; }
 .btn--small { border-width: 1px; padding: 2px 6px; min-height: 25px; }
 
-:focus-visible { outline: 2px solid var(--text); outline-offset: 3px; }
+:focus-visible { outline: 2px solid var(--text); outline-offset: 2px; }
+
+/* ---------- Micro interactions ----------
+   Hover fades in over 150ms and out over 200ms, a press shows in 80ms, all on the site's easing.
+   Nothing moves, scales or bounces. Hover only on devices with a mouse, so it never sticks after a tap. */
+:root {
+  --ease: cubic-bezier(0.2, 0, 0, 1);
+  --mi-in: 150ms;
+  --mi-out: 200ms;
+  --mi-press: 80ms;
+  --fig: #18a0fb;   /* Figma's selection blue, the same as Jacky's cursor */
+}
+/* Our own press states replace the browser's grey tap flash on phones */
+a, button, [role='slider'] { -webkit-tap-highlight-color: transparent; }
+/* Text links: a white underline draws in from the left on hover; a press dims the text */
+.ulink {
+  text-decoration: none;
+  background: linear-gradient(currentColor, currentColor) 0 100% / 0% 1px no-repeat;
+  transition: background-size var(--mi-out) var(--ease), opacity var(--mi-press) linear;
+}
+@media (hover: hover) {
+  .ulink:hover { background-size: 100% 1px; transition-duration: var(--mi-in), var(--mi-press); }
+}
+.ulink:active { opacity: 0.7; }
+/* Figma states for cards: hover is Figma's thin blue outline; a press (or a tap on a phone) is
+   its selection, a 2px outline with square handles in the corners, held briefly before the page opens */
+.fig-target { position: relative; }
+.fig-sel {
+  position: absolute;
+  inset: 0;
+  z-index: 6;
+  pointer-events: none;
+  border: 1px solid var(--fig);
+  opacity: 0;
+  transition: opacity var(--mi-out) var(--ease);
+}
+@media (hover: hover) {
+  .fig-target:hover > .fig-sel { opacity: 1; transition-duration: var(--mi-in); }
+}
+.fig-target:active > .fig-sel,
+.fig-target.is-selected > .fig-sel {
+  opacity: 1;
+  border-width: 2px;
+  transition-duration: var(--mi-press);
+  --h: linear-gradient(#fff, #fff);
+  --b: linear-gradient(var(--fig), var(--fig));
+  background:
+    var(--h) 1px 1px / 6px 6px no-repeat, var(--b) 0 0 / 8px 8px no-repeat,
+    var(--h) calc(100% - 1px) 1px / 6px 6px no-repeat, var(--b) 100% 0 / 8px 8px no-repeat,
+    var(--h) 1px calc(100% - 1px) / 6px 6px no-repeat, var(--b) 0 100% / 8px 8px no-repeat,
+    var(--h) calc(100% - 1px) calc(100% - 1px) / 6px 6px no-repeat, var(--b) 100% 100% / 8px 8px no-repeat;
+}
+/* Images that open full size: the same hover outline, drawn inside the image edge */
+.ow__row img, .cs img {
+  outline: 1px solid transparent;
+  outline-offset: -1px;
+  transition: outline-color var(--mi-out) var(--ease);
+}
+@media (hover: hover) {
+  .ow__row img:hover, .cs img:hover { outline-color: var(--fig); transition-duration: var(--mi-in); }
+}
+.ow__row img:active, .cs img:active { outline: 2px solid var(--fig); outline-offset: -2px; transition-duration: var(--mi-press); }
 
 .visually-hidden {
   position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;

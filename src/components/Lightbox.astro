@@ -94,6 +94,19 @@
   }
   .ow-lightbox[open] { display: block; }
   .ow-lightbox::backdrop { background: rgba(0, 0, 0, 0.95); }
+  /* Fades in over 200ms and out over 150ms; the image appears where it sits, nothing flies.
+     Browsers without @starting-style just open and close as before */
+  .ow-lightbox,
+  .ow-lightbox::backdrop {
+    opacity: 0;
+    transition: opacity 150ms var(--ease), overlay 150ms allow-discrete, display 150ms allow-discrete;
+  }
+  .ow-lightbox[open],
+  .ow-lightbox[open]::backdrop { opacity: 1; transition-duration: 200ms; }
+  @starting-style {
+    .ow-lightbox[open],
+    .ow-lightbox[open]::backdrop { opacity: 0; }
+  }
   .ow-lightbox__track {
     display: flex;
     width: 100%;

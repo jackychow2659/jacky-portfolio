@@ -10,8 +10,9 @@ const view = lang === 'zh' ? zh('projects.view_full') : 'View Full Project';
 const img = `/images/shared/shared-band-${project.slug}-wide.webp`;
 const tags = tagLabels(projectTags[project.slug], lang);
 ---
-<section class:list={["band", { "is-open": open }]} style={`--band-bg: ${project.bandColour}; --label: ${project.landingLabel}`}>
-  <a class="band__link" href={href} aria-label={`${view}: ${project.title}`}></a>
+<section class:list={["band", "fig-target", { "is-open": open }]} style={`--band-bg: ${project.bandColour}; --label: ${project.landingLabel}`}>
+  <a class="band__link fig-link" href={href} aria-label={`${view}: ${project.title}`}></a>
+  <span class="fig-sel band__sel" aria-hidden="true"></span>
   <img class="band__img" src={img} alt={project.alt} width="1734" height="294" loading="lazy" decoding="async" />
   <div class="band__inner">
     <h2 class="h1 underlined band__title">{project.title}</h2>
@@ -55,6 +56,8 @@ const tags = tagLabels(projectTags[project.slug], lang);
     gap: 8px;
   }
   .band__link { display: none; }
+  /* Figma selection only where the whole band is the link (phones) */
+  .band__sel { display: none; }
   .band__text { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; }
 
   @media (max-width: 900px) {
@@ -73,6 +76,7 @@ const tags = tagLabels(projectTags[project.slug], lang);
     .band__label { display: none; }
     .band__tags { display: flex; margin-top: 4px; }
     .band__link { display: block; position: absolute; inset: 0; z-index: 2; }
+    .band__sel { display: block; }
     .band__link:focus-visible { outline: 2px solid #fff; outline-offset: -4px; }
   }
 </style>
