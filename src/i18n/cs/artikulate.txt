@@ -269,8 +269,8 @@ ZH: 三个任务：创建账号、完成 AI 和 AR 任务、用传统方式学�
 EN: Most users found the experience enjoyable. One said that if the application existed, it would be a strong competitor against others.
 ZH: 大多数用户觉得体验很愉快。有一位说，如果这个应用真的存在，会是其他 App 的有力竞争对手。
 
-EN: The most common feedback was still that there was too much information. Information overload came up at low fidelity, again at mid fidelity, and again at high fidelity. That's worth being honest about. Either I kept under-fixing it, or the concept wants to hold more than a phone screen comfortably can. Three rounds of the same finding is a signal about the design, not about the testers.
-ZH: 最常见的反馈仍然是信息太多。信息过载在低保真时出现过，在中保真时又出现，到了高保真还是出现。这一点值得坦白：要么是我每次都没有改到位，要么是这个概念想承载的内容超出了一块手机屏幕能舒服容纳的量。同一个发现出现三轮，说明的是设计的问题，而不是测试者的问题。
+EN: The most common feedback was still too much information. It came up at low, mid and high fidelity. Either I kept under-fixing it, or the concept wants to hold more than a phone screen comfortably can. Three rounds of the same finding is a signal about the design, not the testers.
+ZH: 最常见的反馈仍然是信息太多，在低保真、中保真和高保真时都出现过。要么是我每次都没有改到位，要么是这个概念想承载的内容超出了一块手机屏幕能舒服容纳的量。同一个发现出现三轮，说明的是设计的问题，而不是测试者的问题。
 
 EN: The Same Problem, Three Times
 ZH: 同一个问题，出现了三次

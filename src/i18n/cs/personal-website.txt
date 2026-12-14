@@ -167,8 +167,8 @@ ZH: 我未来的目标
 EN: Live, Not Finished
 ZH: 已上线，但还没完成
 
-EN: The site is live at jackychowdesign.com, rough edges included. There is still no logo. A wordmark is a strong signal of the direction a designer is heading in, and I'm not sure of mine yet, so for now the JC mark from my favicon stands in on mobile. The site now also has a Simplified Chinese version, and motion on mobile and desktop.
-ZH: 网站已经在 jackychowdesign.com 上线，粗糙的地方也包括在内。目前还没有标志。文字标志是一个很强的信号，代表一位设计师要走的方向，而我还不确定自己的方向，所以现在手机上暂时用网站图标里的 JC 标志代替。网站现在也有了简体中文版，并且在手机和电脑上都有动效。
+EN: The site is live at jackychowdesign.com, rough edges included. The logo came last: a seal built from 周, my family name, drawn so the seal is also a frame. It's on trial in the nav and the intro while I live with it. The site now also has a Simplified Chinese version, and motion on mobile and desktop.
+ZH: 网站已经在 jackychowdesign.com 上线，粗糙的地方也包括在内。标志是最后才做的：用我的姓氏“周”做成的印章，印章本身也是一个框。它目前用在导航栏和开场动画里，还在试用阶段，我想先用一段时间再定。网站现在也有了简体中文版，并且在手机和电脑上都有动效。
 
 EN: Mobile, Built Differently
 ZH: 手机端，用不同的方式搭建

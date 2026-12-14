@@ -154,7 +154,7 @@ const study: CaseStudy = {
         {
           type: 'criteria',
           items: [
-            { title: 'Live, Not Finished', text: 'The site is live at jackychowdesign.com, rough edges included. There is still no logo. A wordmark is a strong signal of the direction a designer is heading in, and I\'m not sure of mine yet, so for now the JC mark from my favicon stands in on mobile. The site now also has a Simplified Chinese version, and motion on mobile and desktop.' },
+            { title: 'Live, Not Finished', text: 'The site is live at jackychowdesign.com, rough edges included. The logo came last: a seal built from 周, my family name, drawn so the seal is also a frame. It\'s on trial in the nav and the intro while I live with it. The site now also has a Simplified Chinese version, and motion on mobile and desktop.' },
             { title: 'Mobile, Built Differently', text: 'Mobile turned out differently to how I planned it. Instead of designing every layout in Figma first, I reviewed the live site on my phone and directed the changes one at a time: the project bands, the case study headers, image carousels and collapsible sections. The decisions were still mine, but they were made in the browser, so my next step is bringing Figma back in line with what\'s live.' },
             { title: 'What Comes Next', text: 'Next, I want to add more case studies and extend my brand through cards and a fuller identity.' },
           ],

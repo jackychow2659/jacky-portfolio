@@ -208,7 +208,7 @@ const study: CaseStudy = {
         {
           type: 'callout',
           title: 'The Same Problem, Three Times',
-          text: ['The most common feedback was still that there was too much information. Information overload came up at low fidelity, again at mid fidelity, and again at high fidelity. That\'s worth being honest about. Either I kept under-fixing it, or the concept wants to hold more than a phone screen comfortably can. Three rounds of the same finding is a signal about the design, not about the testers.'],
+          text: ['The most common feedback was still too much information. It came up at low, mid and high fidelity. Either I kept under-fixing it, or the concept wants to hold more than a phone screen comfortably can. Three rounds of the same finding is a signal about the design, not the testers.'],
         },
       ],
     },
