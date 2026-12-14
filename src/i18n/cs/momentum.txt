@@ -323,8 +323,8 @@ ZH: 有意思的挑战在于概念之间的冲突。克制要求静止，触感�
 EN: High Fidelity Prototypes
 ZH: 高保真原型
 
-EN: The site is live, though only the first round of pages. There are still a number of smaller pages to build. The design award submission the brief was aimed at is still ahead. Targeted for next year, currently on hold while logistics are resolved.
-ZH: 网站已经上线，不过只是第一批页面，还有不少小页面要做。简报所瞄准的设计奖投稿还在前面，原定明年提交，目前在解决后勤问题，暂时搁置。
+EN: The site is live, though only the first round of pages. There are still a number of smaller pages to build. The design award submission the brief was aimed at is still ahead. Targeted for 2027, currently on hold while logistics are resolved.
+ZH: 网站已经上线，不过只是第一批页面，还有不少小页面要做。简报所瞄准的设计奖投稿还在前面，原定 2027 年提交，目前在解决后勤问题，暂时搁置。
 
 EN: Where It Stands
 ZH: 现在的进展

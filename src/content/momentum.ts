@@ -258,7 +258,7 @@ const study: CaseStudy = {
           type: 'media', side: 'left',
           img: img('30-hifi-main', 'Laptop on a wooden stool showing the Momentum+ landing page'),
           heading: 'Where It Stands',
-          text: ['The site is live, though only the first round of pages. There are still a number of smaller pages to build. The design award submission the brief was aimed at is still ahead. Targeted for next year, currently on hold while logistics are resolved.'],
+          text: ['The site is live, though only the first round of pages. There are still a number of smaller pages to build. The design award submission the brief was aimed at is still ahead. Targeted for 2027, currently on hold while logistics are resolved.'],
         },
         {
           type: 'images',
