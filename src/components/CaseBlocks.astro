@@ -137,6 +137,20 @@ const imgStyle = (img: Img) => [img.bg ? `background:${img.bg}` : '', img.fit ? 
     text-align: center;
   }
   .cs__callout p { max-width: var(--readable); }
+  .cs__box-text.is-clamped { display: -webkit-box; -webkit-box-orient: vertical; overflow: hidden; }
+  .cs__box :global(.cs__more) {
+    font-family: var(--font-body);
+    font-size: 16px;
+    line-height: 22px;
+    color: var(--text);
+    background: none;
+    border: 0;
+    padding: 2px 0;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    cursor: pointer;
+  }
+  .cs__box :global(.cs__more:focus-visible) { outline: 2px solid #fff; outline-offset: 4px; }
 
   .cs__img { width: 100%; aspect-ratio: 3 / 2; height: auto; object-fit: cover; }
 
@@ -286,6 +300,57 @@ const imgStyle = (img: Img) => [img.bg ? `background:${img.bg}` : '', img.fit ? 
     });
     mq.addEventListener('change', setup);
     setup();
+  }
+
+  // Desktop: when one box in a row of criteria runs much longer than the rest, it's cut to the
+  // same height as the others with a Read more link, so the row doesn't stretch around it.
+  {
+    const wide = window.matchMedia('(min-width: 901px)');
+    const zh = document.documentElement.lang.startsWith('zh');
+    const label = (open: boolean) => open ? (zh ? '收起' : 'Show less') : (zh ? '展开全文' : 'Read more');
+    const fit = () => {
+      document.querySelectorAll<HTMLElement>('.cs__criteria').forEach((group) => {
+        const boxes = [...group.querySelectorAll<HTMLElement>(':scope > .cs__box')];
+        boxes.forEach((b) => {
+          b.querySelector('.cs__more')?.remove();
+          const t = b.querySelector<HTMLElement>('.cs__box-text');
+          t?.classList.remove('is-clamped'); t?.style.removeProperty('-webkit-line-clamp');
+        });
+        if (!wide.matches || boxes.length < 2) return;
+        // Only for boxes side by side in one row
+        if (new Set(boxes.map((b) => Math.round(b.getBoundingClientRect().top))).size !== 1) return;
+        const texts = boxes.map((b) => b.querySelector<HTMLElement>('.cs__box-text'));
+        if (texts.some((t) => !t)) return;
+        const lh = parseFloat(getComputedStyle(texts[0]!).lineHeight) || 27;
+        const lines = texts.map((t) => Math.round(t!.getBoundingClientRect().height / lh));
+        const target = [...lines].sort((a, b) => b - a)[1];
+        texts.forEach((t, i) => {
+          // Cut it one line short so the text plus the Read more line matches the others
+          if (lines[i] - target < 2) return;
+          t!.classList.add('is-clamped');
+          t!.style.setProperty('-webkit-line-clamp', String(Math.max(target - 1, 2)));
+          if (!t!.id) t!.id = `cs-more-${Math.random().toString(36).slice(2, 8)}`;
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'cs__more';
+          btn.textContent = label(false);
+          btn.setAttribute('aria-expanded', 'false');
+          btn.setAttribute('aria-controls', t!.id);
+          btn.addEventListener('click', () => {
+            const open = t!.classList.toggle('is-clamped') === false;
+            btn.textContent = label(open);
+            btn.setAttribute('aria-expanded', String(open));
+          });
+          t!.after(btn);
+        });
+      });
+    };
+    let raf = 0;
+    const refit = () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(fit); };
+    document.fonts.ready.then(fit);
+    wide.addEventListener('change', refit);
+    let w = window.innerWidth;
+    window.addEventListener('resize', () => { if (window.innerWidth !== w) { w = window.innerWidth; refit(); } });
   }
 
   // Mobile carousels: swipe between images (one per swipe), with dots underneath.
