@@ -16,6 +16,13 @@ export interface ProtoScreen {
   tapAnywhere?: string;
   end?: true;
   hotspots: ProtoHotspot[];
+  /** The blue circle behind the screen: centre x, y and radius in the 390 x 844 frame.
+      Blue screens use a radius big enough to cover everything. */
+  blob: [number, number, number];
+  /** The image is the screen's content only (background keyed out), drawn over the live background */
+  cut?: true;
+  /** Live motion recreated from the Figma prototype */
+  fx?: 'spin' | 'slider' | 'waves';
 }
 
 type Box = [number, number, number, number];
@@ -46,11 +53,42 @@ const hobbies: [string, string, Box][] = [
   ['Manga', '漫画', [24, 650, 96, 37]], ['Astrology', '星座', [135, 650, 123, 37]],
 ];
 
-const screens: ProtoScreen[] = [
-  // Loading frames, shown briefly to imitate the app starting up
-  { id: 'load', src: src('load'), alt: 'Loading spinner', altZh: '加载动画', guide: 'Opening ARtikulate', guideZh: '正在打开 ARtikulate', auto: { after: 900, to: 'brand' }, hotspots: [] },
-  { id: 'brand', src: src('brand'), alt: 'Blue screen reading: We are ARtikulate', altZh: '蓝色屏幕，写着 We are ARtikulate', guide: 'Opening ARtikulate', guideZh: '正在打开 ARtikulate', auto: { after: 1100, to: 'photo' }, hotspots: [] },
-  { id: 'photo', src: src('photo'), alt: 'Photo of library bookshelves with a blue corner shape', altZh: '图书馆书架的照片，角落有蓝色图形', guide: 'Opening ARtikulate', guideZh: '正在打开 ARtikulate', auto: { after: 900, to: 'welcome' }, hotspots: [] },
+// How each screen is drawn: its blue circle, and for most screens a content-only image
+// (background keyed out) so the background can move between screens the way Smart Animate does.
+const LOOK: Record<string, { blob: [number, number, number]; cut?: string; fx?: ProtoScreen['fx'] }> = {
+  load: { blob: [426.8, -0.8, 0], cut: 'load', fx: 'spin' },
+  welcome: { blob: [426.8, -0.8, 175.4], cut: 'welcome' },
+  continent: { blob: [465, -39, 1000], cut: 'continent' },
+  asia: { blob: [465, -39, 136.5], cut: 'asia' },
+  know: { blob: [465, -39, 1000], cut: 'know' },
+  practice: { blob: [465, -39, 1000], cut: 'practice' },
+  level: { blob: [465, -39, 1000], cut: 'level' },
+  goals: { blob: [465, -39, 1000], cut: 'goals' },
+  time: { blob: [465, -39, 1000], cut: 'time' },
+  know2: { blob: [465, -39, 1000], cut: 'know2' },
+  when: { blob: [465, -39, 136.5], cut: 'when', fx: 'slider' },
+  hobbies: { blob: [465, -39, 136.5], cut: 'hobbies' },
+  age: { blob: [465, -39, 1000], cut: 'age' },
+  success: { blob: [465, -39, 1000], cut: 'success' },
+  ar: { blob: [465, -39, 136.5], cut: 'ar' },
+  arno: { blob: [465, -39, 1000], cut: 'arno' },
+  ai: { blob: [465, -39, 136.5], cut: 'ai' },
+  aino: { blob: [465, -39, 1000], cut: 'aino' },
+  voice: { blob: [465, -39, 136.5], cut: 'voice' },
+  listen: { blob: [465, -39, 1000], cut: 'listen', fx: 'waves' },
+  aiok: { blob: [465, -39, 136.5], cut: 'aiok' },
+  reg: { blob: [465, -39, 136.5], cut: 'reg' },
+  returning: { blob: [465, -39, 1000], cut: 'back' },
+  armove: { blob: [465, -39, 136.5] },
+  armove2: { blob: [465, -39, 136.5] },
+  arhold: { blob: [465, -39, 136.5] },
+  ardone: { blob: [465, -39, 136.5] },
+  home: { blob: [465, -39, 1000] },
+};
+
+const screens: (Omit<ProtoScreen, 'blob'> & Partial<Pick<ProtoScreen, 'blob'>>)[] = [
+  // Loading: the spinner turns, then the welcome screen comes in
+  { id: 'load', src: src('load'), alt: 'Loading spinner', altZh: '加载动画', guide: 'Opening ARtikulate', guideZh: '正在打开 ARtikulate', auto: { after: 2600, to: 'welcome' }, hotspots: [] },
 
   {
     id: 'welcome', src: src('welcome'), alt: 'Welcome to ARtikulate, with Sign In and Sign Up buttons', altZh: '欢迎来到 ARtikulate，有登录和注册按钮',
@@ -124,7 +162,7 @@ const screens: ProtoScreen[] = [
   },
   {
     id: 'when', src: src('when'), alt: 'When would you like to start learning, set to 12:00 AM', altZh: '你想什么时候开始学习，设为上午 12:00',
-    guide: 'Tap Continue.', guideZh: '点击继续。',
+    guide: 'Drag the slider to pick a time, then tap Continue.', guideZh: '拖动滑块选择时间，然后点击继续。',
     hotspots: [back([18, 20, 44, 44]), hs([27, 704, 335, 51], 'Continue', '继续', 'hobbies')],
   },
   {
@@ -135,7 +173,7 @@ const screens: ProtoScreen[] = [
   {
     id: 'age', src: src('age'), alt: 'How old are you', altZh: '你的年龄',
     guide: 'Pick an age range.', guideZh: '选择年龄段。',
-    hotspots: [back(), ...rows(212, [['Under 18', '18 岁以下'], ['18 to 25', '18 至 25 岁'], ['25 to 35', '25 至 35 岁'], ['35 to 45', '35 至 45 岁'], ['45 to 55', '45 至 55 岁'], ['Over 55', '55 岁以上']], 'success')],
+    hotspots: [back(), ...rows(212, [['Under 18', '18 岁以下'], ['18 to 25', '18 至 25 岁'], ['25 to 35', '25 至 35 岁'], ['35 to 45', '35 至 45 岁'], ['45 to 55', '45 至 55 岁'], ['Over 55', '55 岁以上']], 'reg')],
   },
   {
     id: 'success', src: src('success'), alt: 'Success, with a tick and a Continue button', altZh: '成功，带对勾和继续按钮',
@@ -181,7 +219,7 @@ const screens: ProtoScreen[] = [
   {
     id: 'aino', src: src('aino'), alt: 'Are you sure you will lose access to our AI features', altZh: '确定要放弃 AI 功能吗',
     guide: 'Skip AI chat, or go back and set it up.', guideZh: '跳过 AI 聊天，或者返回设置。',
-    hotspots: [hs([69, 454, 252, 51], 'Yes I am sure', '是的，我确定', 'reg'), hs([96, 514, 200, 26], 'Actually I want to set it up', '我还是想设置', 'voice')],
+    hotspots: [hs([69, 454, 252, 51], 'Yes I am sure', '是的，我确定', 'home'), hs([96, 514, 200, 26], 'Actually I want to set it up', '我还是想设置', 'voice')],
   },
   {
     id: 'voice', src: src('voice'), alt: 'Microphone: please repeat these phrases for the AI to recognise your voice', altZh: '麦克风：请重复这些短语，让 AI 识别你的声音',
@@ -194,22 +232,21 @@ const screens: ProtoScreen[] = [
   },
   {
     id: 'aiok', src: src('aiok'), alt: 'Success: our AI will now interact with you in many ways', altZh: '成功：AI 现在会以多种方式与你互动',
-    guide: 'Voice set up.', guideZh: '声音设置完成。', auto: { after: 1600, to: 'reg' }, hotspots: [],
+    guide: 'Voice set up.', guideZh: '声音设置完成。', auto: { after: 1600, to: 'home' }, hotspots: [],
   },
 
   // Account
   {
     id: 'reg', src: src('reg'), alt: 'Create new account, with email, Facebook or Google', altZh: '创建新账号，可用邮箱、Facebook 或 Google',
-    guide: 'Last step: tap Continue to create the account.', guideZh: '最后一步：点击继续创建账号。',
+    guide: 'Create the account, or choose Sign up later.', guideZh: '创建账号，或者选择稍后注册。',
     hotspots: [
       back([12, 24, 44, 44]),
-      hs([27, 679, 335, 51], 'Continue', '继续', 'loadhome'),
-      hs([140, 734, 110, 22], 'Sign up later', '稍后注册', 'loadhome'),
-      hs([33, 451, 316, 48], 'Login with Facebook', '用 Facebook 登录', 'loadhome'),
-      hs([33, 521, 316, 48], 'Login with Google', '用 Google 登录', 'loadhome'),
+      hs([27, 679, 335, 51], 'Continue', '继续', 'success'),
+      hs([140, 734, 110, 22], 'Sign up later', '稍后注册', 'success'),
+      hs([33, 451, 316, 48], 'Login with Facebook', '用 Facebook 登录', 'success'),
+      hs([33, 521, 316, 48], 'Login with Google', '用 Google 登录', 'success'),
     ],
   },
-  { id: 'loadhome', src: src('load'), alt: 'Loading spinner', altZh: '加载动画', guide: 'Setting up your lessons', guideZh: '正在准备你的课程', auto: { after: 1000, to: 'home' }, hotspots: [] },
 
   // Returning user
   { id: 'returning', src: src('back'), alt: 'Welcome back Jane Cooper', altZh: '欢迎回来，Jane Cooper', guide: 'Signing in as a returning user', guideZh: '以老用户身份登录', auto: { after: 1600, to: 'home' }, hotspots: [] },
@@ -221,4 +258,10 @@ const screens: ProtoScreen[] = [
   },
 ];
 
-export const proto = { start: 'load', screens };
+export const proto = {
+  start: 'load',
+  screens: screens.map((s): ProtoScreen => {
+    const l = LOOK[s.id];
+    return { ...s, blob: l.blob, ...(l.cut ? { cut: true as const, src: `/images/artikulate/proto/cut/${l.cut}.webp` } : {}), ...(l.fx ? { fx: l.fx } : {}) };
+  }),
+};

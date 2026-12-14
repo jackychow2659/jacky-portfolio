@@ -20,6 +20,9 @@ const data = {
     ...(s.auto ? { auto: s.auto } : {}),
     ...(s.tapAnywhere ? { tapAnywhere: s.tapAnywhere } : {}),
     ...(s.end ? { end: true } : {}),
+    blob: s.blob,
+    ...(s.cut ? { cut: true } : {}),
+    ...(s.fx ? { fx: s.fx } : {}),
     hotspots: s.hotspots.map((h) => ({
       x: h.x, y: h.y, w: h.w, h: h.h,
       label: zh ? h.labelZh : h.label,
@@ -31,23 +34,27 @@ const data = {
 };
 const first = proto.screens.find((s) => s.id === proto.start) ?? proto.screens[0];
 const t = zh
-  ? { label: '交互原型 · 点击体验', group: 'ARtikulate 引导流程原型', restart: '重新开始', go: '继续' }
-  : { label: 'Interactive prototype · tap through it', group: 'ARtikulate onboarding prototype', restart: 'Restart', go: 'Continue' };
+  ? { label: '交互原型 · 点击体验', group: 'ARtikulate 引导流程原型', restart: '重新开始', go: '继续', time: '开始学习的时间' }
+  : { label: 'Interactive prototype · tap through it', group: 'ARtikulate onboarding prototype', restart: 'Restart', go: 'Continue', time: 'Start time' };
 ---
-<div class="proto" data-proto={JSON.stringify(data)} data-continue={t.go}>
+<div class="proto" data-proto={JSON.stringify(data)} data-continue={t.go} data-time={t.time}>
   <p class="proto__label">{t.label}</p>
   <div class="proto__frame">
     <div class="proto__phone" role="group" aria-label={t.group} tabindex="-1">
-      <img
-        class="proto__img is-on"
-        data-id={first.id}
-        src={first.src}
-        alt={zh ? first.altZh : first.alt}
-        width="780"
-        height="1688"
-        loading="eager"
-        decoding="async"
-      />
+      <div class="proto__bg" aria-hidden="true"><div class="proto__blob"></div></div>
+      <div class="proto__stage">
+        <div class="proto__layer is-on" data-id={first.id}>
+          <img
+            class="proto__img"
+            src={first.src}
+            alt={zh ? first.altZh : first.alt}
+            width="780"
+            height="1688"
+            loading="eager"
+            decoding="async"
+          />
+        </div>
+      </div>
       <div class="proto__hit"></div>
       <p class="proto__toast" aria-live="polite"></p>
     </div>
@@ -91,20 +98,83 @@ const t = zh
     -webkit-tap-highlight-color: transparent;
   }
   .proto__phone:focus-visible { outline: none; }
-  /* All screens sit on top of each other; only the current one is shown.
-     No pointer events: taps go to the hit layer above (and the lightbox never opens on them). */
+  /* The live background: white, with the app's blue circle that grows, shrinks and moves
+     between screens the way Figma's Smart Animate does it */
+  .proto__bg { position: absolute; inset: 0; background: #fff; overflow: hidden; }
+  .proto__blob {
+    position: absolute;
+    left: 0;
+    top: 0;
+    border-radius: 50%;
+    background: #6495ed;
+    transform-origin: 50% 50%;
+    will-change: transform;
+  }
+  /* Each screen's content sits in its own layer over the background. Crossfades add the two
+     layers together (plus-lighter), so whatever the screens share stays perfectly still */
+  .proto__stage { position: absolute; inset: 0; isolation: isolate; }
+  .proto__phone :global(.proto__layer) {
+    position: absolute;
+    inset: 0;
+    visibility: hidden;
+    pointer-events: none;
+    user-select: none;
+  }
+  .proto__phone :global(.proto__layer.is-on) { visibility: visible; }
+  .proto__phone :global(.proto__layer.is-mixing) { mix-blend-mode: plus-lighter; }
+  /* No pointer events: taps go to the hit layer above (and the lightbox never opens on them) */
   .proto__phone :global(.proto__img) {
     position: absolute;
     inset: 0;
     width: 100%;
     height: 100%;
     object-fit: cover;
-    visibility: hidden;
     pointer-events: none;
-    user-select: none;
     -webkit-user-drag: none;
   }
-  .proto__phone :global(.proto__img.is-on) { visibility: visible; }
+  /* Start time slider, drawn live (the 12:00 AM text and the slider were taken out of the image) */
+  .proto__phone :global(.proto__time) {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 45.1%;
+    height: 7%;
+    overflow: hidden;
+    font-family: 'Nunito', system-ui, sans-serif;
+    font-size: 10.35cqi;
+    color: #6495ed;
+    text-align: center;
+  }
+  .proto__phone :global(.proto__time span) { position: absolute; left: 0; right: 0; top: 0; line-height: 1.3; }
+  .proto__phone :global(.proto__track) {
+    position: absolute;
+    left: 8.46%;
+    width: 83.08%;
+    top: 53.2%;
+    height: 0.95%;
+    border-radius: 99px;
+    background: #e8e5e5;
+  }
+  .proto__phone :global(.proto__fill) {
+    position: absolute;
+    left: 0;
+    top: 0;
+    height: 100%;
+    width: 100%;
+    border-radius: 99px;
+    background: #6495ed;
+    transform-origin: 0 50%;
+  }
+  .proto__phone :global(.proto__thumb) {
+    position: absolute;
+    left: 10.26%;
+    top: 53.67%;
+    width: 4.1%;
+    aspect-ratio: 1;
+    margin: -2.05% 0 0 -2.05%;
+    border-radius: 50%;
+    background: #6495ed;
+  }
   .proto__hit {
     position: absolute;
     inset: 0;
@@ -125,6 +195,30 @@ const t = zh
     border-radius: 4px;
   }
   .proto__hit :global(.proto__hot--all:focus-visible) { outline-offset: -4px; border-radius: inherit; }
+  /* Pressed: buttons darken a touch while held, like the app's pressed states */
+  .proto__hit :global(.proto__hot::before) {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: 999px;
+    background: rgba(20, 50, 120, 0.16);
+    opacity: 0;
+    transition: opacity 0.12s ease-out;
+  }
+  .proto__hit :global(.proto__hot--all::before),
+  .proto__hit :global(.proto__hot--back::before) { display: none; }
+  .proto__hit :global(.proto__hot.is-pressed::before) { opacity: 1; transition-duration: 0.05s; }
+  .proto__hit :global(.proto__slider) {
+    position: absolute;
+    left: 5%;
+    width: 90%;
+    top: 50.5%;
+    height: 6.5%;
+    cursor: grab;
+    touch-action: none;
+  }
+  .proto__hit :global(.proto__slider:active) { cursor: grabbing; }
+  .proto__hit :global(.proto__slider:focus-visible) { outline: 2px solid #6796EB; outline-offset: 2px; border-radius: 4px; }
   /* Figma's misclick hint: hotspots flash as blue rectangles */
   .proto__hit :global(.proto__hl) {
     position: absolute;
@@ -190,64 +284,182 @@ const t = zh
 
 <script>
   interface Hotspot { x: number; y: number; w: number; h: number; label: string; to?: string; back?: true; note?: string }
-  interface Screen { id: string; src: string; alt: string; guide: string; auto?: { after: number; to: string }; tapAnywhere?: string; end?: true; hotspots: Hotspot[] }
+  interface Screen {
+    id: string; src: string; alt: string; guide: string; auto?: { after: number; to: string }; tapAnywhere?: string; end?: true;
+    hotspots: Hotspot[]; blob: [number, number, number]; cut?: true; fx?: 'spin' | 'slider' | 'waves';
+  }
 
   const EASE = 'cubic-bezier(0.2, 0, 0, 1)';
   // Figma's "Slow" spring (stiffness 80, damping 20), fitted as a curve. It never overshoots
   const SLOW = 'cubic-bezier(0.21, 0.18, 0.17, 0.99)';
   const FW = 390, FH = 844;
+  const R0 = 1000;   // the circle element's own radius; screens scale it to theirs
   const still = window.matchMedia('(prefers-reduced-motion: reduce)');
+  const HOURS = Array.from({ length: 24 }, (_, h) => `${String(h % 12 || 12).padStart(2, '0')}:00 ${h < 12 ? 'AM' : 'PM'}`);
+  const THUMB0 = 40, THUMB1 = 350;   // thumb centre at the first and last hour, frame units
 
   document.querySelectorAll<HTMLElement>('.proto').forEach((root) => {
     let data: { start: string; screens: Screen[] };
     try { data = JSON.parse(root.dataset.proto || ''); } catch { return; }
     const screens = new Map(data.screens.map((s) => [s.id, s]));
     const phone = root.querySelector<HTMLElement>('.proto__phone')!;
+    const stage = root.querySelector<HTMLElement>('.proto__stage')!;
+    const blob = root.querySelector<HTMLElement>('.proto__blob')!;
     const hit = root.querySelector<HTMLElement>('.proto__hit')!;
     const toast = root.querySelector<HTMLElement>('.proto__toast')!;
     const guide = root.querySelector<HTMLElement>('.proto__guide')!;
     const restart = root.querySelector<HTMLButtonElement>('.proto__restart')!;
     const continueLabel = root.dataset.continue || 'Continue';
+    const timeLabel = root.dataset.time || 'Start time';
+    const k = () => phone.clientWidth / FW;   // px per frame unit
 
-    // ---------- screen images: created on demand, kept once made ----------
-    const imgs = new Map<string, HTMLImageElement>();
-    const firstImg = phone.querySelector<HTMLImageElement>('.proto__img');
-    if (firstImg?.dataset.id) imgs.set(firstImg.dataset.id, firstImg);
-    const imgFor = (id: string) => {
-      let img = imgs.get(id);
-      if (img) return img;
-      const s = screens.get(id)!;
-      img = document.createElement('img');
+    // ---------- the blue circle ----------
+    let blobNow: [number, number, number] = [0, 0, 0];
+    const blobTransform = ([cx, cy, r]: [number, number, number]) => {
+      const u = k();
+      return `translate(${(cx - R0) * u}px, ${(cy - R0) * u}px) scale(${r / R0})`;
+    };
+    const sizeBlob = () => {
+      const d = 2 * R0 * k();
+      blob.style.width = `${d}px`;
+      blob.style.height = `${d}px`;
+      blob.style.transform = blobTransform(blobNow);
+    };
+    new ResizeObserver(sizeBlob).observe(phone);
+
+    // ---------- screen layers: made on demand, kept once made ----------
+    const layers = new Map<string, HTMLElement>();
+    const fxStops = new Map<string, () => void>();   // running loops (spinner, waves) per layer
+    const firstLayer = stage.querySelector<HTMLElement>('.proto__layer');
+    if (firstLayer?.dataset.id) layers.set(firstLayer.dataset.id, firstLayer);
+    const mkImg = (src: string, alt = '') => {
+      const img = document.createElement('img');
       img.className = 'proto__img';
-      img.dataset.id = id;
-      img.alt = s.alt;
+      img.alt = alt;
       img.width = 780;
       img.height = 1688;
       img.loading = 'eager';
       img.decoding = 'async';
-      img.src = s.src;
-      phone.insertBefore(img, hit);
-      imgs.set(id, img);
+      img.src = src;
       return img;
     };
-    // Resolves once the image can be shown (or after 1.5s, so a slow image never blocks the flow)
-    const ready = (img: HTMLImageElement) => Promise.race([
-      img.complete && img.naturalWidth ? Promise.resolve() : img.decode().catch(() => {}),
+    const slider = { value: 0, label: null as HTMLElement | null, fill: null as HTMLElement | null, thumb: null as HTMLElement | null };
+    const layerFor = (id: string) => {
+      let layer = layers.get(id);
+      if (!layer) {
+        const s = screens.get(id)!;
+        layer = document.createElement('div');
+        layer.className = 'proto__layer';
+        layer.dataset.id = id;
+        layer.appendChild(mkImg(s.src, s.alt));
+        stage.appendChild(layer);
+        layers.set(id, layer);
+      }
+      const s = screens.get(id)!;
+      // Extra pieces for the live motion, added once
+      if (s.fx === 'waves' && !layer.querySelector('[data-arc]')) {
+        [1, 2, 3].forEach((n) => {
+          const arc = mkImg(s.src.replace(/\.webp$/, `-arc${n}.webp`));
+          arc.dataset.arc = String(n);
+          arc.setAttribute('aria-hidden', 'true');
+          layer!.appendChild(arc);
+        });
+      }
+      if (s.fx === 'slider' && !layer.querySelector('.proto__track')) {
+        const time = document.createElement('div');
+        time.className = 'proto__time';
+        time.setAttribute('aria-hidden', 'true');
+        const label = document.createElement('span');
+        label.textContent = HOURS[slider.value];
+        time.appendChild(label);
+        const track = document.createElement('div');
+        track.className = 'proto__track';
+        const fill = document.createElement('div');
+        fill.className = 'proto__fill';
+        track.appendChild(fill);
+        const thumb = document.createElement('div');
+        thumb.className = 'proto__thumb';
+        layer.append(time, track, thumb);
+        Object.assign(slider, { label, fill, thumb });
+        placeSlider(false);
+      }
+      return layer;
+    };
+    const imgsOf = (layer: HTMLElement) => [...layer.querySelectorAll<HTMLImageElement>('img')];
+    // Resolves once the layer's images can be shown (or after 1.5s, so a slow image never blocks the flow)
+    const ready = (layer: HTMLElement) => Promise.race([
+      Promise.all(imgsOf(layer).map((img) => img.complete && img.naturalWidth ? null : img.decode().catch(() => {}))),
       new Promise((r) => setTimeout(r, 1500)),
     ]);
     const nextIds = (s: Screen) => [
       ...s.hotspots.map((h) => h.to), s.auto?.to, s.tapAnywhere,
     ].filter((id): id is string => !!id && screens.has(id));
 
+    // ---------- live motion inside screens ----------
+    const startFx = (id: string) => {
+      const s = screens.get(id);
+      const layer = layers.get(id);
+      if (!s?.fx || !layer || still.matches || fxStops.has(id)) return;
+      const anims: Animation[] = [];
+      if (s.fx === 'spin') {
+        // The loading spinner turns about its own centre
+        const img = layer.querySelector<HTMLElement>('.proto__img')!;
+        img.style.transformOrigin = `${(193.5 / FW) * 100}% ${(421 / FH) * 100}%`;
+        anims.push(img.animate([{ transform: 'rotate(0deg)' }, { transform: 'rotate(360deg)' }], { duration: 1100, iterations: Infinity, easing: 'linear' }));
+      } else if (s.fx === 'waves') {
+        // The sound waves over the microphone pulse outwards, inner arc first
+        layer.querySelectorAll<HTMLElement>('[data-arc]').forEach((arc) => {
+          const n = Number(arc.dataset.arc);   // 1 is the outer arc
+          anims.push(arc.animate([{ opacity: 0.25 }, { opacity: 1, offset: 0.35 }, { opacity: 0.25 }], {
+            duration: 1500, delay: (3 - n) * 220, iterations: Infinity, easing: 'ease-in-out', fill: 'backwards',
+          }));
+        });
+      }
+      fxStops.set(id, () => { anims.forEach((a) => a.cancel()); fxStops.delete(id); });
+    };
+    const stopFx = (id: string) => fxStops.get(id)?.();
+
+    // ---------- start time slider ----------
+    const thumbX = (v: number) => THUMB0 + ((THUMB1 - THUMB0) * v) / 23;
+    function placeSlider(animate: boolean) {
+      const { thumb, fill } = slider;
+      if (!thumb || !fill) return;
+      const x = thumbX(slider.value);
+      const opts = { duration: animate && !still.matches ? 140 : 0, easing: EASE, fill: 'forwards' as const };
+      // Thumb and fill move together; the fill is the track's blue part, up to the thumb
+      thumb.animate([{ transform: `translateX(${(x - THUMB0) * 100 / (0.041 * FW)}%)` }], opts);
+      fill.animate([{ transform: `scaleX(${(x - 33) / 324})` }], opts);
+    }
+    const setHour = (v: number) => {
+      v = Math.max(0, Math.min(23, v));
+      if (v === slider.value) return;
+      const up = v > slider.value;
+      slider.value = v;
+      placeSlider(true);
+      const old = slider.label;
+      if (!old) return;
+      const box = old.parentElement!;
+      const label = document.createElement('span');
+      label.textContent = HOURS[v];
+      box.appendChild(label);
+      slider.label = label;
+      if (still.matches) { old.remove(); return; }
+      // The time rolls like the app's picker: the old value slides away as the new one slides in
+      const dy = up ? -60 : 60;
+      old.animate([{ transform: 'none', opacity: 1 }, { transform: `translateY(${dy}%)`, opacity: 0 }], { duration: 180, easing: EASE, fill: 'forwards' })
+        .finished.then(() => old.remove(), () => old.remove());
+      label.animate([{ transform: `translateY(${-dy}%)`, opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 220, easing: EASE });
+    };
+
     // ---------- state ----------
     let current = '';
     let history: string[] = [];
-    let shown: HTMLImageElement | null = firstImg;   // the image fully on screen
-    let fade: { a: Animation; done: () => void } | null = null;   // a crossfade in progress
+    let shownLayer: HTMLElement | null = null;
+    let running: { anims: Animation[]; done: () => void } | null = null;   // a transition in progress
     let token = 0;
     let timer = 0;
     let visible = false;
-    let arrivedAt = 0;   // set once the current screen's image is up
+    let arrivedAt = 0;   // set once the current screen is up
 
     // ---------- auto-advance (only while the prototype is on screen) ----------
     const stopTimer = () => { if (timer) { clearTimeout(timer); timer = 0; } };
@@ -305,6 +517,9 @@ const t = zh
         hl.className = 'proto__hl';
         b.appendChild(hl);
         b.addEventListener('click', onClick);
+        // Pressed state while the finger or mouse is down
+        b.addEventListener('pointerdown', () => b.classList.add('is-pressed'));
+        ['pointerup', 'pointerleave', 'pointercancel'].forEach((t) => b.addEventListener(t, () => b.classList.remove('is-pressed')));
         hit.appendChild(b);
         return b;
       };
@@ -319,53 +534,119 @@ const t = zh
             if (h.note !== undefined) { showToast(h.note); flash(true); }
             else if (h.back) back();
             else if (h.to && screens.has(h.to)) go(h.to);
-          });
+          }, h.back ? 'proto__hot--back' : '');
           if (h.note !== undefined) b.dataset.note = '';
           Object.assign(b.style, { left: pct(h.x, FW), top: pct(h.y, FH), width: pct(h.w, FW), height: pct(h.h, FH) });
         });
       }
-      // Keyboard users keep their place: focus moves to the new screen's first hotspot
-      if (hadFocus) (hit.querySelector<HTMLElement>('.proto__hot') ?? phone).focus({ preventScroll: true });
+      if (s.fx === 'slider') {
+        const c = document.createElement('div');
+        c.className = 'proto__slider';
+        c.tabIndex = 0;
+        c.setAttribute('role', 'slider');
+        c.setAttribute('aria-label', timeLabel);
+        c.setAttribute('aria-valuemin', '0');
+        c.setAttribute('aria-valuemax', '23');
+        const sync = () => { c.setAttribute('aria-valuenow', String(slider.value)); c.setAttribute('aria-valuetext', HOURS[slider.value]); };
+        sync();
+        const fromPointer = (e: PointerEvent) => {
+          const r = phone.getBoundingClientRect();
+          const x = ((e.clientX - r.left) / r.width) * FW;
+          setHour(Math.round(((x - THUMB0) / (THUMB1 - THUMB0)) * 23));
+          sync();
+        };
+        let dragging = false;
+        c.addEventListener('pointerdown', (e) => { dragging = true; c.setPointerCapture(e.pointerId); fromPointer(e); });
+        c.addEventListener('pointermove', (e) => { if (dragging) fromPointer(e); });
+        ['pointerup', 'pointercancel'].forEach((t) => c.addEventListener(t, () => { dragging = false; }));
+        c.addEventListener('keydown', (e) => {
+          const step = { ArrowRight: 1, ArrowUp: 1, ArrowLeft: -1, ArrowDown: -1, PageUp: 3, PageDown: -3 }[e.key];
+          if (e.key === 'Home' || e.key === 'End') { e.preventDefault(); setHour(e.key === 'Home' ? 0 : 23); sync(); return; }
+          if (step) { e.preventDefault(); setHour(slider.value + step); sync(); }
+        });
+        hit.appendChild(c);
+      }
+      // Keyboard users keep their place: focus moves to the new screen's first control
+      if (hadFocus) (hit.querySelector<HTMLElement>('.proto__hot, .proto__slider') ?? phone).focus({ preventScroll: true });
     };
 
     // ---------- moving between screens ----------
+    // Same background: the two screens dissolve into each other and what they share stays still.
+    // Different background: the old content goes, the blue circle grows or shrinks to the new
+    // screen's shape, then the new content settles in. Both follow Smart Animate's "Slow" curve.
+    const sameBlob = (a: number[], b: number[]) => a.every((v, i) => Math.abs(v - b[i]) < 0.5);
+    const settle = () => {
+      if (!running) return;
+      const r = running;
+      running = null;
+      r.anims.forEach((a) => { try { a.finish(); } catch { a.cancel(); } });
+      r.done();
+    };
     const show = (id: string) => {
       const s = screens.get(id);
       if (!s) return;
       stopTimer();
       hideToast();
-      // Figma's timings: the loading frames step with a quick linear 0.3s,
-      // everything else uses Smart Animate's "Slow" curve over 0.83s
-      const from = screens.get(current);
-      const quick = !!from?.auto && from.auto.after <= 1200 && !!s.auto;
+      settle();
+      const fromId = current;
       current = id;
       arrivedAt = 0;
       const my = ++token;
       buildHotspots(s);
       if (guide.textContent !== s.guide) guide.textContent = s.guide;
       restart.classList.toggle('is-primary', !!s.end);
-      nextIds(s).forEach(imgFor);   // start loading where this screen can lead
+      nextIds(s).forEach(layerFor);   // start loading where this screen can lead
 
-      const next = imgFor(id);
-      // A crossfade still running finishes at once, so there are only ever two screens in play
-      if (fade) { const f = fade; fade = null; f.a.cancel(); f.done(); }
-      const done = () => {
-        imgs.forEach((img) => { if (img !== next) img.classList.remove('is-on'); });
-        next.style.zIndex = '1';
-        shown = next;
-      };
+      const next = layerFor(id);
       ready(next).then(() => {
         if (my !== token) return;
-        arrivedAt = performance.now();
-        startTimer();
-        if (next === shown) { done(); return; }
-        next.style.zIndex = '2';
+        const prev = shownLayer;
+        const fromBlob = blobNow;
+        const toBlob = s.blob;
+        const finish = () => {
+          layers.forEach((l, lid) => {
+            if (l === next) return;
+            l.classList.remove('is-on', 'is-mixing');
+            l.getAnimations().forEach((a) => a.cancel());
+            stopFx(lid);
+          });
+          next.classList.remove('is-mixing');
+          next.getAnimations().forEach((a) => a.cancel());
+          blob.getAnimations().forEach((a) => a.cancel());
+          blobNow = toBlob;
+          blob.style.transform = blobTransform(blobNow);
+          shownLayer = next;
+          arrivedAt = performance.now();
+          startTimer();
+        };
         next.classList.add('is-on');
-        if (still.matches || !shown) { done(); return; }
-        // The new screen fades in over the old one, then the old one is put away
-        const a = next.animate([{ opacity: 0 }, { opacity: 1 }], { duration: quick ? 300 : 833, easing: quick ? 'linear' : SLOW });
-        fade = { a, done };
-        a.finished.then(() => { if (fade?.a === a) { fade = null; done(); } }, () => {});
+        startFx(id);
+        if (!prev || prev === next || still.matches || !fromId) { finish(); return; }
+
+        const u = k();
+        const anims: Animation[] = [];
+        if (sameBlob(fromBlob, toBlob)) {
+          prev.classList.add('is-mixing');
+          next.classList.add('is-mixing');
+          anims.push(prev.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 600, easing: SLOW, fill: 'forwards' }));
+          anims.push(next.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 600, easing: SLOW, fill: 'backwards' }));
+        } else {
+          const grows = toBlob[2] > fromBlob[2];
+          anims.push(prev.animate(
+            [{ opacity: 1, transform: 'none' }, { opacity: 0, transform: `translateY(${10 * u}px)` }],
+            { duration: 240, easing: EASE, fill: 'forwards' }));
+          anims.push(blob.animate(
+            [{ transform: blobTransform(fromBlob) }, { transform: blobTransform(toBlob) }],
+            { duration: 720, delay: 80, easing: SLOW, fill: 'both' }));
+          anims.push(next.animate(
+            [{ opacity: 0, transform: `translateY(${10 * u}px)` }, { opacity: 1, transform: 'none' }],
+            { duration: 460, delay: grows ? 460 : 320, easing: EASE, fill: 'backwards' }));
+        }
+        const done = finish;
+        running = { anims, done };
+        Promise.all(anims.map((a) => a.finished)).then(() => {
+          if (running?.done === done) { running = null; done(); }
+        }, () => {});
       });
     };
     const go = (id: string) => {
@@ -378,7 +659,7 @@ const t = zh
       if (id) show(id);
     };
 
-    // A tap on the screen that misses every hotspot shows where the hotspots are
+    // A tap on the screen that misses every control shows where the hotspots are
     hit.addEventListener('click', (e) => { if (e.target === hit) flash(false); });
 
     restart.addEventListener('click', () => {
@@ -399,6 +680,9 @@ const t = zh
     io.observe(root);
     document.addEventListener('visibilitychange', () => { if (document.hidden) stopTimer(); else startTimer(); });
 
-    show(screens.has(data.start) ? data.start : data.screens[0]?.id);
+    const startId = screens.has(data.start) ? data.start : data.screens[0]?.id;
+    blobNow = screens.get(startId)!.blob;
+    sizeBlob();
+    show(startId);
   });
 </script>
