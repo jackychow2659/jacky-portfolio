@@ -197,13 +197,13 @@ IT 技术员兼内部设计师
 简历
 
 [about.contact.cv_value]
-下载（PDF，英文）
+下载（PDF）
 
 [about.contact.portfolio]
 作品集
 
 [about.contact.portfolio_value]
-下载（PDF，英文）
+下载（PDF）
 
 # ===== Case study pages (shared) =====
 

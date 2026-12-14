@@ -6,6 +6,8 @@ export const links = {
   email: 'jackychow2659@gmail.com',
   cv: '/Jacky-Chow-CV-2026.pdf',
   portfolio: '/Jacky-Chow-Portfolio-2026.pdf',
+  cvZh: '/Jacky-Chow-CV-2026-ZH.pdf',
+  portfolioZh: '/Jacky-Chow-Portfolio-2026-ZH.pdf',
 };
 
 export interface Project {
