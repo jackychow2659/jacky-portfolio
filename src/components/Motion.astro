@@ -58,6 +58,8 @@
   .m-rect { will-change: transform, opacity; }
   .m-rect { border: 2px solid var(--stroke); }
   .m-sel { border: 1px solid var(--who, rgba(255, 255, 255, 0.8)); }
+  /* Figma's empty image fill: a light grey checkerboard */
+  .m-check { position: absolute; opacity: 0; background-color: #fff; background-image: repeating-conic-gradient(#e5e5e5 0 25%, #fff 0 50%); background-size: 16px 16px; }
   .m-line { position: absolute; height: 1px; background: var(--stroke); transform: scaleX(0); }
   /* Figma-style layout grid (4 columns on phones, 12 on desktop, faint red) and smart guides, shown while tags snap into place */
   .m-grid { position: absolute; opacity: 0; display: grid; grid-template-columns: repeat(4, 1fr); column-gap: 16px; }
@@ -407,21 +409,28 @@
           if (!sameBlock) fadeIn(fAt, 0, 350, 6);
           showNow(fIn);
           const bi = abs(fImg);
-          // The image is either there or not: it cuts in, in its final place, the moment Jacky drops it
-          // (it used to slide and bounce in from off-centre, then snap into place)
-          fImg.animate([{ opacity: 0 }, { opacity: 0 }], { duration: 1150, fill: 'backwards' });
-          [...fIn.querySelectorAll('img')].filter((i) => i !== fImg).forEach((i) => i.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 300, delay: 1450, fill: 'backwards' }));
+          // Hannah draws the frame (0.45 to 0.95s). Once it's drawn it shows Figma's empty image
+          // checkerboard, then Jacky drags the image in and drops it at DROP. The image is either there
+          // or not: it cuts in at its final place, no slide or bounce, and the checkerboard goes with it.
+          const DROP = 1450;
+          fImg.animate([{ opacity: 0 }, { opacity: 0 }], { duration: DROP, fill: 'backwards' });
+          [...fIn.querySelectorAll('img')].filter((i) => i !== fImg).forEach((i) => i.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 300, delay: DROP + 300, fill: 'backwards' }));
           // everything else in the block (heading and text beside the image, or carousel dots)
-          [...fIn.children].filter((o) => o !== fImg && !o.contains(fImg)).forEach((o, i) => fadeUp(o, sameBlock ? i * 120 : 1500, sameBlock ? 450 : 300, sameBlock ? 8 : 0));
+          [...fIn.children].filter((o) => o !== fImg && !o.contains(fImg)).forEach((o, i) => fadeUp(o, sameBlock ? i * 120 : DROP + 350, sameBlock ? 450 : 300, sameBlock ? 8 : 0));
+          // the checkerboard sits under the frame line and the cursors; shown only between the frame finishing and the drop,
+          // on the same clock as the image so there's never a gap or an overlap between them
+          const chk = make('m-check');
+          Object.assign(chk.style, { left: `${bi.x}px`, top: `${bi.y}px`, width: `${bi.w}px`, height: `${bi.h}px` });
+          chk.animate([{ opacity: 1 }, { opacity: 1 }], { duration: DROP - 950, delay: 950, fill: 'none' });
           const J = cursor('jacky'), H = cursor(P);
           const r = frame(bi, 'tl', 500, 450, P, 1);
           const sel = selection(bi, 'jacky');
-          flash(sel, 1100, 900);
-          later(() => r.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 300, fill: 'forwards' }), 1600);
-          later(() => { r.remove(); sel.remove(); }, 2100);
+          flash(sel, DROP - 50, 900);
+          later(() => r.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 300, fill: 'forwards' }), DROP + 450);
+          later(() => { r.remove(); sel.remove(); chk.remove(); }, DROP + 950);
           track(H, [{ t: 0, x: -30, y: bi.y + 40, o: 0 }, { t: 450, x: bi.x, y: bi.y }, { t: 950, x: bi.x + bi.w, y: bi.y + bi.h, e: DRAG }, { t: 1250, x: bi.x + bi.w, y: bi.y + bi.h }, { t: 1600, x: bi.x + bi.w, y: bi.y + bi.h + 20, o: 0 }]);
-          track(J, [{ t: 0, x: vw() + 30, y: bi.y + bi.h * 0.7, o: 0 }, { t: 700, x: bi.x + bi.w * 0.75, y: bi.y + bi.h * 0.6 }, { t: 1150, x: bi.x + bi.w * 0.55, y: bi.y + bi.h * 0.45, e: DRAG }, { t: 1500, x: bi.x + bi.w * 0.55, y: bi.y + bi.h * 0.45 }, { t: 1850, x: bi.x + bi.w * 0.55, y: bi.y + bi.h * 0.45, o: 0 }]);
-          return 2100;
+          track(J, [{ t: 0, x: vw() + 30, y: bi.y + bi.h * 0.7, o: 0 }, { t: 1000, x: bi.x + bi.w * 0.75, y: bi.y + bi.h * 0.6 }, { t: DROP, x: bi.x + bi.w * 0.55, y: bi.y + bi.h * 0.45, e: DRAG }, { t: DROP + 350, x: bi.x + bi.w * 0.55, y: bi.y + bi.h * 0.45 }, { t: DROP + 700, x: bi.x + bi.w * 0.55, y: bi.y + bi.h * 0.45, o: 0 }]);
+          return DROP + 950;
         },
       });
     }
