@@ -44,7 +44,7 @@ const viewBox = [-PAD, -PAD, W + PAD * 2, chowY + PAD * 2].join(' ');
   .intro__name path {
     fill: var(--text);
     fill-opacity: 0;
-    stroke: #8c8c8c;
+    stroke: #5c5c5c;            /* dark enough to read clearly as a pencil line on the white sheet */
     stroke-width: 6;            /* replaced with a 1.25px line once the size is known */
     stroke-linejoin: round;
     stroke-linecap: round;
@@ -52,6 +52,18 @@ const viewBox = [-PAD, -PAD, W + PAD * 2, chowY + PAD * 2].join(' ');
     stroke-dashoffset: 1;       /* hidden until drawn */
     transition: fill-opacity 450ms cubic-bezier(0.2, 0, 0, 1), stroke-opacity 450ms cubic-bezier(0.2, 0, 0, 1);
   }
+  /* Paper tooth on the white sheet, so the sketch reads as drawn on paper; it goes as the sheet turns dark */
+  html.intro .intro-panel::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: url('/intro-paper.png') repeat;
+    background-size: 128px 128px;   /* 256px tile at 2x, so each grain is crisp on phones */
+    pointer-events: none;
+    transition: opacity 450ms cubic-bezier(0.2, 0, 0, 1);
+  }
+  html.intro .intro-panel.is-built::before { opacity: 0; }
+  .intro__name { position: relative; }
   html.intro .intro-panel.is-built { background-color: var(--bg); }
   .is-built .intro__name path { fill-opacity: 1; stroke-opacity: 0; stroke-dashoffset: 0; }
   /* CHOW isn't sketched: it's simply there once the seal is built */
@@ -94,14 +106,14 @@ const viewBox = [-PAD, -PAD, W + PAD * 2, chowY + PAD * 2].join(' ');
     };
     ['pointerdown', 'wheel', 'touchmove', 'keydown'].forEach((t) => window.addEventListener(t, skip, { once: true, passive: true }));
 
-    // A 1.25px pencil line whatever size the name is drawn at
+    // A 2px pencil line whatever size the seal is drawn at
     const vbW = svg.viewBox.baseVal.width;
     const w = svg.getBoundingClientRect().width || 1;
-    const sw = String(Math.round(((1.25 * vbW) / w) * 100) / 100);
+    const sw = String(Math.round(((2 * vbW) / w) * 100) / 100);
     paths.forEach((p) => (p.style.strokeWidth = sw));
 
     // 1. Sketch: each letter's outline is traced in grey, one after another, overlapping
-    const DRAW = 700, STAGGER = 140;   // three shapes, so each gets a little longer
+    const DRAW = 1000, STAGGER = 220;   // slow enough to watch each shape being drawn
     paths.forEach((p, i) => {
       drawn.push(p.animate([{ strokeDashoffset: 1 }, { strokeDashoffset: 0 }], { duration: DRAW, delay: 80 + i * STAGGER, easing: SKETCH, fill: 'forwards' }));
     });
