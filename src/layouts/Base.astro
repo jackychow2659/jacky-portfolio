@@ -1,6 +1,7 @@
 ---
 import Lightbox from '../components/Lightbox.astro';
 import Interactions from '../components/Interactions.astro';
+import Spotlight from '../components/Spotlight.astro';
 import FitUnderline from '../components/FitUnderline.astro';
 import Motion from '../components/Motion.astro';
 import Intro from '../components/Intro.astro';
@@ -90,6 +91,7 @@ const zhHref = otherPath ? new URL(lang === 'zh' ? cleanPath : otherPath, Astro.
     <Analytics />
     <Lightbox />
     <Interactions />
+    <Spotlight />
     <FitUnderline />
     {intro && <Intro />}
     {motion && <Motion />}
