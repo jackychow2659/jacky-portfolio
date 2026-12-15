@@ -1,20 +1,15 @@
-// MOCKUP (?footer=hybrid): once per page view. When the seal's frame is 60% on screen, the seal is
-// sketched in grey pencil and inked in (the Seal footer's sequence, same timings and curves), CHOW
-// appears, and then Jacky's cursor comes in from the right and selects the email frame (the Canvas
-// footer's move), and stays parked there. Reduced motion: the finished state, shown at once.
+// MOCKUP (?footer=hybrid): once per page view, when the email frame is fully on screen, Jacky's cursor
+// comes in from the right and selects it (the Canvas footer's move), and stays parked there.
+// Reduced motion: the finished state, shown at once.
 const EASE = 'cubic-bezier(0.2, 0, 0, 1)';
 const DRAG = 'cubic-bezier(0.4, 0, 0.2, 1)';
-const SKETCH = 'cubic-bezier(0.45, 0, 0.25, 1)';
 const ARROW = '<svg viewBox="0 0 18 18"><path d="M2 1 L2 15 L6 11.5 L8.6 17 L11 16 L8.5 10.6 L13.5 10.6 Z"/></svg>';
 
 export function init() {
   const foot = document.querySelector<HTMLElement>('.ft-hy');
-  const board = foot?.querySelector<HTMLElement>('.ft-hy__board');
   const item = foot?.querySelector<HTMLElement>('.ft-hy__item[data-id="email"]');
   const frame = item?.querySelector<HTMLElement>('.ft-hy__frame');
-  if (!foot || !board || !item || !frame) return;
-  const svg = board.querySelector<SVGSVGElement>('.ft-hy__mark')!;
-  const paths = [...svg.querySelectorAll<SVGPathElement>('.ft-hy__draw')];
+  if (!foot || !item || !frame) return;
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches || !('IntersectionObserver' in window);
 
   const select = () => {
@@ -57,8 +52,6 @@ export function init() {
 
   if (still) { cursor(park()); select(); return; }
 
-  foot.classList.add('is-armed');
-
   const comeIn = () => {
     const end = park();
     const c = cursor(end);
@@ -75,36 +68,9 @@ export function init() {
     }, MOVE + 120);
   };
 
-  // A 2px pencil line whatever size the seal is drawn at
-  const sizeLine = () => {
-    const w = svg.getBoundingClientRect().width || 1;
-    const sw = String(Math.round(((2 * svg.viewBox.baseVal.width) / w) * 100) / 100);
-    paths.forEach((p) => (p.style.strokeWidth = sw));
-  };
-
-  const draw = () => {
-    sizeLine();
-    const DRAW = 1000, STAGGER = 220;
-    const anims = paths.map((p, i) =>
-      p.animate([{ strokeDashoffset: 1 }, { strokeDashoffset: 0 }], { duration: DRAW, delay: 80 + i * STAGGER, easing: SKETCH, fill: 'forwards' }));
-    const done = 80 + (paths.length - 1) * STAGGER + DRAW;
-    window.setTimeout(() => {
-      foot.classList.add('is-built');
-      foot.classList.remove('is-armed');
-      window.setTimeout(() => anims.forEach((a) => a.cancel()), 500);
-      // Once the ink and CHOW have settled, the cursor comes in, as soon as the email frame is on screen
-      window.setTimeout(() => {
-        const io2 = new IntersectionObserver((entries) => {
-          if (entries.some((e) => e.intersectionRatio >= 0.95)) { io2.disconnect(); comeIn(); }
-        }, { threshold: [0, 0.95, 1] });
-        io2.observe(frame);
-      }, 600);
-    }, done);
-  };
-
-  // Starts once the seal's frame is well on screen, so the drawing isn't missed below the fold
+  // Starts once the email frame is fully on screen, so the move isn't missed below the fold
   const io = new IntersectionObserver((entries) => {
-    if (entries.some((e) => e.isIntersecting)) { io.disconnect(); draw(); }
-  }, { threshold: 0.6 });
-  io.observe(board);
+    if (entries.some((e) => e.intersectionRatio >= 0.95)) { io.disconnect(); window.setTimeout(comeIn, 200); }
+  }, { threshold: [0, 0.95, 1] });
+  io.observe(frame);
 }
