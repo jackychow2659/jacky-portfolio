@@ -92,6 +92,10 @@ const tags = tagLabels(projectTags[project.slug], lang);
     /* Discipline tags replace the coloured label */
     .card__label { display: none; }
     .card__tags { display: flex; margin-top: 8px; }
+    /* Tags show on one card at a time as you scroll, the phone's version of hover
+       (only once the script is running, so without it they stay visible) */
+    :global(html.cards-near) .card__tags { opacity: 0; transition: opacity var(--mi-out) var(--ease); }
+    :global(html.cards-near) .card.is-near .card__tags { opacity: 1; transition-duration: var(--mi-in); }
   }
   .card__title {
     font-family: var(--font-heading);
@@ -107,3 +111,34 @@ const tags = tagLabels(projectTags[project.slug], lang);
     color: var(--label);
   }
 </style>
+
+<script>
+  // Phones: as you scroll, one card at a time shows its tags (the phone version of hovering it)
+  const mq = window.matchMedia('(max-width: 700px)');
+  const cards = [...document.querySelectorAll<HTMLElement>('.card')];
+  if (cards.length) {
+    document.documentElement.classList.add('cards-near');
+    let raf = 0;
+    const pick = () => {
+      raf = 0;
+      if (!mq.matches) { cards.forEach((c) => c.classList.remove('is-near')); return; }
+      // Scrolling the page moves a focus point down the list of cards, top card at the top of the page,
+      // last card at the bottom, so every card gets its turn however short the page is
+      const max = document.documentElement.scrollHeight - window.innerHeight;
+      const p = max > 0 ? Math.min(1, window.scrollY / max) : 0;
+      const centre = (c: HTMLElement) => { const r = c.getBoundingClientRect(); return r.top + window.scrollY + r.height / 2; };
+      const focus = centre(cards[0]) + p * (centre(cards[cards.length - 1]) - centre(cards[0]));
+      let best: HTMLElement | null = null, bestD = Infinity;
+      cards.forEach((c) => { const d = Math.abs(centre(c) - focus); if (d < bestD) { bestD = d; best = c; } });
+      // Only while that card is actually on screen
+      const r = best ? (best as HTMLElement).getBoundingClientRect() : null;
+      const onScreen = !!r && r.bottom > 0 && r.top < window.innerHeight;
+      cards.forEach((c) => c.classList.toggle('is-near', c === best && onScreen));
+    };
+    const ask = () => { if (!raf) raf = requestAnimationFrame(pick); };
+    window.addEventListener('scroll', ask, { passive: true });
+    window.addEventListener('resize', ask);
+    mq.addEventListener('change', ask);
+    ask();
+  }
+</script>
