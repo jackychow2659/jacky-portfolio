@@ -39,6 +39,33 @@ const switchHref = alternate ? otherLangPath(path, lang) : (lang === 'zh' ? '/' 
     update();
     window.addEventListener('scroll', update, { passive: true });
   }
+
+  // The seal has weight: it presses in while held, and a click stamps it, a square ring
+  // spreading out from it and fading, before the home page opens
+  const home = document.querySelector<HTMLAnchorElement>('.nav__name');
+  const seal = home?.querySelector<SVGElement>('.nav__seal');
+  if (home && seal) {
+    home.addEventListener('click', (e) => {
+      if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const samePage = new URL(home.href).pathname === location.pathname;
+      if (still && !samePage) return;
+      e.preventDefault();
+      if (!still) {
+        // The impact: the seal's square edge rings out from it and fades
+        const ink = document.createElement('span');
+        ink.className = 'nav__ink';
+        ink.setAttribute('aria-hidden', 'true');
+        seal.after(ink);
+        ink.animate(
+          [{ opacity: 0.7, transform: 'scale(1)' }, { opacity: 0, transform: 'scale(1.9)' }],
+          { duration: 460, easing: 'cubic-bezier(0.2, 0, 0, 1)' },
+        ).finished.then(() => ink.remove(), () => ink.remove());
+      }
+      if (samePage) window.scrollTo({ top: 0, behavior: still ? 'auto' : 'smooth' });
+      else window.setTimeout(() => { window.location.href = home.href; }, 220);
+    });
+  }
 </script>
 
 <style>
@@ -114,7 +141,12 @@ const switchHref = alternate ? otherLangPath(path, lang) : (lang === 'zh' ? '/' 
   }
   .nav__name { font-weight: 600; display: flex; align-items: center; }
   /* The seal (trial): before the name on desktop, on its own on phones where the name is hidden */
-  .nav__name :global(.nav__seal) { display: block; width: 22px; height: 22px; flex: none; margin-right: 10px; }
+  .nav__name :global(.nav__seal) { display: block; width: 22px; height: 22px; flex: none; margin-right: 10px; transition: transform var(--mi-out) var(--ease); }
+  /* Pressed in while held */
+  .nav__name:active :global(.nav__seal) { transform: scale(0.86); transition-duration: var(--mi-press); }
+  .nav__name { position: relative; }
+  /* The stamp's impact: a square ring the size of the seal, spreading out as it fades */
+  .nav__name :global(.nav__ink) { position: absolute; left: 0; top: 50%; width: 22px; height: 22px; margin-top: -11px; border: 1px solid currentColor; pointer-events: none; transform-origin: 50% 50%; }
   /* Mobile: the JC mark replaces the name */
   @media (max-width: 700px) {
     .nav__name-text { display: none; }
