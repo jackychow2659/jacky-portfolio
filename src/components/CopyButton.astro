@@ -71,7 +71,9 @@ const t = zh ? { copy: '复制', copied: '已复制', aria: '复制邮箱地址'
     e.stopPropagation();
     const text = btn.dataset.copy ?? '';
     let ok = false;
-    try { await navigator.clipboard.writeText(text); ok = true; } catch { ok = fallback(text); }
+    let how = 'clipboard';
+    try { await navigator.clipboard.writeText(text); ok = true; } catch { how = 'fallback'; ok = fallback(text); }
+    (window as unknown as { __report?: (d: object) => void }).__report?.({ t: 'copy', ok, how });
     if (!ok) return;
     const txt = btn.querySelector<HTMLElement>('.copy-btn__txt');
     const live = btn.querySelector<HTMLElement>('.copy-btn__live');

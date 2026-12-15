@@ -23,7 +23,7 @@
     var hand = null;
     try { hand = JSON.parse(sessionStorage.getItem('pt:go') || 'null'); } catch (e) {}
     try { sessionStorage.removeItem('pt:go'); } catch (e) {}
-    if (v !== 'auto' && v !== 'zoom' && v !== 'stamp' && v !== 'canvas') return;
+    if (v !== 'auto' && v !== 'zoom' && v !== 'stamp' && v !== 'canvas' && v !== 'squeeze') return;
 
     var root = document.documentElement;
     root.setAttribute('data-pt', v);
@@ -31,14 +31,45 @@
     // Opt in to cross-document view transitions, never with reduced motion. The default runs on
     // every width (phones get the zoom); the forced variants are desktop only
     var opt = document.createElement('style');
-    opt.textContent = v === 'auto'
+    // MOCKUP ?pt=squeeze: the default, except a project tapped on a phone first squeezes into the
+    // content column, then rises and opens out into the hero; the nav fades back in, opening outwards
+    opt.textContent = v === 'auto' || v === 'squeeze'
       ? '@view-transition { navigation: auto; }'
       : '@media (min-width: 901px) and (prefers-reduced-motion: no-preference) { @view-transition { navigation: auto; } }';
     document.head.appendChild(opt);
     // Which transition this width gets
     // With reduced motion the default is a plain, quick crossfade
     var still = function () { return window.matchMedia('(prefers-reduced-motion: reduce)').matches; };
-    var modeNow = function () { return v === 'auto' ? (still() ? 'fade' : window.innerWidth < 901 ? 'zoom' : 'stamp') : v; };
+    var modeNow = function () {
+      if (v === 'auto' || v === 'squeeze') return still() ? 'fade' : window.innerWidth < 901 ? (v === 'squeeze' ? 'squeeze' : 'zoom') : 'stamp';
+      return v;
+    };
+    // The squeeze's path for the frame: the browser's own move from the card to the hero, with a
+    // stop on the way where the frame is the width of the content column (24px in from each side)
+    var squeezePath = function () {
+      var a = document.getAnimations().find(function (x) { return x.effect && x.effect.pseudoElement === '::view-transition-group(pt-frame)'; });
+      if (!a) return;
+      var kf = a.effect.getKeyframes();
+      if (kf.length < 2) return;
+      var from = kf[0], to = kf[kf.length - 1];
+      var m = /matrix\(([^)]+)\)/.exec(from.transform || '');
+      var n = m ? m[1].split(',').map(Number) : [1, 0, 0, 1, 0, 0];
+      var G = 24, w = parseFloat(from.width) || window.innerWidth, h = parseFloat(from.height) || 0;
+      var midW = Math.min(w, window.innerWidth - 2 * G);
+      var mid = Object.assign({}, from, {
+        offset: 0.34,
+        transform: 'matrix(1, 0, 0, 1, ' + (n[4] + (w - midW) / 2) + ', ' + (n[5] + h * 0.04) + ')',
+        width: midW + 'px',
+        height: (h * 0.92) + 'px',
+        easing: 'cubic-bezier(0.2, 0, 0, 1)',
+      });
+      var start = Object.assign({}, from, { offset: 0, easing: 'cubic-bezier(0.4, 0, 0.2, 1)' });
+      var end = Object.assign({}, to, { offset: 1 });
+      delete start.composite; delete mid.composite; delete end.composite;
+      delete start.computedOffset; delete mid.computedOffset; delete end.computedOffset;
+      a.effect.setKeyframes([start, mid, end]);
+      a.effect.updateTiming({ duration: 640, easing: 'linear' });
+    };
 
     var here = location.pathname.replace(/\.html$/, '').replace(/\/+$/, '') || '/';
     var arriving = !!hand && hand.to === here;
@@ -88,23 +119,24 @@
       var vt = e.viewTransition;
       if (!vt) { release(); return; }
       var mode = modeNow();
-      if (v !== 'auto' && (window.innerWidth < 901 || still())) { vt.skipTransition(); release(); return; }
+      if (v !== 'auto' && v !== 'squeeze' && (window.innerWidth < 901 || still())) { vt.skipTransition(); release(); return; }
       // Back button: the canvas pans the other way
       var act = window.navigation && navigation.activation;
       var back = !!(act && act.navigationType === 'traverse' && act.from && act.entry && act.entry.index < act.from.index);
       root.classList.toggle('pt-back', back);
       root.classList.add('pt-run', 'pt-m-' + mode);
       var cover = null;
-      if (mode === 'zoom') {
+      if (mode === 'zoom' || mode === 'squeeze') {
         if (!arriving || !hand.o) { vt.skipTransition(); release(); return; }
         root.style.setProperty('--pt-o', hand.o);
         root.classList.add('pt-zoom-in', 'pt-go');
+        if (mode === 'squeeze') vt.ready.then(squeezePath, function () {});
       }
       if (mode === 'canvas' || mode === 'fade') root.classList.add('pt-go');
       if (mode === 'stamp') cover = stamp();
       // when the page's entrance may start: as the frame settles, as the sheet starts to lift,
       // or partway through the pan
-      vt.ready.then(function () { setTimeout(release, mode === 'fade' ? 0 : mode === 'zoom' ? (window.innerWidth < 901 ? 220 : 360) : mode === 'stamp' ? 250 : 300); }, release);
+      vt.ready.then(function () { setTimeout(release, mode === 'fade' ? 0 : mode === 'squeeze' ? 420 : mode === 'zoom' ? (window.innerWidth < 901 ? 220 : 360) : mode === 'stamp' ? 250 : 300); }, release);
       var done = function () {
         release();
         root.classList.remove('pt-run', 'pt-back', 'pt-zoom-in', 'pt-go', 'pt-m-' + mode);

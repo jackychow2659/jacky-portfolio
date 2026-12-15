@@ -116,6 +116,20 @@
   /* the sheet is fully up by 160ms: the new page is put in under it just after */
   @keyframes pt-under { 0% { opacity: 0; } 40% { opacity: 1; } 100% { opacity: 1; } }
 
+  /* ---------- MOCKUP squeeze (?pt=squeeze, phones): the frame's path is set in pt-flag.js ---------- */
+  /* The card keeps its picture while it squeezes in; as it starts to rise, the hero's picture takes over */
+  html.pt-m-squeeze::view-transition-old(pt-frame) { animation: pt-fade-out 180ms cubic-bezier(0.2, 0, 0, 1) 200ms both; }
+  html.pt-m-squeeze::view-transition-new(pt-frame) { animation: pt-fade-in 240ms cubic-bezier(0.2, 0, 0, 1) 200ms both; }
+  /* Everything else falls away while the frame squeezes in, so the frame is the only thing moving;
+     the new page fades up around it as it lands */
+  html.pt-m-squeeze::view-transition-old(root) { animation: pt-fade-out 200ms cubic-bezier(0.2, 0, 0, 1) both; }
+  html.pt-m-squeeze::view-transition-new(root) { animation: pt-fade-in 260ms cubic-bezier(0.2, 0, 0, 1) 380ms both; }
+  /* The nav steps out as the frame squeezes in, then fades back, opening outwards from its middle */
+  html.pt-m-squeeze::view-transition-group(pt-nav) { animation: none; }
+  html.pt-m-squeeze::view-transition-old(pt-nav) { animation: pt-fade-out 160ms cubic-bezier(0.2, 0, 0, 1) both; }
+  html.pt-m-squeeze::view-transition-new(pt-nav) { animation: pt-nav-open 320ms cubic-bezier(0.2, 0, 0, 1) 300ms both; }
+  @keyframes pt-nav-open { from { opacity: 0; transform: scaleX(0.9); } to { opacity: 1; transform: none; } }
+
   /* ---------- fade (reduced motion): a quick crossfade, nothing moves ---------- */
   html.pt-m-fade.pt-run::view-transition-old(root),
   html.pt-m-fade.pt-run::view-transition-new(root) { animation-duration: 200ms; }
@@ -144,9 +158,9 @@
 <script>
   // The variant /pt-flag.js chose (none when transitions are off)
   const v = document.documentElement.dataset.pt;
-  if (v === 'auto' || v === 'zoom' || v === 'stamp' || v === 'canvas') {
+  if (v === 'auto' || v === 'zoom' || v === 'stamp' || v === 'canvas' || v === 'squeeze') {
     const root = document.documentElement;
-    const modeNow = () => (v === 'auto' ? (matchMedia('(prefers-reduced-motion: reduce)').matches ? 'fade' : innerWidth < 901 ? 'zoom' : 'stamp') : v);
+    const modeNow = () => (v === 'auto' || v === 'squeeze' ? (matchMedia('(prefers-reduced-motion: reduce)').matches ? 'fade' : innerWidth < 901 ? (v === 'squeeze' ? 'squeeze' : 'zoom') : 'stamp') : v);
     const norm = (u: string) => {
       const url = new URL(u, location.href);
       if (url.origin !== location.origin) return null;
@@ -181,13 +195,13 @@
       if (!vt) return;
       clear();
       const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
-      if (v !== 'auto' && (innerWidth < 901 || still)) { vt.skipTransition(); return; }
+      if (v !== 'auto' && v !== 'squeeze' && (innerWidth < 901 || still)) { vt.skipTransition(); return; }
       const mode = modeNow();
       const url = e.activation?.entry?.url ?? clicked?.href ?? null;
       const to = url ? norm(url) : null;
       if (!to) { vt.skipTransition(); return; }
       const hand: { to: string; o?: string } = { to };
-      if (mode === 'zoom') {
+      if (mode === 'zoom' || mode === 'squeeze') {
         // Only a project's own frame zooms; any other link changes page as normal
         const frame = frameFor(to);
         if (!frame) { vt.skipTransition(); return; }
