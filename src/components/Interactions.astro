@@ -12,7 +12,16 @@
     if (!target) return;
     e.preventDefault();
     target.classList.add('is-selected');
-    window.setTimeout(() => { window.location.href = a.href; }, HOLD);
+    const url = new URL(a.href);
+    const here = url.pathname === location.pathname && url.hash;
+    window.setTimeout(() => {
+      if (!here) { window.location.href = a.href; return; }
+      // A chapter on this page: glide to it, then clear the selection
+      const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      document.querySelector(decodeURIComponent(url.hash))?.scrollIntoView({ behavior: still ? 'auto' : 'smooth', block: 'start' });
+      history.replaceState(null, '', url.hash);
+      target.classList.remove('is-selected');
+    }, HOLD);
   });
   // Coming back with the browser's back button shows the page as it was left: clear the selection
   window.addEventListener('pageshow', () => {

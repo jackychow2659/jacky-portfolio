@@ -15,6 +15,12 @@ const study: CaseStudy = {
   roleText: [
     'This site is my own brief. I designed it, audited it after the first round of feedback, wrote the spec it now runs on, and rebuilt it in Figma with variables and auto layout. Claude Code handles the build, but every design decision is mine.',
   ],
+  chapters: [
+    { name: 'No System, No Speed', nameZh: '没有系统，就没有速度' },
+    { name: 'Learning the System', nameZh: '边搭建边学习' },
+    { name: 'Audit, Spec, Build, Test', nameZh: '审查、规范、搭建、测试' },
+    { name: 'Where We Are Now', nameZh: '现在的进展' },
+  ],
   roleTable: [
     ['Role', 'Web Designer'],
     ['Responsibilities', 'Design System, Type Scale & Spacing, Figma Components, Case Study Template, Copy Structuring, User Testing'],

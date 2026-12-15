@@ -1,0 +1,59 @@
+---
+// Chapter index: a row of short chapter names between the summary and the first chapter.
+// Each jumps to its chapter (the Figma selection shows for a moment first).
+import type { CaseStudy } from '../data/types';
+interface Props { cs: CaseStudy; lang?: 'en' | 'zh' }
+const { cs, lang = 'en' } = Astro.props;
+// Same heading ids as CaseBlocks
+const slugify = (t: string, i = 0) => t.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '') || `section-${i + 1}`;
+const href = (i: number) => `#${slugify(cs.sections[i]?.title ?? '', i)}`;
+---
+{cs.chapters && (
+  <nav class="pf-band" aria-label={lang === 'zh' ? '章节' : 'Chapters'}>
+    <ol class="pf__list" style={`--n: ${cs.chapters.length}`}>
+      {cs.chapters.map((c, i) => (
+        <li class="pf__item fig-target">
+          <a class="pf__link fig-link" href={href(i)}>
+            <span class="pf__num">{String(i + 1).padStart(2, '0')}</span>
+            <span class="pf__name">{lang === 'zh' ? c.nameZh : c.name}</span>
+          </a>
+          <span class="fig-sel" aria-hidden="true"></span>
+        </li>
+      ))}
+    </ol>
+  </nav>
+)}
+
+<style>
+  .pf-band { padding: 56px var(--gutter) 0; }
+  .pf__list {
+    max-width: var(--content);
+    margin: 0 auto;
+    padding: 0;
+    list-style: none;
+    display: grid;
+    grid-template-columns: repeat(var(--n), 1fr);
+    gap: 16px;
+  }
+  .pf__item { margin: 0; }
+  .pf__link {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+    height: 100%;
+    padding: 14px 16px;
+    border: 1px solid var(--stroke);
+    text-decoration: none;
+    color: var(--text);
+    font-family: var(--font-body);
+    font-size: 16px;
+    line-height: 22px;
+  }
+  .pf__num { color: var(--muted); font-variant-numeric: tabular-nums; }
+  @media (max-width: 900px) {
+    .pf-band { padding-top: 40px; }
+    /* Phones: two to a row, all of them visible */
+    .pf__list { grid-template-columns: 1fr 1fr; gap: 12px; }
+    .pf__link { padding: 12px 14px; font-size: 15px; line-height: 20px; }
+  }
+</style>

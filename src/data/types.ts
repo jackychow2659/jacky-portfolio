@@ -64,6 +64,8 @@ export interface CaseStudy {
   heroWhiteText?: boolean;
   roleText: string[];
   roleTable: [string, string][];
+  /** Chapter index under the summary: short names that jump to each chapter, in section order. */
+  chapters?: { name: string; nameZh: string }[];
   sections: Section[];
   seoDescription: string;
 }

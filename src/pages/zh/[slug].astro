@@ -3,6 +3,7 @@
 import Base from '../../layouts/Base.astro';
 import CaseHero from '../../components/CaseHero.astro';
 import RoleSection from '../../components/RoleSection.astro';
+import ProjectFrames from '../../components/ProjectFrames.astro';
 import CaseBlocks from '../../components/CaseBlocks.astro';
 import { zhSections } from '../../i18n/cs';
 import ZhFonts from '../../components/ZhFonts.astro';
@@ -42,5 +43,6 @@ const cs: CaseStudy = {
 <Base title={cs.title} active="projects" description={cs.seoDescription} motion lang="zh">
   <CaseHero cs={cs} lang="zh" />
   <RoleSection cs={cs} lang="zh" />
+  <ProjectFrames cs={cs} lang="zh" />
   <CaseBlocks sections={cs.sections} lang="zh" />
 </Base>

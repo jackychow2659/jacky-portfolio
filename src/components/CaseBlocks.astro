@@ -219,6 +219,8 @@ const imgStyle = (img: Img) => [img.bg ? `background:${img.bg}` : '', img.fit ? 
   .cs__captions p { text-align: center; }
   /* Show more: the hidden blocks keep the section's spacing when they open */
   .cs__showmore { display: flex; justify-content: center; }
+  /* Chapter jumps land with the heading clear of the nav */
+  .cs__section > h2 { scroll-margin-top: 112px; }
   .cs__more-body { display: flex; flex-direction: column; gap: inherit; }
   /* Viewer: thumbnail rail on the left, one large image; on phones it is a normal swipe carousel */
   .cs__rail { display: none; }

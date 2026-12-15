@@ -17,6 +17,10 @@ const study: CaseStudy = {
   roleText: [
     'I came on as Graphic Design Lead, later extending into UX/UI, responsible for building out the brand identity and directing the graphic design side, as well as wireframing the website through weekly sessions with the founder, Ethan.',
   ],
+  chapters: [
+    { name: 'Brand Identity', nameZh: '品牌识别' },
+    { name: 'Website & Design System', nameZh: '网站与设计系统' },
+  ],
   roleTable: [
     ['Role', 'Web Design Lead & Graphic Designer'],
     ['Responsibilities', 'Brand Identity, Design System, Website Wireframing'],

@@ -17,6 +17,12 @@ const study: CaseStudy = {
     'This was a solo capstone project, so I handled the research, brand identity and app design myself.',
     'Growing up in a Chinese household, I spoke to my parents in Cantonese but rarely used Mandarin. My parents came to the same realisation and put me through Chinese language school. That\'s where I started learning more advanced words, and my literacy and reading gradually improved. But as life got busier, those skills slowly declined.',
   ],
+  chapters: [
+    { name: 'Discover', nameZh: '发现' },
+    { name: 'Define', nameZh: '定义' },
+    { name: 'Develop', nameZh: '开发' },
+    { name: 'Deliver', nameZh: '交付' },
+  ],
   roleTable: [
     ['Role', 'App Designer'],
     ['Responsibilities', 'Brand Identity & App Design'],

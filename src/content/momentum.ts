@@ -16,6 +16,13 @@ const study: CaseStudy = {
   roleText: [
     'Momentum+ came to me with its concept already developed. Troy, an architect by trade, had found a gap in the market for high-quality, materials-based, design-led furniture. Pieces without the price or exclusivity that usually comes with "bespoke." I didn\'t originate the problem. What I did was the translation, turning words like "architectural restraint" and "emotionally calm" into decisions you could point at.',
   ],
+  chapters: [
+    { name: 'The Brief', nameZh: '需求' },
+    { name: 'The Constraint', nameZh: '限制' },
+    { name: 'Branding', nameZh: '品牌' },
+    { name: 'Website', nameZh: '网站' },
+    { name: 'Outcome', nameZh: '成果' },
+  ],
   roleTable: [
     ['Role', 'Web & Brand Designer'],
     ['Responsibilities', 'Brand Identity, Wordmark, Icon, Design System, Web Design'],
