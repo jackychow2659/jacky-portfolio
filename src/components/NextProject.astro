@@ -1,0 +1,72 @@
+---
+// MOCKUP (page transitions, ?pt=zoom): a "Next project" band at the end of each case study, linking
+// to the next one in the site's project order (src/data/site.ts), wrapping round at the end.
+// Kept in a <template> and only put on the page when the zoom variant is on (desktop), so the
+// default site is untouched. Clicking it zooms into the next case study (PageTransitions.astro).
+import { projects } from '../data/site';
+import { type Lang, base, zh } from '../i18n';
+import { localizeProject } from '../i18n/content';
+interface Props { slug: string; lang?: Lang }
+const { slug, lang = 'en' } = Astro.props;
+const i = projects.findIndex((p) => p.slug === slug);
+const next = i < 0 ? null : localizeProject(projects[(i + 1) % projects.length], lang);
+const label = lang === 'zh' ? '下一个项目' : 'Next project';
+---
+{next && (
+  <template id="pt-next">
+    <a class="pt-next fig-target fig-link" href={`${base(lang)}/${next.slug}`} style={`--band-bg: ${next.bandColour}`}>
+      <img class="pt-next__img" src={`/images/shared/shared-band-${next.slug}-wide.webp`} alt="" width="1734" height="294" loading="lazy" decoding="async" />
+      <span class="pt-next__inner">
+        <span class="h3 pt-next__kicker">{label}</span>
+        <span class="h1 pt-next__title">{next.title}</span>
+      </span>
+      <span class="fig-sel" aria-hidden="true"></span>
+    </a>
+  </template>
+)}
+
+<style is:global>
+  .pt-next {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    height: 294px;
+    margin-top: 48px;
+    padding: 64px var(--gutter);
+    background: var(--band-bg);
+    overflow: hidden;
+    color: var(--text);
+    text-decoration: none;
+  }
+  /* Desktop only, like the transition itself */
+  @media (max-width: 900px) { .pt-next { display: none; } }
+  .pt-next__img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    max-width: none;
+    object-fit: cover;
+    object-position: right center;
+  }
+  .pt-next__inner {
+    position: relative;
+    width: 100%;
+    max-width: var(--content);
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 4px;
+  }
+  .pt-next__kicker { font-weight: 600; color: color-mix(in srgb, var(--band-bg) 30%, #fff); }
+  /* The band titles' underline, in a lighter tint of the band's colour (Band.astro) */
+  .pt-next__title { border-bottom: 1px solid color-mix(in srgb, var(--band-bg) 55%, #fff); }
+</style>
+
+<script>
+  import { flag } from '../scripts/flags';
+  const tpl = document.getElementById('pt-next') as HTMLTemplateElement | null;
+  if (tpl && flag('pt') === 'zoom') tpl.replaceWith(tpl.content.cloneNode(true));
+</script>

@@ -82,7 +82,11 @@
     const introWait = root.classList.contains('intro')
       ? new Promise((r) => { window.addEventListener('intro:lifting', r, { once: true }); window.addEventListener('intro:done', r, { once: true }); setTimeout(r, 3000); })
       : Promise.resolve();
-    Promise.all([Promise.race([document.fonts.ready, new Promise((r) => setTimeout(r, 800))]), introWait]).then(start);
+    // MOCKUP (page transitions, ?pt=): arriving by a page transition, wait for it to play (at most 1s)
+    const ptWait = root.classList.contains('pt-hold')
+      ? new Promise((r) => { window.addEventListener('pt:done', r, { once: true }); setTimeout(r, 1000); })
+      : Promise.resolve();
+    Promise.all([Promise.race([document.fonts.ready, new Promise((r) => setTimeout(r, 800))]), introWait, ptWait]).then(start);
   }
 
   // Safety net: if anything goes wrong, drop the motion and show the whole page as normal.

@@ -1,0 +1,167 @@
+---
+// MOCKUP (page transitions, desktop only): three ways to move between pages, tried one at a time.
+//   ?pt=zoom    Zoom into the frame: the clicked project card (or band) grows into the case study's hero
+//   ?pt=stamp   Seal stamp cover: a paper sheet rises over the page, the seal is stamped, the sheet lifts off
+//   ?pt=canvas  Canvas pan: the page pans left across a Figma canvas and the next one pans in
+// ?pt=0 turns it off. Inert unless a variant is set: the site behaves exactly as before.
+// All three are cross-document view transitions (Chrome and Edge 126+, Safari 18.2+; other browsers
+// just change page). The browser only runs them for same-site links in the same tab, so new tabs,
+// downloads, links within the page and modifier clicks are left alone, and back and forward work.
+// The arriving half lives in /pt-flag.js (it has to run before the page paints); this is the
+// leaving half plus the styles. Rendered inside <head> by Base.astro.
+---
+<script is:inline src="/pt-flag.js"></script>
+
+<style is:global>
+  /* ---------- shared ---------- */
+  /* The nav is the app's chrome, not the canvas: it stays put while the page changes under it */
+  html.pt-go .nav { view-transition-name: pt-nav; }
+  html.pt-run::view-transition-group(pt-nav) { animation-duration: 400ms; animation-timing-function: cubic-bezier(0.2, 0, 0, 1); }
+  /* Its contents sit in the same place whether the bar is floating or attached to the top, so the
+     pictures keep their own size, centred, instead of stretching as the bar changes width */
+  html.pt-run::view-transition-old(pt-nav),
+  html.pt-run::view-transition-new(pt-nav) { width: auto; height: auto; left: 50%; top: 50%; translate: -50% -50%; animation-duration: 400ms; }
+
+  /* ---------- zoom: the frame grows into the hero ---------- */
+  html.pt-zoom-in .hero { view-transition-name: pt-frame; }
+  html.pt-zoom-in::view-transition { background: #101010; }
+  html.pt-zoom-in::view-transition-group(pt-frame) {
+    animation-duration: 560ms;
+    animation-timing-function: cubic-bezier(0.2, 0, 0, 1);
+    overflow: clip;
+  }
+  /* Both pictures fill the moving frame, held to its right edge where the mockups sit */
+  html.pt-zoom-in::view-transition-old(pt-frame),
+  html.pt-zoom-in::view-transition-new(pt-frame) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: right center;
+    animation-duration: 300ms;
+    animation-timing-function: cubic-bezier(0.2, 0, 0, 1);
+  }
+  /* The rest of the old page falls back a little, towards the frame, and fades; the new page fades up */
+  html.pt-zoom-in::view-transition-old(root) {
+    transform-origin: var(--pt-o, 50% 50%);
+    mix-blend-mode: normal;
+    animation: pt-zoom-away 420ms cubic-bezier(0.2, 0, 0, 1) both;
+  }
+  html.pt-zoom-in::view-transition-new(root) {
+    opacity: 0;   /* hidden until its fade starts, however late the browser starts it */
+    mix-blend-mode: normal;
+    animation: pt-fade-in 360ms cubic-bezier(0.2, 0, 0, 1) 200ms both;
+  }
+  @keyframes pt-zoom-away { to { opacity: 0; transform: scale(1.04); } }
+  @keyframes pt-fade-in { from { opacity: 0; } to { opacity: 1; } }
+
+  /* ---------- stamp: a paper sheet with the seal ---------- */
+  .pt-cover {
+    position: fixed;
+    inset: 0;
+    z-index: 200;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #f2f2f0;   /* the intro's sheet (Intro.astro) */
+    pointer-events: none;
+    transform: translateY(100%);   /* below the screen until it starts to rise (pt-flag.js) */
+    view-transition-name: pt-cover;
+  }
+  /* Paper tooth, the intro's desktop grain: two offset layers of the same tile */
+  .pt-cover::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background-image: url('/intro-paper.png'), url('/intro-paper.png');
+    background-size: 192px 192px, 256px 256px;
+    background-position: 0 0, 71px 113px;
+  }
+  .pt-cover__mark { position: relative; width: 88px; height: 88px; color: #101010; }
+  .pt-cover__mark svg { display: block; width: 100%; height: 100%; fill: currentColor; }
+  /* The impact: the seal's square edge rings out and fades, as when the nav's seal is clicked */
+  .pt-cover__ring { position: absolute; inset: 0; border: 1.5px solid currentColor; opacity: 0; }
+  /* The sheet moves itself (pt-flag.js); its picture follows it, with no fade of its own */
+  html.pt-run::view-transition-new(pt-cover) { animation: none; }
+  /* The old page stays as it is until the sheet covers it, then the new page is there under the sheet */
+  html.pt-stamp.pt-run::view-transition-old(root) { animation: none; mix-blend-mode: normal; }
+  html.pt-stamp.pt-run::view-transition-new(root) { opacity: 0; mix-blend-mode: normal; animation: pt-under 850ms step-end both; }
+  @keyframes pt-under { 0% { opacity: 0; } 38% { opacity: 1; } 100% { opacity: 1; } }
+
+  /* ---------- canvas: pan across a Figma canvas ---------- */
+  html.pt-canvas.pt-run::view-transition {
+    background-color: #1e1e1e;
+    background-image: radial-gradient(circle, #2a2a2a 1.2px, transparent 1.6px);
+    background-size: 24px 24px;
+    animation: pt-dots 600ms cubic-bezier(0.4, 0, 0.2, 1) both;
+  }
+  html.pt-canvas.pt-run::view-transition-old(root) { mix-blend-mode: normal; animation: pt-pan-out 340ms cubic-bezier(0.4, 0, 0.2, 1) both; }
+  html.pt-canvas.pt-run::view-transition-new(root) { opacity: 0; mix-blend-mode: normal; animation: pt-pan-in 380ms cubic-bezier(0.2, 0, 0, 1) 220ms both; }
+  html.pt-canvas.pt-back::view-transition { animation-name: pt-dots-back; }
+  html.pt-canvas.pt-back::view-transition-old(root) { animation-name: pt-pan-out-back; }
+  html.pt-canvas.pt-back::view-transition-new(root) { animation-name: pt-pan-in-back; }
+  @keyframes pt-pan-out { to { opacity: 0; transform: translateX(-12%); } }
+  @keyframes pt-pan-in { from { opacity: 0; transform: translateX(12%); } to { opacity: 1; transform: none; } }
+  @keyframes pt-pan-out-back { to { opacity: 0; transform: translateX(12%); } }
+  @keyframes pt-pan-in-back { from { opacity: 0; transform: translateX(-12%); } to { opacity: 1; transform: none; } }
+  /* the dots travel with the pages, so it reads as one canvas moving */
+  @keyframes pt-dots { from { background-position: 0 0; } to { background-position: -24vw 0; } }
+  @keyframes pt-dots-back { from { background-position: 0 0; } to { background-position: 24vw 0; } }
+</style>
+
+<script>
+  import { flag } from '../scripts/flags';
+  const v = flag('pt');
+  if (v === 'zoom' || v === 'stamp' || v === 'canvas') {
+    const root = document.documentElement;
+    const norm = (u: string) => {
+      const url = new URL(u, location.href);
+      if (url.origin !== location.origin) return null;
+      return url.pathname.replace(/\.html$/, '').replace(/\/+$/, '') || '/';
+    };
+    // The link last clicked, so the zoom grows the card that was actually picked
+    let clicked: HTMLAnchorElement | null = null;
+    document.addEventListener('click', (e) => { clicked = (e.target as Element | null)?.closest?.('a') ?? null; }, true);
+
+    // A project card, band or Next project band on screen that links to `to`
+    const frameFor = (to: string) => {
+      const all = [...document.querySelectorAll<HTMLElement>('.card, .band, .pt-next')].filter((el) => {
+        const a = el.matches('a') ? (el as HTMLAnchorElement) : el.querySelector<HTMLAnchorElement>('a[href]');
+        return !!a && norm(a.href) === to;
+      });
+      const seen = all.filter((el) => { const r = el.getBoundingClientRect(); return r.width > 0 && r.bottom > 0 && r.top < innerHeight; });
+      return seen.find((el) => clicked && el.contains(clicked)) ?? seen[0] ?? null;
+    };
+
+    let named: HTMLElement | null = null;
+    const clear = () => {
+      root.classList.remove('pt-go');
+      if (named) named.style.viewTransitionName = '';
+      named = null;
+    };
+    // Back on this page from the browser's cache: as it was before the transition
+    window.addEventListener('pageshow', (e) => { if (e.persisted) clear(); });
+
+    window.addEventListener('pageswap', (ev) => {
+      const e = ev as Event & { viewTransition: ViewTransition | null; activation: { entry?: { url: string | null } } | null };
+      const vt = e.viewTransition;
+      if (!vt) return;
+      clear();
+      if (innerWidth < 901 || matchMedia('(prefers-reduced-motion: reduce)').matches) { vt.skipTransition(); return; }
+      const url = e.activation?.entry?.url ?? clicked?.href ?? null;
+      const to = url ? norm(url) : null;
+      if (!to) { vt.skipTransition(); return; }
+      const hand: { to: string; o?: string } = { to };
+      if (v === 'zoom') {
+        // Only a project's own frame zooms; any other link changes page as normal
+        const frame = frameFor(to);
+        if (!frame) { vt.skipTransition(); return; }
+        frame.style.viewTransitionName = 'pt-frame';
+        named = frame;
+        const r = frame.getBoundingClientRect();
+        hand.o = `${Math.round(r.left + r.width / 2)}px ${Math.round(r.top + r.height / 2)}px`;
+      }
+      if (v !== 'stamp') root.classList.add('pt-go');
+      try { sessionStorage.setItem('pt:go', JSON.stringify(hand)); } catch { /* private mode */ }
+    });
+  }
+</script>
