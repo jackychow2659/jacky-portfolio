@@ -1,12 +1,13 @@
 ---
-// MOCKUP (page transitions, desktop only): three ways to move between pages, tried one at a time.
-//   ?pt=zoom    Zoom into the frame: the clicked project card (or band) grows into the case study's hero
-//   ?pt=stamp   Seal stamp cover: a paper sheet rises over the page, the seal is stamped, the sheet lifts off
-//   ?pt=canvas  Canvas pan: the page pans left across a Figma canvas and the next one pans in
-// ?pt=0 turns it off. Inert unless a variant is set: the site behaves exactly as before.
-// All three are cross-document view transitions (Chrome and Edge 126+, Safari 18.2+; other browsers
-// just change page). The browser only runs them for same-site links in the same tab, so new tabs,
-// downloads, links within the page and modifier clicks are left alone, and back and forward work.
+// Page transitions (cross-document view transitions: Chrome and Edge 126+, Safari 18.2+; other
+// browsers just change page). On by default, never with reduced motion:
+//   desktop  Seal stamp: a paper sheet rises over the page, the seal is pressed in, the sheet lifts off
+//   phones   Zoom into the frame: a tapped project card (or band) grows into the case study's hero;
+//            any other link changes page as normal
+// For comparing on desktop: ?pt=zoom, ?pt=stamp, ?pt=canvas (canvas pans across a Figma canvas),
+// ?pt=0 off, ?pt=auto back to the default.
+// The browser only runs them for same-site links in the same tab, so new tabs, downloads, links
+// within the page and modifier clicks are left alone, and back and forward work.
 // The arriving half lives in /pt-flag.js (it has to run before the page paints); this is the
 // leaving half plus the styles. Rendered inside <head> by Base.astro.
 ---
@@ -52,6 +53,14 @@
     animation: pt-fade-in 360ms cubic-bezier(0.2, 0, 0, 1) 200ms both;
   }
   @keyframes pt-zoom-away { to { opacity: 0; transform: scale(1.04); } }
+  /* Phones: the card is already full width, so the frame mostly grows in height; quicker */
+  @media (max-width: 900px) {
+    html.pt-zoom-in::view-transition-group(pt-frame) { animation-duration: 420ms; }
+    html.pt-zoom-in::view-transition-old(pt-frame),
+    html.pt-zoom-in::view-transition-new(pt-frame) { animation-duration: 240ms; }
+    html.pt-zoom-in::view-transition-old(root) { animation-duration: 320ms; }
+    html.pt-zoom-in::view-transition-new(root) { animation-duration: 280ms; animation-delay: 140ms; }
+  }
   @keyframes pt-fade-in { from { opacity: 0; } to { opacity: 1; } }
 
   /* ---------- stamp: a paper sheet with the seal ---------- */
@@ -83,22 +92,23 @@
   /* The sheet moves itself (pt-flag.js); its picture follows it, with no fade of its own */
   html.pt-run::view-transition-new(pt-cover) { animation: none; }
   /* The old page stays as it is until the sheet covers it, then the new page is there under the sheet */
-  html.pt-stamp.pt-run::view-transition-old(root) { animation: none; mix-blend-mode: normal; }
-  html.pt-stamp.pt-run::view-transition-new(root) { opacity: 0; mix-blend-mode: normal; animation: pt-under 850ms step-end both; }
-  @keyframes pt-under { 0% { opacity: 0; } 38% { opacity: 1; } 100% { opacity: 1; } }
+  html.pt-m-stamp.pt-run::view-transition-old(root) { animation: none; mix-blend-mode: normal; }
+  html.pt-m-stamp.pt-run::view-transition-new(root) { opacity: 0; mix-blend-mode: normal; animation: pt-under 450ms step-end both; }
+  /* the sheet is fully up by 160ms: the new page is put in under it just after */
+  @keyframes pt-under { 0% { opacity: 0; } 40% { opacity: 1; } 100% { opacity: 1; } }
 
   /* ---------- canvas: pan across a Figma canvas ---------- */
-  html.pt-canvas.pt-run::view-transition {
+  html.pt-m-canvas.pt-run::view-transition {
     background-color: #1e1e1e;
     background-image: radial-gradient(circle, #2a2a2a 1.2px, transparent 1.6px);
     background-size: 24px 24px;
     animation: pt-dots 600ms cubic-bezier(0.4, 0, 0.2, 1) both;
   }
-  html.pt-canvas.pt-run::view-transition-old(root) { mix-blend-mode: normal; animation: pt-pan-out 340ms cubic-bezier(0.4, 0, 0.2, 1) both; }
-  html.pt-canvas.pt-run::view-transition-new(root) { opacity: 0; mix-blend-mode: normal; animation: pt-pan-in 380ms cubic-bezier(0.2, 0, 0, 1) 220ms both; }
-  html.pt-canvas.pt-back::view-transition { animation-name: pt-dots-back; }
-  html.pt-canvas.pt-back::view-transition-old(root) { animation-name: pt-pan-out-back; }
-  html.pt-canvas.pt-back::view-transition-new(root) { animation-name: pt-pan-in-back; }
+  html.pt-m-canvas.pt-run::view-transition-old(root) { mix-blend-mode: normal; animation: pt-pan-out 340ms cubic-bezier(0.4, 0, 0.2, 1) both; }
+  html.pt-m-canvas.pt-run::view-transition-new(root) { opacity: 0; mix-blend-mode: normal; animation: pt-pan-in 380ms cubic-bezier(0.2, 0, 0, 1) 220ms both; }
+  html.pt-m-canvas.pt-back::view-transition { animation-name: pt-dots-back; }
+  html.pt-m-canvas.pt-back::view-transition-old(root) { animation-name: pt-pan-out-back; }
+  html.pt-m-canvas.pt-back::view-transition-new(root) { animation-name: pt-pan-in-back; }
   @keyframes pt-pan-out { to { opacity: 0; transform: translateX(-12%); } }
   @keyframes pt-pan-in { from { opacity: 0; transform: translateX(12%); } to { opacity: 1; transform: none; } }
   @keyframes pt-pan-out-back { to { opacity: 0; transform: translateX(12%); } }
@@ -109,10 +119,11 @@
 </style>
 
 <script>
-  import { flag } from '../scripts/flags';
-  const v = flag('pt');
-  if (v === 'zoom' || v === 'stamp' || v === 'canvas') {
+  // The variant /pt-flag.js chose (none when transitions are off)
+  const v = document.documentElement.dataset.pt;
+  if (v === 'auto' || v === 'zoom' || v === 'stamp' || v === 'canvas') {
     const root = document.documentElement;
+    const modeNow = () => (v === 'auto' ? (innerWidth < 901 ? 'zoom' : 'stamp') : v);
     const norm = (u: string) => {
       const url = new URL(u, location.href);
       if (url.origin !== location.origin) return null;
@@ -146,12 +157,13 @@
       const vt = e.viewTransition;
       if (!vt) return;
       clear();
-      if (innerWidth < 901 || matchMedia('(prefers-reduced-motion: reduce)').matches) { vt.skipTransition(); return; }
+      if ((v !== 'auto' && innerWidth < 901) || matchMedia('(prefers-reduced-motion: reduce)').matches) { vt.skipTransition(); return; }
+      const mode = modeNow();
       const url = e.activation?.entry?.url ?? clicked?.href ?? null;
       const to = url ? norm(url) : null;
       if (!to) { vt.skipTransition(); return; }
       const hand: { to: string; o?: string } = { to };
-      if (v === 'zoom') {
+      if (mode === 'zoom') {
         // Only a project's own frame zooms; any other link changes page as normal
         const frame = frameFor(to);
         if (!frame) { vt.skipTransition(); return; }
@@ -160,7 +172,7 @@
         const r = frame.getBoundingClientRect();
         hand.o = `${Math.round(r.left + r.width / 2)}px ${Math.round(r.top + r.height / 2)}px`;
       }
-      if (v !== 'stamp') root.classList.add('pt-go');
+      if (mode !== 'stamp') root.classList.add('pt-go');
       try { sessionStorage.setItem('pt:go', JSON.stringify(hand)); } catch { /* private mode */ }
     });
   }

@@ -1,28 +1,40 @@
-// MOCKUP (page transitions): ?pt=zoom, ?pt=stamp or ?pt=canvas turns one on for the visit, ?pt=0
-// turns it off. Same switch as src/scripts/flags.ts, read here in the head because the arriving
-// half of a cross-document view transition (the `pagereveal` event and the page's opt-in) has to be
-// in place before the page first paints, which the bundled scripts can't promise.
-// Inert unless a variant is set: no opt-in, no listeners, nothing changes.
-// The leaving half and all the styles are in src/components/PageTransitions.astro.
+// Page transitions. On by default:
+//   desktop  the seal stamp: a paper sheet rises over the page, the seal is pressed into it, the
+//            sheet lifts off the new page (about 0.45s)
+//   phones   a project card grows into the case study's hero; every other link changes page as normal
+// For comparing, ?pt=zoom, ?pt=stamp or ?pt=canvas forces one variant for the visit (desktop only),
+// ?pt=0 turns transitions off for the visit and ?pt=auto goes back to the default.
+// Read here in the head because the arriving half of a cross-document view transition (the
+// `pagereveal` event and the page's opt-in) has to be in place before the page first paints, which
+// the bundled scripts can't promise. The chosen variant is left on <html data-pt> for them.
+// Never with reduced motion. The leaving half and all the styles are in PageTransitions.astro.
 (function () {
   try {
     var KEY = 'flag:pt';
     var q = new URLSearchParams(location.search).get('pt');
-    if (q === '0') sessionStorage.removeItem(KEY);
-    else if (q) sessionStorage.setItem(KEY, q);
-    var v = q && q !== '0' ? q : sessionStorage.getItem(KEY);
+    var v = 'auto';
+    try {
+      if (q === 'auto') sessionStorage.removeItem(KEY);
+      else if (q) sessionStorage.setItem(KEY, q);
+      v = sessionStorage.getItem(KEY) || 'auto';
+    } catch (e) { v = q || 'auto'; }
     // What the page we came from left for us as it went (read once)
     var hand = null;
     try { hand = JSON.parse(sessionStorage.getItem('pt:go') || 'null'); } catch (e) {}
-    sessionStorage.removeItem('pt:go');
-    if (v !== 'zoom' && v !== 'stamp' && v !== 'canvas') return;
+    try { sessionStorage.removeItem('pt:go'); } catch (e) {}
+    if (v !== 'auto' && v !== 'zoom' && v !== 'stamp' && v !== 'canvas') return;
 
     var root = document.documentElement;
-    root.classList.add('pt-' + v);
-    // Opt in to cross-document view transitions: desktop only, never with reduced motion
+    root.setAttribute('data-pt', v);
+    if (v !== 'auto') root.classList.add('pt-' + v);
+    // Opt in to cross-document view transitions, never with reduced motion. The default runs on
+    // every width (phones get the zoom); the forced variants are desktop only
     var opt = document.createElement('style');
-    opt.textContent = '@media (min-width: 901px) and (prefers-reduced-motion: no-preference) { @view-transition { navigation: auto; } }';
+    opt.textContent = '@media ' + (v === 'auto' ? '' : '(min-width: 901px) and ') +
+      '(prefers-reduced-motion: no-preference) { @view-transition { navigation: auto; } }';
     document.head.appendChild(opt);
+    // Which transition this width gets
+    var modeNow = function () { return v === 'auto' ? (window.innerWidth < 901 ? 'zoom' : 'stamp') : v; };
 
     var here = location.pathname.replace(/\.html$/, '').replace(/\/+$/, '') || '/';
     var arriving = !!hand && hand.to === here;
@@ -59,18 +71,18 @@
     };
     // Started once the transition's own animations start, so the sheet and the pages share one clock
     var stampGo = function (p) {
-      // 0 to 300ms the sheet rises over the old page; 300ms the seal is pressed into it;
-      // 480 to 850ms the sheet lifts away upward, revealing the new page
+      // 0 to 160ms the sheet rises over the old page; at 140ms the seal is pressed into it;
+      // 250 to 450ms the sheet lifts away upward, revealing the new page
       p.animate([
         { transform: 'translateY(100%)', easing: DRAG },
-        { transform: 'none', offset: 300 / 850 },
-        { transform: 'none', offset: 480 / 850, easing: LIFT },
+        { transform: 'none', offset: 160 / 450 },
+        { transform: 'none', offset: 250 / 450, easing: LIFT },
         { transform: 'translateY(-100%)' },
-      ], { duration: 850, fill: 'forwards' });
+      ], { duration: 450, fill: 'forwards' });
       var mark = p.querySelector('svg');
       var ring = p.querySelector('.pt-cover__ring');
-      mark.animate([{ opacity: 0, transform: 'scale(1.08)' }, { opacity: 1, transform: 'none' }], { duration: 140, delay: 290, easing: EASE, fill: 'both' });
-      ring.animate([{ opacity: 0.6, transform: 'scale(1)' }, { opacity: 0, transform: 'scale(1.9)' }], { duration: 460, delay: 400, easing: EASE, fill: 'forwards' });
+      mark.animate([{ opacity: 0, transform: 'scale(1.08)' }, { opacity: 1, transform: 'none' }], { duration: 90, delay: 140, easing: EASE, fill: 'both' });
+      ring.animate([{ opacity: 0.6, transform: 'scale(1)' }, { opacity: 0, transform: 'scale(1.6)' }], { duration: 240, delay: 200, easing: EASE, fill: 'forwards' });
     };
 
     var first = true;
@@ -84,26 +96,27 @@
       sessionStorage.removeItem('pt:go');
       var vt = e.viewTransition;
       if (!vt) { release(); return; }
-      if (window.innerWidth < 901 || window.matchMedia('(prefers-reduced-motion: reduce)').matches) { vt.skipTransition(); release(); return; }
+      var mode = modeNow();
+      if ((v !== 'auto' && window.innerWidth < 901) || window.matchMedia('(prefers-reduced-motion: reduce)').matches) { vt.skipTransition(); release(); return; }
       // Back button: the canvas pans the other way
       var act = window.navigation && navigation.activation;
       var back = !!(act && act.navigationType === 'traverse' && act.from && act.entry && act.entry.index < act.from.index);
       root.classList.toggle('pt-back', back);
-      root.classList.add('pt-run');
+      root.classList.add('pt-run', 'pt-m-' + mode);
       var cover = null;
-      if (v === 'zoom') {
+      if (mode === 'zoom') {
         if (!arriving || !hand.o) { vt.skipTransition(); release(); return; }
         root.style.setProperty('--pt-o', hand.o);
         root.classList.add('pt-zoom-in', 'pt-go');
       }
-      if (v === 'canvas') root.classList.add('pt-go');
-      if (v === 'stamp') { cover = stamp(); vt.ready.then(function () { stampGo(cover); }, function () {}); }
+      if (mode === 'canvas') root.classList.add('pt-go');
+      if (mode === 'stamp') { cover = stamp(); vt.ready.then(function () { stampGo(cover); }, function () {}); }
       // when the page's entrance may start: once the frame has landed, as the sheet starts to lift,
       // or partway through the pan
-      vt.ready.then(function () { setTimeout(release, v === 'zoom' ? 560 : v === 'stamp' ? 480 : 300); }, release);
+      vt.ready.then(function () { setTimeout(release, mode === 'zoom' ? (window.innerWidth < 901 ? 420 : 560) : mode === 'stamp' ? 250 : 300); }, release);
       var done = function () {
         release();
-        root.classList.remove('pt-run', 'pt-back', 'pt-zoom-in', 'pt-go');
+        root.classList.remove('pt-run', 'pt-back', 'pt-zoom-in', 'pt-go', 'pt-m-' + mode);
         root.style.removeProperty('--pt-o');
         if (cover) cover.remove();
       };

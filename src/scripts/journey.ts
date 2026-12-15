@@ -1,15 +1,20 @@
-// MOCKUP: the "journey" ideas, on with ?journey (kept for the visit), off with ?journey=0.
+// The "journey": the site builds itself as people scroll (cards rise as wireframes and fill in,
+// the last chapter of a case study sheds the tools). On for everyone. ?journey=0 turns it off for
+// the visit (handy for comparing), ?journey brings it back.
 // Shared so whichever script runs first sets it up.
 let cached: boolean | null = null;
 export function journey(): boolean {
   if (cached !== null) return cached;
   const q = new URLSearchParams(location.search).get('journey');
+  let off = false;
   try {
-    if (q === '0') sessionStorage.removeItem('journey');
-    else if (q !== null) sessionStorage.setItem('journey', '1');
-  } catch { /* private mode */ }
-  let on = q !== null && q !== '0';
-  try { on = on || sessionStorage.getItem('journey') === '1'; } catch { /* ignore */ }
+    if (q === '0') sessionStorage.setItem('journey', '0');
+    else if (q !== null) sessionStorage.removeItem('journey');
+    off = sessionStorage.getItem('journey') === '0';
+  } catch {
+    off = q === '0';
+  }
+  const on = !off;
   if (on) document.documentElement.classList.add('journey');
   cached = on;
   return on;
