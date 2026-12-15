@@ -1,5 +1,5 @@
 ---
-// MOCKUP (?footer=hybrid): the page ends on Figma's dotted canvas, with the contact details as light
+// The site footer: the page ends on Figma's dotted canvas, with the contact details as light
 // outline frames. Once they're on screen Jacky's cursor comes in and selects the email frame (the
 // Canvas footer's move, with lighter frames). The seal frame was taken out: it took too much room.
 // Plays once per page view. Script: src/scripts/footer-hybrid.ts
@@ -30,8 +30,8 @@ const OUT_ICON = '<svg class="ft-hy__icon" viewBox="0 0 16 16" aria-hidden="true
 </footer>
 
 <style is:global>
-  .ft-hy { display: none; }
-  html.footer-hybrid .ft-hy {
+  html.footer-letters .ft-hy { display: none; }
+  .ft-hy {
     --who: #0D99FF;   /* Jacky's cursor colour in Motion.astro */
       display: block;
     position: relative;
@@ -122,7 +122,7 @@ const OUT_ICON = '<svg class="ft-hy__icon" viewBox="0 0 16 16" aria-hidden="true
   }
 
   @media (max-width: 900px) {
-    html.footer-hybrid .ft-hy { padding: 48px 0 24px; }
+    .ft-hy { padding: 48px 0 24px; }
     /* Email and CV across the column, LinkedIn and Behance side by side between them */
     .ft-hy__frames { display: grid; grid-template-columns: 1fr 1fr; gap: 32px 16px; }
     .ft-hy__item { align-items: stretch; }

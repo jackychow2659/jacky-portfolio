@@ -1,4 +1,4 @@
-// MOCKUP (?footer=hybrid): once per page view, when the email frame is fully on screen, Jacky's cursor
+// The site footer (FooterHybrid.astro): once per page view, when the email frame is fully on screen, Jacky's cursor
 // comes in from the right and selects it (the Canvas footer's move), and stays parked there.
 // Reduced motion: the finished state, shown at once.
 const EASE = 'cubic-bezier(0.2, 0, 0, 1)';

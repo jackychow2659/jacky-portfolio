@@ -1,72 +1,17 @@
 ---
-import { links } from '../data/site';
-// MOCKUP (footer): four trial footers, each switched on for the visit with ?footer=<name>
-// (seal, letters, canvas, hybrid; ?footer=0 goes back). All are rendered here, hidden until their
-// class is on <html>, and only the active one runs any script. With no flag, only the footer
-// below shows, exactly as before.
-import FooterSeal from './FooterSeal.astro';
+// The site footer: Figma's dotted canvas with the contact details as frames, and Jacky's cursor
+// coming in to select the email frame once they're on screen (FooterHybrid.astro).
+// Kept on file for a future project: ?footer=letters swaps in the "letters to images" footer for
+// the visit (?footer=0 goes back).
 import FooterLetters from './FooterLetters.astro';
-import FooterCanvas from './FooterCanvas.astro';
 import FooterHybrid from './FooterHybrid.astro';
 const isZh = /^\/zh(\/|\.html$|$)/.test(Astro.url.pathname);
 ---
-<footer class="footer">
-  <div class="footer__inner">
-    <p class="footer__copy">© Jacky Chow 2026</p>
-    <div class="footer__social">
-      <a href={links.linkedin} target="_blank" rel="noopener" aria-label="LinkedIn">
-        <img src="/icon-linkedin.svg" alt="" width="42" height="42" />
-      </a>
-      <a href={links.behance} target="_blank" rel="noopener" aria-label="Behance">
-        <img src="/icon-behance.svg" alt="" width="42" height="42" />
-      </a>
-    </div>
-  </div>
-</footer>
-<FooterSeal zh={isZh} />
-<FooterLetters zh={isZh} />
-<FooterCanvas zh={isZh} />
 <FooterHybrid zh={isZh} />
-
-<style>
-  .footer {
-    background: var(--surface);
-    border-bottom: 1px solid var(--footer-border);
-    padding: 24px var(--gutter);
-  }
-  .footer__inner {
-    max-width: var(--content);
-    margin: 0 auto;
-    display: flex;
-    align-items: center;
-    gap: 16px;
-  }
-  .footer__copy {
-    flex: 1;
-    font-family: var(--font-heading);
-    font-weight: 600;
-    font-size: 16px;
-    line-height: 22px;
-    letter-spacing: -0.03em;
-  }
-  .footer__social { display: flex; }
-  .footer__social a { display: block; transition: opacity var(--mi-out) var(--ease); }
-  @media (hover: hover) {
-    .footer__social a:hover { opacity: 0.7; transition-duration: var(--mi-in); }
-  }
-  .footer__social a:active { opacity: 0.5; transition-duration: var(--mi-press); }
-</style>
-
-<style is:global>
-  /* MOCKUP (footer): a trial footer takes the place of the footer above */
-  html:is(.footer-seal, .footer-letters, .footer-canvas, .footer-hybrid) footer.footer { display: none; }
-</style>
+<FooterLetters zh={isZh} />
 
 <script>
   import { flag } from '../scripts/flags';
-  const v = flag('footer');
-  if (v === 'seal') import('../scripts/footer-seal').then((m) => m.init());
-  else if (v === 'letters') import('../scripts/footer-letters').then((m) => m.init());
-  else if (v === 'canvas') import('../scripts/footer-canvas').then((m) => m.init());
-  else if (v === 'hybrid') import('../scripts/footer-hybrid').then((m) => m.init());
+  if (flag('footer') === 'letters') import('../scripts/footer-letters').then((m) => m.init());
+  else import('../scripts/footer-hybrid').then((m) => m.init());
 </script>
