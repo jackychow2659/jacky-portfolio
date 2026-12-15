@@ -55,9 +55,16 @@
      old page only fades (a scale would shift the whole column sideways) */
   @media (max-width: 900px) {
     html.pt-zoom-in::view-transition-group(pt-frame) { animation-duration: 380ms; }
+    /* The card's title and tags sit on its left: the pictures are held to that side, and the card's
+       picture gives way quickly, so its text never gets cropped as the frame changes shape */
     html.pt-zoom-in::view-transition-old(pt-frame),
-    html.pt-zoom-in::view-transition-new(pt-frame) { animation-duration: 200ms; }
-    html.pt-zoom-in::view-transition-old(root) { animation: pt-fade-out 200ms cubic-bezier(0.2, 0, 0, 1) both; }
+    html.pt-zoom-in::view-transition-new(pt-frame) { object-position: left center; }
+    html.pt-zoom-in::view-transition-old(pt-frame) { animation: pt-fade-out 140ms cubic-bezier(0.2, 0, 0, 1) both; }
+    html.pt-zoom-in::view-transition-new(pt-frame) { animation: pt-fade-in 220ms cubic-bezier(0.2, 0, 0, 1) both; }
+    /* The old page stays where it is and the new one fades up over it, so nothing on the new page
+       (the nav aside) just pops in, and the screen never dips dark in between */
+    html.pt-zoom-in::view-transition-old(root) { animation: none; }
+    html.pt-zoom-in::view-transition-new(root) { opacity: 0; animation: pt-fade-in 260ms cubic-bezier(0.2, 0, 0, 1) both; }
   }
   @keyframes pt-fade-out { to { opacity: 0; } }
   @keyframes pt-fade-in { from { opacity: 0; } to { opacity: 1; } }
