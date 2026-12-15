@@ -6,8 +6,10 @@
 import FooterLetters from './FooterLetters.astro';
 import FooterHybrid from './FooterHybrid.astro';
 const isZh = /^\/zh(\/|\.html$|$)/.test(Astro.url.pathname);
+// The About page ends on its own Contact Me list, so its footer is just the © line
+const isAbout = /^(\/zh)?\/about(\.html)?\/?$/.test(Astro.url.pathname);
 ---
-<FooterHybrid zh={isZh} />
+<FooterHybrid zh={isZh} copyOnly={isAbout} />
 <FooterLetters zh={isZh} />
 
 <script>

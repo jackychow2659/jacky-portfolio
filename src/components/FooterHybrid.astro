@@ -4,14 +4,15 @@
 // Canvas footer's move, with lighter frames). The seal frame was taken out: it took too much room.
 // Plays once per page view. Script: src/scripts/footer-hybrid.ts
 import { footerLinks, DOWNLOAD_ICON, COPY } from '../scripts/footer-links';
-interface Props { zh: boolean }
-const { zh } = Astro.props;
+interface Props { zh: boolean; copyOnly?: boolean }
+const { zh, copyOnly = false } = Astro.props;
 // LinkedIn and Behance show the site's name, not the shared handle
 const items = footerLinks(zh).map((l) => (l.id === 'linkedin' || l.id === 'behance' ? { ...l, value: l.label } : l));
 const OUT_ICON = '<svg class="ft-hy__icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M5 3.5h7.5V11M12.5 3.5 3.5 12.5" /></svg>';
 ---
-<footer class="ft-hy" data-ft="hybrid">
+<footer class:list={['ft-hy', { 'ft-hy--copy': copyOnly }]} data-ft="hybrid">
   <div class="wrap ft-hy__inner">
+    {!copyOnly && (
     <ul class="ft-hy__frames">
       {items.map((l) => (
         <li class="ft-hy__item" data-id={l.id}>
@@ -25,15 +26,19 @@ const OUT_ICON = '<svg class="ft-hy__icon" viewBox="0 0 16 16" aria-hidden="true
         </li>
       ))}
     </ul>
+    )}
     <p class="ft-hy__copy">{COPY}</p>
   </div>
 </footer>
 
 <style is:global>
   html.footer-letters .ft-hy { display: none; }
+  /* About: just the © line on the canvas */
+  .ft-hy.ft-hy--copy { padding: 32px 0; }
+  .ft-hy--copy .ft-hy__copy { margin-top: 0; }
   .ft-hy {
     --who: #0D99FF;   /* Jacky's cursor colour in Motion.astro */
-      display: block;
+    display: block;
     position: relative;
     overflow: hidden;
     padding: 72px 0 28px;
@@ -105,6 +110,7 @@ const OUT_ICON = '<svg class="ft-hy__icon" viewBox="0 0 16 16" aria-hidden="true
   }
   .ft-hy__copy {
     margin-top: 72px;
+    margin-bottom: 0;
     font-family: var(--font-heading);
     font-weight: 600;
     font-size: 14px;

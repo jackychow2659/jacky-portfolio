@@ -34,14 +34,16 @@ const t = isZh
     display: grid;
     grid-template-columns: 1fr 626px;
     column-gap: 48px;
-    align-items: center;
+    align-items: end;
     padding-top: 24px;
-    /* Desktop: the landing page fills the first screen on its own, and the footer waits below
-       with room to breathe once you scroll to it */
-    min-height: 100svh;
-    padding-bottom: 120px;
+    /* Desktop: the landing page fills the first screen under the nav (76px) on its own. The project
+       cards sit on the bottom edge of the screen, with the room left over above them, and the footer
+       waits below with room to breathe once you scroll to it */
+    min-height: calc(100svh - 76px);
+    margin-bottom: 120px;
     box-sizing: border-box;
   }
+  .landing__hero { align-self: center; }
   .landing__hero p { font-weight: 400; font-family: var(--font-body); }
   .landing__heading {
     border-bottom: 1px solid var(--stroke);
@@ -55,6 +57,6 @@ const t = isZh
     .landing__hero p { font-size: 16px; line-height: 22px; }
   }
   @media (max-width: 1100px) {
-    .landing { grid-template-columns: 1fr; row-gap: 64px; padding-top: 64px; min-height: 0; padding-bottom: 0; }
+    .landing { grid-template-columns: 1fr; row-gap: 64px; padding-top: 64px; min-height: 0; margin-bottom: 0; align-items: center; }
   }
 </style>
