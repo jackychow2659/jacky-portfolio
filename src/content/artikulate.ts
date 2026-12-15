@@ -8,10 +8,11 @@ const study: CaseStudy = {
   label: 'Brand Identity & App Design',
   role: 'App Designer',
   year: '2023',
-  description: 'This was my capstone graduation project, and we were given a lot of freedom of choice. I wanted to tackle a personal challenge that was close to my own goals: learning Mandarin, the Chinese I didn\'t grow up speaking.',
+  description: 'This was my capstone graduation project, and we were given a lot of freedom of choice. I wanted to tackle a personal challenge that was close to my own goals: relearning Mandarin. I grew up speaking Cantonese at home, and the Mandarin I learned at Chinese school had faded.',
   hero: img('01-hero', 'Three ARtikulate app screens on phones, next to the ARtikulate speech bubble logo'),
   heroBg: '#6796EB',
   heroWhiteText: true,
+  heroShade: 0.3,   // white text on the band colour alone measured under 4.5:1
   seoDescription: 'Case study: ARtikulate, a capstone language-learning app concept using AR and AI, from research and personas to testing and high fidelity screens.',
   roleText: [
     'This was a solo capstone project, so I handled the research, brand identity and app design myself.',

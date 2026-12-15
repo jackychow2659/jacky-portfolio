@@ -46,8 +46,18 @@ const tags = tagLabels(projectTags[project.slug], lang);
     object-position: right center;
     max-width: none;
   }
+  /* The same soft shade behind the text as the home page cards */
+  .band::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    pointer-events: none;
+    background: linear-gradient(90deg, rgba(0, 0, 0, 0.35) 0, rgba(0, 0, 0, 0.35) max(38%, calc((100% - var(--content)) / 2 + 520px)), transparent max(72%, calc((100% - var(--content)) / 2 + 860px)));
+  }
   .band__inner {
     position: relative;
+    z-index: 2;
     width: 100%;
     max-width: var(--content);
     margin: 0 auto;
@@ -65,6 +75,8 @@ const tags = tagLabels(projectTags[project.slug], lang);
     .band__img { object-position: 70% center; opacity: 0.3; filter: blur(0.5px); transform: scale(1.01); }
     /* Darken the whole band ~15% so the overlapping text reads */
     .band::after { content: ''; position: absolute; inset: 0; background: rgba(0, 0, 0, 0.15); pointer-events: none; }
+    /* the text runs across the whole band on a phone: an even shade (about 32% with the one above) */
+    .band::before { background: rgba(0, 0, 0, 0.2); }
     .band__inner { z-index: 1; }
     /* Mobile: accent-coloured subheading, as on the Landing cards */
     .band__label { color: var(--label); font-weight: 400; font-size: 21px; line-height: 29px; }

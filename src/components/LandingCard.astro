@@ -84,7 +84,17 @@ const tags = tagLabels(projectTags[project.slug], lang);
     object-fit: cover;
     object-position: right center;
   }
-  .card__text { position: relative; display: flex; flex-direction: column; }
+  .card__text { position: relative; z-index: 2; display: flex; flex-direction: column; }
+  /* A soft shade behind the text, so white text reads on the lighter band colours (ARtikulate's
+     blue measured 2.9:1 bare); the same on every card so they stay one set */
+  .card::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    pointer-events: none;
+    background: linear-gradient(90deg, rgba(0, 0, 0, 0.35) 0, rgba(0, 0, 0, 0.35) 38%, rgba(0, 0, 0, 0.12) 56%, transparent 72%);
+  }
   .card__arrow { display: none; }
   @media (max-width: 700px) {
     /* Full-width cards, edge to edge like the My Projects bands; text keeps the page gutter */
@@ -119,6 +129,8 @@ const tags = tagLabels(projectTags[project.slug], lang);
     /* Slide the image right so the logo falls off the card edge;
        the mockup moves right into the space the logo used */
     .card__img { object-position: calc(100% + 160px) 50%; }
+    /* the title and tags run further across on a phone, so the shade does too */
+    .card::after { background: linear-gradient(90deg, rgba(0, 0, 0, 0.35) 0, rgba(0, 0, 0, 0.35) 58%, rgba(0, 0, 0, 0.12) 76%, transparent 90%); }
     .card::before {
       content: '';
       position: absolute;
@@ -133,7 +145,6 @@ const tags = tagLabels(projectTags[project.slug], lang);
         color-mix(in srgb, var(--band-bg) 10%, transparent) 82%,
         transparent 95%);
     }
-    .card__text { z-index: 2; }
     /* Discipline tags replace the coloured label */
     .card__label { display: none; }
     .card__tags { display: flex; margin-top: 8px; }

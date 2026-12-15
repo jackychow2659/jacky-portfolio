@@ -13,6 +13,7 @@ const study: CaseStudy = {
   hero: img('01-hero', 'Campus Culture website on a laptop, next to the Campus Culture logo'),
   heroBg: '#58D4D1',
   heroWhiteText: true,
+  heroShade: 0.45,   // white text on the band colour alone measured under 4.5:1
   seoDescription: 'Case study: brand identity, spec sheet and website design for Campus Culture, a student app startup for NZ and Australian campuses.',
   roleText: [
     'I came on as Graphic Design Lead, later extending into UX/UI, responsible for building out the brand identity and directing the graphic design side, as well as wireframing the website through weekly sessions with the founder, Ethan.',

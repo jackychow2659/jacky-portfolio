@@ -19,6 +19,7 @@ const t = isZh
       {isZh
         ? <p class="h3 muted">{t.sub}</p>
         : <p class="h3 muted">Showing the process behind the work, <br class="desktop-break" />including the parts that didn’t work.</p>}
+      <a class="btn btn--large landing__cta" href={`${isZh ? '/zh' : ''}/about#contacts`}>{isZh ? '联系我' : 'Get in touch'}</a>
     </div>
     <section class="landing__featured" aria-labelledby="featured">
       <h2 id="featured" class="h2 landing__heading">{t.featured}</h2>
@@ -44,6 +45,8 @@ const t = isZh
     box-sizing: border-box;
   }
   .landing__hero { align-self: center; }
+  /* Contact, straight from the first screen: to the About page's Contact Me list */
+  .landing__cta { margin-top: 24px; }
   .landing__hero p { font-weight: 400; font-family: var(--font-body); }
   .landing__heading {
     border-bottom: 1px solid var(--stroke);

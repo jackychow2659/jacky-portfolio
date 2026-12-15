@@ -62,6 +62,8 @@ export interface CaseStudy {
   heroBg: string;
   /** Use white instead of grey for the hero label and description (for light hero backgrounds). */
   heroWhiteText?: boolean;
+  /** How dark the shade behind the hero's text is (0 to 1), where the band colour is too light for white text */
+  heroShade?: number;
   roleText: string[];
   roleTable: [string, string][];
   /** Chapter index under the summary: short names that jump to each chapter, in section order. */

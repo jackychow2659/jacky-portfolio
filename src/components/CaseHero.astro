@@ -6,10 +6,14 @@ interface Props { cs: CaseStudy; lang?: Lang }
 const { cs, lang = 'en' } = Astro.props;
 const tags = tagLabels(projectTags[cs.slug], lang);
 const t = lang === 'zh'
-  ? { viewHere: zh('cs.view_here'), liveSite: '', viewLive: zh('cs.view_live'), about: zh('cs.about_toggle') }
-  : { viewHere: 'View Here', liveSite: ' (live site)', viewLive: 'View Live Site', about: 'About this project' };
+  ? { viewHere: zh('cs.view_here'), liveSite: '', viewLive: zh('cs.view_live'), more: '展开全文', less: '收起' }
+  : { viewHere: 'View Here', liveSite: ' (live site)', viewLive: 'View Live Site', more: 'Read more', less: 'Show less' };
+// Phones show the description's first sentence; the rest opens with Read more
+const m = /^(.+?[.!?。！？])\s*(.+)$/s.exec(cs.description);
+const lead = m ? m[1] : cs.description;
+const rest = m ? m[2] : '';
 ---
-<header class="hero" style={`--hero-bg: ${cs.heroBg}; --hero-muted: ${cs.heroWhiteText ? 'var(--text)' : 'var(--muted)'}`}>
+<header class="hero" style={`--hero-bg: ${cs.heroBg}; --hero-muted: ${cs.heroWhiteText ? 'var(--text)' : 'var(--muted)'}; --hero-shade: ${cs.heroShade ?? 0}; --hero-shade-m: ${Math.max(0.15, cs.heroShade ?? 0)}`}>
   <img class="hero__img" src={cs.hero.src} alt={cs.hero.alt} width="1658" height="431" fetchpriority="high" />
   <div class="hero__inner">
     <h1 class="h1 underlined">{cs.title}</h1>
@@ -26,30 +30,29 @@ const t = lang === 'zh'
         </>
       )}
     </p>
-    <button class="hero__more caption" type="button" aria-expanded="false" aria-controls="hero-desc">{t.about}</button>
-    <p id="hero-desc" class="caption hero__muted hero__desc">{cs.description}</p>
+    <p id="hero-desc" class="caption hero__muted hero__desc"><span class="hero__lead">{lead}</span>{rest && <span class="hero__rest"> {rest}</span>}</p>
+    {rest && <button class="hero__more caption" type="button" aria-expanded="false" aria-controls="hero-desc" data-more={t.more} data-less={t.less}>{t.more}</button>}
   </div>
 </header>
 
 <script>
-  // Same fades as the case study accordions (CaseBlocks.astro): opening, the text settles in from
-  // 4px above over 220ms; closing, it fades out over 110ms before the description folds away
+  // Phones: Read more shows the rest of the description, fading in; Show less fades it out first
   const still = window.matchMedia('(prefers-reduced-motion: reduce)');
   document.querySelectorAll<HTMLButtonElement>('.hero__more').forEach((btn) => {
     btn.addEventListener('click', () => {
       const hero = btn.closest('.hero')!;
-      const desc = hero.querySelector<HTMLElement>('.hero__desc');
+      const rest = hero.querySelector<HTMLElement>('.hero__rest');
       const open = btn.getAttribute('aria-expanded') !== 'true';   // from the button, so a tap mid-fade turns it straight back
       btn.setAttribute('aria-expanded', String(open));
-      desc?.getAnimations().forEach((a) => a.cancel());
+      btn.textContent = (open ? btn.dataset.less : btn.dataset.more) ?? '';
+      rest?.getAnimations().forEach((a) => a.cancel());
       if (open) {
         hero.classList.add('is-open');
-        if (desc && !still.matches) desc.animate([{ opacity: 0, transform: 'translateY(-4px)' }, { opacity: 1, transform: 'none' }], { duration: 220, easing: 'cubic-bezier(0.2, 0, 0, 1)' });
+        rest?.animate([{ opacity: 0 }, { opacity: 1 }], { duration: still.matches ? 150 : 220, easing: 'cubic-bezier(0.2, 0, 0, 1)' });
         return;
       }
-      if (!desc || still.matches) { hero.classList.remove('is-open'); return; }
-      desc.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 110, easing: 'ease-out', fill: 'forwards' }).finished.then((a) => {
-        // only if it wasn't opened again meanwhile
+      if (!rest) { hero.classList.remove('is-open'); return; }
+      rest.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 110, easing: 'ease-out', fill: 'forwards' }).finished.then((a) => {
         if (btn.getAttribute('aria-expanded') === 'false') hero.classList.remove('is-open');
         a.cancel();
       }, () => {});
@@ -74,8 +77,21 @@ const t = lang === 'zh'
     object-position: right center;
     max-width: none;
   }
+  /* Where the band colour is too light for white text: a soft shade behind the text column only */
+  .hero::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    --s: rgba(0, 0, 0, var(--hero-shade));
+    --x: max(var(--gutter), calc((100% - var(--content)) / 2));   /* where the text column starts */
+    --h: rgba(0, 0, 0, calc(var(--hero-shade) * 0.45));
+    /* full strength under the text, then a long, gentle fade into the band */
+    background: linear-gradient(90deg, var(--s) 0, var(--s) calc(var(--x) + 480px), var(--h) calc(var(--x) + 720px), transparent calc(var(--x) + 1080px));
+  }
   .hero__inner {
     position: relative;
+    z-index: 1;
     max-width: var(--content);
     margin: 0 auto;
     display: flex;
@@ -115,7 +131,8 @@ const t = lang === 'zh'
     /* Image sits behind the text, same treatment as the My Projects bands */
     .hero { min-height: 0; padding-top: 32px; padding-bottom: 32px; }
     .hero__img { object-position: 70% center; opacity: 0.3; filter: blur(2px); transform: scale(1.03); }
-    .hero::after { content: ''; position: absolute; inset: 0; background: rgba(0, 0, 0, 0.15); pointer-events: none; }
+    /* Phones: the text covers the whole band, so the shade does too (at least the usual 15%) */
+    .hero::after { background: rgba(0, 0, 0, var(--hero-shade-m)); }
     .hero__inner { z-index: 1; }
     /* Hierarchy: title and label, then description, then the live-site button.
        Role and year are dropped here because the My role table repeats them. */
@@ -138,14 +155,14 @@ const t = lang === 'zh'
     .hero__label { display: none; }
     .hero__tags { display: flex; margin-top: 4px; }
     .hero__btn-mob { display: inline; }
-    /* Description collapses behind an "About this project" toggle */
+    /* The description's first sentence shows; the rest opens with Read more, under it */
     .hero__more {
       display: inline-flex;
       align-items: center;
       gap: 8px;
       /* 12px padding keeps a 44px tap area; negative margins stop it adding visible space */
       padding: 12px 0;
-      margin: -4px 0 -12px;   /* 16 from the tags, 16 to the button */
+      margin: -12px 0 -12px;   /* sits 8 under the description, 16 above the button */
       background: none;
       border: 0;
       color: var(--text);
@@ -164,8 +181,7 @@ const t = lang === 'zh'
       transition: transform 0.2s ease;
     }
     .hero.is-open .hero__more::after { transform: translateY(2px) rotate(-135deg); }
-    .hero:not(.is-open) .hero__desc { display: none; }
-    .hero__desc { margin-top: 0; }
+    .hero:not(.is-open) .hero__rest { display: none; }
     .hero__meta .btn:hover,
     .hero__meta .btn:focus-visible { background: var(--text); color: var(--bg); }
   }

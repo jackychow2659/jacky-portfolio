@@ -26,7 +26,7 @@ export const projects: Project[] = [
     slug: 'momentum',
     title: 'Momentum+',
     label: 'Branding & Web',
-    landingLabel: '#797979',
+    landingLabel: '#999999',   // the site's grey: #797979 read too faint on the band (3.5:1)
     bandColour: '#252727',
     alt: 'Momentum+ website shown on a laptop and a phone, next to the Momentum+ plus mark',
   },
@@ -42,7 +42,7 @@ export const projects: Project[] = [
     slug: 'artikulate',
     title: 'ARtikulate',
     label: 'Brand Identity & App Design',
-    landingLabel: '#0D2B61',
+    landingLabel: '#DCE7FB',   // a pale blue: the navy read too dark once the text sits on the band's shade
     bandColour: '#6796EB',
     alt: 'Three ARtikulate app screens on phones, next to the ARtikulate speech bubble logo',
   },
