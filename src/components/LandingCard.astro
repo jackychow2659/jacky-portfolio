@@ -8,7 +8,7 @@ const { project, eager = false, lang = 'en' } = Astro.props;
 const img = `/images/shared/shared-band-${project.slug}.webp`;
 const tags = tagLabels(projectTags[project.slug], lang);
 ---
-<a class="card fig-target fig-link" href={`${base(lang)}/${project.slug}`} style={`--band-bg: ${project.bandColour}; --label: ${project.landingLabel}`}>
+<a class="card fig-target fig-link" data-astro-prefetch="viewport" href={`${base(lang)}/${project.slug}`} style={`--band-bg: ${project.bandColour}; --label: ${project.landingLabel}`}>
   <img class="card__img" src={img} alt="" width="626" height="171" loading={eager ? 'eager' : 'lazy'} decoding="async" />
   <span class="card__text">
     <span class="card__title">{project.title}</span>

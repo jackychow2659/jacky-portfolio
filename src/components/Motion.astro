@@ -870,7 +870,11 @@
         heroLine(250);
       }
     };
-    heroIn();
+    if (root.classList.contains('motion-calm')) {
+      // Reduced motion: the hero's parts just fade in, in order (no cursors, typing or drawn lines)
+      hero?.querySelector('h1')?.classList.add('m-lined');
+      heroParts.forEach((e, i) => { showNow(e); e.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 400, delay: 100 + i * 80, easing: EASE, fill: 'backwards' }); });
+    } else heroIn();
 
     // ---------- hit areas ----------
     // Plain blocks start once their top is 70% of the way up the screen.
@@ -878,6 +882,13 @@
     // once their top is 35% up, if the group is taller than the screen).
     // Anything scrolled past without being seen is shown straight away.
     let busyUntil = 0;
+    // Reduced motion (motion-flag.js): each part is shown as it ends up and simply fades in
+    const calm = root.classList.contains('motion-calm');
+    const calmIn = (b: Beat, delay: number) => {
+      b.skip();
+      b.el.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 400, delay, easing: EASE, fill: 'backwards' });
+      return 0;
+    };
     const waitingSince = new Map<Beat, number>();
     const pending = new Set(beats);
     const inHit = (b: Beat) => {
@@ -911,7 +922,7 @@
           if (!inHit(b)) return;
           // One cursor moment at a time, in page order. If one is kept waiting on screen for
           // more than 0.7s (the visitor is scrolling quickly), show it as it is instead.
-          const blocked = b.cursors && (now < busyUntil || [...pending].some((o) => o !== b && o.cursors && (o.el.compareDocumentPosition(b.el) & Node.DOCUMENT_POSITION_FOLLOWING)));
+          const blocked = !calm && b.cursors && (now < busyUntil || [...pending].some((o) => o !== b && o.cursors && (o.el.compareDocumentPosition(b.el) & Node.DOCUMENT_POSITION_FOLLOWING)));
           if (blocked) {
             waitingSince.set(b, waitingSince.get(b) ?? now);
             if (now - waitingSince.get(b)! > 700) { pending.delete(b); b.skip(); }
@@ -919,7 +930,7 @@
           }
           pending.delete(b);
           sizeLayer();
-          const len = b.run(b.stagger ? wave++ * 110 : 0);
+          const len = calm ? calmIn(b, b.stagger ? wave++ * 80 : 0) : b.run(b.stagger ? wave++ * 110 : 0);
           if (b.cursors && typeof len === 'number') busyUntil = now + len;
         } catch (e) {
           pending.delete(b);

@@ -27,6 +27,23 @@
     }
   }
 
+  // PDFs (CV, portfolio): the link opens the file in a new tab as before, and the browser also
+  // saves a copy, so it's on hand without a second step
+  document.addEventListener('click', (e) => {
+    if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    const a = (e.target as Element | null)?.closest?.<HTMLAnchorElement>('a[href$=".pdf"]');
+    if (!a || a.hasAttribute('download')) return;
+    const url = new URL(a.href, location.href);
+    if (url.origin !== location.origin) return;
+    const dl = document.createElement('a');
+    dl.href = url.href;
+    dl.download = decodeURIComponent(url.pathname.split('/').pop() || 'Jacky-Chow.pdf');
+    dl.style.display = 'none';
+    document.body.appendChild(dl);
+    dl.click();
+    dl.remove();
+  });
+
   const HOLD = 160;
   document.addEventListener('click', (e) => {
     const a = (e.target as Element | null)?.closest?.<HTMLAnchorElement>('a.fig-link');

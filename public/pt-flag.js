@@ -4,10 +4,11 @@
 //   phones   a project card grows into the case study's hero; every other link changes page as normal
 // For comparing, ?pt=zoom, ?pt=stamp or ?pt=canvas forces one variant for the visit (desktop only),
 // ?pt=0 turns transitions off for the visit and ?pt=auto goes back to the default.
+// Reduced motion: a quick crossfade on every width.
 // Read here in the head because the arriving half of a cross-document view transition (the
 // `pagereveal` event and the page's opt-in) has to be in place before the page first paints, which
 // the bundled scripts can't promise. The chosen variant is left on <html data-pt> for them.
-// Never with reduced motion. The leaving half and all the styles are in PageTransitions.astro.
+// With reduced motion, a quick crossfade instead. The leaving half and all the styles are in PageTransitions.astro.
 (function () {
   try {
     var KEY = 'flag:pt';
@@ -30,11 +31,14 @@
     // Opt in to cross-document view transitions, never with reduced motion. The default runs on
     // every width (phones get the zoom); the forced variants are desktop only
     var opt = document.createElement('style');
-    opt.textContent = '@media ' + (v === 'auto' ? '' : '(min-width: 901px) and ') +
-      '(prefers-reduced-motion: no-preference) { @view-transition { navigation: auto; } }';
+    opt.textContent = v === 'auto'
+      ? '@view-transition { navigation: auto; }'
+      : '@media (min-width: 901px) and (prefers-reduced-motion: no-preference) { @view-transition { navigation: auto; } }';
     document.head.appendChild(opt);
     // Which transition this width gets
-    var modeNow = function () { return v === 'auto' ? (window.innerWidth < 901 ? 'zoom' : 'stamp') : v; };
+    // With reduced motion the default is a plain, quick crossfade
+    var still = function () { return window.matchMedia('(prefers-reduced-motion: reduce)').matches; };
+    var modeNow = function () { return v === 'auto' ? (still() ? 'fade' : window.innerWidth < 901 ? 'zoom' : 'stamp') : v; };
 
     var here = location.pathname.replace(/\.html$/, '').replace(/\/+$/, '') || '/';
     var arriving = !!hand && hand.to === here;
@@ -84,7 +88,7 @@
       var vt = e.viewTransition;
       if (!vt) { release(); return; }
       var mode = modeNow();
-      if ((v !== 'auto' && window.innerWidth < 901) || window.matchMedia('(prefers-reduced-motion: reduce)').matches) { vt.skipTransition(); release(); return; }
+      if (v !== 'auto' && (window.innerWidth < 901 || still())) { vt.skipTransition(); release(); return; }
       // Back button: the canvas pans the other way
       var act = window.navigation && navigation.activation;
       var back = !!(act && act.navigationType === 'traverse' && act.from && act.entry && act.entry.index < act.from.index);
@@ -96,11 +100,11 @@
         root.style.setProperty('--pt-o', hand.o);
         root.classList.add('pt-zoom-in', 'pt-go');
       }
-      if (mode === 'canvas') root.classList.add('pt-go');
+      if (mode === 'canvas' || mode === 'fade') root.classList.add('pt-go');
       if (mode === 'stamp') cover = stamp();
-      // when the page's entrance may start: once the frame has landed, as the sheet starts to lift,
+      // when the page's entrance may start: as the frame settles, as the sheet starts to lift,
       // or partway through the pan
-      vt.ready.then(function () { setTimeout(release, mode === 'zoom' ? (window.innerWidth < 901 ? 420 : 560) : mode === 'stamp' ? 250 : 300); }, release);
+      vt.ready.then(function () { setTimeout(release, mode === 'fade' ? 0 : mode === 'zoom' ? (window.innerWidth < 901 ? 220 : 360) : mode === 'stamp' ? 250 : 300); }, release);
       var done = function () {
         release();
         root.classList.remove('pt-run', 'pt-back', 'pt-zoom-in', 'pt-go', 'pt-m-' + mode);

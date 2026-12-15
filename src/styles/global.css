@@ -245,11 +245,12 @@ html[lang^='zh'] * { letter-spacing: normal; }
 /* Leave room for the floating nav when jumping to a section */
 html { scroll-padding-top: 96px; }
 
-/* Reduced motion: the scripted entrances and the intro already stay off (motion-flag.js,
-   intro-flag.js); this switches off the CSS transitions too (the nav detaching, the
-   carousel slide, chevrons), so everything changes state at once */
+/* Reduced motion: things still fade, but nothing moves. The scripted entrances only fade
+   (motion-flag.js, Motion.astro) and the intro stays off (intro-flag.js); here every CSS
+   transition keeps only its fades and colour changes, so whatever moved (the nav detaching,
+   the carousel slide, chevrons, underlines drawing in) now changes at once */
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after { transition-duration: 0s !important; transition-delay: 0s !important; }
+  *, *::before, *::after { transition-property: opacity, visibility, color, background-color, border-color, outline-color, fill, stroke !important; }
 }
 
 /* Universal discipline tags (src/data/tags.ts). Hidden by default; each component

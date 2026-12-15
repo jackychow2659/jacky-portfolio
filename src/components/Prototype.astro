@@ -716,11 +716,17 @@ const t = zh
         };
         next.classList.add('is-on');
         startFx(id);
-        if (!prev || prev === next || still.matches || !fromId) { finish(); return; }
+        if (!prev || prev === next || !fromId) { finish(); return; }
 
         const u = k();
         const anims: Animation[] = [];
-        if (sameBlob(fromBlob, toBlob)) {
+        if (still.matches) {
+          // Reduced motion: the circle takes its new shape at once and the screens simply crossfade
+          blob.getAnimations().forEach((a) => a.cancel());
+          blob.style.transform = blobTransform(toBlob);
+          anims.push(prev.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 250, easing: EASE, fill: 'forwards' }));
+          anims.push(next.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 250, easing: EASE, fill: 'backwards' }));
+        } else if (sameBlob(fromBlob, toBlob)) {
           prev.classList.add('is-mixing');
           next.classList.add('is-mixing');
           anims.push(prev.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 600, easing: SLOW, fill: 'forwards' }));

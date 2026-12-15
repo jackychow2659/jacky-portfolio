@@ -14,7 +14,8 @@ export function journey(): boolean {
   } catch {
     off = q === '0';
   }
-  const on = !off;
+  // Reduced motion: no wireframes filling in, the finished site from the start
+  const on = !off && !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   if (on) document.documentElement.classList.add('journey');
   cached = on;
   return on;

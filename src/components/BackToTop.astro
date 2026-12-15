@@ -1,0 +1,66 @@
+---
+// Case studies: a small square with an up arrow, bottom right, that takes you back to the top.
+// It appears once you're well into the page (past the first screen and a half) and steps aside
+// when the footer comes into view, so it never sits on top of the contact frames.
+interface Props { lang?: 'en' | 'zh' }
+const { lang = 'en' } = Astro.props;
+const label = lang === 'zh' ? '回到顶部' : 'Back to top';
+---
+<button type="button" class="to-top" aria-label={label} title={label}>
+  <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 13.5V3M3.5 7.5 8 3l4.5 4.5" /></svg>
+</button>
+
+<style>
+  .to-top {
+    position: fixed;
+    right: 24px;
+    bottom: calc(24px + env(safe-area-inset-bottom, 0px));
+    z-index: 30;
+    width: 44px;
+    height: 44px;
+    display: grid;
+    place-items: center;
+    padding: 0;
+    border: 1px solid var(--stroke);
+    background: var(--surface);
+    color: var(--muted);
+    cursor: pointer;
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity var(--mi-out) var(--ease), visibility 0s linear var(--mi-out), color var(--mi-out) var(--ease), border-color var(--mi-out) var(--ease);
+  }
+  .to-top.is-on {
+    opacity: 1;
+    visibility: visible;
+    transition: opacity var(--mi-in) var(--ease), visibility 0s, color var(--mi-out) var(--ease), border-color var(--mi-out) var(--ease);
+  }
+  @media (hover: hover) {
+    .to-top:hover { color: var(--text); border-color: var(--text); transition-duration: var(--mi-in), 0s, var(--mi-in), var(--mi-in); }
+  }
+  .to-top:active { opacity: 0.7; transition-duration: var(--mi-press); }
+  .to-top:focus-visible { outline: 1px solid var(--text); outline-offset: 2px; }
+  .to-top svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: square; stroke-linejoin: miter; }
+  @media (min-width: 901px) { .to-top { right: 40px; bottom: 40px; } }
+</style>
+
+<script>
+  const btn = document.querySelector<HTMLButtonElement>('.to-top');
+  if (btn) {
+    let footerIn = false;
+    const update = () => {
+      const deep = window.scrollY > window.innerHeight * 1.5;
+      btn.classList.toggle('is-on', deep && !footerIn);
+    };
+    const footer = document.querySelector('footer');
+    if (footer && 'IntersectionObserver' in window) {
+      new IntersectionObserver((entries) => { footerIn = entries.some((e) => e.isIntersecting); update(); }).observe(footer);
+    }
+    window.addEventListener('scroll', update, { passive: true });
+    update();
+    btn.addEventListener('click', () => {
+      const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      window.scrollTo({ top: 0, behavior: still ? 'auto' : 'smooth' });
+      btn.blur();
+    });
+  }
+</script>

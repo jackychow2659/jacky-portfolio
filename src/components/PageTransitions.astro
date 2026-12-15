@@ -1,6 +1,6 @@
 ---
 // Page transitions (cross-document view transitions: Chrome and Edge 126+, Safari 18.2+; other
-// browsers just change page). On by default, never with reduced motion:
+// browsers just change page). On by default; with reduced motion, a quick crossfade instead:
 //   desktop  Seal stamp: a paper sheet rises over the page, the seal is pressed in, the sheet lifts off
 //   phones   Zoom into the frame: a tapped project card (or band) grows into the case study's hero;
 //            any other link changes page as normal
@@ -41,26 +41,25 @@
     animation-duration: 300ms;
     animation-timing-function: cubic-bezier(0.2, 0, 0, 1);
   }
-  /* The rest of the old page falls back a little, towards the frame, and fades; the new page fades up */
+  /* The new page is there from the start, underneath (its content is still waiting to be built, so
+     it's the empty page); the rest of the old page fades off it, falling back a little towards the
+     frame. No moment where both are half gone and the screen goes dark */
+  html.pt-zoom-in::view-transition-new(root) { mix-blend-mode: normal; animation: none; opacity: 1; }
   html.pt-zoom-in::view-transition-old(root) {
     transform-origin: var(--pt-o, 50% 50%);
     mix-blend-mode: normal;
-    animation: pt-zoom-away 420ms cubic-bezier(0.2, 0, 0, 1) both;
-  }
-  html.pt-zoom-in::view-transition-new(root) {
-    opacity: 0;   /* hidden until its fade starts, however late the browser starts it */
-    mix-blend-mode: normal;
-    animation: pt-fade-in 360ms cubic-bezier(0.2, 0, 0, 1) 200ms both;
+    animation: pt-zoom-away 320ms cubic-bezier(0.2, 0, 0, 1) both;
   }
   @keyframes pt-zoom-away { to { opacity: 0; transform: scale(1.04); } }
-  /* Phones: the card is already full width, so the frame mostly grows in height; quicker */
+  /* Phones: the card is already full width, so the frame mostly grows in height; quicker, and the
+     old page only fades (a scale would shift the whole column sideways) */
   @media (max-width: 900px) {
-    html.pt-zoom-in::view-transition-group(pt-frame) { animation-duration: 420ms; }
+    html.pt-zoom-in::view-transition-group(pt-frame) { animation-duration: 380ms; }
     html.pt-zoom-in::view-transition-old(pt-frame),
-    html.pt-zoom-in::view-transition-new(pt-frame) { animation-duration: 240ms; }
-    html.pt-zoom-in::view-transition-old(root) { animation-duration: 320ms; }
-    html.pt-zoom-in::view-transition-new(root) { animation-duration: 280ms; animation-delay: 140ms; }
+    html.pt-zoom-in::view-transition-new(pt-frame) { animation-duration: 200ms; }
+    html.pt-zoom-in::view-transition-old(root) { animation: pt-fade-out 200ms cubic-bezier(0.2, 0, 0, 1) both; }
   }
+  @keyframes pt-fade-out { to { opacity: 0; } }
   @keyframes pt-fade-in { from { opacity: 0; } to { opacity: 1; } }
 
   /* ---------- stamp: a paper sheet with the seal ---------- */
@@ -110,6 +109,10 @@
   /* the sheet is fully up by 160ms: the new page is put in under it just after */
   @keyframes pt-under { 0% { opacity: 0; } 40% { opacity: 1; } 100% { opacity: 1; } }
 
+  /* ---------- fade (reduced motion): a quick crossfade, nothing moves ---------- */
+  html.pt-m-fade.pt-run::view-transition-old(root),
+  html.pt-m-fade.pt-run::view-transition-new(root) { animation-duration: 200ms; }
+
   /* ---------- canvas: pan across a Figma canvas ---------- */
   html.pt-m-canvas.pt-run::view-transition {
     background-color: #1e1e1e;
@@ -136,7 +139,7 @@
   const v = document.documentElement.dataset.pt;
   if (v === 'auto' || v === 'zoom' || v === 'stamp' || v === 'canvas') {
     const root = document.documentElement;
-    const modeNow = () => (v === 'auto' ? (innerWidth < 901 ? 'zoom' : 'stamp') : v);
+    const modeNow = () => (v === 'auto' ? (matchMedia('(prefers-reduced-motion: reduce)').matches ? 'fade' : innerWidth < 901 ? 'zoom' : 'stamp') : v);
     const norm = (u: string) => {
       const url = new URL(u, location.href);
       if (url.origin !== location.origin) return null;
@@ -170,7 +173,8 @@
       const vt = e.viewTransition;
       if (!vt) return;
       clear();
-      if ((v !== 'auto' && innerWidth < 901) || matchMedia('(prefers-reduced-motion: reduce)').matches) { vt.skipTransition(); return; }
+      const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if (v !== 'auto' && (innerWidth < 901 || still)) { vt.skipTransition(); return; }
       const mode = modeNow();
       const url = e.activation?.entry?.url ?? clicked?.href ?? null;
       const to = url ? norm(url) : null;
