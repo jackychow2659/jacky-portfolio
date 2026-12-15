@@ -45,11 +45,13 @@ const href = (i: number) => `#${slugify(cs.sections[i]?.title ?? '', i)}`;
     border: 1px solid var(--stroke);
     text-decoration: none;
     color: var(--text);
-    font-family: var(--font-body);
+    font-family: var(--font-heading);
     font-size: 16px;
     line-height: 22px;
   }
-  .pf__num { color: var(--muted); font-variant-numeric: tabular-nums; }
+  .pf__num { color: var(--muted); font-weight: 400; font-variant-numeric: tabular-nums; }
+  /* Names at the h3 weight: firmer than body copy, still under the bold section titles */
+  .pf__name { font-weight: 600; }
   @media (max-width: 900px) {
     .pf-band { padding-top: 40px; }
     /* Phones: two to a row, all of them visible */
