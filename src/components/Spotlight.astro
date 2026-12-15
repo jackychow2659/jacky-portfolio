@@ -2,35 +2,51 @@
 // Cursor spotlight (desktop): the paper grain comes up under the cursor, like a lamp raking
 // across paper. Sits behind everything, so text and images are never lit. Off on touch screens
 // and with reduced motion.
+// To feel alive: the light trails the cursor slightly, settling where it stops, and breathes slowly.
 ---
 <script>
   const ok = window.matchMedia('(hover: hover) and (pointer: fine)');
   const still = window.matchMedia('(prefers-reduced-motion: reduce)');
   const root = document.documentElement;
-  let raf = 0, x = -999, y = -999;
-  const place = () => { raf = 0; root.style.setProperty('--sx', `${x}px`); root.style.setProperty('--sy', `${y}px`); };
+  const FOLLOW = 0.14;   // share of the remaining distance covered each frame
+  let tx = -999, ty = -999, x = -999, y = -999, raf = 0;
+  const step = () => {
+    x += (tx - x) * FOLLOW;
+    y += (ty - y) * FOLLOW;
+    if (Math.abs(tx - x) < 0.5 && Math.abs(ty - y) < 0.5) { x = tx; y = ty; raf = 0; }
+    else raf = requestAnimationFrame(step);
+    root.style.setProperty('--sx', `${x}px`);
+    root.style.setProperty('--sy', `${y}px`);
+  };
+  const go = () => { if (!raf) raf = requestAnimationFrame(step); };
   const sync = () => root.classList.toggle('spot', ok.matches && !still.matches);
   sync();
   ok.addEventListener('change', sync);
   still.addEventListener('change', sync);
   window.addEventListener('pointermove', (e) => {
     if (e.pointerType !== 'mouse') return;
-    x = e.clientX; y = e.clientY;
-    if (!raf) raf = requestAnimationFrame(place);
+    // First move: start where the cursor is rather than gliding in from off screen
+    if (x < -900) { x = e.clientX; y = e.clientY; }
+    tx = e.clientX; ty = e.clientY;
+    go();
   }, { passive: true });
   // Leaving the window takes the light with it
-  document.documentElement.addEventListener('pointerleave', () => { x = -999; y = -999; if (!raf) raf = requestAnimationFrame(place); });
+  root.addEventListener('pointerleave', () => { tx = x = ty = y = -999; go(); });
 </script>
 <style is:global>
+  /* Animatable radius, so the light can breathe */
+  @property --sr { syntax: '<length>'; inherits: true; initial-value: 360px; }
+  @keyframes spot-breathe { 50% { --sr: 400px; } }
   html.spot body::after {
     content: '';
     position: fixed;
     inset: 0;
     z-index: -1;
     pointer-events: none;
-    background: url('/paper-dark.png') repeat 0 0 / 128px 128px, radial-gradient(420px circle at var(--sx, -999px) var(--sy, -999px), rgba(255, 255, 255, 0.04), transparent 70%);
-    -webkit-mask: radial-gradient(360px circle at var(--sx, -999px) var(--sy, -999px), #000 0%, rgba(0, 0, 0, 0.5) 45%, transparent 75%);
-    mask: radial-gradient(360px circle at var(--sx, -999px) var(--sy, -999px), #000 0%, rgba(0, 0, 0, 0.5) 45%, transparent 75%);
+    background: url('/paper-dark.png') repeat 0 0 / 128px 128px, radial-gradient(calc(var(--sr) + 60px) circle at var(--sx, -999px) var(--sy, -999px), rgba(255, 255, 255, 0.04), transparent 70%);
+    -webkit-mask: radial-gradient(var(--sr) circle at var(--sx, -999px) var(--sy, -999px), #000 0%, rgba(0, 0, 0, 0.5) 45%, transparent 75%);
+    mask: radial-gradient(var(--sr) circle at var(--sx, -999px) var(--sy, -999px), #000 0%, rgba(0, 0, 0, 0.5) 45%, transparent 75%);
     filter: brightness(2.2);
+    animation: spot-breathe 7s ease-in-out infinite;
   }
 </style>
