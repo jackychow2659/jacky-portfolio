@@ -17,9 +17,54 @@ const tags = tagLabels(projectTags[project.slug], lang);
   </span>
   <span class="card__arrow" aria-hidden="true"></span>
   <span class="fig-sel" aria-hidden="true"></span>
+  <span class="card__wire" aria-hidden="true"><span class="card__wire-img"></span><span class="card__wire-bars"><span></span><span></span></span></span>
 </a>
 
 <style>
+  /* MOCKUP (journey): each card starts as its wireframe, then fills in */
+  .card__wire { display: none; }
+  :global(html.journey) .card__wire {
+    display: flex;
+    position: absolute;
+    inset: 0;
+    z-index: 5;
+    align-items: center;
+    gap: 24px;
+    padding: 0 16px;
+    background: #1c1c1c;
+    border: 1px solid #3a3a3a;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 500ms var(--ease);
+  }
+  :global(html.journey) .card.is-wire .card__wire { opacity: 1; transition: none; }
+  /* The real card stays hidden under its wireframe, then fades up as the wireframe goes */
+  :global(html.journey) .card > .card__img,
+  :global(html.journey) .card > .card__text,
+  :global(html.journey) .card > .card__arrow { transition: opacity 500ms var(--ease); }
+  :global(html.journey) .card.is-wire > .card__img,
+  :global(html.journey) .card.is-wire > .card__text,
+  :global(html.journey) .card.is-wire > .card__arrow { opacity: 0; transition: none; }
+  :global(html.journey) .card.is-wire { background: #1c1c1c; }
+  :global(html.journey) .card { transition: background-color 500ms var(--ease); }
+  .card__wire-bars { display: flex; flex-direction: column; gap: 10px; order: -1; }
+  .card__wire-bars span { display: block; width: 150px; height: 14px; background: #2e2e2e; }
+  .card__wire-bars span + span { width: 96px; height: 10px; }
+  /* Image placeholder: a box with a cross, as in a wireframe */
+  .card__wire-img {
+    flex: 1;
+    align-self: stretch;
+    margin: 14px 0 14px 40%;
+    border: 1px solid #333;
+    background:
+      linear-gradient(to top right, transparent calc(50% - 0.5px), #333 50%, transparent calc(50% + 0.5px)),
+      linear-gradient(to bottom right, transparent calc(50% - 0.5px), #333 50%, transparent calc(50% + 0.5px));
+  }
+  @media (max-width: 700px) {
+    :global(html.journey) .card__wire { padding: 0 var(--gutter); }
+    .card__wire-img { margin-left: 25%; }
+  }
+
   .card {
     position: relative;
     display: flex;
@@ -113,6 +158,20 @@ const tags = tagLabels(projectTags[project.slug], lang);
 </style>
 
 <script>
+  import { journey } from '../scripts/journey';
+  // MOCKUP (journey): once the set has slid in as wireframes, each card fills in, top to bottom
+  if (journey()) {
+    const all = [...document.querySelectorAll<HTMLElement>('.card')];
+    all.forEach((c) => c.classList.add('is-wire'));
+    const fill = () => all.forEach((c, i) => window.setTimeout(() => c.classList.remove('is-wire'), 1300 + i * 260));
+    const first = all[0];
+    if (!first || !document.documentElement.classList.contains('motion') || first.classList.contains('m-in')) fill();
+    else {
+      const mo = new MutationObserver(() => { if (first.classList.contains('m-in')) { mo.disconnect(); fill(); } });
+      mo.observe(first, { attributes: true, attributeFilter: ['class'] });
+    }
+  }
+
   // Phones: each card's tags fade in once, when the card comes into view, and then stay.
   // With the page's entrance running, they wait until their card has slid in, so the fade is seen.
   const cards = [...document.querySelectorAll<HTMLElement>('.card')];

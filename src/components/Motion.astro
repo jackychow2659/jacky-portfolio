@@ -465,6 +465,8 @@
     }
 
     // ---------- self-drawing boxes everywhere else ----------
+    const allSections = document.querySelectorAll('.cs__section');
+    const lastSection = allSections[allSections.length - 1] ?? null;
     const groups = new Map<HTMLElement, HTMLElement[]>();
     boxes.filter((b) => !cBoxes.includes(b)).forEach((b) => {
       const g = (b.closest('.cs__criteria-wrap') as HTMLElement) || b;
@@ -476,7 +478,13 @@
       beats.push({
         el: g, zoneEnd: g,
         skip: () => { showNow(g); bs.forEach((b) => b.classList.add('m-drawn')); },
-        run: () => { showNow(g); bs.forEach((b, i) => drawBox(b, 120 + i * 140)); },
+        run: () => {
+          showNow(g);
+          // MOCKUP (journey): in the last chapter the tools step away, so boxes simply appear
+          const plain = root.classList.contains('journey') && g.closest('.cs__section') === lastSection;
+          if (plain) bs.forEach((b, i) => { b.classList.add('m-drawn'); [...b.children].forEach((c) => fadeUp(c, i * 100, 450, 8, EASE)); });
+          else bs.forEach((b, i) => drawBox(b, 120 + i * 140));
+        },
       });
     });
 
@@ -601,6 +609,8 @@
                 showNow(it);
                 it.animate([{ transform: `translateY(${H}px)` }, { transform: 'none' }], { duration: RISE, delay: d0, easing: DRAG, fill: 'backwards' });
                 const st = SEG + i * 110;
+                // MOCKUP (journey): the cards rise as wireframes and fill in on their own
+                if (root.classList.contains('journey') && it.matches('.card')) return;
                 const to = getComputedStyle(it).backgroundColor;
                 it.animate([{ backgroundColor: '#1e1e1e' }, { backgroundColor: to }], { duration: 450, delay: st, easing: EASE, fill: 'backwards' });
                 [...it.children].forEach((ch) => {

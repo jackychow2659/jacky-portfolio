@@ -3,6 +3,30 @@
 // moment before their page opens, so a tap on a phone reads as a deliberate pick.
 ---
 <script>
+  import { journey } from '../scripts/journey';
+  {
+    const on = journey();
+    if (on) {
+      document.documentElement.classList.add('journey');
+      // Case studies: when the last chapter arrives, the paper grain clears to a clean surface.
+      // The making is over; the finished work sits on its own
+      const sections = document.querySelectorAll<HTMLElement>('.cs__section');
+      const last = sections[sections.length - 1];
+      if (last) {
+        const clean = document.createElement('div');
+        clean.className = 'clean-surface';
+        clean.setAttribute('aria-hidden', 'true');
+        document.body.prepend(clean);
+        const check = () => {
+          const top = last.getBoundingClientRect().top;
+          document.documentElement.classList.toggle('is-clean', top < window.innerHeight * 0.6);
+        };
+        window.addEventListener('scroll', check, { passive: true });
+        check();
+      }
+    }
+  }
+
   const HOLD = 160;
   document.addEventListener('click', (e) => {
     const a = (e.target as Element | null)?.closest?.<HTMLAnchorElement>('a.fig-link');
