@@ -12,7 +12,10 @@ const imgStyle = (img: Img) => [img.bg ? `background:${img.bg}` : '', img.fit ? 
   {sections.map((section, si) => (
     <section class="cs__section" aria-labelledby={section.title ? slugify(section.title, si) : undefined}>
       {section.title && <h2 id={slugify(section.title, si)} class="h1 underlined">{section.title}</h2>}
-      {section.blocks.map((b) => {
+      {section.blocks.map((b, bi) => {
+        // Blocks after a 'more' block stay hidden until Show more is pressed
+        const gate = section.blocks.slice(0, bi).map((x, xi) => (x.type === 'more' && bi - xi <= x.count ? xi : -1)).filter((xi) => xi >= 0);
+        const el = (() => {
         switch (b.type) {
           case 'h2':
             return <h3 class="h2 cs__h2">{b.text}</h3>;
@@ -89,6 +92,29 @@ const imgStyle = (img: Img) => [img.bg ? `background:${img.bg}` : '', img.fit ? 
                 )}
               </div>
             );
+          case 'more':
+            return (
+              <div class="cs__showmore">
+                <button type="button" class="btn cs__showmore-btn" data-more={b.count}>{lang === 'zh' ? '显示更多' : 'Show more'}</button>
+              </div>
+            );
+          case 'viewer':
+            return (
+              <div class="cs__images-wrap cs__viewer">
+                <div class="cs__rail" role="group" aria-label={lang === 'zh' ? '选择要查看的图片' : 'Choose an image to view'}>
+                  {b.imgs.map((img, i) => (
+                    <button type="button" class:list={['cs__thumb', { 'is-current': i === 0 }]} aria-label={img.alt} aria-current={i === 0 ? 'true' : undefined} data-i={i}>
+                      <img src={img.src} alt="" width="638" height="425" loading="lazy" decoding="async" />
+                    </button>
+                  ))}
+                </div>
+                <div class="cs__images cs__images--viewer">
+                  {b.imgs.map((img, i) => (
+                    <img class:list={['cs__img', { 'is-current': i === 0 }]} src={img.src} alt={img.alt} style={imgStyle(img)} width="638" height="425" loading="lazy" decoding="async" />
+                  ))}
+                </div>
+              </div>
+            );
           case 'spacer':
             return <div class="cs__spacer" aria-hidden="true"></div>;
           case 'video':
@@ -113,6 +139,8 @@ const imgStyle = (img: Img) => [img.bg ? `background:${img.bg}` : '', img.fit ? 
           case 'prototype':
             return <Prototype lang={lang} />;
         }
+        })();
+        return gate.length ? <div class="cs__more-body" data-more-body hidden>{el}</div> : el;
       })}
     </section>
   ))}
@@ -189,6 +217,35 @@ const imgStyle = (img: Img) => [img.bg ? `background:${img.bg}` : '', img.fit ? 
   .cs__images--2 { grid-template-columns: 1fr 1fr; }
   .cs__images--3 { grid-template-columns: 1fr 1fr 1fr; }
   .cs__captions p { text-align: center; }
+  /* Show more: the hidden blocks keep the section's spacing when they open */
+  .cs__showmore { display: flex; justify-content: center; }
+  .cs__more-body { display: flex; flex-direction: column; gap: inherit; }
+  /* Viewer: thumbnail rail on the left, one large image; on phones it is a normal swipe carousel */
+  .cs__rail { display: none; }
+  @media (min-width: 901px) {
+    .cs__viewer { display: grid; grid-template-columns: 148px 1fr; gap: 24px; align-items: start; }
+    .cs__rail { display: flex; flex-direction: column; gap: 12px; }
+    .cs__thumb {
+      position: relative;
+      padding: 0;
+      border: 0;
+      background: none;
+      cursor: pointer;
+      aspect-ratio: 3 / 2;
+      outline: 1px solid transparent;
+      outline-offset: 2px;
+      transition: outline-color var(--mi-out) var(--ease), opacity var(--mi-out) var(--ease);
+      opacity: 0.55;
+    }
+    .cs__thumb img { display: block; width: 100%; height: 100%; object-fit: cover; pointer-events: none; outline: none !important; }
+    @media (hover: hover) {
+      .cs__thumb:hover { outline-color: var(--fig); opacity: 1; transition-duration: var(--mi-in); }
+    }
+    .cs__thumb.is-current { opacity: 1; outline: 2px solid var(--fig); }
+    .cs__images--viewer { display: grid; }
+    .cs__images--viewer > .cs__img { grid-area: 1 / 1; visibility: hidden; }
+    .cs__images--viewer > .cs__img.is-current { visibility: visible; }
+  }
   .cs__center { text-align: center; }
 
   .cs__wide { width: 100%; height: auto; }
@@ -393,6 +450,41 @@ const imgStyle = (img: Img) => [img.bg ? `background:${img.bg}` : '', img.fit ? 
     vids.forEach((v) => { v.muted = true; io.observe(v); });
     still.addEventListener('change', () => vids.forEach((v) => { if (still.matches) v.pause(); }));
   }
+
+  // Viewer: the rail switches the large image, which fades in over the last one
+  document.querySelectorAll<HTMLElement>('.cs__viewer').forEach((v) => {
+    const thumbs = [...v.querySelectorAll<HTMLButtonElement>('.cs__thumb')];
+    const imgs = [...v.querySelectorAll<HTMLImageElement>('.cs__images--viewer > .cs__img')];
+    const still = window.matchMedia('(prefers-reduced-motion: reduce)');
+    thumbs.forEach((t, i) => t.addEventListener('click', () => {
+      if (t.classList.contains('is-current')) return;
+      thumbs.forEach((x, xi) => { x.classList.toggle('is-current', xi === i); if (xi === i) x.setAttribute('aria-current', 'true'); else x.removeAttribute('aria-current'); });
+      const prev = imgs.find((im) => im.classList.contains('is-current'));
+      const next = imgs[i];
+      next.classList.add('is-current');
+      next.style.zIndex = '1';
+      const done = () => { prev?.classList.remove('is-current'); next.style.zIndex = ''; };
+      if (still.matches) { done(); return; }
+      next.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 200, easing: 'cubic-bezier(0.2, 0, 0, 1)' }).finished.then(done, done);
+    }));
+  });
+
+  // Show more: reveals the blocks it was hiding, which settle in like the rest of the page
+  document.querySelectorAll<HTMLButtonElement>('.cs__showmore-btn').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const gate = btn.parentElement!;
+      const bodies: HTMLElement[] = [];
+      let el = gate.nextElementSibling as HTMLElement | null;
+      while (el && el.hasAttribute('data-more-body')) { bodies.push(el); el = el.nextElementSibling as HTMLElement | null; }
+      bodies.forEach((b) => { b.hidden = false; });
+      if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches)
+        bodies.forEach((b) => b.animate([{ opacity: 0, transform: 'translateY(10px)' }, { opacity: 1, transform: 'none' }], { duration: 450, easing: 'cubic-bezier(0.2, 0, 0, 1)' }));
+      // Keyboard users carry on from where the button was
+      const first = bodies[0]?.querySelector<HTMLElement>('button, a');
+      gate.remove();
+      first?.focus({ preventScroll: true });
+    });
+  });
 
   // Mobile carousels: swipe between images (one per swipe), with dots underneath.
   // The images sit on a rail inside the track; swiping moves the rail. Desktop is left as a grid.

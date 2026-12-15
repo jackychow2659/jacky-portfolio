@@ -143,16 +143,11 @@ const study: CaseStudy = {
         },
         { type: 'h2', text: 'The Design System' },
         {
-          type: 'images',
+          type: 'viewer',
           imgs: [
             img('15-design-system-1', 'Type scale using Nunito and Inter'),
             img('16-design-system-2', 'Primary and secondary buttons and icons in their states'),
             img('17-design-system-3', 'Input fields in normal, focus, error and disabled states'),
-          ],
-        },
-        {
-          type: 'images',
-          imgs: [
             img('18-design-system-4', 'Colour palette with blues, whites, shadows and a gradient'),
             img('19-design-system-5', 'Icon sizes and the essential icon set'),
             img('20-design-system-6', 'Content cards and page-specific cards'),
@@ -236,6 +231,7 @@ const study: CaseStudy = {
             img('34-onboarding', 'Onboarding screens'),
           ],
         },
+        { type: 'more', count: 1 },
         {
           type: 'images',
           imgs: [
