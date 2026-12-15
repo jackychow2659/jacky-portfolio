@@ -352,7 +352,7 @@
 
     // Text tool: click, caret, words flow in and the text box grows to fit (one paragraph each)
     const cols = page?.text ?? null;
-    const colsHead = cols?.querySelector<HTMLElement>('h4') ?? null;
+    const colsHead = cols?.querySelector<HTMLElement>('h3, h4') ?? null;
     const colsP = cols ? [...cols.querySelectorAll<HTMLElement>('p')] : [];
     if (cols && colsP.length >= 2) {
       claimed.add(cols);

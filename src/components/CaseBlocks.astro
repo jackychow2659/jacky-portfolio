@@ -15,30 +15,34 @@ const imgStyle = (img: Img) => [img.bg ? `background:${img.bg}` : '', img.fit ? 
       {section.blocks.map((b, bi) => {
         // Blocks after a 'more' block stay hidden until Show more is pressed
         const gate = section.blocks.slice(0, bi).map((x, xi) => (x.type === 'more' && bi - xi <= x.count ? xi : -1)).filter((xi) => xi >= 0);
+        // Headings inside a section sit one level under the section's h2: h3, or h4 once the section
+        // has its own h3 subheading above them, so screen readers never jump a level
+        const H = section.blocks.slice(0, bi).some((x) => x.type === 'h2' || (x.type === 'criteria' && x.title)) ? 'h4' : 'h3';
+        const HI = b.type === 'criteria' && b.title ? 'h4' : H;
         const el = (() => {
         switch (b.type) {
           case 'h2':
             return <h3 class="h2 cs__h2">{b.text}</h3>;
           case 'h3':
-            return <h4 class="h3">{b.text}</h4>;
+            return <H class="h3">{b.text}</H>;
           case 'label':
-            return <h4 class="body">{b.text}</h4>;
+            return <H class="body">{b.text}</H>;
           case 'p':
             return (
               <div class="cs__p">
-                {b.label && <h4 class="body">{b.label}</h4>}
+                {b.label && <H class="body">{b.label}</H>}
                 {b.text.map((t) => <p class="body-muted">{t}</p>)}
               </div>
             );
           case 'cols':
             return (
               <div class="cs__cols-wrap">
-                {b.heading && <h4 class="h3">{b.heading}</h4>}
-                {b.label && <h4 class="body">{b.label}</h4>}
+                {b.heading && <H class="h3">{b.heading}</H>}
+                {b.label && <H class="body">{b.label}</H>}
               <div class="cs__cols">
                 {b.cols.map((c) => (
                   <div class="cs__col">
-                    {c.label && <h4 class="body">{c.label}</h4>}
+                    {c.label && <H class="body">{c.label}</H>}
                     {c.text.map((t) => <p class="body-muted">{t}</p>)}
                   </div>
                 ))}
@@ -52,7 +56,7 @@ const imgStyle = (img: Img) => [img.bg ? `background:${img.bg}` : '', img.fit ? 
                 <div class="cs__criteria">
                   {b.items.map((i) => (
                     <div class="cs__box">
-                      {i.title && <h4 class="h3 cs__box-title">{i.title}</h4>}
+                      {i.title && <HI class="h3 cs__box-title">{i.title}</HI>}
                       <p class="body-muted cs__box-text">{i.text}</p>
                     </div>
                   ))}
@@ -62,7 +66,7 @@ const imgStyle = (img: Img) => [img.bg ? `background:${img.bg}` : '', img.fit ? 
           case 'callout':
             return (
               <div class="cs__box cs__callout">
-                <h4 class="h3">{b.title}</h4>
+                <H class="h3">{b.title}</H>
                 {b.text.map((t) => <p class="body-muted">{t}</p>)}
               </div>
             );
@@ -71,8 +75,8 @@ const imgStyle = (img: Img) => [img.bg ? `background:${img.bg}` : '', img.fit ? 
               <div class:list={['cs__media', `cs__media--${b.side}`]}>
                 <img class="cs__img" src={b.img.src} alt={b.img.alt} style={imgStyle(b.img)} width="638" height="425" loading="lazy" decoding="async" />
                 <div class="cs__media-text">
-                  {b.heading && <h4 class="h3">{b.heading}</h4>}
-                  {b.label && <h4 class="body">{b.label}</h4>}
+                  {b.heading && <H class="h3">{b.heading}</H>}
+                  {b.label && <H class="body">{b.label}</H>}
                   {b.text.map((t) => <p class="body-muted">{t}</p>)}
                 </div>
               </div>
