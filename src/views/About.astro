@@ -23,7 +23,7 @@ const education = [
 ];
 
 const contacts = [
-  { label: isZh ? zh('about.contact.email') : 'Email', value: links.email, href: `mailto:${links.email}` },
+  { label: isZh ? zh('about.contact.email') : 'Email', value: links.email, href: `mailto:${links.email}`, copy: true },
   { label: 'LinkedIn', value: 'linkedin.com/in/jackychowdesigns', href: links.linkedin, external: true },
   { label: isZh ? zh('about.contact.cv') : 'CV', value: isZh ? zh('about.contact.cv_value') : 'Download (PDF)', href: isZh ? links.cvZh : links.cv, external: true, file: true },
   { label: isZh ? zh('about.contact.portfolio') : 'Portfolio', value: isZh ? zh('about.contact.portfolio_value') : 'Download (PDF)', href: isZh ? links.portfolioZh : links.portfolio, external: true, file: true },
@@ -32,6 +32,7 @@ const contacts = [
 const t = isZh
   ? { metaTitle: zh('about.meta_title'), desc: zh('about.meta_description'), title: zh('about.title'), alt: zh('about.portrait_alt'), who: zh('about.who'), intro: zh('about.intro'), exp: zh('about.experience'), edu: zh('about.education'), contacts: zh('about.contacts') }
   : { metaTitle: 'About Me', desc: 'About Jacky Chow: an Interaction Design graduate in Auckland, working across web design, brand and graphic design.', title: 'A bit about myself', alt: 'Jacky Chow from behind, wearing a black hoodie with a grey hood', who: 'Who am I?', intro: "I started out doing graphic design for fun, making art for friends and for my own hobbies. Over time I noticed something: the more I designed, the more I found myself drawn to structure. I started appreciating systems and organisation as much as the visuals themselves. That's what made the pivot to web design feel natural. It let me bring creativity and systematic thinking together, instead of choosing between them.", exp: 'My Experience', edu: 'My Education', contacts: 'Contact Me' };
+import CopyButton from '../components/CopyButton.astro';
 ---
 <Base title={t.metaTitle} active="about" description={t.desc} lang={lang} motion>
   <div class="wrap about">
@@ -82,16 +83,32 @@ const t = isZh
         {contacts.map((c) => (
           <li class="row row--contact">
             <h3 class="h2 row__main muted">{c.label}</h3>
-            <a class="h3 row__side contact-link" href={c.href}
-              target={c.external ? '_blank' : undefined}
-              rel={c.external ? 'noopener' : undefined}>
-              <span class="contact-link__text">{c.value}</span>
-              {c.file && (
-                <svg class="contact-link__icon" viewBox="0 0 16 16" aria-hidden="true">
-                  <path d="M8 2v8M4.5 6.5 8 10l3.5-3.5M2.5 11.5v2h11v-2" />
-                </svg>
-              )}
-            </a>
+            {c.copy ? (
+              <span class="row__side contact-side">
+                <a class="h3 contact-link" href={c.href}
+                  target={c.external ? '_blank' : undefined}
+                  rel={c.external ? 'noopener' : undefined}>
+                  <span class="contact-link__text">{c.value}</span>
+                  {c.file && (
+                    <svg class="contact-link__icon" viewBox="0 0 16 16" aria-hidden="true">
+                      <path d="M8 2v8M4.5 6.5 8 10l3.5-3.5M2.5 11.5v2h11v-2" />
+                    </svg>
+                  )}
+                </a>
+                <CopyButton value={c.value} zh={isZh} />
+              </span>
+            ) : (
+              <a class="h3 row__side contact-link" href={c.href}
+                target={c.external ? '_blank' : undefined}
+                rel={c.external ? 'noopener' : undefined}>
+                <span class="contact-link__text">{c.value}</span>
+                {c.file && (
+                  <svg class="contact-link__icon" viewBox="0 0 16 16" aria-hidden="true">
+                    <path d="M8 2v8M4.5 6.5 8 10l3.5-3.5M2.5 11.5v2h11v-2" />
+                  </svg>
+                )}
+              </a>
+            )}
           </li>
         ))}
       </ul>
@@ -121,6 +138,9 @@ const t = isZh
   .row__main { flex: 1 1 0; min-width: 0; }
   .row__side { flex: 1 1 0; min-width: 0; }
   .row--contact .h2 { font-weight: 700; }
+  /* Email: the link, then a copy button beside it */
+  .contact-side { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 8px; }
+  .contact-side .copy-btn { margin: -10px 0; }
   .contact-link { text-decoration: none; color: var(--muted); font-weight: 600; transition: color var(--mi-out) var(--ease), opacity var(--mi-press) linear; }
   /* CV and portfolio: a download icon after the text, in the link's colour; only the text is underlined */
   .contact-link:has(.contact-link__icon) { display: inline-flex; align-items: center; gap: 8px; }

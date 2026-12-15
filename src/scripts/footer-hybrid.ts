@@ -30,7 +30,10 @@ export function init() {
   // screen's edge that the name tag isn't cut off. Kept as an offset from the frame's right edge.
   const park = () => {
     const f = foot.getBoundingClientRect(), it = item.getBoundingClientRect(), r = frame.getBoundingClientRect();
-    const x = Math.min(r.right - it.left - Math.min(28, r.width * 0.12), f.right - it.left - 72);
+    // Clear of the copy button at the frame's right end, so it stays visible and tappable
+    const btn = frame.querySelector<HTMLElement>('.copy-btn')?.getBoundingClientRect();
+    const edge = btn ? btn.left - 10 : r.right - Math.min(28, r.width * 0.12);
+    const x = Math.min(edge - it.left, f.right - it.left - 72);
     return { fromRight: it.width - x, y: r.bottom - it.top - 14 };
   };
   const cursor = (end: { fromRight: number; y: number }) => {

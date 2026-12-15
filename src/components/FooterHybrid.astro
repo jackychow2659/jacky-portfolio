@@ -9,6 +9,7 @@ const { zh, copyOnly = false } = Astro.props;
 // LinkedIn and Behance show the site's name, not the shared handle
 const items = footerLinks(zh).map((l) => (l.id === 'linkedin' || l.id === 'behance' ? { ...l, value: l.label } : l));
 const OUT_ICON = '<svg class="ft-hy__icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M5 3.5h7.5V11M12.5 3.5 3.5 12.5" /></svg>';
+import CopyButton from './CopyButton.astro';
 ---
 <footer class:list={['ft-hy', { 'ft-hy--copy': copyOnly }]} data-ft="hybrid">
   <div class="wrap ft-hy__inner">
@@ -17,12 +18,20 @@ const OUT_ICON = '<svg class="ft-hy__icon" viewBox="0 0 16 16" aria-hidden="true
       {items.map((l) => (
         <li class="ft-hy__item" data-id={l.id}>
           <span class="ft-hy__label" aria-hidden="true">{l.label}</span>
-          <a class="ft-hy__frame fig-target" href={l.href} target={l.external ? '_blank' : undefined} rel={l.external ? 'noopener' : undefined}
-            aria-label={l.id === 'cv' ? `${l.label}: ${l.value}` : undefined}>
-            <span>{l.value}</span>
-            {l.file ? <Fragment set:html={DOWNLOAD_ICON} /> : l.external && <Fragment set:html={OUT_ICON} />}
-            <span class="fig-sel"></span>
-          </a>
+          {l.id === 'email' ? (
+            <div class="ft-hy__frame ft-hy__frame--email fig-target">
+              <a class="ft-hy__mail" href={l.href}>{l.value}</a>
+              <CopyButton value={l.value} zh={zh} iconOnly class="ft-hy__copybtn" />
+              <span class="fig-sel"></span>
+            </div>
+          ) : (
+            <a class="ft-hy__frame fig-target" href={l.href} target={l.external ? '_blank' : undefined} rel={l.external ? 'noopener' : undefined}
+              aria-label={l.id === 'cv' ? `${l.label}: ${l.value}` : undefined}>
+              <span>{l.value}</span>
+              {l.file ? <Fragment set:html={DOWNLOAD_ICON} /> : l.external && <Fragment set:html={OUT_ICON} />}
+              <span class="fig-sel"></span>
+            </a>
+          )}
         </li>
       ))}
     </ul>
@@ -91,6 +100,10 @@ const OUT_ICON = '<svg class="ft-hy__icon" viewBox="0 0 16 16" aria-hidden="true
   }
   /* The site's Figma states, drawn over the frame's own edge */
   .ft-hy__frame > .fig-sel { inset: -1px; }
+  /* Email: the address is the link, with a copy button inside the frame's right end */
+  .ft-hy__frame--email { padding-right: 4px; gap: 4px; }
+  .ft-hy__mail { flex: 1; color: inherit; text-decoration: none; align-self: stretch; display: flex; align-items: center; }
+  .ft-hy__copybtn { color: #9a9a9a; }
   .ft-hy__frame:active { background-color: rgba(255, 255, 255, 0.06); transition-duration: var(--mi-press); }
   .ft-hy__frame:focus-visible { outline-offset: 3px; }
   .ft-hy .ft-dl, .ft-hy__icon { width: 0.8em; height: 0.8em; flex: none; fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: square; }

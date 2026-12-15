@@ -1,0 +1,88 @@
+---
+// Copies a value (Jacky's email) to the clipboard. Shows "Copy" (or just the icon when `iconOnly`),
+// then "Copied" with a tick for a moment. Used on the About page's Contact Me list and in the footer.
+interface Props { value: string; zh?: boolean; iconOnly?: boolean; class?: string }
+const { value, zh = false, iconOnly = false, class: cls } = Astro.props;
+const t = zh ? { copy: '复制', copied: '已复制', aria: '复制邮箱地址' } : { copy: 'Copy', copied: 'Copied', aria: 'Copy email address' };
+---
+<button type="button" class:list={['copy-btn', { 'copy-btn--icon': iconOnly }, cls]} data-copy={value}
+  data-copied={t.copied} aria-label={t.aria}>
+  <svg class="copy-btn__icon copy-btn__icon--copy" viewBox="0 0 16 16" aria-hidden="true">
+    <path d="M5.5 5.5h8v8h-8z M10.5 5.5v-3h-8v8h3" />
+  </svg>
+  <svg class="copy-btn__icon copy-btn__icon--done" viewBox="0 0 16 16" aria-hidden="true">
+    <path d="M2.5 8.5l3.5 3.5 7.5-8" />
+  </svg>
+  <span class="copy-btn__txt" aria-hidden="true" data-idle={iconOnly ? '' : t.copy}>{iconOnly ? '' : t.copy}</span>
+  <span class="copy-btn__live" aria-live="polite"></span>
+</button>
+
+<style is:global>
+  .copy-btn {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 44px;
+    min-width: 44px;
+    justify-content: center;
+    padding: 0 10px;
+    margin: 0;
+    border: 0;
+    background: none;
+    color: var(--muted);
+    font: 600 16px/22px var(--font-heading);
+    cursor: pointer;
+    transition: color var(--mi-out) var(--ease), opacity var(--mi-press) linear;
+  }
+  @media (hover: hover) {
+    .copy-btn:hover { color: var(--text); transition-duration: var(--mi-in), var(--mi-press); }
+  }
+  .copy-btn:active { opacity: 0.7; }
+  .copy-btn:focus-visible { outline: 1px solid var(--text); outline-offset: 2px; }
+  .copy-btn__icon { width: 16px; height: 16px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: square; stroke-linejoin: miter; }
+  .copy-btn__icon--done { display: none; }
+  .copy-btn.is-copied { color: var(--text); }
+  .copy-btn.is-copied .copy-btn__icon--copy { display: none; }
+  .copy-btn.is-copied .copy-btn__icon--done { display: block; }
+  .copy-btn__txt:empty { display: none; }
+  .copy-btn__live { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+</style>
+
+<script>
+  // One listener for every copy button on the page
+  const fallback = (text: string) => {
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    ta.setAttribute('readonly', '');
+    ta.style.cssText = 'position:fixed;top:0;left:0;opacity:0;';
+    document.body.appendChild(ta);
+    ta.select();
+    let ok = false;
+    try { ok = document.execCommand('copy'); } catch { ok = false; }
+    ta.remove();
+    return ok;
+  };
+  const timers = new WeakMap<HTMLElement, number>();
+  document.addEventListener('click', async (e) => {
+    const btn = (e.target as Element | null)?.closest?.<HTMLButtonElement>('.copy-btn');
+    if (!btn) return;
+    e.preventDefault();
+    e.stopPropagation();
+    const text = btn.dataset.copy ?? '';
+    let ok = false;
+    try { await navigator.clipboard.writeText(text); ok = true; } catch { ok = fallback(text); }
+    if (!ok) return;
+    const txt = btn.querySelector<HTMLElement>('.copy-btn__txt');
+    const live = btn.querySelector<HTMLElement>('.copy-btn__live');
+    btn.classList.add('is-copied');
+    if (txt) txt.textContent = btn.dataset.copied ?? '';
+    if (live) live.textContent = btn.dataset.copied ?? '';
+    window.clearTimeout(timers.get(btn));
+    timers.set(btn, window.setTimeout(() => {
+      btn.classList.remove('is-copied');
+      if (txt) txt.textContent = txt.dataset.idle ?? '';
+      if (live) live.textContent = '';
+    }, 1800));
+  });
+</script>
