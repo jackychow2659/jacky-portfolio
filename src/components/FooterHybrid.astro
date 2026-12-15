@@ -25,7 +25,7 @@ import CopyButton from './CopyButton.astro';
               <span class="fig-sel"></span>
             </div>
           ) : (
-            <a class="ft-hy__frame fig-target" href={l.href} target={l.external ? '_blank' : undefined} rel={l.external ? 'noopener' : undefined}
+            <a class="ft-hy__frame fig-target" href={l.href} target={l.external ? '_blank' : undefined} rel={l.external ? 'noopener' : undefined} data-astro-prefetch={l.file ? 'false' : undefined}
               aria-label={l.id === 'cv' ? `${l.label}: ${l.value}` : undefined}>
               <span>{l.value}</span>
               {l.file ? <Fragment set:html={DOWNLOAD_ICON} /> : l.external && <Fragment set:html={OUT_ICON} />}

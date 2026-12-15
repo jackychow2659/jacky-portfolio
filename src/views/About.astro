@@ -87,7 +87,7 @@ import CopyButton from '../components/CopyButton.astro';
               <span class="row__side contact-side">
                 <a class="h3 contact-link" href={c.href}
                   target={c.external ? '_blank' : undefined}
-                  rel={c.external ? 'noopener' : undefined}>
+                  rel={c.external ? 'noopener' : undefined} data-astro-prefetch={c.file ? 'false' : undefined}>
                   <span class="contact-link__text">{c.value}</span>
                   {c.file && (
                     <svg class="contact-link__icon" viewBox="0 0 16 16" aria-hidden="true">
@@ -100,7 +100,7 @@ import CopyButton from '../components/CopyButton.astro';
             ) : (
               <a class="h3 row__side contact-link" href={c.href}
                 target={c.external ? '_blank' : undefined}
-                rel={c.external ? 'noopener' : undefined}>
+                rel={c.external ? 'noopener' : undefined} data-astro-prefetch={c.file ? 'false' : undefined}>
                 <span class="contact-link__text">{c.value}</span>
                 {c.file && (
                   <svg class="contact-link__icon" viewBox="0 0 16 16" aria-hidden="true">

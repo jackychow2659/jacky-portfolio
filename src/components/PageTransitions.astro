@@ -64,16 +64,12 @@
   @keyframes pt-fade-in { from { opacity: 0; } to { opacity: 1; } }
 
   /* ---------- stamp: a paper sheet with the seal ---------- */
+  .pt-cover, .pt-seal { position: fixed; pointer-events: none; transform: translateY(100%); }
+  /* Only ever seen through the transition: in the page itself they sit off screen */
   .pt-cover {
-    position: fixed;
     inset: 0;
     z-index: 200;
-    display: flex;
-    align-items: center;
-    justify-content: center;
     background: #f2f2f0;   /* the intro's sheet (Intro.astro) */
-    pointer-events: none;
-    transform: translateY(100%);   /* below the screen until it starts to rise (pt-flag.js) */
     view-transition-name: pt-cover;
   }
   /* Paper tooth, the intro's desktop grain: two offset layers of the same tile */
@@ -85,12 +81,29 @@
     background-size: 192px 192px, 256px 256px;
     background-position: 0 0, 71px 113px;
   }
-  .pt-cover__mark { position: relative; width: 88px; height: 88px; color: #101010; }
-  .pt-cover__mark svg { display: block; width: 100%; height: 100%; fill: currentColor; }
-  /* The impact: the seal's square edge rings out and fades, as when the nav's seal is clicked */
-  .pt-cover__ring { position: absolute; inset: 0; border: 1.5px solid currentColor; opacity: 0; }
-  /* The sheet moves itself (pt-flag.js); its picture follows it, with no fade of its own */
-  html.pt-run::view-transition-new(pt-cover) { animation: none; }
+  .pt-seal { z-index: 201; left: 50%; top: 50%; width: 88px; height: 88px; margin: -44px 0 0 -44px; color: #101010; view-transition-name: pt-seal; }
+  .pt-seal svg { display: block; width: 100%; height: 100%; fill: currentColor; }
+  html.pt-run .pt-cover, html.pt-run .pt-seal { transform: none; }
+  /* Everything moves in the transition's own layers with CSS animations of transform and opacity,
+     so the browser runs it on the GPU and nothing the new page does can make it stutter.
+     0 to 160ms the sheet rises over the old page; the seal is pressed in as it lands;
+     250 to 450ms the sheet lifts off with the seal, uncovering the new page */
+  html.pt-m-stamp.pt-run::view-transition-group(pt-cover),
+  html.pt-m-stamp.pt-run::view-transition-group(pt-seal) { animation: none; }
+  html.pt-m-stamp.pt-run::view-transition-new(pt-cover) { animation: pt-sheet 450ms both; }
+  html.pt-m-stamp.pt-run::view-transition-new(pt-seal) { animation: pt-seal 450ms both; }
+  @keyframes pt-sheet {
+    0% { transform: translateY(100vh); animation-timing-function: cubic-bezier(0.4, 0, 0.2, 1); }
+    35.5% { transform: none; }
+    55.5% { transform: none; animation-timing-function: cubic-bezier(0.7, 0, 0.2, 1); }
+    100% { transform: translateY(-100vh); }
+  }
+  @keyframes pt-seal {
+    0%, 33% { opacity: 0; transform: scale(1.08); animation-timing-function: cubic-bezier(0.2, 0, 0, 1); }
+    50% { opacity: 1; transform: none; }
+    55.5% { opacity: 1; transform: none; animation-timing-function: cubic-bezier(0.7, 0, 0.2, 1); }
+    100% { opacity: 1; transform: translateY(-100vh); }
+  }
   /* The old page stays as it is until the sheet covers it, then the new page is there under the sheet */
   html.pt-m-stamp.pt-run::view-transition-old(root) { animation: none; mix-blend-mode: normal; }
   html.pt-m-stamp.pt-run::view-transition-new(root) { opacity: 0; mix-blend-mode: normal; animation: pt-under 450ms step-end both; }

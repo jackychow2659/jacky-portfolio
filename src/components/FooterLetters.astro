@@ -30,7 +30,7 @@ const H = chow.height;
       <ul class="ft-letters__links">
         {items.map((l) => (
           <li>
-            <a class="ft-letters__link" href={l.href} target={l.external ? '_blank' : undefined} rel={l.external ? 'noopener' : undefined}>
+            <a class="ft-letters__link" href={l.href} target={l.external ? '_blank' : undefined} rel={l.external ? 'noopener' : undefined} data-astro-prefetch={l.file ? 'false' : undefined}>
               <span class="ulink">{l.id === 'email' ? l.value : l.label}</span>
               {l.file && <Fragment set:html={DOWNLOAD_ICON} />}
             </a>

@@ -7,6 +7,9 @@ export default defineConfig({
   site: host ? `https://${host}` : 'http://localhost:4321',
   trailingSlash: 'never',
   build: { format: 'file' },
+  // Fetch a page as soon as a link to it is hovered or focused (or comes into view on touch
+  // screens), so a click changes page, and its transition starts, without waiting on the network
+  prefetch: { prefetchAll: true, defaultStrategy: 'hover' },
   // Keep every script in its own file so the Content-Security-Policy can allow
   // scripts from this site only, with no inline code.
   vite: { build: { assetsInlineLimit: 0 } },

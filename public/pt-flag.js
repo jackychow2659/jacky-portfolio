@@ -55,34 +55,21 @@
 
     // The seal for the stamp cover: same paths as src/data/seal.ts (SEAL_PATHS)
     var SEAL = ['M4 4H60V60H44V52H52V12H12V60H4Z', 'M30 16H34V18H42V22H34V26H44V30H20V26H30V22H22V18H30Z', 'M22 34H42V48H22ZM28 39H36V43H28Z'];
-    var EASE = 'cubic-bezier(0.2, 0, 0, 1)';
-    var DRAG = 'cubic-bezier(0.4, 0, 0.2, 1)';
-    var LIFT = 'cubic-bezier(0.7, 0, 0.2, 1)';   // the intro curtain's lift (Intro.astro)
 
+    // The sheet and the seal, put in for the transition to animate (PageTransitions.astro)
     var stamp = function () {
-      var p = document.createElement('div');
-      p.className = 'pt-cover';
-      p.setAttribute('aria-hidden', 'true');
-      p.innerHTML = '<span class="pt-cover__mark"><svg viewBox="0 0 64 64">' +
-        SEAL.map(function (d) { return '<path d="' + d + '" fill-rule="evenodd"/>'; }).join('') +
-        '</svg><span class="pt-cover__ring"></span></span>';
-      (document.body || root).appendChild(p);
-      return p;
-    };
-    // Started once the transition's own animations start, so the sheet and the pages share one clock
-    var stampGo = function (p) {
-      // 0 to 160ms the sheet rises over the old page; at 140ms the seal is pressed into it;
-      // 250 to 450ms the sheet lifts away upward, revealing the new page
-      p.animate([
-        { transform: 'translateY(100%)', easing: DRAG },
-        { transform: 'none', offset: 160 / 450 },
-        { transform: 'none', offset: 250 / 450, easing: LIFT },
-        { transform: 'translateY(-100%)' },
-      ], { duration: 450, fill: 'forwards' });
-      var mark = p.querySelector('svg');
-      var ring = p.querySelector('.pt-cover__ring');
-      mark.animate([{ opacity: 0, transform: 'scale(1.08)' }, { opacity: 1, transform: 'none' }], { duration: 90, delay: 140, easing: EASE, fill: 'both' });
-      ring.animate([{ opacity: 0.6, transform: 'scale(1)' }, { opacity: 0, transform: 'scale(1.6)' }], { duration: 240, delay: 200, easing: EASE, fill: 'forwards' });
+      var host = document.body || root;
+      var sheet = document.createElement('div');
+      sheet.className = 'pt-cover';
+      sheet.setAttribute('aria-hidden', 'true');
+      var seal = document.createElement('div');
+      seal.className = 'pt-seal';
+      seal.setAttribute('aria-hidden', 'true');
+      seal.innerHTML = '<svg viewBox="0 0 64 64">' +
+        SEAL.map(function (d) { return '<path d="' + d + '" fill-rule="evenodd"/>'; }).join('') + '</svg>';
+      host.appendChild(sheet);
+      host.appendChild(seal);
+      return [sheet, seal];
     };
 
     var first = true;
@@ -110,7 +97,7 @@
         root.classList.add('pt-zoom-in', 'pt-go');
       }
       if (mode === 'canvas') root.classList.add('pt-go');
-      if (mode === 'stamp') { cover = stamp(); vt.ready.then(function () { stampGo(cover); }, function () {}); }
+      if (mode === 'stamp') cover = stamp();
       // when the page's entrance may start: once the frame has landed, as the sheet starts to lift,
       // or partway through the pan
       vt.ready.then(function () { setTimeout(release, mode === 'zoom' ? (window.innerWidth < 901 ? 420 : 560) : mode === 'stamp' ? 250 : 300); }, release);
@@ -118,7 +105,7 @@
         release();
         root.classList.remove('pt-run', 'pt-back', 'pt-zoom-in', 'pt-go', 'pt-m-' + mode);
         root.style.removeProperty('--pt-o');
-        if (cover) cover.remove();
+        if (cover) cover.forEach(function (el) { el.remove(); });
       };
       vt.finished.then(done, done);
     });
