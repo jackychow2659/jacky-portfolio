@@ -116,9 +116,10 @@ a, button, [role='slider'] { -webkit-tap-highlight-color: transparent; }
   .ulink:hover { background-size: 100% 1px; transition-duration: var(--mi-in), var(--mi-press); }
 }
 .ulink:active { opacity: 0.7; }
-/* Figma states for cards: hover is Figma's thin blue outline; a press (or a tap on a phone) is
-   its selection, a 2px outline with square handles in the corners, held briefly before the page opens */
-.fig-target { position: relative; }
+/* Figma states for cards: hover is Figma's thin blue outline. A press just dims the card a little
+   (the old blue selection with corner handles is gone); the footer keeps its own selection for the
+   cursor moment (FooterHybrid.astro) */
+.fig-target { position: relative; transition: opacity var(--mi-press) linear; }
 .fig-sel {
   position: absolute;
   inset: 0;
@@ -131,19 +132,7 @@ a, button, [role='slider'] { -webkit-tap-highlight-color: transparent; }
 @media (hover: hover) {
   .fig-target:hover > .fig-sel { opacity: 1; transition-duration: var(--mi-in); }
 }
-.fig-target:active > .fig-sel,
-.fig-target.is-selected > .fig-sel {
-  opacity: 1;
-  border-width: 2px;
-  transition-duration: var(--mi-press);
-  --h: linear-gradient(#fff, #fff);
-  --b: linear-gradient(var(--fig), var(--fig));
-  background:
-    var(--h) 1px 1px / 6px 6px no-repeat, var(--b) 0 0 / 8px 8px no-repeat,
-    var(--h) calc(100% - 1px) 1px / 6px 6px no-repeat, var(--b) 100% 0 / 8px 8px no-repeat,
-    var(--h) 1px calc(100% - 1px) / 6px 6px no-repeat, var(--b) 0 100% / 8px 8px no-repeat,
-    var(--h) calc(100% - 1px) calc(100% - 1px) / 6px 6px no-repeat, var(--b) 100% 100% / 8px 8px no-repeat;
-}
+.fig-target:active { opacity: 0.85; }
 /* Images that open full size: the same hover outline, drawn inside the image edge */
 .ow__row img, .cs img {
   outline: 1px solid transparent;
@@ -153,7 +142,7 @@ a, button, [role='slider'] { -webkit-tap-highlight-color: transparent; }
 @media (hover: hover) {
   .ow__row img:hover, .cs img:hover { outline-color: var(--fig); transition-duration: var(--mi-in); }
 }
-.ow__row img:active, .cs img:active { outline: 2px solid var(--fig); outline-offset: -2px; transition-duration: var(--mi-press); }
+.ow__row img:active, .cs img:active { opacity: 0.85; }
 
 .visually-hidden {
   position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;

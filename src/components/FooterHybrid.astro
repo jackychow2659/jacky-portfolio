@@ -100,6 +100,20 @@ import CopyButton from './CopyButton.astro';
   }
   /* The site's Figma states, drawn over the frame's own edge */
   .ft-hy__frame > .fig-sel { inset: -1px; }
+  /* The cursor's selection of the email frame: 2px outline with square handles in the corners */
+  .ft-hy__frame.is-selected > .fig-sel {
+    opacity: 1;
+    border-width: 2px;
+    transition-duration: var(--mi-press);
+    --h: linear-gradient(#fff, #fff);
+    --b: linear-gradient(var(--fig), var(--fig));
+    background:
+      var(--h) 1px 1px / 6px 6px no-repeat, var(--b) 0 0 / 8px 8px no-repeat,
+      var(--h) calc(100% - 1px) 1px / 6px 6px no-repeat, var(--b) 100% 0 / 8px 8px no-repeat,
+      var(--h) 1px calc(100% - 1px) / 6px 6px no-repeat, var(--b) 0 100% / 8px 8px no-repeat,
+      var(--h) calc(100% - 1px) calc(100% - 1px) / 6px 6px no-repeat, var(--b) 100% 100% / 8px 8px no-repeat;
+  }
+  .ft-hy__frame:active { opacity: 1; }
   /* Email: the address is the link, with a copy button inside the frame's right end */
   .ft-hy__frame--email { padding-right: 4px; gap: 4px; }
   .ft-hy__mail { flex: 1; color: inherit; text-decoration: none; align-self: stretch; display: flex; align-items: center; }
