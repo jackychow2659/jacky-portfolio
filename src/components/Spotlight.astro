@@ -1,34 +1,33 @@
 ---
-// MOCKUP: cursor spotlight, only active with ?spot=a (soft light) or ?spot=b (light that brings up the paper grain)
+// Cursor spotlight (desktop): the paper grain comes up under the cursor, like a lamp raking
+// across paper. Sits behind everything, so text and images are never lit. Off on touch screens
+// and with reduced motion.
 ---
 <script>
-  const v = new URLSearchParams(location.search).get('spot');
-  if ((v === 'a' || v === 'b') && window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
-    const root = document.documentElement;
-    root.classList.add(`spot-${v}`);
-    let raf = 0, x = -999, y = -999;
-    window.addEventListener('pointermove', (e) => {
-      x = e.clientX; y = e.clientY;
-      if (!raf) raf = requestAnimationFrame(() => { raf = 0; root.style.setProperty('--sx', `${x}px`); root.style.setProperty('--sy', `${y}px`); });
-    }, { passive: true });
-    document.addEventListener('pointerleave', () => { root.style.setProperty('--sx', '-999px'); });
-  }
+  const ok = window.matchMedia('(hover: hover) and (pointer: fine)');
+  const still = window.matchMedia('(prefers-reduced-motion: reduce)');
+  const root = document.documentElement;
+  let raf = 0, x = -999, y = -999;
+  const place = () => { raf = 0; root.style.setProperty('--sx', `${x}px`); root.style.setProperty('--sy', `${y}px`); };
+  const sync = () => root.classList.toggle('spot', ok.matches && !still.matches);
+  sync();
+  ok.addEventListener('change', sync);
+  still.addEventListener('change', sync);
+  window.addEventListener('pointermove', (e) => {
+    if (e.pointerType !== 'mouse') return;
+    x = e.clientX; y = e.clientY;
+    if (!raf) raf = requestAnimationFrame(place);
+  }, { passive: true });
+  // Leaving the window takes the light with it
+  document.documentElement.addEventListener('pointerleave', () => { x = -999; y = -999; if (!raf) raf = requestAnimationFrame(place); });
 </script>
 <style is:global>
-  html.spot-a body::after,
-  html.spot-b body::after {
+  html.spot body::after {
     content: '';
     position: fixed;
     inset: 0;
     z-index: -1;
     pointer-events: none;
-  }
-  /* A: a soft pool of light under the cursor */
-  html.spot-a body::after {
-    background: radial-gradient(480px circle at var(--sx, -999px) var(--sy, -999px), rgba(255, 255, 255, 0.07), rgba(255, 255, 255, 0.025) 40%, transparent 70%);
-  }
-  /* B: the paper grain comes up under the cursor, like a lamp raking across paper */
-  html.spot-b body::after {
     background: url('/paper-dark.png') repeat 0 0 / 128px 128px, radial-gradient(420px circle at var(--sx, -999px) var(--sy, -999px), rgba(255, 255, 255, 0.04), transparent 70%);
     -webkit-mask: radial-gradient(360px circle at var(--sx, -999px) var(--sy, -999px), #000 0%, rgba(0, 0, 0, 0.5) 45%, transparent 75%);
     mask: radial-gradient(360px circle at var(--sx, -999px) var(--sy, -999px), #000 0%, rgba(0, 0, 0, 0.5) 45%, transparent 75%);
