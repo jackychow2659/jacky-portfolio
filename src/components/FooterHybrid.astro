@@ -1,0 +1,180 @@
+---
+// MOCKUP (?footer=hybrid) "Seal on the canvas": the Seal and Canvas footers in one. The page ends on
+// Figma's dotted canvas, where the 周 seal is being drawn inside a frame of its own: traced in grey
+// pencil, then inked in white (the seal is white on dark in the nav), with CHOW under it. Same
+// geometry and timings as the Seal footer. Under it, the contact details as light outline frames,
+// and once the seal is done Jacky's cursor comes in and selects the email frame, as in the Canvas
+// footer. Plays once per page view. Script: src/scripts/footer-hybrid.ts
+import chow from '../data/intro-chow.json';
+import { sealPaths } from '../data/seal';
+import { footerLinks, DOWNLOAD_ICON, COPY } from '../scripts/footer-links';
+interface Props { zh: boolean }
+const { zh } = Astro.props;
+// The Seal footer's drawing, unchanged (FooterSeal.astro)
+const W = chow.width;
+const GAP = Math.round(W * 0.14);
+const PAD = 40;
+const K = W / 56;
+const seal = sealPaths(K, -4 * K, -4 * K);
+const chowY = W + GAP + chow.height;
+const viewBox = [-PAD, -PAD, W + PAD * 2, chowY + PAD * 2].join(' ');
+// LinkedIn and Behance show the site's name, not the shared handle
+const items = footerLinks(zh).map((l) => (l.id === 'linkedin' || l.id === 'behance' ? { ...l, value: l.label } : l));
+const OUT_ICON = '<svg class="ft-hy__icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M5 3.5h7.5V11M12.5 3.5 3.5 12.5" /></svg>';
+---
+<footer class="ft-hy" data-ft="hybrid">
+  <div class="wrap ft-hy__inner">
+    <div class="ft-hy__seal">
+      <span class="ft-hy__label" aria-hidden="true">{zh ? '印章' : 'Seal'}</span>
+      <div class="ft-hy__board">
+        <svg class="ft-hy__mark" viewBox={viewBox} preserveAspectRatio="xMidYMid meet" role="img" aria-label="Jacky Chow">
+          {seal.map((d) => <path class="ft-hy__draw" d={d} pathLength="1" fill-rule="evenodd" />)}
+          <g class="ft-hy__chow" transform={`translate(0 ${chowY})`}>
+            {chow.letters.map((l) => <path d={l.d} />)}
+          </g>
+        </svg>
+      </div>
+    </div>
+    <ul class="ft-hy__frames">
+      {items.map((l) => (
+        <li class="ft-hy__item" data-id={l.id}>
+          <span class="ft-hy__label" aria-hidden="true">{l.label}</span>
+          <a class="ft-hy__frame fig-target" href={l.href} target={l.external ? '_blank' : undefined} rel={l.external ? 'noopener' : undefined}
+            aria-label={l.id === 'cv' ? `${l.label}: ${l.value}` : undefined}>
+            <span>{l.value}</span>
+            {l.file ? <Fragment set:html={DOWNLOAD_ICON} /> : l.external && <Fragment set:html={OUT_ICON} />}
+            <span class="fig-sel"></span>
+          </a>
+        </li>
+      ))}
+    </ul>
+    <p class="ft-hy__copy">{COPY}</p>
+  </div>
+</footer>
+
+<style is:global>
+  .ft-hy { display: none; }
+  html.footer-hybrid .ft-hy {
+    --who: #0D99FF;   /* Jacky's cursor colour in Motion.astro */
+    --ink: var(--text);
+    --pencil: #8c8c8c;
+    display: block;
+    position: relative;
+    overflow: hidden;
+    padding: 72px 0 28px;
+    /* Figma's dark canvas: a dot every 24px (as the Canvas footer) */
+    background:
+      radial-gradient(circle at 1px 1px, #3a3a3a 1px, transparent 1.5px) 11px 11px / 24px 24px,
+      #1e1e1e;
+    border-top: 1px solid #2c2c2c;
+  }
+  .ft-hy__seal, .ft-hy__item { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; }
+  /* Figma's frame name: small, grey, above the frame's top-left corner; blue once it's selected */
+  .ft-hy__label {
+    font-family: var(--font-heading);
+    font-weight: 600;
+    font-size: 11px;
+    line-height: 14px;
+    letter-spacing: 0.01em;
+    color: #9a9a9a;
+    transition: color var(--mi-out) var(--ease);
+  }
+  .ft-hy__item.is-selected .ft-hy__label { color: var(--who); transition-duration: var(--mi-press); }
+  @media (hover: hover) {
+    .ft-hy__item:hover .ft-hy__label { color: var(--fig); transition-duration: var(--mi-in); }
+  }
+
+  /* The seal's frame: a thin outline on the canvas, the seal drawn inside it */
+  .ft-hy__board { padding: 32px 40px; border: 1px solid var(--stroke); }
+  .ft-hy__mark { display: block; width: 168px; height: auto; overflow: visible; }
+  .ft-hy__mark path { fill: var(--ink); }
+  .ft-hy__draw {
+    stroke: var(--pencil);
+    stroke-width: 6;
+    stroke-linejoin: round;
+    stroke-linecap: round;
+    stroke-dasharray: 1;
+    stroke-dashoffset: 0;
+    stroke-opacity: 0;
+  }
+  /* Armed (motion allowed, not yet seen): an empty frame, waiting to be drawn in */
+  .ft-hy.is-armed .ft-hy__draw { fill-opacity: 0; stroke-opacity: 1; stroke-dashoffset: 1; }
+  .ft-hy.is-armed .ft-hy__chow { opacity: 0; }
+  .ft-hy.is-built .ft-hy__draw { fill-opacity: 1; stroke-opacity: 0; transition: fill-opacity 450ms var(--ease), stroke-opacity 450ms var(--ease); }
+  .ft-hy.is-built .ft-hy__chow { opacity: 1; transition: opacity 450ms var(--ease) 150ms; }
+
+  .ft-hy__frames {
+    list-style: none;
+    margin: 56px 0 0;
+    padding: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 40px 32px;
+  }
+  .ft-hy__item { position: relative; }
+  /* A contact frame: no fill, just the frame's edge, so the row stays light */
+  .ft-hy__frame {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 56px;
+    padding: 0 20px;
+    border: 1px solid var(--stroke);
+    color: var(--text);
+    text-decoration: none;
+    font-family: var(--font-heading);
+    font-weight: 700;
+    font-size: 18px;
+    line-height: 24px;
+    transition: background-color var(--mi-out) var(--ease);
+  }
+  /* The site's Figma states, drawn over the frame's own edge */
+  .ft-hy__frame > .fig-sel { inset: -1px; }
+  .ft-hy__frame:active { background-color: rgba(255, 255, 255, 0.06); transition-duration: var(--mi-press); }
+  .ft-hy__frame:focus-visible { outline-offset: 3px; }
+  .ft-hy .ft-dl, .ft-hy__icon { width: 0.8em; height: 0.8em; flex: none; fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: square; }
+  /* Figma's size readout under a selection */
+  .ft-hy__size {
+    position: absolute;
+    left: 50%;
+    top: calc(100% + 6px);
+    transform: translateX(-50%);
+    padding: 0 5px;
+    background: var(--who);
+    color: #fff;
+    font: 600 10px/16px var(--font-heading);
+    white-space: nowrap;
+    pointer-events: none;
+    border-radius: 2px;
+  }
+  .ft-hy__copy {
+    margin-top: 72px;
+    font-family: var(--font-heading);
+    font-weight: 600;
+    font-size: 14px;
+    line-height: 20px;
+    color: var(--muted);
+  }
+  /* Jacky's cursor, the same arrow and name tag as the case studies (Motion.astro) */
+  .ft-hy__cursor { position: absolute; left: 0; top: 0; z-index: 7; pointer-events: none; will-change: transform; }
+  .ft-hy__cursor svg { display: block; width: 18px; height: 18px; filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.5)); }
+  .ft-hy__cursor svg path { fill: var(--who); stroke: #fff; stroke-width: 1.2; }
+  .ft-hy__cursor span {
+    position: absolute; left: 14px; top: 14px; padding: 2px 6px;
+    background: var(--who); color: #fff;
+    font: 600 11px/16px var(--font-heading); letter-spacing: 0.02em; white-space: nowrap;
+  }
+
+  @media (max-width: 900px) {
+    html.footer-hybrid .ft-hy { padding: 48px 0 24px; }
+    .ft-hy__seal { align-items: stretch; }
+    .ft-hy__board { padding: 28px 0; display: flex; justify-content: center; }
+    .ft-hy__mark { width: 120px; }
+    /* Email and CV across the column, LinkedIn and Behance side by side between them */
+    .ft-hy__frames { margin-top: 48px; display: grid; grid-template-columns: 1fr 1fr; gap: 32px 16px; }
+    .ft-hy__item { align-items: stretch; }
+    .ft-hy__item:is([data-id='email'], [data-id='cv']) { grid-column: 1 / -1; }
+    .ft-hy__frame { min-height: 48px; padding: 0 16px; font-size: 16px; }
+    .ft-hy__copy { margin-top: 48px; }
+  }
+</style>

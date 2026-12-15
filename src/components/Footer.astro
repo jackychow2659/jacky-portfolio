@@ -1,13 +1,13 @@
 ---
 import { links } from '../data/site';
 // MOCKUP (footer): four trial footers, each switched on for the visit with ?footer=<name>
-// (seal, reveal, letters, canvas; ?footer=0 goes back). All are rendered here, hidden until their
+// (seal, letters, canvas, hybrid; ?footer=0 goes back). All are rendered here, hidden until their
 // class is on <html>, and only the active one runs any script. With no flag, only the footer
 // below shows, exactly as before.
 import FooterSeal from './FooterSeal.astro';
-import FooterReveal from './FooterReveal.astro';
 import FooterLetters from './FooterLetters.astro';
 import FooterCanvas from './FooterCanvas.astro';
+import FooterHybrid from './FooterHybrid.astro';
 const isZh = /^\/zh(\/|\.html$|$)/.test(Astro.url.pathname);
 ---
 <footer class="footer">
@@ -24,9 +24,9 @@ const isZh = /^\/zh(\/|\.html$|$)/.test(Astro.url.pathname);
   </div>
 </footer>
 <FooterSeal zh={isZh} />
-<FooterReveal zh={isZh} />
 <FooterLetters zh={isZh} />
 <FooterCanvas zh={isZh} />
+<FooterHybrid zh={isZh} />
 
 <style>
   .footer {
@@ -59,7 +59,7 @@ const isZh = /^\/zh(\/|\.html$|$)/.test(Astro.url.pathname);
 
 <style is:global>
   /* MOCKUP (footer): a trial footer takes the place of the footer above */
-  html:is(.footer-seal, .footer-reveal, .footer-letters, .footer-canvas) footer.footer { display: none; }
+  html:is(.footer-seal, .footer-letters, .footer-canvas, .footer-hybrid) footer.footer { display: none; }
 </style>
 
 <script>
@@ -68,4 +68,5 @@ const isZh = /^\/zh(\/|\.html$|$)/.test(Astro.url.pathname);
   if (v === 'seal') import('../scripts/footer-seal').then((m) => m.init());
   else if (v === 'letters') import('../scripts/footer-letters').then((m) => m.init());
   else if (v === 'canvas') import('../scripts/footer-canvas').then((m) => m.init());
+  else if (v === 'hybrid') import('../scripts/footer-hybrid').then((m) => m.init());
 </script>
