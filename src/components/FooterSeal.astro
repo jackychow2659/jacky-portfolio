@@ -1,0 +1,149 @@
+---
+// MOCKUP (?footer=seal) "Seal bookend": the site ends where it began. The home intro's sheet of
+// paper comes back at the bottom of the page: the 周 seal is sketched in pencil as the footer comes
+// into view (once per page view), fills with ink, CHOW appears under it, and the contact links sit
+// below. Same geometry as Intro.astro, so the two read as one mark. Script: src/scripts/footer-seal.ts
+import chow from '../data/intro-chow.json';
+import { sealPaths } from '../data/seal';
+import { footerLinks, DOWNLOAD_ICON, COPY } from '../scripts/footer-links';
+interface Props { zh: boolean }
+const { zh } = Astro.props;
+const W = chow.width;
+const GAP = Math.round(W * 0.14);
+const PAD = 40;
+const K = W / 56;
+const seal = sealPaths(K, -4 * K, -4 * K);
+const chowY = W + GAP + chow.height;
+const viewBox = [-PAD, -PAD, W + PAD * 2, chowY + PAD * 2].join(' ');
+const items = footerLinks(zh);
+---
+<footer class="ft-seal" data-ft="seal">
+  <div class="ft-seal__inner">
+    <svg class="ft-seal__mark" viewBox={viewBox} preserveAspectRatio="xMidYMid meet" role="img" aria-label="Jacky Chow">
+      {seal.map((d) => <path class="ft-seal__draw" d={d} pathLength="1" fill-rule="evenodd" />)}
+      <g class="ft-seal__chow" transform={`translate(0 ${chowY})`}>
+        {chow.letters.map((l) => <path d={l.d} />)}
+      </g>
+    </svg>
+    <ul class="ft-seal__links">
+      {items.map((l) => (
+        <li>
+          <a class="ft-seal__link" href={l.href} target={l.external ? '_blank' : undefined} rel={l.external ? 'noopener' : undefined}>
+            <span class="ft-seal__text">{l.id === 'email' ? l.value : l.label}</span>
+            {l.file && <Fragment set:html={DOWNLOAD_ICON} />}
+          </a>
+        </li>
+      ))}
+    </ul>
+    <p class="ft-seal__copy">{COPY}</p>
+  </div>
+</footer>
+
+<style is:global>
+  .ft-seal { display: none; }
+  html.footer-seal .ft-seal {
+    --ink: #161616;
+    --pencil: #5c5c5c;
+    display: block;
+    position: relative;
+    isolation: isolate;
+    color: var(--ink);
+    background: #f2f2f0;
+    min-height: 70vh;
+    min-height: 70svh;
+    padding: 72px var(--gutter) 32px;
+  }
+  /* The intro's paper tooth (Intro.astro), so the sheet reads as the same paper */
+  html.footer-seal .ft-seal::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: url('/intro-paper.png') repeat 0 0 / 128px 128px;
+    pointer-events: none;
+  }
+  @media (min-width: 901px) {
+    html.footer-seal .ft-seal::before {
+      background-image: url('/intro-paper.png'), url('/intro-paper.png');
+      background-size: 192px 192px, 256px 256px;
+      background-position: 0 0, 71px 113px;
+    }
+  }
+  .ft-seal__inner {
+    min-height: calc(70svh - 104px);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 40px;
+  }
+  /* About as big as the intro draws it: a third of the screen's height on desktop */
+  .ft-seal__mark { display: block; width: min(24vh, 30vw, 220px); height: auto; overflow: visible; flex: none; }
+  .ft-seal__mark path { fill: var(--ink); }
+  .ft-seal__draw {
+    stroke: var(--pencil);
+    stroke-width: 6;
+    stroke-linejoin: round;
+    stroke-linecap: round;
+    stroke-dasharray: 1;
+    stroke-dashoffset: 0;
+    stroke-opacity: 0;
+  }
+  /* Armed (motion allowed, not yet seen): blank paper, waiting to be drawn on */
+  .ft-seal.is-armed .ft-seal__draw { fill-opacity: 0; stroke-opacity: 1; stroke-dashoffset: 1; }
+  .ft-seal.is-armed .ft-seal__chow { opacity: 0; }
+  .ft-seal.is-built .ft-seal__draw { fill-opacity: 1; stroke-opacity: 0; transition: fill-opacity 450ms var(--ease), stroke-opacity 450ms var(--ease); }
+  .ft-seal.is-built .ft-seal__chow { opacity: 1; transition: opacity 450ms var(--ease) 150ms; }
+
+  .ft-seal__links {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 8px 32px;
+    font-family: var(--font-heading);
+    font-weight: 600;
+    font-size: 18px;
+    line-height: 26px;
+  }
+  .ft-seal__link {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    color: var(--ink);
+    text-decoration: none;
+    transition: opacity var(--mi-press) linear;
+  }
+  /* A resting pencil-grey underline, with an ink one that draws in over it on hover (as on About) */
+  .ft-seal__text {
+    background:
+      linear-gradient(var(--ink), var(--ink)) 0 100% / 0% 1px no-repeat,
+      linear-gradient(#b4b4b0, #b4b4b0) 0 100% / 100% 1px no-repeat;
+    transition: background-size var(--mi-out) var(--ease);
+  }
+  @media (hover: hover) {
+    .ft-seal__link:hover .ft-seal__text { background-size: 100% 1px, 100% 1px; transition-duration: var(--mi-in); }
+  }
+  .ft-seal__link:active { opacity: 0.6; }
+  .ft-seal__link:focus-visible { outline-color: var(--ink); }
+  .ft-seal .ft-dl { width: 0.8em; height: 0.8em; flex: none; fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: square; }
+  .ft-seal__copy {
+    font-family: var(--font-heading);
+    font-weight: 600;
+    font-size: 14px;
+    line-height: 20px;
+    color: var(--pencil);
+  }
+  html[lang^='zh'] .ft-seal__links { font-size: 17px; }
+
+  @media (max-width: 900px) {
+    html.footer-seal .ft-seal { min-height: 60vh; min-height: 60svh; padding: 56px var(--gutter) 28px; }
+    .ft-seal__inner { min-height: calc(60svh - 84px); gap: 32px; }
+    .ft-seal__mark { width: min(36vw, 150px); }
+    .ft-seal__links { font-size: 16px; line-height: 24px; gap: 10px 24px; }
+    /* The email on its own line, the other three in a row under it */
+    .ft-seal__links li:first-child { flex-basis: 100%; text-align: center; }
+  }
+</style>

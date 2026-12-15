@@ -1,0 +1,118 @@
+---
+// MOCKUP (?footer=letters) "Letters to images": CHOW set huge across the footer. With a mouse,
+// pointing at a letter swaps its ink for a glimpse of one of the projects, cut to the letter's shape
+// (C ARtikulate, H Campus Culture, O Momentum+, W this site). Phones show the word as it is.
+// CHOW is the intro's pre-drawn Nunito Sans 800 outline (src/data/intro-chow.json), so it fills the
+// column exactly. The images only load once a pointer reaches the word (src/scripts/footer-letters.ts).
+import chow from '../data/intro-chow.json';
+import { footerLinks, DOWNLOAD_ICON, COPY } from '../scripts/footer-links';
+interface Props { zh: boolean }
+const { zh } = Astro.props;
+const items = footerLinks(zh);
+const SLUGS: Record<string, string> = { C: 'artikulate', H: 'campus-culture', O: 'momentum', W: 'personal-website' };
+// Each letter's box from its outline (absolute M/L/Q points, so x and y alternate)
+const letters = chow.letters.map((l) => {
+  const n = (l.d.match(/-?\d+(?:\.\d+)?/g) ?? []).map(Number);
+  const xs = n.filter((_, i) => i % 2 === 0);
+  return { ...l, x0: Math.min(...xs), x1: Math.max(...xs), src: `/images/shared/shared-band-${SLUGS[l.ch]}-wide.webp` };
+});
+// Hover areas run to the midpoints between letters, so there are no dead gaps
+const hit = letters.map((l, i) => {
+  const a = i === 0 ? l.x0 : (letters[i - 1].x1 + l.x0) / 2;
+  const b = i === letters.length - 1 ? l.x1 : (l.x1 + letters[i + 1].x0) / 2;
+  return { x: a, w: b - a };
+});
+const H = chow.height;
+---
+<footer class="ft-letters" data-ft="letters">
+  <div class="wrap ft-letters__inner">
+    <div class="ft-letters__top">
+      <ul class="ft-letters__links">
+        {items.map((l) => (
+          <li>
+            <a class="ft-letters__link" href={l.href} target={l.external ? '_blank' : undefined} rel={l.external ? 'noopener' : undefined}>
+              <span class="ulink">{l.id === 'email' ? l.value : l.label}</span>
+              {l.file && <Fragment set:html={DOWNLOAD_ICON} />}
+            </a>
+          </li>
+        ))}
+      </ul>
+      <p class="ft-letters__copy">{COPY}</p>
+    </div>
+    <svg class="ft-letters__word" viewBox={`0 ${-H} ${chow.width} ${H}`} aria-hidden="true" focusable="false">
+      <defs>
+        {letters.map((l) => <clipPath id={`ft-clip-${l.ch}`}><path d={l.d} /></clipPath>)}
+      </defs>
+      {letters.map((l, i) => (
+        <g class="ft-letters__l">
+          <rect class="ft-letters__hit" x={hit[i].x} y={-H} width={hit[i].w} height={H} />
+          <path class="ft-letters__ink" d={l.d} />
+          <image class="ft-letters__img" data-src={l.src} x={l.x0} y={-H} width={l.x1 - l.x0} height={H}
+            preserveAspectRatio="xMidYMid slice" clip-path={`url(#ft-clip-${l.ch})`} />
+        </g>
+      ))}
+    </svg>
+  </div>
+</footer>
+
+<style is:global>
+  .ft-letters { display: none; }
+  html.footer-letters .ft-letters {
+    display: block;
+    border-top: 1px solid var(--footer-border);
+    padding: 32px 0 var(--gutter);
+  }
+  .ft-letters__top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px 32px;
+    flex-wrap: wrap;
+  }
+  .ft-letters__links { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px 32px; }
+  .ft-letters__link {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    text-decoration: none;
+    font-family: var(--font-heading);
+    font-weight: 700;
+    font-size: 16px;
+    line-height: 22px;
+  }
+  .ft-letters .ft-dl { width: 0.85em; height: 0.85em; flex: none; fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: square; }
+  .ft-letters__copy {
+    font-family: var(--font-heading);
+    font-weight: 600;
+    font-size: 16px;
+    line-height: 22px;
+    color: var(--muted);
+  }
+  /* The word fills the content column edge to edge, sitting on the bottom margin */
+  .ft-letters__word { display: block; width: 100%; height: auto; margin: 48px 0 0; overflow: visible; }
+  .ft-letters__hit { fill: transparent; }
+  .ft-letters__ink {
+    fill: var(--text);
+    /* a hairline of the letter stays while it shows an image, so a dark image still reads as the letter */
+    stroke: var(--text);
+    stroke-width: 1;
+    stroke-opacity: 0;
+    vector-effect: non-scaling-stroke;
+    transition: fill-opacity var(--mi-out) var(--ease), stroke-opacity var(--mi-out) var(--ease);
+  }
+  .ft-letters__img { opacity: 0; transition: opacity var(--mi-out) var(--ease); pointer-events: none; }
+  @media (hover: hover) {
+    /* The image comes in, cut to the letter; the white ink fades as it does */
+    .ft-letters__l:hover .ft-letters__ink { fill-opacity: 0; stroke-opacity: 0.4; transition-duration: var(--mi-in); }
+    .ft-letters__l:hover .ft-letters__img[href] { opacity: 1; transition-duration: var(--mi-in); }
+  }
+
+  @media (max-width: 900px) {
+    html.footer-letters .ft-letters { padding-top: 24px; }
+    .ft-letters__top { flex-direction: column; align-items: flex-start; gap: 20px; }
+    .ft-letters__links { gap: 8px 24px; }
+    .ft-letters__links li:first-child { flex-basis: 100%; }
+    .ft-letters__copy { font-size: 14px; line-height: 20px; }
+    .ft-letters__word { margin-top: 32px; }
+  }
+</style>
