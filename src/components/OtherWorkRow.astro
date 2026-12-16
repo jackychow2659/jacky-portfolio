@@ -82,6 +82,12 @@ const external = item.link?.startsWith('http') ?? false;
     gap: 16px;
   }
   .ow__media { flex: 1; min-width: 0; }
+  /* Desktop: the title column lines up with the More Projects heading and starts level with the top
+     of the images, and the images run on to the right edge of the screen */
+  @media (min-width: 901px) {
+    .ow { margin-right: calc(50% - 50vw); }
+    .ow__label { padding: 0 32px 0 0; }
+  }
   .ow__row { display: flex; width: 100%; }
   .ow__row img {
     min-width: 0;

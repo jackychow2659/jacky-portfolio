@@ -59,6 +59,9 @@ h1, h2, h3, h4, p, dl, dd { margin: 0; }
 }
 
 /* Centred 1300px content column with 40px side padding */
+/* Anything that runs to the screen's edge (More Projects images) never adds a sideways scroll */
+body { overflow-x: clip; }
+
 .wrap {
   width: 100%;
   max-width: calc(var(--content) + var(--gutter) * 2);
