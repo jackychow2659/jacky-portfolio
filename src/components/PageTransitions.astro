@@ -104,19 +104,55 @@
   /* Off: a quick fade, sheet and seal together, straight onto the new page */
   html.pt-sheet.pt-lift::after, html.pt-sheet.pt-lift::before { opacity: 0; transition: opacity 260ms cubic-bezier(0.2, 0, 0, 1); }
 
-  /* ---------- MOCKUP squeeze (?pt=squeeze, phones): the frame's path is set in pt-flag.js ---------- */
-  /* The card keeps its picture while it squeezes in; as it starts to rise, the hero's picture takes over */
+  /* ---------- MOCKUPS for the phone project tap (?pt=squeeze|resize|ghost|lift|unfold) ----------
+     The frame's path for each is set in pt-flag.js (framePath). Shared: everything else falls away
+     as the move starts, so the frame is the only thing moving; the card's picture hands over to the
+     header's partway; the nav and the new page fade back as the frame lands */
+  html.pt-phonemock::view-transition-old(root) { animation: pt-fade-out 200ms cubic-bezier(0.2, 0, 0, 1) both; }
+  html.pt-phonemock::view-transition-group(pt-nav) { animation: none; }
+  html.pt-phonemock::view-transition-old(pt-nav) { animation: pt-fade-out 160ms cubic-bezier(0.2, 0, 0, 1) both; }
+  @keyframes pt-nav-open { from { opacity: 0; transform: scaleX(0.9); } to { opacity: 1; transform: none; } }
+  html.pt-phonemock::view-transition-group(pt-frame) { outline: 2px solid transparent; outline-offset: -2px; }
+  /* squeeze */
   html.pt-m-squeeze::view-transition-old(pt-frame) { animation: pt-fade-out 200ms cubic-bezier(0.2, 0, 0, 1) 380ms both; }
   html.pt-m-squeeze::view-transition-new(pt-frame) { animation: pt-fade-in 260ms cubic-bezier(0.2, 0, 0, 1) 380ms both; }
-  /* Everything else falls away while the frame squeezes in, so the frame is the only thing moving;
-     the new page fades up around it as it lands */
-  html.pt-m-squeeze::view-transition-old(root) { animation: pt-fade-out 200ms cubic-bezier(0.2, 0, 0, 1) both; }
   html.pt-m-squeeze::view-transition-new(root) { animation: pt-fade-in 280ms cubic-bezier(0.2, 0, 0, 1) 560ms both; }
-  /* The nav steps out as the frame squeezes in, then fades back, opening outwards from its middle */
-  html.pt-m-squeeze::view-transition-group(pt-nav) { animation: none; }
-  html.pt-m-squeeze::view-transition-old(pt-nav) { animation: pt-fade-out 160ms cubic-bezier(0.2, 0, 0, 1) both; }
   html.pt-m-squeeze::view-transition-new(pt-nav) { animation: pt-nav-open 320ms cubic-bezier(0.2, 0, 0, 1) 500ms both; }
-  @keyframes pt-nav-open { from { opacity: 0; transform: scaleX(0.9); } to { opacity: 1; transform: none; } }
+  /* resize: like a Figma frame being resized, the frame's edges move but its contents keep their
+     size (pinned top left, cropped by the frame), and the picture hands over while it's dragged */
+  html.pt-m-resize::view-transition-group(pt-frame) { overflow: clip; }
+  html.pt-m-resize::view-transition-image-pair(pt-frame) { position: absolute; inset: 0; }
+  html.pt-m-resize::view-transition-old(pt-frame),
+  html.pt-m-resize::view-transition-new(pt-frame) { inset: 0 auto auto 0; width: auto; height: auto; object-fit: none; object-position: left top; }
+  html.pt-m-resize::view-transition-old(pt-frame) { animation: pt-fade-out 220ms cubic-bezier(0.2, 0, 0, 1) 300ms both; }
+  html.pt-m-resize::view-transition-new(pt-frame) { animation: pt-fade-in 260ms cubic-bezier(0.2, 0, 0, 1) 300ms both; }
+  html.pt-m-resize::view-transition-new(root) { animation: pt-fade-in 260ms cubic-bezier(0.2, 0, 0, 1) 600ms both; }
+  html.pt-m-resize::view-transition-new(pt-nav) { animation: pt-nav-open 300ms cubic-bezier(0.2, 0, 0, 1) 560ms both; }
+  /* ghost: the header's outline is drawn first (left to right, then down), the card moves into it */
+  .pt-ghostframe { position: fixed; z-index: 2147483000; pointer-events: none; border: 1px solid #18a0fb; view-transition-name: pt-ghost; }
+  html.pt-m-ghost::view-transition-group(pt-ghost) { animation: none; z-index: 1; }
+  html.pt-m-ghost::view-transition-new(pt-ghost) { animation: pt-ghost 760ms both; }
+  @keyframes pt-ghost {
+    0% { clip-path: inset(0 100% 100% 0); opacity: 1; animation-timing-function: cubic-bezier(0.2, 0, 0, 1); }
+    30% { clip-path: inset(0 0 0 0); opacity: 1; }
+    80% { clip-path: inset(0 0 0 0); opacity: 1; }
+    100% { clip-path: inset(0 0 0 0); opacity: 0; }
+  }
+  html.pt-m-ghost::view-transition-group(pt-frame) { z-index: 2; }
+  html.pt-m-ghost::view-transition-old(pt-frame) { animation: pt-fade-out 200ms cubic-bezier(0.2, 0, 0, 1) 380ms both; }
+  html.pt-m-ghost::view-transition-new(pt-frame) { animation: pt-fade-in 260ms cubic-bezier(0.2, 0, 0, 1) 380ms both; }
+  html.pt-m-ghost::view-transition-new(root) { animation: pt-fade-in 260ms cubic-bezier(0.2, 0, 0, 1) 520ms both; }
+  html.pt-m-ghost::view-transition-new(pt-nav) { animation: pt-nav-open 300ms cubic-bezier(0.2, 0, 0, 1) 480ms both; }
+  /* lift */
+  html.pt-m-lift::view-transition-old(pt-frame) { animation: pt-fade-out 200ms cubic-bezier(0.2, 0, 0, 1) 200ms both; }
+  html.pt-m-lift::view-transition-new(pt-frame) { animation: pt-fade-in 240ms cubic-bezier(0.2, 0, 0, 1) 200ms both; }
+  html.pt-m-lift::view-transition-new(root) { animation: pt-fade-in 260ms cubic-bezier(0.2, 0, 0, 1) 460ms both; }
+  html.pt-m-lift::view-transition-new(pt-nav) { animation: pt-nav-open 300ms cubic-bezier(0.2, 0, 0, 1) 420ms both; }
+  /* unfold */
+  html.pt-m-unfold::view-transition-old(pt-frame) { animation: pt-fade-out 200ms cubic-bezier(0.2, 0, 0, 1) 120ms both; }
+  html.pt-m-unfold::view-transition-new(pt-frame) { animation: pt-fade-in 240ms cubic-bezier(0.2, 0, 0, 1) 120ms both; }
+  html.pt-m-unfold::view-transition-new(root) { animation: pt-fade-in 260ms cubic-bezier(0.2, 0, 0, 1) 440ms both; }
+  html.pt-m-unfold::view-transition-new(pt-nav) { animation: pt-nav-open 300ms cubic-bezier(0.2, 0, 0, 1) 400ms both; }
 
   /* ---------- fade (reduced motion): a quick crossfade, nothing moves ---------- */
   html.pt-m-fade.pt-run::view-transition-old(root),
@@ -146,9 +182,11 @@
 <script>
   // The variant /pt-flag.js chose (none when transitions are off)
   const v = document.documentElement.dataset.pt;
-  if (v === 'auto' || v === 'zoom' || v === 'stamp' || v === 'canvas' || v === 'squeeze') {
+  const PHONE = ['squeeze', 'resize', 'ghost', 'lift', 'unfold'];
+  const phoneMock = !!v && PHONE.includes(v);
+  if (v === 'auto' || v === 'zoom' || v === 'stamp' || v === 'canvas' || phoneMock) {
     const root = document.documentElement;
-    const modeNow = () => (v === 'auto' || v === 'squeeze' ? (matchMedia('(prefers-reduced-motion: reduce)').matches ? 'fade' : innerWidth < 901 ? (v === 'squeeze' ? 'squeeze' : 'zoom') : 'stamp') : v);
+    const modeNow = () => (v === 'auto' || phoneMock ? (matchMedia('(prefers-reduced-motion: reduce)').matches ? 'fade' : innerWidth < 901 ? (phoneMock ? v! : 'zoom') : 'stamp') : v!);
     const norm = (u: string) => {
       const url = new URL(u, location.href);
       if (url.origin !== location.origin) return null;
@@ -180,7 +218,7 @@
     const SEAL = ['M4 4H60V60H44V52H52V12H12V60H4Z', 'M30 16H34V18H42V22H34V26H44V30H20V26H30V22H22V18H30Z', 'M22 34H42V48H22ZM28 39H36V43H28Z'];
     const stampable = (e: MouseEvent, a: HTMLAnchorElement | null): a is HTMLAnchorElement => {
       if (!a || e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return false;
-      if (modeNow() !== 'stamp' || (v !== 'auto' && v !== 'stamp')) return false;
+      if (modeNow() !== 'stamp' || (v !== 'auto' && v !== 'stamp' && !phoneMock)) return false;
       if ((a.target && a.target !== '_self') || a.hasAttribute('download')) return false;
       const url = new URL(a.href, location.href);
       if (url.origin !== location.origin || /\.(pdf|png|jpe?g|webp|mp4|zip)$/i.test(url.pathname)) return false;
@@ -229,13 +267,13 @@
       if (!vt) return;
       clear();
       const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
-      if (v !== 'auto' && v !== 'squeeze' && (innerWidth < 901 || still)) { vt.skipTransition(); return; }
+      if (v !== 'auto' && !phoneMock && (innerWidth < 901 || still)) { vt.skipTransition(); return; }
       const mode = modeNow();
       const url = e.activation?.entry?.url ?? clicked?.href ?? null;
       const to = url ? norm(url) : null;
       if (!to) { vt.skipTransition(); return; }
       const hand: { to: string; o?: string } = { to };
-      if (mode === 'zoom' || mode === 'squeeze') {
+      if (mode === 'zoom' || PHONE.includes(mode)) {
         // Only a project's own frame zooms; any other link changes page as normal
         const frame = frameFor(to);
         if (!frame) { vt.skipTransition(); return; }
