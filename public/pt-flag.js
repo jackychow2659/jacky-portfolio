@@ -55,7 +55,53 @@
     // PageTransitions.astro as custom properties (--k0 the card ... the last one the header), with
     // the card's arrow as --a. Measured here, as the page arrives, so frame and arrow share one clock
     var ARROWED = ['squeeze', 'ghost', 'lift'];
-    var DUR = { squeeze: 820, resize: 860, ghost: 760, lift: 680, unfold: 700 };
+    var DUR = { squeeze: 800, resize: 860, ghost: 760, lift: 680, unfold: 700 };
+    // Cubic-bezier easing, as in CSS
+    var bez = function (x1, y1, x2, y2) {
+      var at = function (a, b, u) { return 3 * a * u * (1 - u) * (1 - u) + 3 * b * u * u * (1 - u) + u * u * u; };
+      return function (x) {
+        if (x <= 0) return 0; if (x >= 1) return 1;
+        var lo = 0, hi = 1, u = x;
+        for (var k = 0; k < 24; k++) { u = (lo + hi) / 2; if (at(x1, x2, u) < x) lo = u; else hi = u; }
+        return at(y1, y2, u);
+      };
+    };
+    var cl = function (x) { return x < 0 ? 0 : x > 1 ? 1 : x; };
+    var lerp = function (a, b, u) { return a + (b - a) * u; };
+    // The squeeze as one continuous gesture, sampled 24 times: the card pulls in, and while it is still
+    // pulled in it starts to rise, speeding up, then opens out to the header as it lands. The arrow
+    // swings from the card's corner to its middle while turning up, as the rise begins, so its path
+    // is a curve rather than across-then-up
+    var SN = 24;
+    var rise = bez(0.5, 0, 0.15, 1), open = bez(0.4, 0, 0.2, 1), swing = bez(0.3, 0, 0, 1), drift = bez(0.4, 0, 0.3, 1);
+    var curve = function (A, B) {
+      var acx = A.x + A.w / 2, acy = A.y + A.h / 2, bcx = B.x + B.w / 2, bcy = B.y + B.h / 2;
+      var a = hand.a, ox = 0, oy = 0;
+      if (a) { ox = a.x + a.w / 2 - acx; oy = a.y + a.h / 2 - acy; }
+      for (var i = 0; i <= SN; i++) {
+        var t = i / SN;
+        var m = rise(cl((t - 0.04) / 0.96));
+        var pinch = Math.pow(Math.sin(Math.PI * cl(t / 0.66)), 2);
+        var g = open(cl((t - 0.28) / 0.72));
+        var w = lerp(A.w, B.w, g) * (1 - 0.14 * pinch), h = lerp(A.h, B.h, g) * (1 - 0.1 * pinch);
+        var cx = lerp(acx, bcx, m), cy = lerp(acy, bcy, m);
+        root.style.setProperty('--s' + i + 'x', (cx - w / 2) + 'px');
+        root.style.setProperty('--s' + i + 'y', (cy - h / 2) + 'px');
+        root.style.setProperty('--s' + i + 'w', w + 'px');
+        root.style.setProperty('--s' + i + 'h', h + 'px');
+        if (a) {
+          var k = 1 - drift(cl(t / 0.78));
+          root.style.setProperty('--b' + i + 'x', (cx + ox * k * w / A.w - a.w / 2) + 'px');
+          root.style.setProperty('--b' + i + 'y', (cy + oy * k * h / A.h - a.h / 2) + 'px');
+          root.style.setProperty('--b' + i + 'r', (-90 * swing(cl(t / 0.5))) + 'deg');
+        }
+      }
+      if (a) {
+        ['x', 'y', 'w', 'h'].forEach(function (p) { root.style.setProperty('--a' + p, a[p] + 'px'); });
+        root.classList.add('pt-arrowed');
+      }
+      return true;
+    };
     var setPath = function (mode) {
       var hero = document.querySelector('.hero');
       if (!hero || !hand.f) return false;
@@ -63,10 +109,8 @@
       var A = hand.f, B = { x: hr.left, y: hr.top, w: hr.width, h: hr.height };
       var grow = function (r, f) { var w = r.w * f, h = r.h * f; return { x: r.x - (w - r.w) / 2, y: r.y - (h - r.h) / 2, w: w, h: h }; };
       var ks;
-      if (mode === 'squeeze') {
-        var S = { w: A.w * 0.76, h: A.h * 0.86 }; S.x = A.x + (A.w - S.w) / 2; S.y = A.y + (A.h - S.h) / 2;
-        ks = [A, S, B];
-      } else if (mode === 'resize') {
+      if (mode === 'squeeze') return curve(A, B);
+      if (mode === 'resize') {
         ks = [A, { x: B.x, w: B.w, y: B.y, h: (A.y + A.h) - B.y }, B];
       } else if (mode === 'ghost') {
         ks = [A, B];
@@ -89,6 +133,7 @@
     };
     var clearPath = function () {
       for (var i = 0; i < 4; i++) ['x', 'y', 'w', 'h'].forEach(function (p) { root.style.removeProperty('--k' + i + p); });
+      for (var j = 0; j <= SN; j++) ['x', 'y', 'w', 'h', 'r'].forEach(function (p) { root.style.removeProperty('--s' + j + p); root.style.removeProperty('--b' + j + p); });
       ['x', 'y', 'w', 'h'].forEach(function (p) { root.style.removeProperty('--a' + p); });
     };
     // The ghost: the header's own outline, drawn corner to corner before the card moves into it

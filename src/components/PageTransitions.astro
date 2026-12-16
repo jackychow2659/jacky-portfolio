@@ -121,19 +121,64 @@
      size changes: a transform-only arrow would run ahead of the frame whenever the page is busy */
   html.pt-arrowed::view-transition-old(pt-arrow) { animation: none; opacity: 1; }
   @keyframes pt-arrow-fade { 0%, 86% { opacity: 1; } 100% { opacity: 0; } }
-  html.pt-m-squeeze::view-transition-group(pt-frame) { animation: pt-f-squeeze 820ms linear both; }
+  /* squeeze: one continuous move, sampled along a curve in pt-flag.js (--s0 ... --s24), so the card
+     squeezes in, rises and opens out as one gesture rather than in steps; the arrow rides the same
+     samples (--b), swinging from the card's corner to its middle as it turns to point up */
+  html.pt-m-squeeze::view-transition-group(pt-frame) { animation: pt-f-squeeze 800ms linear both; }
   @keyframes pt-f-squeeze {
-    0% { transform: translate(var(--k0x), var(--k0y)); width: var(--k0w); height: var(--k0h);  animation-timing-function: cubic-bezier(0.2, 0, 0, 1); }
-    30% { transform: translate(var(--k1x), var(--k1y)); width: var(--k1w); height: var(--k1h);  animation-timing-function: linear; }
-    44% { transform: translate(var(--k1x), var(--k1y)); width: var(--k1w); height: var(--k1h);  animation-timing-function: cubic-bezier(0.4, 0, 0.2, 1); }
-    100% { transform: translate(var(--k2x), var(--k2y)); width: var(--k2w); height: var(--k2h);  }
+    0.0% { transform: translate(var(--s0x), var(--s0y)); width: var(--s0w); height: var(--s0h); }
+    4.167% { transform: translate(var(--s1x), var(--s1y)); width: var(--s1w); height: var(--s1h); }
+    8.333% { transform: translate(var(--s2x), var(--s2y)); width: var(--s2w); height: var(--s2h); }
+    12.5% { transform: translate(var(--s3x), var(--s3y)); width: var(--s3w); height: var(--s3h); }
+    16.667% { transform: translate(var(--s4x), var(--s4y)); width: var(--s4w); height: var(--s4h); }
+    20.833% { transform: translate(var(--s5x), var(--s5y)); width: var(--s5w); height: var(--s5h); }
+    25.0% { transform: translate(var(--s6x), var(--s6y)); width: var(--s6w); height: var(--s6h); }
+    29.167% { transform: translate(var(--s7x), var(--s7y)); width: var(--s7w); height: var(--s7h); }
+    33.333% { transform: translate(var(--s8x), var(--s8y)); width: var(--s8w); height: var(--s8h); }
+    37.5% { transform: translate(var(--s9x), var(--s9y)); width: var(--s9w); height: var(--s9h); }
+    41.667% { transform: translate(var(--s10x), var(--s10y)); width: var(--s10w); height: var(--s10h); }
+    45.833% { transform: translate(var(--s11x), var(--s11y)); width: var(--s11w); height: var(--s11h); }
+    50.0% { transform: translate(var(--s12x), var(--s12y)); width: var(--s12w); height: var(--s12h); }
+    54.167% { transform: translate(var(--s13x), var(--s13y)); width: var(--s13w); height: var(--s13h); }
+    58.333% { transform: translate(var(--s14x), var(--s14y)); width: var(--s14w); height: var(--s14h); }
+    62.5% { transform: translate(var(--s15x), var(--s15y)); width: var(--s15w); height: var(--s15h); }
+    66.667% { transform: translate(var(--s16x), var(--s16y)); width: var(--s16w); height: var(--s16h); }
+    70.833% { transform: translate(var(--s17x), var(--s17y)); width: var(--s17w); height: var(--s17h); }
+    75.0% { transform: translate(var(--s18x), var(--s18y)); width: var(--s18w); height: var(--s18h); }
+    79.167% { transform: translate(var(--s19x), var(--s19y)); width: var(--s19w); height: var(--s19h); }
+    83.333% { transform: translate(var(--s20x), var(--s20y)); width: var(--s20w); height: var(--s20h); }
+    87.5% { transform: translate(var(--s21x), var(--s21y)); width: var(--s21w); height: var(--s21h); }
+    91.667% { transform: translate(var(--s22x), var(--s22y)); width: var(--s22w); height: var(--s22h); }
+    95.833% { transform: translate(var(--s23x), var(--s23y)); width: var(--s23w); height: var(--s23h); }
+    100.0% { transform: translate(var(--s24x), var(--s24y)); width: var(--s24w); height: var(--s24h); }
   }
-  html.pt-m-squeeze.pt-arrowed::view-transition-group(pt-arrow) { z-index: 5; animation: pt-a-squeeze 820ms linear both, pt-arrow-fade 820ms linear both; }
+  html.pt-m-squeeze.pt-arrowed::view-transition-group(pt-arrow) { z-index: 5; animation: pt-a-squeeze 800ms linear both, pt-arrow-fade 800ms linear both; }
   @keyframes pt-a-squeeze {
-    0% { width: var(--aw); transform: translate(var(--ax), var(--ay)) rotate(0deg); animation-timing-function: cubic-bezier(0.2, 0, 0, 1); }
-    30% { width: var(--aw); transform: translate(calc(var(--k1x) + (var(--k1w) - var(--aw)) / 2), calc(var(--k1y) + (var(--k1h) - var(--ah)) / 2)) rotate(-90deg); animation-timing-function: linear; }
-    44% { width: var(--aw); transform: translate(calc(var(--k1x) + (var(--k1w) - var(--aw)) / 2), calc(var(--k1y) + (var(--k1h) - var(--ah)) / 2)) rotate(-90deg); animation-timing-function: cubic-bezier(0.4, 0, 0.2, 1); }
-    100% { width: var(--aw); transform: translate(calc(var(--k2x) + (var(--k2w) - var(--aw)) / 2), calc(var(--k2y) + (var(--k2h) - var(--ah)) / 2)) rotate(-90deg); }
+    0.0% { width: var(--aw); transform: translate(var(--b0x), var(--b0y)) rotate(var(--b0r)); }
+    4.167% { width: var(--aw); transform: translate(var(--b1x), var(--b1y)) rotate(var(--b1r)); }
+    8.333% { width: var(--aw); transform: translate(var(--b2x), var(--b2y)) rotate(var(--b2r)); }
+    12.5% { width: var(--aw); transform: translate(var(--b3x), var(--b3y)) rotate(var(--b3r)); }
+    16.667% { width: var(--aw); transform: translate(var(--b4x), var(--b4y)) rotate(var(--b4r)); }
+    20.833% { width: var(--aw); transform: translate(var(--b5x), var(--b5y)) rotate(var(--b5r)); }
+    25.0% { width: var(--aw); transform: translate(var(--b6x), var(--b6y)) rotate(var(--b6r)); }
+    29.167% { width: var(--aw); transform: translate(var(--b7x), var(--b7y)) rotate(var(--b7r)); }
+    33.333% { width: var(--aw); transform: translate(var(--b8x), var(--b8y)) rotate(var(--b8r)); }
+    37.5% { width: var(--aw); transform: translate(var(--b9x), var(--b9y)) rotate(var(--b9r)); }
+    41.667% { width: var(--aw); transform: translate(var(--b10x), var(--b10y)) rotate(var(--b10r)); }
+    45.833% { width: var(--aw); transform: translate(var(--b11x), var(--b11y)) rotate(var(--b11r)); }
+    50.0% { width: var(--aw); transform: translate(var(--b12x), var(--b12y)) rotate(var(--b12r)); }
+    54.167% { width: var(--aw); transform: translate(var(--b13x), var(--b13y)) rotate(var(--b13r)); }
+    58.333% { width: var(--aw); transform: translate(var(--b14x), var(--b14y)) rotate(var(--b14r)); }
+    62.5% { width: var(--aw); transform: translate(var(--b15x), var(--b15y)) rotate(var(--b15r)); }
+    66.667% { width: var(--aw); transform: translate(var(--b16x), var(--b16y)) rotate(var(--b16r)); }
+    70.833% { width: var(--aw); transform: translate(var(--b17x), var(--b17y)) rotate(var(--b17r)); }
+    75.0% { width: var(--aw); transform: translate(var(--b18x), var(--b18y)) rotate(var(--b18r)); }
+    79.167% { width: var(--aw); transform: translate(var(--b19x), var(--b19y)) rotate(var(--b19r)); }
+    83.333% { width: var(--aw); transform: translate(var(--b20x), var(--b20y)) rotate(var(--b20r)); }
+    87.5% { width: var(--aw); transform: translate(var(--b21x), var(--b21y)) rotate(var(--b21r)); }
+    91.667% { width: var(--aw); transform: translate(var(--b22x), var(--b22y)) rotate(var(--b22r)); }
+    95.833% { width: var(--aw); transform: translate(var(--b23x), var(--b23y)) rotate(var(--b23r)); }
+    100.0% { width: var(--aw); transform: translate(var(--b24x), var(--b24y)) rotate(var(--b24r)); }
   }
   html.pt-m-resize::view-transition-group(pt-frame) { animation: pt-f-resize 860ms linear both; }
   @keyframes pt-f-resize {
@@ -177,8 +222,8 @@
     100% { transform: translate(var(--k2x), var(--k2y)); width: var(--k2w); height: var(--k2h);  }
   }
   /* squeeze */
-  html.pt-m-squeeze::view-transition-old(pt-frame) { animation: pt-fade-out 200ms cubic-bezier(0.2, 0, 0, 1) 380ms both; }
-  html.pt-m-squeeze::view-transition-new(pt-frame) { animation: pt-fade-in 260ms cubic-bezier(0.2, 0, 0, 1) 380ms both; }
+  html.pt-m-squeeze::view-transition-old(pt-frame) { animation: pt-fade-out 220ms cubic-bezier(0.2, 0, 0, 1) 340ms both; }
+  html.pt-m-squeeze::view-transition-new(pt-frame) { animation: pt-fade-in 260ms cubic-bezier(0.2, 0, 0, 1) 320ms both; }
   html.pt-m-squeeze::view-transition-new(root) { animation: pt-fade-in 280ms cubic-bezier(0.2, 0, 0, 1) 560ms both; }
   html.pt-m-squeeze::view-transition-new(pt-nav) { animation: pt-nav-open 320ms cubic-bezier(0.2, 0, 0, 1) 500ms both; }
   /* resize: like a Figma frame being resized, the frame's edges move but its contents keep their
