@@ -34,7 +34,7 @@
     root.setAttribute('data-pt', v);
     if (v !== 'auto' && !phoneMock) root.classList.add('pt-' + v);
     // Opt in to cross-document view transitions, never with reduced motion. The default runs on
-    // every width (phones get the zoom); the forced variants are desktop only
+    // every width (phones get the squeeze); the forced variants are desktop only
     var opt = document.createElement('style');
     // MOCKUP ?pt=squeeze: the default, except a project tapped on a phone first squeezes into the
     // content column, then rises and opens out into the hero; the nav fades back in, opening outwards
@@ -48,14 +48,14 @@
     // With reduced motion the default is a plain, quick crossfade
     var still = function () { return window.matchMedia('(prefers-reduced-motion: reduce)').matches; };
     var modeNow = function () {
-      if (v === 'auto' || phoneMock) return still() ? 'fade' : window.innerWidth < 901 ? (phoneMock ? v : 'zoom') : 'stamp';
+      if (v === 'auto' || phoneMock) return still() ? 'fade' : window.innerWidth < 901 ? (phoneMock ? v : 'squeeze') : 'stamp';
       return v;
     };
     // The phone mockups' paths for the frame: each step is a rect, handed to the CSS keyframes in
     // PageTransitions.astro as custom properties (--k0 the card ... the last one the header), with
     // the card's arrow as --a. Measured here, as the page arrives, so frame and arrow share one clock
     var ARROWED = ['squeeze', 'ghost', 'lift'];
-    var DUR = { squeeze: 800, resize: 860, ghost: 760, lift: 680, unfold: 700 };
+    var DUR = { squeeze: 820, resize: 860, ghost: 760, lift: 680, unfold: 700 };
     // Cubic-bezier easing, as in CSS
     var bez = function (x1, y1, x2, y2) {
       var at = function (a, b, u) { return 3 * a * u * (1 - u) * (1 - u) + 3 * b * u * u * (1 - u) + u * u * u; };
@@ -70,17 +70,17 @@
     var lerp = function (a, b, u) { return a + (b - a) * u; };
     // The squeeze as one continuous gesture, sampled 24 times: the card pulls in, and while it is still
     // pulled in it starts to rise, speeding up, then opens out to the header as it lands. The arrow
-    // swings from the card's corner to its middle while turning up, as the rise begins, so its path
-    // is a curve rather than across-then-up
+    // glides flat to the card's middle, turning up, while the card squeezes; the rise starts slowly
+    // as the glide ends, so its path is across then up with a rounded corner
     var SN = 24;
-    var rise = bez(0.5, 0, 0.15, 1), open = bez(0.4, 0, 0.2, 1), swing = bez(0.3, 0, 0, 1), drift = bez(0.4, 0, 0.3, 1);
+    var rise = bez(0.5, 0, 0.15, 1), open = bez(0.4, 0, 0.2, 1), swing = bez(0.3, 0, 0, 1), glide = bez(0.35, 0, 0.25, 1);
     var curve = function (A, B) {
       var acx = A.x + A.w / 2, acy = A.y + A.h / 2, bcx = B.x + B.w / 2, bcy = B.y + B.h / 2;
       var a = hand.a, ox = 0, oy = 0;
       if (a) { ox = a.x + a.w / 2 - acx; oy = a.y + a.h / 2 - acy; }
       for (var i = 0; i <= SN; i++) {
         var t = i / SN;
-        var m = rise(cl((t - 0.04) / 0.96));
+        var m = rise(cl((t - 0.14) / 0.86));
         var pinch = Math.pow(Math.sin(Math.PI * cl(t / 0.66)), 2);
         var g = open(cl((t - 0.28) / 0.72));
         var w = lerp(A.w, B.w, g) * (1 - 0.14 * pinch), h = lerp(A.h, B.h, g) * (1 - 0.1 * pinch);
@@ -90,10 +90,10 @@
         root.style.setProperty('--s' + i + 'w', w + 'px');
         root.style.setProperty('--s' + i + 'h', h + 'px');
         if (a) {
-          var k = 1 - drift(cl(t / 0.78));
+          var k = 1 - glide(cl(t / 0.42));
           root.style.setProperty('--b' + i + 'x', (cx + ox * k * w / A.w - a.w / 2) + 'px');
           root.style.setProperty('--b' + i + 'y', (cy + oy * k * h / A.h - a.h / 2) + 'px');
-          root.style.setProperty('--b' + i + 'r', (-90 * swing(cl(t / 0.5))) + 'deg');
+          root.style.setProperty('--b' + i + 'r', (-90 * swing(cl(t / 0.4))) + 'deg');
         }
       }
       if (a) {

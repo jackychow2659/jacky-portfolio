@@ -124,7 +124,7 @@
   /* squeeze: one continuous move, sampled along a curve in pt-flag.js (--s0 ... --s24), so the card
      squeezes in, rises and opens out as one gesture rather than in steps; the arrow rides the same
      samples (--b), swinging from the card's corner to its middle as it turns to point up */
-  html.pt-m-squeeze::view-transition-group(pt-frame) { animation: pt-f-squeeze 800ms linear both; }
+  html.pt-m-squeeze::view-transition-group(pt-frame) { animation: pt-f-squeeze 820ms linear both; }
   @keyframes pt-f-squeeze {
     0.0% { transform: translate(var(--s0x), var(--s0y)); width: var(--s0w); height: var(--s0h); }
     4.167% { transform: translate(var(--s1x), var(--s1y)); width: var(--s1w); height: var(--s1h); }
@@ -152,7 +152,7 @@
     95.833% { transform: translate(var(--s23x), var(--s23y)); width: var(--s23w); height: var(--s23h); }
     100.0% { transform: translate(var(--s24x), var(--s24y)); width: var(--s24w); height: var(--s24h); }
   }
-  html.pt-m-squeeze.pt-arrowed::view-transition-group(pt-arrow) { z-index: 5; animation: pt-a-squeeze 800ms linear both, pt-arrow-fade 800ms linear both; }
+  html.pt-m-squeeze.pt-arrowed::view-transition-group(pt-arrow) { z-index: 5; animation: pt-a-squeeze 820ms linear both, pt-arrow-fade 820ms linear both; }
   @keyframes pt-a-squeeze {
     0.0% { width: var(--aw); transform: translate(var(--b0x), var(--b0y)) rotate(var(--b0r)); }
     4.167% { width: var(--aw); transform: translate(var(--b1x), var(--b1y)) rotate(var(--b1r)); }
@@ -222,8 +222,8 @@
     100% { transform: translate(var(--k2x), var(--k2y)); width: var(--k2w); height: var(--k2h);  }
   }
   /* squeeze */
-  html.pt-m-squeeze::view-transition-old(pt-frame) { animation: pt-fade-out 220ms cubic-bezier(0.2, 0, 0, 1) 340ms both; }
-  html.pt-m-squeeze::view-transition-new(pt-frame) { animation: pt-fade-in 260ms cubic-bezier(0.2, 0, 0, 1) 320ms both; }
+  html.pt-m-squeeze::view-transition-old(pt-frame) { animation: pt-fade-out 220ms cubic-bezier(0.2, 0, 0, 1) 400ms both; }
+  html.pt-m-squeeze::view-transition-new(pt-frame) { animation: pt-fade-in 260ms cubic-bezier(0.2, 0, 0, 1) 380ms both; }
   html.pt-m-squeeze::view-transition-new(root) { animation: pt-fade-in 280ms cubic-bezier(0.2, 0, 0, 1) 560ms both; }
   html.pt-m-squeeze::view-transition-new(pt-nav) { animation: pt-nav-open 320ms cubic-bezier(0.2, 0, 0, 1) 500ms both; }
   /* resize: like a Figma frame being resized, the frame's edges move but its contents keep their
@@ -294,7 +294,7 @@
   const phoneMock = !!v && PHONE.includes(v);
   if (v === 'auto' || v === 'zoom' || v === 'stamp' || v === 'canvas' || phoneMock) {
     const root = document.documentElement;
-    const modeNow = () => (v === 'auto' || phoneMock ? (matchMedia('(prefers-reduced-motion: reduce)').matches ? 'fade' : innerWidth < 901 ? (phoneMock ? v! : 'zoom') : 'stamp') : v!);
+    const modeNow = () => (v === 'auto' || phoneMock ? (matchMedia('(prefers-reduced-motion: reduce)').matches ? 'fade' : innerWidth < 901 ? (phoneMock ? v! : 'squeeze') : 'stamp') : v!);
     const norm = (u: string) => {
       const url = new URL(u, location.href);
       if (url.origin !== location.origin) return null;
