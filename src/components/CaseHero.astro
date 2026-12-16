@@ -185,4 +185,18 @@ const rest = m ? m[2] : '';
     .hero__meta .btn:hover,
     .hero__meta .btn:focus-visible { background: var(--text); color: var(--bg); }
   }
+  /* Phones: the picture sits where the home page card's does (its middle is the card's middle,
+     worked out from the width in pt-flag.js), so a tapped card zooms straight out from the centre.
+     Slightly taller than the box so the blur never shows an edge */
+  @media (max-width: 700px) {
+    .hero__img {
+      inset: auto;
+      top: -1.5%;
+      left: 50%;
+      width: auto;
+      height: 103%;
+      object-fit: fill;
+      transform: translateX(calc(var(--hero-cx, 0.433) * -100%));
+    }
+  }
 </style>

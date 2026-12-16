@@ -423,24 +423,25 @@
     const imgMap = (img: HTMLImageElement | null, frame: HTMLElement) => {
       if (!img || !img.naturalWidth) return null;
       const cs = getComputedStyle(img);
-      if (cs.objectFit !== 'cover') return null;
+      if (cs.objectFit !== 'cover' && cs.objectFit !== 'fill') return null;
       const fr = frame.getBoundingClientRect();
       const own = img.offsetParent === frame;
       const br = img.getBoundingClientRect();
       const W = own ? img.offsetWidth : br.width, H = own ? img.offsetHeight : br.height;
       const bx = own ? fr.left + img.offsetLeft : br.left, by = own ? fr.top + img.offsetTop : br.top;
       const nw = img.naturalWidth, nh = img.naturalHeight;
-      const sc = Math.max(W / nw, H / nh);
+      const fill = cs.objectFit === 'fill';
+      const sc = fill ? W / nw : Math.max(W / nw, H / nh);
       const parts = cs.objectPosition.match(/calc\([^)]*\)|\S+/g) || ['50%', '50%'];
       const at = (v: string, free: number) => {
         const pc = v.match(/(-?[\d.]+)%/), px = v.match(/([+-])?\s*(-?[\d.]+)px/);
         return (pc ? free * parseFloat(pc[1]) / 100 : 0) + (px ? (px[1] === '-' ? -1 : 1) * parseFloat(px[2]) : 0);
       };
-      const ox = at(parts[0], W - nw * sc), oy = at(parts[1] ?? '50%', H - nh * sc);
+      const ox = fill ? 0 : at(parts[0], W - nw * sc), oy = fill ? 0 : at(parts[1] ?? '50%', H - nh * sc);
       const m = new DOMMatrix(cs.transform === 'none' ? undefined : cs.transform);
       const to = cs.transformOrigin.split(' ').map(parseFloat);
-      const k = own ? m.a : 1;
-      return { x: bx + to[0] + k * (ox - to[0]), y: by + to[1] + k * (oy - to[1]), s: k * sc, src: img.currentSrc || img.src };
+      const k = own ? m.a : 1, ex = own ? m.e : 0, ey = own ? m.f : 0;
+      return { x: bx + to[0] + k * (ox - to[0]) + ex, y: by + to[1] + k * (oy - to[1]) + ey, s: k * sc, src: img.currentSrc || img.src };
     };
     // Desktop stamp: on a click, the sheet rises over this page and the seal is pressed into it;
     // the next page is opened once the sheet is up (about 0.3s), and lifts it off itself

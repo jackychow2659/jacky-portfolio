@@ -91,4 +91,18 @@ const tags = tagLabels(projectTags[project.slug], lang);
     .band__sel { display: block; }
     .band__link:focus-visible { outline: 2px solid #fff; outline-offset: -4px; }
   }
+  /* Phones: the picture sits where the home page card's does (its middle is the card's middle,
+     worked out from the width in pt-flag.js), so a tapped card zooms straight out from the centre.
+     Slightly taller than the box so the blur never shows an edge */
+  @media (max-width: 700px) {
+    .band__img {
+      inset: auto;
+      top: -1%;
+      left: 50%;
+      width: auto;
+      height: 102%;
+      object-fit: fill;
+      transform: translateX(calc(var(--band-cx, 0.432) * -100%));
+    }
+  }
 </style>

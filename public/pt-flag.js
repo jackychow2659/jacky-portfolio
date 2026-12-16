@@ -11,6 +11,40 @@
 // `pagereveal` event and the page's opt-in) has to be in place before the page first paints, which
 // the bundled scripts can't promise. The chosen variant is left on <html data-pt> for them.
 // With reduced motion, a quick crossfade instead. The leaving half and all the styles are in PageTransitions.astro.
+// Phones (700px and under): the header's picture, and the My Projects bands', sit where the home
+// page card's picture does, so the card's middle is the header's middle and the project tap can
+// zoom straight out from the centre. Worked out from the width here, before the page paints;
+// the CSS reads --hero-cx / --band-cx (CaseHero.astro, Band.astro)
+(function () {
+  try {
+    var root = document.documentElement;
+    // per project: card image width, and how it lines up with the header image (card = a * header + bx)
+    var CARD = {
+      momentum: [1252, 0.37675, 1.32],
+      artikulate: [1240, 0.37396, -0.14],
+      'campus-culture': [1240, 0.374, -0.28],
+      'personal-website': [1252, 0.37748, 0]
+    };
+    var AVG = [1246, 0.3755, 0.2];
+    // the header-image pixel under the card's middle: the card is 171px tall, image 342 tall,
+    // held at calc(100% + 160px) (LandingCard.astro)
+    var mid = function (W, c) {
+      var sc = Math.max(W / c[0], 0.5), ox = W - c[0] * sc + 160;
+      return (W / 2 - ox - sc * c[2]) / (sc * c[1]);
+    };
+    var set = function () {
+      var W = root.clientWidth || window.innerWidth;
+      if (!W || W > 700) return;
+      var slug = location.pathname.replace(/\/$/, '').split('/').pop();
+      root.style.setProperty('--hero-cx', (mid(W, CARD[slug] || AVG) / 3316).toFixed(4));
+      // the bands use the wide image: wide = 1.04584 * header (sideways)
+      root.style.setProperty('--band-cx', (1.04584 * mid(W, AVG) / 3468).toFixed(4));
+    };
+    set();
+    window.addEventListener('resize', set);
+  } catch (e) {}
+})();
+
 (function () {
   try {
     var KEY = 'flag:pt';
@@ -87,23 +121,24 @@
     var imgMap = function (img, frame) {
       if (!img) return null;
       var cs = getComputedStyle(img);
-      if (cs.objectFit !== 'cover') return null;
+      if (cs.objectFit !== 'cover' && cs.objectFit !== 'fill') return null;
       var fr = frame.getBoundingClientRect();
       var W = img.offsetWidth, H = img.offsetHeight;
       // the header's picture may still be loading: its files are all 2x the size given in the markup
       var nw = img.naturalWidth || 2 * +img.getAttribute('width'), nh = img.naturalHeight || 2 * +img.getAttribute('height');
       if (!nw || !nh || !W) return null;
-      var sc = Math.max(W / nw, H / nh);
+      var fill = cs.objectFit === 'fill';
+      var sc = fill ? W / nw : Math.max(W / nw, H / nh);
       var parts = cs.objectPosition.match(/calc\([^)]*\)|\S+/g) || ['50%', '50%'];
       var at = function (v, free) {
         var pc = v.match(/(-?[\d.]+)%/), px = v.match(/([+-])?\s*(-?[\d.]+)px/);
         return (pc ? free * parseFloat(pc[1]) / 100 : 0) + (px ? (px[1] === '-' ? -1 : 1) * parseFloat(px[2]) : 0);
       };
-      var ox = at(parts[0], W - nw * sc), oy = at(parts[1] || '50%', H - nh * sc);
+      var ox = fill ? 0 : at(parts[0], W - nw * sc), oy = fill ? 0 : at(parts[1] || '50%', H - nh * sc);
       var m = new DOMMatrix(cs.transform === 'none' ? undefined : cs.transform);
       var to = cs.transformOrigin.split(' ').map(parseFloat);
       var bx = fr.left + img.offsetLeft, by = fr.top + img.offsetTop;
-      return { x: bx + to[0] + m.a * (ox - to[0]), y: by + to[1] + m.a * (oy - to[1]), s: m.a * sc };
+      return { x: bx + to[0] + m.a * (ox - to[0]) + m.e, y: by + to[1] + m.a * (oy - to[1]) + m.f, s: m.a * sc };
     };
     var artPath = function (A, B, hero) {
       var c = hand.c;
