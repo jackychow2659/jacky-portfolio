@@ -110,7 +110,7 @@
       if (ARROWED.indexOf(mode) >= 0) arrowPath(keys);
     };
     // The card's arrow (squeeze, ghost, lift): it turns to point up and moves to the middle of the
-    // card as the move begins, rides up with it, and fades out as it lands
+    // card as the move begins, rides up with it, and fades away as it reaches the top
     var ARROWED = ['squeeze', 'ghost', 'lift'];
     var arrowPath = function (keys) {
       if (!hand || !hand.a) return;
@@ -121,21 +121,16 @@
         return { x: n[4] + parseFloat(k.width) / 2 - aw / 2, y: n[5] + parseFloat(k.height) / 2 - ah / 2 };
       };
       var at = function (p, turn) { return 'matrix(1, 0, 0, 1, ' + p.x + ', ' + p.y + ') rotate(' + (turn ? -90 : 0) + 'deg)'; };
-      var frames = [{ offset: 0, transform: at({ x: hand.a.x, y: hand.a.y }, false), opacity: 1, easing: EASE }];
-      // the second frame key is where the move's first step lands: the arrow is turned and centred by then
-      var firstStep = keys[1].offset;
-      frames.push({ offset: Math.min(firstStep, 0.3), transform: at(centre(keys[1]), true), opacity: 1, easing: keys[1].easing });
-      for (var i = 2; i < keys.length; i++) {
-        var o = keys[i].offset;
-        if (o <= Math.min(firstStep, 0.3)) continue;
-        var last = i === keys.length - 1;
-        if (last) frames.push({ offset: Math.max(0.72, keys[i - 1].offset), transform: at(centre(keys[i - 1]), true), opacity: 1, easing: keys[i - 1].easing });
-        frames.push({ offset: o, transform: at(centre(keys[i]), true), opacity: last ? 0 : 1, easing: keys[i].easing });
-      }
-      // keep offsets in order
-      frames.sort(function (x, y) { return x.offset - y.offset; });
+      // the same keyframes, timings and easings as the frame, so it never drifts from the card: from
+      // its own spot it turns and centres by the move's first step, then keeps to the card's middle
+      var frames = keys.map(function (k, i) {
+        return { offset: k.offset, easing: k.easing, transform: i === 0 ? at({ x: hand.a.x, y: hand.a.y }, false) : at(centre(k), true) };
+      });
       try {
-        root.animate(frames, { duration: DUR[mode0], pseudoElement: '::view-transition-group(pt-arrow)', fill: 'both' });
+        var opts = { duration: DUR[mode0], pseudoElement: '::view-transition-group(pt-arrow)', fill: 'both' };
+        root.animate(frames, opts);
+        // fades away only as the card reaches the top
+        root.animate([{ opacity: 1, offset: 0 }, { opacity: 1, offset: 0.86 }, { opacity: 0, offset: 1 }], opts);
       } catch (e) {}
     };
     var mode0 = null;
