@@ -160,6 +160,12 @@
         var p = fastE(t);
         return { cx: lerp(acx, bcx, p), cy: lerp(acy, bcy, p), w: lerp(A.w, B.w, p), h: lerp(A.h, B.h, p), m: p, g: p, f: 1 };
       }
+      if (mode === 'lift' && hand.l) {
+        // lifted already, on the page before: one long glide that slows into the header, setting
+        // down (back to size, the shadow fading) as it slows
+        var r = liftE(t);
+        return { cx: lerp(acx, bcx, r), cy: lerp(acy, bcy, r), w: lerp(A.w, B.w, r), h: lerp(A.h, B.h, r), m: r, g: r, f: 1 };
+      }
       if (mode === 'lift') {
         // lifted up (4% bigger, with a shadow), then one long glide that slows into the header,
         // set down as it slows rather than after it arrives, so it flows into place
@@ -237,9 +243,10 @@
         ['x', 'y', 'w', 'h'].forEach(function (p) { root.style.setProperty('--a' + p, a[p] + 'px'); });
         root.classList.add('pt-arrowed');
       }
-      root.style.setProperty('--pt-d', DUR[mode] + 'ms');
+      root.style.setProperty('--pt-d', (mode === 'lift' && hand.l ? 580 : DUR[mode]) + 'ms');
       root.style.setProperty('--pt-tf', mode === 'squeeze' ? '160ms' : '100ms');
       root.classList.add('pt-curve');
+      if (hand.l) root.classList.add('pt-lifted');
       return true;
     };
     var setPath = function (mode) {
@@ -379,7 +386,7 @@
       vt.ready.then(function () { setTimeout(release, mode === 'fade' ? 0 : DUR[mode] ? Math.round(DUR[mode] * (mode === 'lift' ? 0.4 : 0.68)) : mode === 'zoom' ? (window.innerWidth < 901 ? 220 : 360) : mode === 'stamp' ? 250 : 300); }, release);
       var done = function () {
         release();
-        root.classList.remove('pt-run', 'pt-back', 'pt-zoom-in', 'pt-go', 'pt-phonemock', 'pt-arrowed', 'pt-aligned', 'pt-curve', 'pt-m-' + mode);
+        root.classList.remove('pt-run', 'pt-back', 'pt-zoom-in', 'pt-go', 'pt-phonemock', 'pt-arrowed', 'pt-aligned', 'pt-curve', 'pt-lifted', 'pt-m-' + mode);
         if (extra) extra.remove();
         clearPath();
         root.style.removeProperty('--pt-o');

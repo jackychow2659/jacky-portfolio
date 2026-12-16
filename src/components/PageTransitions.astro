@@ -273,8 +273,15 @@
   html.pt-curve::view-transition-old(pt-ftext) { animation: pt-fade-out var(--pt-tf, 160ms) cubic-bezier(0.2, 0, 0, 1) both; }
   /* MOCKUPS ?pt=fast and ?pt=lift: the same sampled path (pt-flag.js), shaped differently. The arrow
      fades where it is as the card starts to move */
+  html.pt-leaving body { pointer-events: none; }
   html.pt-m-fast::view-transition-group(pt-frame) { animation: pt-f-squeeze var(--pt-d) linear both; }
   html.pt-m-lift.pt-curve::view-transition-group(pt-frame) { animation: pt-f-squeeze var(--pt-d) linear both, pt-lift-shadow var(--pt-d) linear both; }
+  /* already lifted on the page before: it starts with its shadow, and loses it as it settles */
+  html.pt-m-lift.pt-curve.pt-lifted::view-transition-group(pt-frame) { animation: pt-f-squeeze var(--pt-d) linear both, pt-lift-shadow-down var(--pt-d) linear both; }
+  @keyframes pt-lift-shadow-down {
+    0%, 30% { box-shadow: 0 16px 36px rgba(0, 0, 0, 0.5); animation-timing-function: cubic-bezier(0.45, 0, 0.25, 1); }
+    100% { box-shadow: 0 0 0 rgba(0, 0, 0, 0); }
+  }
   @keyframes pt-lift-shadow {
     0% { box-shadow: 0 0 0 rgba(0, 0, 0, 0); animation-timing-function: cubic-bezier(0.2, 0, 0, 1); }
     18%, 42% { box-shadow: 0 16px 36px rgba(0, 0, 0, 0.5); animation-timing-function: cubic-bezier(0.45, 0, 0.25, 1); }
@@ -504,15 +511,27 @@
     // over, so the transition carries on from the press. iOS only shows :active with a touch listener
     const touch = matchMedia('(hover: none)');
     let pressed: HTMLElement | null = null;
-    const unpress = () => { pressed?.classList.remove('is-pressed'); pressed = null; };
+    const unpress = () => { pressed?.classList.remove('is-pressed', 'is-lifted'); document.documentElement.classList.remove('pt-leaving'); pressed = null; };
     document.addEventListener('touchstart', () => {}, { passive: true });
+    // Lift: the card lifts the moment the finger comes up, here on this page, so the movement starts
+    // on the tap; the next page carries on from the lifted card. Taps are ignored until it does
+    // (html.pt-leaving), so it can't be set off twice
     document.addEventListener('click', (e) => {
       if (!touch.matches || e.defaultPrevented) return;
       const c = (e.target as Element | null)?.closest?.<HTMLElement>('.card, .band');
       if (!c) return;
       unpress();
-      c.classList.add('is-pressed');
+      const lifting = modeNow() === 'lift';
+      c.classList.add(lifting ? 'is-lifted' : 'is-pressed');
+      document.documentElement.classList.add('pt-leaving');
       pressed = c;
+      // the page changes as the lift finishes (0.1s in, the lift 85% up), so it is lift, then glide
+      const a = (e.target as Element).closest<HTMLAnchorElement>('a[href]');
+      if (lifting && a && !e.metaKey && !e.ctrlKey && new URL(a.href, location.href).origin === location.origin) {
+        e.preventDefault();
+        const href = a.href;
+        window.setTimeout(() => { location.href = href; }, 100);
+      }
       window.setTimeout(() => { if (pressed === c) unpress(); }, 4000);   // in case the page never changes
     });
 
@@ -537,7 +556,7 @@
       const to = url ? norm(url) : null;
       if (!to) { vt.skipTransition(); return; }
       type Rect = { x: number; y: number; w: number; h: number };
-      const hand: { to: string; o?: string; a?: Rect; f?: Rect; c?: ReturnType<typeof imgMap> } = { to };
+      const hand: { to: string; o?: string; a?: Rect; f?: Rect; c?: ReturnType<typeof imgMap>; l?: boolean } = { to };
       if (mode === 'zoom' || PHONE.includes(mode)) {
         // Only a project's own frame zooms; any other link changes page as normal
         const frame = frameFor(to);
@@ -554,6 +573,7 @@
         }
         const r = frame.getBoundingClientRect();
         hand.o = `${Math.round(r.left + r.width / 2)}px ${Math.round(r.top + r.height / 2)}px`;
+        if (frame.classList.contains('is-lifted')) hand.l = true;
         if (['squeeze', 'fast', 'lift'].includes(mode)) {
           // the picture is kept still on the arriving side, so it needs to know where it sat here;
           // the title and tags fade where they are, rather than growing with the picture
