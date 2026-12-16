@@ -60,7 +60,7 @@
     try { hand = JSON.parse(sessionStorage.getItem('pt:go') || 'null'); } catch (e) {}
     try { sessionStorage.removeItem('pt:go'); } catch (e) {}
     // Phone mockups for the project tap, each a different move from card to header (see setPath)
-    var PHONE = ['squeeze', 'resize', 'ghost', 'lift', 'unfold'];
+    var PHONE = ['squeeze', 'fast', 'resize', 'ghost', 'lift', 'unfold'];
     var phoneMock = PHONE.indexOf(v) >= 0;
     if (v !== 'auto' && v !== 'zoom' && v !== 'stamp' && v !== 'canvas' && !phoneMock) return;
 
@@ -88,8 +88,8 @@
     // The phone mockups' paths for the frame: each step is a rect, handed to the CSS keyframes in
     // PageTransitions.astro as custom properties (--k0 the card ... the last one the header), with
     // the card's arrow as --a. Measured here, as the page arrives, so frame and arrow share one clock
-    var ARROWED = ['squeeze', 'ghost', 'lift'];
-    var DUR = { squeeze: 820, resize: 860, ghost: 760, lift: 680, unfold: 700 };
+    var ARROWED = ['squeeze', 'ghost'];
+    var DUR = { squeeze: 820, fast: 450, resize: 860, ghost: 760, lift: 600, unfold: 700 };
     // Cubic-bezier easing, as in CSS
     var bez = function (x1, y1, x2, y2) {
       var at = function (a, b, u) { return 3 * a * u * (1 - u) * (1 - u) + 3 * b * u * u * (1 - u) + u * u * u; };
@@ -151,7 +151,28 @@
       // both in the header picture's pixels: screen = O + S * pixel
       return { Sc: c.s * reg[0], Ocx: c.x + c.s * reg[1], Ocy: c.y + c.s * reg[2], Sh: h.s, Ohx: h.x, Ohy: h.y };
     };
-    var curve = function (A, B) {
+    var fastE = bez(0.3, 0, 0, 1), liftE = bez(0.4, 0, 0.2, 1), up = bez(0.2, 0, 0, 1), down = bez(0.4, 0, 0.2, 1);
+    // where the frame is at t, and how far the artwork has travelled (m) and zoomed (g); f lifts it
+    var shape = function (mode, t, A, B) {
+      var acx = A.x + A.w / 2, acy = A.y + A.h / 2, bcx = B.x + B.w / 2, bcy = B.y + B.h / 2;
+      if (mode === 'fast') {
+        // one continuous move, quick off the mark, easing into place
+        var p = fastE(t);
+        return { cx: lerp(acx, bcx, p), cy: lerp(acy, bcy, p), w: lerp(A.w, B.w, p), h: lerp(A.h, B.h, p), m: p, g: p, f: 1 };
+      }
+      if (mode === 'lift') {
+        // lifted up (4% bigger, with a shadow), carried to the header, set down
+        var q = liftE(cl((t - 0.1) / 0.75));
+        var L = t < 0.16 ? up(t / 0.16) : t > 0.8 ? 1 - down((t - 0.8) / 0.2) : 1, f = 1 + 0.04 * L;
+        return { cx: lerp(acx, bcx, q), cy: lerp(acy, bcy, q), w: lerp(A.w, B.w, q) * f, h: lerp(A.h, B.h, q) * f, m: q, g: q, f: f };
+      }
+      var m = rise(cl((t - 0.17) / 0.83));
+      // the press: quickly in (0.13s), held a moment, then let go as the card lifts and opens
+      var pinch = t < 0.16 ? press(t / 0.16) : 1 - letgo(cl((t - 0.2) / 0.5));
+      var g = open(cl((t - 0.28) / 0.72));
+      return { cx: lerp(acx, bcx, m), cy: lerp(acy, bcy, m), w: lerp(A.w, B.w, g) * (1 - 0.07 * pinch), h: lerp(A.h, B.h, g) * (1 - 0.07 * pinch), m: m, g: g, f: 1 };
+    };
+    var curve = function (A, B, mode) {
       var acx = A.x + A.w / 2, acy = A.y + A.h / 2, bcx = B.x + B.w / 2, bcy = B.y + B.h / 2;
       var a = hand.a, ox = 0, oy = 0;
       var hero = document.querySelector('.hero');
@@ -166,12 +187,8 @@
       if (a) { ox = a.x + a.w / 2 - acx; oy = a.y + a.h / 2 - acy; }
       for (var i = 0; i <= SN; i++) {
         var t = i / SN;
-        var m = rise(cl((t - 0.17) / 0.83));
-        // the press: quickly in (0.13s), held a moment, then let go as the card lifts and opens
-        var pinch = t < 0.16 ? press(t / 0.16) : 1 - letgo(cl((t - 0.2) / 0.5));
-        var g = open(cl((t - 0.28) / 0.72));
-        var w = lerp(A.w, B.w, g) * (1 - 0.07 * pinch), h = lerp(A.h, B.h, g) * (1 - 0.07 * pinch);
-        var cx = lerp(acx, bcx, m), cy = lerp(acy, bcy, m);
+        var sp = shape(mode, t, A, B);
+        var m = sp.m, g = sp.g, w = sp.w, h = sp.h, cx = sp.cx, cy = sp.cy;
         root.style.setProperty('--s' + i + 'x', (cx - w / 2) + 'px');
         root.style.setProperty('--s' + i + 'y', (cy - h / 2) + 'px');
         root.style.setProperty('--s' + i + 'w', w + 'px');
@@ -186,6 +203,8 @@
           var Py = lerp(art.Ocy + art.Sc * hy, art.Ohy + art.Sh * hy, m);
           var Ox = art.still === null ? lerp(art.Ocx, art.Ohx, g) : art.X - S * art.still;
           var Oy = Py - S * hy, fx = cx - w / 2, fy = cy - h / 2;
+          // lifted: the artwork grows with the frame, about its centre
+          if (sp.f !== 1) { Ox = cx + sp.f * (Ox - cx); Oy = cy + sp.f * (Oy - cy); S *= sp.f; }
           var ko = S / art.Sc, kn = S / art.Sh;
           root.style.setProperty('--o' + i + 'x', (Ox + ko * (A.x - art.Ocx) - fx) + 'px');
           root.style.setProperty('--o' + i + 'y', (Oy + ko * (A.y - art.Ocy) - fy) + 'px');
@@ -196,7 +215,7 @@
           root.style.setProperty('--n' + i + 'w', (B.w * kn) + 'px');
           root.style.setProperty('--n' + i + 'h', (B.h * kn) + 'px');
         }
-        if (a) {
+        if (a && mode === 'squeeze') {
           var k = 1 - glide(cl(t / 0.42));
           root.style.setProperty('--b' + i + 'x', (cx + ox * k * w / A.w - a.w / 2) + 'px');
           root.style.setProperty('--b' + i + 'y', (cy + oy * k * h / A.h - a.h / 2) + 'px');
@@ -213,10 +232,13 @@
         root.style.setProperty('--pt-oa', (0.3 * (1 - sh[3])).toFixed(3));
         root.classList.add('pt-aligned');
       }
-      if (a) {
+      if (a && mode === 'squeeze') {
         ['x', 'y', 'w', 'h'].forEach(function (p) { root.style.setProperty('--a' + p, a[p] + 'px'); });
         root.classList.add('pt-arrowed');
       }
+      root.style.setProperty('--pt-d', DUR[mode] + 'ms');
+      root.style.setProperty('--pt-tf', mode === 'squeeze' ? '160ms' : '100ms');
+      root.classList.add('pt-curve');
       return true;
     };
     var setPath = function (mode) {
@@ -226,7 +248,7 @@
       var A = hand.f, B = { x: hr.left, y: hr.top, w: hr.width, h: hr.height };
       var grow = function (r, f) { var w = r.w * f, h = r.h * f; return { x: r.x - (w - r.w) / 2, y: r.y - (h - r.h) / 2, w: w, h: h }; };
       var ks;
-      if (mode === 'squeeze') return curve(A, B);
+      if (mode === 'squeeze' || mode === 'fast' || mode === 'lift') return curve(A, B, mode);
       if (mode === 'resize') {
         ks = [A, { x: B.x, w: B.w, y: B.y, h: (A.y + A.h) - B.y }, B];
       } else if (mode === 'ghost') {
@@ -253,6 +275,8 @@
       for (var j = 0; j <= SN; j++) ['x', 'y', 'w', 'h', 'r'].forEach(function (p) { ['s', 'b', 'o', 'n'].forEach(function (z) { root.style.removeProperty('--' + z + j + p); }); });
       root.style.removeProperty('--pt-fbg');
       root.style.removeProperty('--pt-oa');
+      root.style.removeProperty('--pt-d');
+      root.style.removeProperty('--pt-tf');
       ['x', 'y', 'w', 'h'].forEach(function (p) { root.style.removeProperty('--a' + p); });
     };
     // The ghost: the header's own outline, drawn corner to corner before the card moves into it
@@ -354,7 +378,7 @@
       vt.ready.then(function () { setTimeout(release, mode === 'fade' ? 0 : DUR[mode] ? Math.round(DUR[mode] * 0.68) : mode === 'zoom' ? (window.innerWidth < 901 ? 220 : 360) : mode === 'stamp' ? 250 : 300); }, release);
       var done = function () {
         release();
-        root.classList.remove('pt-run', 'pt-back', 'pt-zoom-in', 'pt-go', 'pt-phonemock', 'pt-arrowed', 'pt-aligned', 'pt-m-' + mode);
+        root.classList.remove('pt-run', 'pt-back', 'pt-zoom-in', 'pt-go', 'pt-phonemock', 'pt-arrowed', 'pt-aligned', 'pt-curve', 'pt-m-' + mode);
         if (extra) extra.remove();
         clearPath();
         root.style.removeProperty('--pt-o');
