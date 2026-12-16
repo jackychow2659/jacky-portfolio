@@ -89,7 +89,7 @@
     // PageTransitions.astro as custom properties (--k0 the card ... the last one the header), with
     // the card's arrow as --a. Measured here, as the page arrives, so frame and arrow share one clock
     var ARROWED = ['squeeze', 'ghost'];
-    var DUR = { squeeze: 820, fast: 450, resize: 860, ghost: 760, lift: 600, unfold: 700 };
+    var DUR = { squeeze: 820, fast: 450, resize: 860, ghost: 760, lift: 650, unfold: 700 };
     // Cubic-bezier easing, as in CSS
     var bez = function (x1, y1, x2, y2) {
       var at = function (a, b, u) { return 3 * a * u * (1 - u) * (1 - u) + 3 * b * u * u * (1 - u) + u * u * u; };
@@ -151,7 +151,7 @@
       // both in the header picture's pixels: screen = O + S * pixel
       return { Sc: c.s * reg[0], Ocx: c.x + c.s * reg[1], Ocy: c.y + c.s * reg[2], Sh: h.s, Ohx: h.x, Ohy: h.y };
     };
-    var fastE = bez(0.3, 0, 0, 1), liftE = bez(0.4, 0, 0.2, 1), up = bez(0.2, 0, 0, 1), down = bez(0.4, 0, 0.2, 1);
+    var fastE = bez(0.3, 0, 0, 1), liftE = bez(0.35, 0, 0, 1), up = bez(0.2, 0, 0, 1), down = bez(0.45, 0, 0.25, 1);
     // where the frame is at t, and how far the artwork has travelled (m) and zoomed (g); f lifts it
     var shape = function (mode, t, A, B) {
       var acx = A.x + A.w / 2, acy = A.y + A.h / 2, bcx = B.x + B.w / 2, bcy = B.y + B.h / 2;
@@ -161,9 +161,10 @@
         return { cx: lerp(acx, bcx, p), cy: lerp(acy, bcy, p), w: lerp(A.w, B.w, p), h: lerp(A.h, B.h, p), m: p, g: p, f: 1 };
       }
       if (mode === 'lift') {
-        // lifted up (4% bigger, with a shadow), carried to the header, set down
-        var q = liftE(cl((t - 0.1) / 0.75));
-        var L = t < 0.16 ? up(t / 0.16) : t > 0.8 ? 1 - down((t - 0.8) / 0.2) : 1, f = 1 + 0.04 * L;
+        // lifted up (4% bigger, with a shadow), then one long glide that slows into the header,
+        // set down as it slows rather than after it arrives, so it flows into place
+        var q = liftE(cl((t - 0.06) / 0.94));
+        var L = t < 0.18 ? up(t / 0.18) : 1 - down(cl((t - 0.42) / 0.58)), f = 1 + 0.04 * L;
         return { cx: lerp(acx, bcx, q), cy: lerp(acy, bcy, q), w: lerp(A.w, B.w, q) * f, h: lerp(A.h, B.h, q) * f, m: q, g: q, f: f };
       }
       var m = rise(cl((t - 0.17) / 0.83));

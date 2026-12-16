@@ -276,8 +276,8 @@
   html.pt-m-fast::view-transition-group(pt-frame) { animation: pt-f-squeeze var(--pt-d) linear both; }
   html.pt-m-lift.pt-curve::view-transition-group(pt-frame) { animation: pt-f-squeeze var(--pt-d) linear both, pt-lift-shadow var(--pt-d) linear both; }
   @keyframes pt-lift-shadow {
-    0% { box-shadow: 0 0 0 rgba(0, 0, 0, 0); }
-    18%, 78% { box-shadow: 0 16px 36px rgba(0, 0, 0, 0.5); }
+    0% { box-shadow: 0 0 0 rgba(0, 0, 0, 0); animation-timing-function: cubic-bezier(0.2, 0, 0, 1); }
+    18%, 42% { box-shadow: 0 16px 36px rgba(0, 0, 0, 0.5); animation-timing-function: cubic-bezier(0.45, 0, 0.25, 1); }
     100% { box-shadow: 0 0 0 rgba(0, 0, 0, 0); }
   }
   html.pt-m-fast::view-transition-group(pt-arrow), html.pt-m-lift.pt-curve::view-transition-group(pt-arrow) { animation: none; z-index: 5; }
