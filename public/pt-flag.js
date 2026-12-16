@@ -1,6 +1,6 @@
 // Page transitions. On by default:
 //   desktop  the seal stamp: a paper sheet rises over the page the moment a link is clicked, the
-//            seal is pressed into it, and the next page lifts it off once it's ready. Not a view
+//            seal is pressed into it, and the next page fades it out once it's ready. Not a view
 //            transition, so it never waits on the next page before starting
 //            (leaving: PageTransitions.astro; arriving: here, html.pt-sheet)
 //   phones   a project card grows into the case study's hero; every other link changes page as normal
@@ -89,9 +89,9 @@
       setTimeout(release, 1000);   // safety net
     } else released = true;
 
-    // Arriving under the stamp's sheet: it's in place from the first paint, then lifts off once the
-    // page is ready (its scripts have run and the fonts are in, or 250ms at most), taking the seal
-    // with it; the page's entrance starts as it lifts
+    // Arriving under the stamp's sheet: it's in place from the first paint, then fades off (with the
+    // seal) once the page is ready (its scripts have run and the fonts are in, or 250ms at most);
+    // the page's entrance starts as it fades
     if (arriving && hand.stamp && Date.now() - (hand.t || 0) < 8000 && modeNow() === 'stamp') {
       var SEAL0 = [   // same paths as src/data/seal.ts (SEAL_PATHS)
         'M4 4H60V60H44V52H52V12H12V60H4Z', 'M30 16H34V18H42V22H34V26H44V30H20V26H30V22H22V18H30Z', 'M22 34H42V48H22ZM28 39H36V43H28Z'];
@@ -108,7 +108,7 @@
           requestAnimationFrame(function () {
             root.classList.add('pt-lift');
             setTimeout(release, 60);
-            setTimeout(function () { root.classList.remove('pt-sheet', 'pt-lift'); root.style.removeProperty('--pt-seal'); }, 460);
+            setTimeout(function () { root.classList.remove('pt-sheet', 'pt-lift'); root.style.removeProperty('--pt-seal'); }, 300);
           });
         });
       };
