@@ -74,9 +74,54 @@
     // as the glide ends, so its path is across then up with a rounded corner
     var SN = 24;
     var rise = bez(0.5, 0, 0.15, 1), open = bez(0.4, 0, 0.2, 1), swing = bez(0.3, 0, 0, 1), glide = bez(0.35, 0, 0.25, 1);
+    // How each card picture lines up with its header picture (measured from the image files):
+    // card pixel = a * header pixel + (bx, by). The phone cards use the band image, My Projects the wide one
+    var ART = {
+      'shared-band-momentum': [0.37675, 1.32, 8.78],
+      'shared-band-artikulate': [0.37396, -0.14, 9.64],
+      'shared-band-campus-culture': [0.374, -0.28, 9.91],
+      'shared-band-personal-website': [0.37748, 0, 8.19],
+      wide: [1.04584, 0, -156.73]
+    };
+    // The same reading of a picture as on the leaving side (PageTransitions.astro imgMap)
+    var imgMap = function (img, frame) {
+      if (!img) return null;
+      var cs = getComputedStyle(img);
+      if (cs.objectFit !== 'cover') return null;
+      var fr = frame.getBoundingClientRect();
+      var W = img.offsetWidth, H = img.offsetHeight;
+      // the header's picture may still be loading: its files are all 2x the size given in the markup
+      var nw = img.naturalWidth || 2 * +img.getAttribute('width'), nh = img.naturalHeight || 2 * +img.getAttribute('height');
+      if (!nw || !nh || !W) return null;
+      var sc = Math.max(W / nw, H / nh);
+      var parts = cs.objectPosition.match(/calc\([^)]*\)|\S+/g) || ['50%', '50%'];
+      var at = function (v, free) {
+        var pc = v.match(/(-?[\d.]+)%/), px = v.match(/([+-])?\s*(-?[\d.]+)px/);
+        return (pc ? free * parseFloat(pc[1]) / 100 : 0) + (px ? (px[1] === '-' ? -1 : 1) * parseFloat(px[2]) : 0);
+      };
+      var ox = at(parts[0], W - nw * sc), oy = at(parts[1] || '50%', H - nh * sc);
+      var m = new DOMMatrix(cs.transform === 'none' ? undefined : cs.transform);
+      var to = cs.transformOrigin.split(' ').map(parseFloat);
+      var bx = fr.left + img.offsetLeft, by = fr.top + img.offsetTop;
+      return { x: bx + to[0] + m.a * (ox - to[0]), y: by + to[1] + m.a * (oy - to[1]), s: m.a * sc };
+    };
+    var artPath = function (A, B, hero) {
+      var c = hand.c;
+      if (!c || !c.src) return null;
+      var name = c.src.split('/').pop().replace(/\.\w+(\?.*)?$/, '');
+      var reg = /-wide$/.test(name) ? ART.wide : ART[name];
+      var h = imgMap(hero.querySelector('.hero__img'), hero);
+      if (!reg || !h) return null;
+      // both in the header picture's pixels: screen = O + S * pixel
+      return { Sc: c.s * reg[0], Ocx: c.x + c.s * reg[1], Ocy: c.y + c.s * reg[2], Sh: h.s, Ohx: h.x, Ohy: h.y };
+    };
     var curve = function (A, B) {
       var acx = A.x + A.w / 2, acy = A.y + A.h / 2, bcx = B.x + B.w / 2, bcy = B.y + B.h / 2;
       var a = hand.a, ox = 0, oy = 0;
+      var hero = document.querySelector('.hero');
+      var art = hero ? artPath(A, B, hero) : null;
+      var hx = 0, hy = 0;
+      if (art) { hx = (bcx - art.Ohx) / art.Sh; hy = (bcy - art.Ohy) / art.Sh; }
       if (a) { ox = a.x + a.w / 2 - acx; oy = a.y + a.h / 2 - acy; }
       for (var i = 0; i <= SN; i++) {
         var t = i / SN;
@@ -89,12 +134,37 @@
         root.style.setProperty('--s' + i + 'y', (cy - h / 2) + 'px');
         root.style.setProperty('--s' + i + 'w', w + 'px');
         root.style.setProperty('--s' + i + 'h', h + 'px');
+        if (art) {
+          // the artwork: its scale and the point under the header's centre glide from card to header,
+          // a little behind the frame (the parallax); both pictures are placed to match it
+          var q = rise(cl((t - 0.17) / 0.83));
+          var S = art.Sc * Math.pow(art.Sh / art.Sc, q);
+          var Px = lerp(art.Ocx + art.Sc * hx, art.Ohx + art.Sh * hx, q), Py = lerp(art.Ocy + art.Sc * hy, art.Ohy + art.Sh * hy, q);
+          var Ox = Px - S * hx, Oy = Py - S * hy, fx = cx - w / 2, fy = cy - h / 2;
+          var ko = S / art.Sc, kn = S / art.Sh;
+          root.style.setProperty('--o' + i + 'x', (Ox + ko * (A.x - art.Ocx) - fx) + 'px');
+          root.style.setProperty('--o' + i + 'y', (Oy + ko * (A.y - art.Ocy) - fy) + 'px');
+          root.style.setProperty('--o' + i + 'w', (A.w * ko) + 'px');
+          root.style.setProperty('--o' + i + 'h', (A.h * ko) + 'px');
+          root.style.setProperty('--n' + i + 'x', (Ox + kn * (B.x - art.Ohx) - fx) + 'px');
+          root.style.setProperty('--n' + i + 'y', (Oy + kn * (B.y - art.Ohy) - fy) + 'px');
+          root.style.setProperty('--n' + i + 'w', (B.w * kn) + 'px');
+          root.style.setProperty('--n' + i + 'h', (B.h * kn) + 'px');
+        }
         if (a) {
           var k = 1 - glide(cl(t / 0.42));
           root.style.setProperty('--b' + i + 'x', (cx + ox * k * w / A.w - a.w / 2) + 'px');
           root.style.setProperty('--b' + i + 'y', (cy + oy * k * h / A.h - a.h / 2) + 'px');
           root.style.setProperty('--b' + i + 'r', (-90 * swing(cl(t / 0.4))) + 'deg');
         }
+      }
+      if (art) {
+        // the frame's fill: the header's colour under its shade, as the header shows them
+        var rgb = function (c) { var v = (c.match(/[\d.]+/g) || []).map(Number); return [v[0] || 0, v[1] || 0, v[2] || 0, v.length > 3 ? v[3] : 1]; };
+        var bg = rgb(getComputedStyle(hero).backgroundColor), sh = rgb(getComputedStyle(hero, '::after').backgroundColor);
+        var mix = function (k) { return Math.round(bg[k] * (1 - sh[3]) + sh[k] * sh[3]); };
+        root.style.setProperty('--pt-fbg', 'rgb(' + mix(0) + ', ' + mix(1) + ', ' + mix(2) + ')');
+        root.classList.add('pt-aligned');
       }
       if (a) {
         ['x', 'y', 'w', 'h'].forEach(function (p) { root.style.setProperty('--a' + p, a[p] + 'px'); });
@@ -133,7 +203,8 @@
     };
     var clearPath = function () {
       for (var i = 0; i < 4; i++) ['x', 'y', 'w', 'h'].forEach(function (p) { root.style.removeProperty('--k' + i + p); });
-      for (var j = 0; j <= SN; j++) ['x', 'y', 'w', 'h', 'r'].forEach(function (p) { root.style.removeProperty('--s' + j + p); root.style.removeProperty('--b' + j + p); });
+      for (var j = 0; j <= SN; j++) ['x', 'y', 'w', 'h', 'r'].forEach(function (p) { ['s', 'b', 'o', 'n'].forEach(function (z) { root.style.removeProperty('--' + z + j + p); }); });
+      root.style.removeProperty('--pt-fbg');
       ['x', 'y', 'w', 'h'].forEach(function (p) { root.style.removeProperty('--a' + p); });
     };
     // The ghost: the header's own outline, drawn corner to corner before the card moves into it
@@ -235,7 +306,7 @@
       vt.ready.then(function () { setTimeout(release, mode === 'fade' ? 0 : DUR[mode] ? Math.round(DUR[mode] * 0.68) : mode === 'zoom' ? (window.innerWidth < 901 ? 220 : 360) : mode === 'stamp' ? 250 : 300); }, release);
       var done = function () {
         release();
-        root.classList.remove('pt-run', 'pt-back', 'pt-zoom-in', 'pt-go', 'pt-phonemock', 'pt-arrowed', 'pt-m-' + mode);
+        root.classList.remove('pt-run', 'pt-back', 'pt-zoom-in', 'pt-go', 'pt-phonemock', 'pt-arrowed', 'pt-aligned', 'pt-m-' + mode);
         if (extra) extra.remove();
         clearPath();
         root.style.removeProperty('--pt-o');
