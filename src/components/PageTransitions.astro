@@ -105,18 +105,77 @@
   html.pt-sheet.pt-lift::after, html.pt-sheet.pt-lift::before { opacity: 0; transition: opacity 260ms cubic-bezier(0.2, 0, 0, 1); }
 
   /* ---------- MOCKUPS for the phone project tap (?pt=squeeze|resize|ghost|lift|unfold) ----------
-     The frame's path for each is set in pt-flag.js (framePath). Shared: everything else falls away
-     as the move starts, so the frame is the only thing moving; the card's picture hands over to the
-     header's partway; the nav and the new page fade back as the frame lands */
+     Every step of the frame's path is a rect pt-flag.js measures when the page arrives (--k0 the
+     card, the last one the header) and passes in as custom properties, so the whole move, and the
+     card's arrow riding on it, runs in one set of CSS keyframes: the arrow's keyframes use the same
+     steps, timings and easings as the frame's, so the two always move as one. Shared: everything
+     else falls away as the move starts; the nav and the new page fade back as the frame lands */
   html.pt-phonemock::view-transition-old(root) { animation: pt-fade-out 200ms cubic-bezier(0.2, 0, 0, 1) both; }
   html.pt-phonemock::view-transition-group(pt-nav) { animation: none; }
   html.pt-phonemock::view-transition-old(pt-nav) { animation: pt-fade-out 160ms cubic-bezier(0.2, 0, 0, 1) both; }
   @keyframes pt-nav-open { from { opacity: 0; transform: scaleX(0.9); } to { opacity: 1; transform: none; } }
   html.pt-phonemock::view-transition-group(pt-frame) { outline: 2px solid transparent; outline-offset: -2px; }
-  /* the arrow (squeeze, ghost, lift): its path is set in pt-flag.js (arrowPath); it stays fully
-     visible until that path fades it, and sits above the frame */
-  html.pt-arrowed::view-transition-group(pt-arrow) { animation: none; z-index: 5; }
+  /* the arrow (squeeze, ghost, lift): turned to point up and centred on the card by the first step,
+     then on the card's middle all the way; it fades away only as the card reaches the top.
+     Its keyframes also carry its width (unchanged) so it runs on the same thread as the frame, whose
+     size changes: a transform-only arrow would run ahead of the frame whenever the page is busy */
   html.pt-arrowed::view-transition-old(pt-arrow) { animation: none; opacity: 1; }
+  @keyframes pt-arrow-fade { 0%, 86% { opacity: 1; } 100% { opacity: 0; } }
+  html.pt-m-squeeze::view-transition-group(pt-frame) { animation: pt-f-squeeze 820ms linear both; }
+  @keyframes pt-f-squeeze {
+    0% { transform: translate(var(--k0x), var(--k0y)); width: var(--k0w); height: var(--k0h);  animation-timing-function: cubic-bezier(0.2, 0, 0, 1); }
+    30% { transform: translate(var(--k1x), var(--k1y)); width: var(--k1w); height: var(--k1h);  animation-timing-function: linear; }
+    44% { transform: translate(var(--k1x), var(--k1y)); width: var(--k1w); height: var(--k1h);  animation-timing-function: cubic-bezier(0.4, 0, 0.2, 1); }
+    100% { transform: translate(var(--k2x), var(--k2y)); width: var(--k2w); height: var(--k2h);  }
+  }
+  html.pt-m-squeeze.pt-arrowed::view-transition-group(pt-arrow) { z-index: 5; animation: pt-a-squeeze 820ms linear both, pt-arrow-fade 820ms linear both; }
+  @keyframes pt-a-squeeze {
+    0% { width: var(--aw); transform: translate(var(--ax), var(--ay)) rotate(0deg); animation-timing-function: cubic-bezier(0.2, 0, 0, 1); }
+    30% { width: var(--aw); transform: translate(calc(var(--k1x) + (var(--k1w) - var(--aw)) / 2), calc(var(--k1y) + (var(--k1h) - var(--ah)) / 2)) rotate(-90deg); animation-timing-function: linear; }
+    44% { width: var(--aw); transform: translate(calc(var(--k1x) + (var(--k1w) - var(--aw)) / 2), calc(var(--k1y) + (var(--k1h) - var(--ah)) / 2)) rotate(-90deg); animation-timing-function: cubic-bezier(0.4, 0, 0.2, 1); }
+    100% { width: var(--aw); transform: translate(calc(var(--k2x) + (var(--k2w) - var(--aw)) / 2), calc(var(--k2y) + (var(--k2h) - var(--ah)) / 2)) rotate(-90deg); }
+  }
+  html.pt-m-resize::view-transition-group(pt-frame) { animation: pt-f-resize 860ms linear both; }
+  @keyframes pt-f-resize {
+    0% { transform: translate(var(--k0x), var(--k0y)); width: var(--k0w); height: var(--k0h); outline-color: rgba(24, 160, 251, 0); animation-timing-function: cubic-bezier(0.2, 0, 0, 1); }
+    16% { transform: translate(var(--k0x), var(--k0y)); width: var(--k0w); height: var(--k0h); outline-color: #18a0fb; animation-timing-function: cubic-bezier(0.2, 0, 0, 1); }
+    22% { transform: translate(var(--k0x), var(--k0y)); width: var(--k0w); height: var(--k0h); outline-color: #18a0fb; animation-timing-function: cubic-bezier(0.4, 0, 0.2, 1); }
+    60% { transform: translate(var(--k1x), var(--k1y)); width: var(--k1w); height: var(--k1h); outline-color: #18a0fb; animation-timing-function: cubic-bezier(0.4, 0, 0.2, 1); }
+    90% { transform: translate(var(--k2x), var(--k2y)); width: var(--k2w); height: var(--k2h); outline-color: #18a0fb; animation-timing-function: cubic-bezier(0.2, 0, 0, 1); }
+    100% { transform: translate(var(--k2x), var(--k2y)); width: var(--k2w); height: var(--k2h); outline-color: rgba(24, 160, 251, 0); }
+  }
+  html.pt-m-ghost::view-transition-group(pt-frame) { animation: pt-f-ghost 760ms linear both; }
+  @keyframes pt-f-ghost {
+    0% { transform: translate(var(--k0x), var(--k0y)); width: var(--k0w); height: var(--k0h);  animation-timing-function: cubic-bezier(0.4, 0, 0.2, 1); }
+    36% { transform: translate(var(--k0x), var(--k0y)); width: var(--k0w); height: var(--k0h);  animation-timing-function: cubic-bezier(0.4, 0, 0.2, 1); }
+    100% { transform: translate(var(--k1x), var(--k1y)); width: var(--k1w); height: var(--k1h);  }
+  }
+  html.pt-m-ghost.pt-arrowed::view-transition-group(pt-arrow) { z-index: 5; animation: pt-a-ghost 760ms linear both, pt-arrow-fade 760ms linear both; }
+  @keyframes pt-a-ghost {
+    0% { width: var(--aw); transform: translate(var(--ax), var(--ay)) rotate(0deg); animation-timing-function: cubic-bezier(0.4, 0, 0.2, 1); }
+    36% { width: var(--aw); transform: translate(calc(var(--k0x) + (var(--k0w) - var(--aw)) / 2), calc(var(--k0y) + (var(--k0h) - var(--ah)) / 2)) rotate(-90deg); animation-timing-function: cubic-bezier(0.4, 0, 0.2, 1); }
+    100% { width: var(--aw); transform: translate(calc(var(--k1x) + (var(--k1w) - var(--aw)) / 2), calc(var(--k1y) + (var(--k1h) - var(--ah)) / 2)) rotate(-90deg); }
+  }
+  html.pt-m-lift::view-transition-group(pt-frame) { animation: pt-f-lift 680ms linear both; }
+  @keyframes pt-f-lift {
+    0% { transform: translate(var(--k0x), var(--k0y)); width: var(--k0w); height: var(--k0h); box-shadow: 0 0 0 rgba(0, 0, 0, 0); animation-timing-function: cubic-bezier(0.2, 0, 0, 1); }
+    22% { transform: translate(var(--k1x), var(--k1y)); width: var(--k1w); height: var(--k1h); box-shadow: 0 18px 40px rgba(0, 0, 0, 0.5); animation-timing-function: cubic-bezier(0.4, 0, 0.2, 1); }
+    80% { transform: translate(var(--k2x), var(--k2y)); width: var(--k2w); height: var(--k2h); box-shadow: 0 18px 40px rgba(0, 0, 0, 0.5); animation-timing-function: cubic-bezier(0.2, 0, 0, 1); }
+    100% { transform: translate(var(--k3x), var(--k3y)); width: var(--k3w); height: var(--k3h); box-shadow: 0 0 0 rgba(0, 0, 0, 0); }
+  }
+  html.pt-m-lift.pt-arrowed::view-transition-group(pt-arrow) { z-index: 5; animation: pt-a-lift 680ms linear both, pt-arrow-fade 680ms linear both; }
+  @keyframes pt-a-lift {
+    0% { width: var(--aw); transform: translate(var(--ax), var(--ay)) rotate(0deg); animation-timing-function: cubic-bezier(0.2, 0, 0, 1); }
+    22% { width: var(--aw); transform: translate(calc(var(--k1x) + (var(--k1w) - var(--aw)) / 2), calc(var(--k1y) + (var(--k1h) - var(--ah)) / 2)) rotate(-90deg); animation-timing-function: cubic-bezier(0.4, 0, 0.2, 1); }
+    80% { width: var(--aw); transform: translate(calc(var(--k2x) + (var(--k2w) - var(--aw)) / 2), calc(var(--k2y) + (var(--k2h) - var(--ah)) / 2)) rotate(-90deg); animation-timing-function: cubic-bezier(0.2, 0, 0, 1); }
+    100% { width: var(--aw); transform: translate(calc(var(--k3x) + (var(--k3w) - var(--aw)) / 2), calc(var(--k3y) + (var(--k3h) - var(--ah)) / 2)) rotate(-90deg); }
+  }
+  html.pt-m-unfold::view-transition-group(pt-frame) { animation: pt-f-unfold 700ms linear both; }
+  @keyframes pt-f-unfold {
+    0% { transform: translate(var(--k0x), var(--k0y)); width: var(--k0w); height: var(--k0h);  animation-timing-function: cubic-bezier(0.2, 0, 0, 1); }
+    50% { transform: translate(var(--k1x), var(--k1y)); width: var(--k1w); height: var(--k1h);  animation-timing-function: cubic-bezier(0.4, 0, 0.2, 1); }
+    100% { transform: translate(var(--k2x), var(--k2y)); width: var(--k2w); height: var(--k2h);  }
+  }
   /* squeeze */
   html.pt-m-squeeze::view-transition-old(pt-frame) { animation: pt-fade-out 200ms cubic-bezier(0.2, 0, 0, 1) 380ms both; }
   html.pt-m-squeeze::view-transition-new(pt-frame) { animation: pt-fade-in 260ms cubic-bezier(0.2, 0, 0, 1) 380ms both; }
@@ -279,7 +338,8 @@
       const url = e.activation?.entry?.url ?? clicked?.href ?? null;
       const to = url ? norm(url) : null;
       if (!to) { vt.skipTransition(); return; }
-      const hand: { to: string; o?: string; a?: { x: number; y: number; w: number; h: number } } = { to };
+      type Rect = { x: number; y: number; w: number; h: number };
+      const hand: { to: string; o?: string; a?: Rect; f?: Rect } = { to };
       if (mode === 'zoom' || PHONE.includes(mode)) {
         // Only a project's own frame zooms; any other link changes page as normal
         const frame = frameFor(to);
@@ -296,6 +356,7 @@
         }
         const r = frame.getBoundingClientRect();
         hand.o = `${Math.round(r.left + r.width / 2)}px ${Math.round(r.top + r.height / 2)}px`;
+        hand.f = { x: Math.round(r.left), y: Math.round(r.top), w: Math.round(r.width), h: Math.round(r.height) };
       }
       if (mode !== 'stamp') root.classList.add('pt-go');
       try { sessionStorage.setItem('pt:go', JSON.stringify(hand)); } catch { /* private mode */ }

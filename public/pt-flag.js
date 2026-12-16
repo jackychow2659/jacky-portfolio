@@ -25,7 +25,7 @@
     var hand = null;
     try { hand = JSON.parse(sessionStorage.getItem('pt:go') || 'null'); } catch (e) {}
     try { sessionStorage.removeItem('pt:go'); } catch (e) {}
-    // Phone mockups for the project tap, each a different move from card to header (see framePath)
+    // Phone mockups for the project tap, each a different move from card to header (see setPath)
     var PHONE = ['squeeze', 'resize', 'ghost', 'lift', 'unfold'];
     var phoneMock = PHONE.indexOf(v) >= 0;
     if (v !== 'auto' && v !== 'zoom' && v !== 'stamp' && v !== 'canvas' && !phoneMock) return;
@@ -51,89 +51,46 @@
       if (v === 'auto' || phoneMock) return still() ? 'fade' : window.innerWidth < 901 ? (phoneMock ? v : 'zoom') : 'stamp';
       return v;
     };
-    // The phone mockups' paths for the frame. Each starts from the browser's own move (card to
-    // header) and adds its own steps; only transform, size, outline and shadow change, so it runs
-    // in the transition's own layer
-    var EASE = 'cubic-bezier(0.2, 0, 0, 1)', DRAG = 'cubic-bezier(0.4, 0, 0.2, 1)', FIG = '#18a0fb';
-    var DUR = { squeeze: 820, resize: 860, ghost: 760, lift: 680, unfold: 700 };
-    var framePath = function (mode) {
-      var a = document.getAnimations().find(function (x) { return x.effect && x.effect.pseudoElement === '::view-transition-group(pt-frame)'; });
-      if (!a) return;
-      var kf = a.effect.getKeyframes();
-      if (kf.length < 2) return;
-      var from = kf[0], to = kf[kf.length - 1];
-      var rect = function (k) {
-        var m = /matrix\(([^)]+)\)/.exec(k.transform || '');
-        var n = m ? m[1].split(',').map(Number) : [1, 0, 0, 1, 0, 0];
-        return { x: n[4], y: n[5], w: parseFloat(k.width) || window.innerWidth, h: parseFloat(k.height) || 0 };
-      };
-      var A = rect(from), B = rect(to);
-      // one keyframe: a rect, where it sits in time, the easing out of it, and any extras
-      var key = function (r, offset, easing, extra) {
-        var k = Object.assign({}, from, {
-          transform: 'matrix(1, 0, 0, 1, ' + r.x + ', ' + r.y + ')',
-          width: r.w + 'px', height: r.h + 'px', offset: offset, easing: easing || 'linear',
-        }, extra || {});
-        delete k.composite; delete k.computedOffset;
-        return k;
-      };
-      var keys;
-      if (mode === 'squeeze') {
-        // pulls in to three quarters, holds a beat, then rises and opens out
-        var S = { w: Math.round(A.w * 0.76), h: Math.round(A.h * 0.86) };
-        S.x = A.x + (A.w - S.w) / 2; S.y = A.y + (A.h - S.h) / 2;
-        keys = [key(A, 0, EASE), key(S, 0.3), key(S, 0.44, DRAG), key(B, 1)];
-      } else if (mode === 'resize') {
-        // selected like a Figma frame, then its top edge is dragged up to the header's top, then its
-        // bottom edge up to the header's bottom
-        var sel = { outlineColor: FIG }, off = { outlineColor: 'rgba(24, 160, 251, 0)' };
-        var T = { x: B.x, w: B.w, y: B.y, h: (A.y + A.h) - B.y };
-        keys = [key(A, 0, EASE, off), key(A, 0.16, EASE, sel), key(A, 0.22, DRAG, sel), key(T, 0.6, DRAG, sel), key(B, 0.9, EASE, sel), key(B, 1, 'linear', off)];
-      } else if (mode === 'ghost') {
-        // waits while the header's outline is drawn (CSS), then moves up into it
-        keys = [key(A, 0, DRAG), key(A, 0.36, DRAG), key(B, 1)];
-      } else if (mode === 'lift') {
-        // lifts off the page (a little larger, with a shadow), floats up, settles into place
-        var up = { boxShadow: '0 18px 40px rgba(0, 0, 0, 0.5)' }, flat = { boxShadow: '0 0 0 rgba(0, 0, 0, 0)' };
-        var L = { w: A.w * 1.05, h: A.h * 1.05 }; L.x = A.x - (L.w - A.w) / 2; L.y = A.y - (L.h - A.h) / 2;
-        var P = { w: B.w * 1.03, h: B.h * 1.03 }; P.x = B.x - (P.w - B.w) / 2; P.y = B.y - (P.h - B.h) / 2;
-        keys = [key(A, 0, EASE, flat), key(L, 0.22, DRAG, up), key(P, 0.8, EASE, up), key(B, 1, 'linear', flat)];
-      } else {
-        // unfold: grows up and down from its own middle to the header's size, then the page slides
-        // up under it to the header's place
-        var cy = A.y + A.h / 2;
-        var U = { x: B.x, w: B.w, h: B.h, y: cy - B.h / 2 };
-        keys = [key(A, 0, EASE), key(U, 0.5, DRAG), key(B, 1)];
-      }
-      a.effect.setKeyframes(keys);
-      a.effect.updateTiming({ duration: DUR[mode], easing: 'linear' });
-      if (ARROWED.indexOf(mode) >= 0) arrowPath(keys);
-    };
-    // The card's arrow (squeeze, ghost, lift): it turns to point up and moves to the middle of the
-    // card as the move begins, rides up with it, and fades away as it reaches the top
+    // The phone mockups' paths for the frame: each step is a rect, handed to the CSS keyframes in
+    // PageTransitions.astro as custom properties (--k0 the card ... the last one the header), with
+    // the card's arrow as --a. Measured here, as the page arrives, so frame and arrow share one clock
     var ARROWED = ['squeeze', 'ghost', 'lift'];
-    var arrowPath = function (keys) {
-      if (!hand || !hand.a) return;
-      var aw = hand.a.w, ah = hand.a.h;
-      var centre = function (k) {
-        var m = /matrix\(([^)]+)\)/.exec(k.transform || '');
-        var n = m ? m[1].split(',').map(Number) : [1, 0, 0, 1, 0, 0];
-        return { x: n[4] + parseFloat(k.width) / 2 - aw / 2, y: n[5] + parseFloat(k.height) / 2 - ah / 2 };
-      };
-      var at = function (p, turn) { return 'matrix(1, 0, 0, 1, ' + p.x + ', ' + p.y + ') rotate(' + (turn ? -90 : 0) + 'deg)'; };
-      // the same keyframes, timings and easings as the frame, so it never drifts from the card: from
-      // its own spot it turns and centres by the move's first step, then keeps to the card's middle
-      var frames = keys.map(function (k, i) {
-        return { offset: k.offset, easing: k.easing, transform: i === 0 ? at({ x: hand.a.x, y: hand.a.y }, false) : at(centre(k), true) };
+    var DUR = { squeeze: 820, resize: 860, ghost: 760, lift: 680, unfold: 700 };
+    var setPath = function (mode) {
+      var hero = document.querySelector('.hero');
+      if (!hero || !hand.f) return false;
+      var hr = hero.getBoundingClientRect();
+      var A = hand.f, B = { x: hr.left, y: hr.top, w: hr.width, h: hr.height };
+      var grow = function (r, f) { var w = r.w * f, h = r.h * f; return { x: r.x - (w - r.w) / 2, y: r.y - (h - r.h) / 2, w: w, h: h }; };
+      var ks;
+      if (mode === 'squeeze') {
+        var S = { w: A.w * 0.76, h: A.h * 0.86 }; S.x = A.x + (A.w - S.w) / 2; S.y = A.y + (A.h - S.h) / 2;
+        ks = [A, S, B];
+      } else if (mode === 'resize') {
+        ks = [A, { x: B.x, w: B.w, y: B.y, h: (A.y + A.h) - B.y }, B];
+      } else if (mode === 'ghost') {
+        ks = [A, B];
+      } else if (mode === 'lift') {
+        ks = [A, grow(A, 1.05), grow(B, 1.03), B];
+      } else {
+        ks = [A, { x: B.x, w: B.w, h: B.h, y: A.y + A.h / 2 - B.h / 2 }, B];
+      }
+      ks.forEach(function (r, i) {
+        root.style.setProperty('--k' + i + 'x', r.x + 'px');
+        root.style.setProperty('--k' + i + 'y', r.y + 'px');
+        root.style.setProperty('--k' + i + 'w', r.w + 'px');
+        root.style.setProperty('--k' + i + 'h', r.h + 'px');
       });
-      try {
-        var opts = { duration: DUR[mode0], pseudoElement: '::view-transition-group(pt-arrow)', fill: 'both' };
-        root.animate(frames, opts);
-        // fades away only as the card reaches the top
-        root.animate([{ opacity: 1, offset: 0 }, { opacity: 1, offset: 0.86 }, { opacity: 0, offset: 1 }], opts);
-      } catch (e) {}
+      if (hand.a && ARROWED.indexOf(mode) >= 0) {
+        ['x', 'y', 'w', 'h'].forEach(function (p) { root.style.setProperty('--a' + p, hand.a[p] + 'px'); });
+        root.classList.add('pt-arrowed');
+      }
+      return true;
     };
-    var mode0 = null;
+    var clearPath = function () {
+      for (var i = 0; i < 4; i++) ['x', 'y', 'w', 'h'].forEach(function (p) { root.style.removeProperty('--k' + i + p); });
+      ['x', 'y', 'w', 'h'].forEach(function (p) { root.style.removeProperty('--a' + p); });
+    };
     // The ghost: the header's own outline, drawn corner to corner before the card moves into it
     var ghost = function () {
       var hero = document.querySelector('.hero');
@@ -222,11 +179,9 @@
         root.style.setProperty('--pt-o', hand.o);
         root.classList.add('pt-zoom-in', 'pt-go');
         if (PHONE.indexOf(mode) >= 0) {
+          if (!setPath(mode)) { vt.skipTransition(); release(); return; }
           root.classList.add('pt-phonemock');
           if (mode === 'ghost') extra = ghost();
-          mode0 = mode;
-          if (ARROWED.indexOf(mode) >= 0 && hand.a) root.classList.add('pt-arrowed');
-          vt.ready.then(function () { framePath(mode); }, function () {});
         }
       }
       if (mode === 'canvas' || mode === 'fade') root.classList.add('pt-go');
@@ -237,6 +192,7 @@
         release();
         root.classList.remove('pt-run', 'pt-back', 'pt-zoom-in', 'pt-go', 'pt-phonemock', 'pt-arrowed', 'pt-m-' + mode);
         if (extra) extra.remove();
+        clearPath();
         root.style.removeProperty('--pt-o');
       };
       vt.finished.then(done, done);
