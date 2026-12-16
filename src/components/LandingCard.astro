@@ -166,6 +166,13 @@ const tags = tagLabels(projectTags[project.slug], lang);
     line-height: 120%;
     color: var(--label);
   }
+  /* Phones: the card presses in under the finger, and stays in (.is-pressed, PageTransitions.astro)
+     until the page changes, so the transition starts from the press. `scale`, so it adds to any
+     transform the entrance or journey is using */
+  @media (hover: none) and (prefers-reduced-motion: no-preference) {
+    .card, :global(html.journey) .card { transition: scale var(--mi-press) var(--ease), background-color 500ms var(--ease); }
+    .card:active, .card.is-pressed { scale: 0.97; }
+  }
 </style>
 
 <script>

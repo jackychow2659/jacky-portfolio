@@ -427,20 +427,22 @@
       const fr = frame.getBoundingClientRect();
       const own = img.offsetParent === frame;
       const br = img.getBoundingClientRect();
-      const W = own ? img.offsetWidth : br.width, H = own ? img.offsetHeight : br.height;
-      const bx = own ? fr.left + img.offsetLeft : br.left, by = own ? fr.top + img.offsetTop : br.top;
+      // the card may be pressed in (scaled) when this is read: kf is that scale
+      const kf = own && frame.offsetWidth ? fr.width / frame.offsetWidth : 1;
+      const W = own ? img.offsetWidth * kf : br.width, H = own ? img.offsetHeight * kf : br.height;
+      const bx = own ? fr.left + img.offsetLeft * kf : br.left, by = own ? fr.top + img.offsetTop * kf : br.top;
       const nw = img.naturalWidth, nh = img.naturalHeight;
       const fill = cs.objectFit === 'fill';
       const sc = fill ? W / nw : Math.max(W / nw, H / nh);
       const parts = cs.objectPosition.match(/calc\([^)]*\)|\S+/g) || ['50%', '50%'];
       const at = (v: string, free: number) => {
         const pc = v.match(/(-?[\d.]+)%/), px = v.match(/([+-])?\s*(-?[\d.]+)px/);
-        return (pc ? free * parseFloat(pc[1]) / 100 : 0) + (px ? (px[1] === '-' ? -1 : 1) * parseFloat(px[2]) : 0);
+        return (pc ? free * parseFloat(pc[1]) / 100 : 0) + (px ? (px[1] === '-' ? -1 : 1) * parseFloat(px[2]) * kf : 0);
       };
       const ox = fill ? 0 : at(parts[0], W - nw * sc), oy = fill ? 0 : at(parts[1] ?? '50%', H - nh * sc);
       const m = new DOMMatrix(cs.transform === 'none' ? undefined : cs.transform);
-      const to = cs.transformOrigin.split(' ').map(parseFloat);
-      const k = own ? m.a : 1, ex = own ? m.e : 0, ey = own ? m.f : 0;
+      const to = cs.transformOrigin.split(' ').map((n) => parseFloat(n) * kf);
+      const k = own ? m.a : 1, ex = own ? m.e * kf : 0, ey = own ? m.f * kf : 0;
       return { x: bx + to[0] + k * (ox - to[0]) + ex, y: by + to[1] + k * (oy - to[1]) + ey, s: k * sc, src: img.currentSrc || img.src };
     };
     // Desktop stamp: on a click, the sheet rises over this page and the seal is pressed into it;
@@ -484,9 +486,26 @@
       window.setTimeout(() => { location.href = href; }, 300);
     });
 
+    // Phones: a tapped project card stays pressed in (CSS .is-pressed) until the next page takes
+    // over, so the transition carries on from the press. iOS only shows :active with a touch listener
+    const touch = matchMedia('(hover: none)');
+    let pressed: HTMLElement | null = null;
+    const unpress = () => { pressed?.classList.remove('is-pressed'); pressed = null; };
+    document.addEventListener('touchstart', () => {}, { passive: true });
+    document.addEventListener('click', (e) => {
+      if (!touch.matches || e.defaultPrevented) return;
+      const c = (e.target as Element | null)?.closest?.<HTMLElement>('.card, .band');
+      if (!c) return;
+      unpress();
+      c.classList.add('is-pressed');
+      pressed = c;
+      window.setTimeout(() => { if (pressed === c) unpress(); }, 4000);   // in case the page never changes
+    });
+
     // Back on this page from the browser's cache: as it was before the transition
     window.addEventListener('pageshow', (e) => {
       if (!e.persisted) return;
+      unpress();
       clear();
       cover.forEach((el) => el.remove());
       cover = [];

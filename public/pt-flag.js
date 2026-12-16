@@ -107,6 +107,7 @@
     // glides flat to the card's middle, turning up, while the card squeezes; the rise starts slowly
     // as the glide ends, so its path is across then up with a rounded corner
     var SN = 24;
+    var press = bez(0.2, 0, 0, 1), letgo = bez(0.4, 0, 0.2, 1);
     var rise = bez(0.5, 0, 0.15, 1), open = bez(0.4, 0, 0.2, 1), swing = bez(0.3, 0, 0, 1), glide = bez(0.35, 0, 0.25, 1);
     // How each card picture lines up with its header picture (measured from the image files):
     // card pixel = a * header pixel + (bx, by). The phone cards use the band image, My Projects the wide one
@@ -165,10 +166,11 @@
       if (a) { ox = a.x + a.w / 2 - acx; oy = a.y + a.h / 2 - acy; }
       for (var i = 0; i <= SN; i++) {
         var t = i / SN;
-        var m = rise(cl((t - 0.14) / 0.86));
-        var pinch = Math.pow(Math.sin(Math.PI * cl(t / 0.66)), 2);
+        var m = rise(cl((t - 0.17) / 0.83));
+        // the press: quickly in (0.13s), held a moment, then let go as the card lifts and opens
+        var pinch = t < 0.16 ? press(t / 0.16) : 1 - letgo(cl((t - 0.2) / 0.5));
         var g = open(cl((t - 0.28) / 0.72));
-        var w = lerp(A.w, B.w, g) * (1 - 0.14 * pinch), h = lerp(A.h, B.h, g) * (1 - 0.1 * pinch);
+        var w = lerp(A.w, B.w, g) * (1 - 0.07 * pinch), h = lerp(A.h, B.h, g) * (1 - 0.07 * pinch);
         var cx = lerp(acx, bcx, m), cy = lerp(acy, bcy, m);
         root.style.setProperty('--s' + i + 'x', (cx - w / 2) + 'px');
         root.style.setProperty('--s' + i + 'y', (cy - h / 2) + 'px');
