@@ -106,16 +106,16 @@
 
   /* ---------- MOCKUP squeeze (?pt=squeeze, phones): the frame's path is set in pt-flag.js ---------- */
   /* The card keeps its picture while it squeezes in; as it starts to rise, the hero's picture takes over */
-  html.pt-m-squeeze::view-transition-old(pt-frame) { animation: pt-fade-out 180ms cubic-bezier(0.2, 0, 0, 1) 200ms both; }
-  html.pt-m-squeeze::view-transition-new(pt-frame) { animation: pt-fade-in 240ms cubic-bezier(0.2, 0, 0, 1) 200ms both; }
+  html.pt-m-squeeze::view-transition-old(pt-frame) { animation: pt-fade-out 200ms cubic-bezier(0.2, 0, 0, 1) 380ms both; }
+  html.pt-m-squeeze::view-transition-new(pt-frame) { animation: pt-fade-in 260ms cubic-bezier(0.2, 0, 0, 1) 380ms both; }
   /* Everything else falls away while the frame squeezes in, so the frame is the only thing moving;
      the new page fades up around it as it lands */
   html.pt-m-squeeze::view-transition-old(root) { animation: pt-fade-out 200ms cubic-bezier(0.2, 0, 0, 1) both; }
-  html.pt-m-squeeze::view-transition-new(root) { animation: pt-fade-in 260ms cubic-bezier(0.2, 0, 0, 1) 380ms both; }
+  html.pt-m-squeeze::view-transition-new(root) { animation: pt-fade-in 280ms cubic-bezier(0.2, 0, 0, 1) 560ms both; }
   /* The nav steps out as the frame squeezes in, then fades back, opening outwards from its middle */
   html.pt-m-squeeze::view-transition-group(pt-nav) { animation: none; }
   html.pt-m-squeeze::view-transition-old(pt-nav) { animation: pt-fade-out 160ms cubic-bezier(0.2, 0, 0, 1) both; }
-  html.pt-m-squeeze::view-transition-new(pt-nav) { animation: pt-nav-open 320ms cubic-bezier(0.2, 0, 0, 1) 300ms both; }
+  html.pt-m-squeeze::view-transition-new(pt-nav) { animation: pt-nav-open 320ms cubic-bezier(0.2, 0, 0, 1) 500ms both; }
   @keyframes pt-nav-open { from { opacity: 0; transform: scaleX(0.9); } to { opacity: 1; transform: none; } }
 
   /* ---------- fade (reduced motion): a quick crossfade, nothing moves ---------- */

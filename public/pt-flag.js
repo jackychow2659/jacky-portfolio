@@ -49,7 +49,8 @@
       return v;
     };
     // The squeeze's path for the frame: the browser's own move from the card to the hero, with a
-    // stop on the way where the frame is the width of the content column (24px in from each side)
+    // clear stop on the way: the card pulls in to about three quarters of the width (and a little
+    // shorter), holds there for a beat, then rises and opens out into the hero
     var squeezePath = function () {
       var a = document.getAnimations().find(function (x) { return x.effect && x.effect.pseudoElement === '::view-transition-group(pt-frame)'; });
       if (!a) return;
@@ -58,21 +59,17 @@
       var from = kf[0], to = kf[kf.length - 1];
       var m = /matrix\(([^)]+)\)/.exec(from.transform || '');
       var n = m ? m[1].split(',').map(Number) : [1, 0, 0, 1, 0, 0];
-      var G = 24, w = parseFloat(from.width) || window.innerWidth, h = parseFloat(from.height) || 0;
-      var midW = Math.min(w, window.innerWidth - 2 * G);
-      var mid = Object.assign({}, from, {
-        offset: 0.34,
-        transform: 'matrix(1, 0, 0, 1, ' + (n[4] + (w - midW) / 2) + ', ' + (n[5] + h * 0.04) + ')',
-        width: midW + 'px',
-        height: (h * 0.92) + 'px',
-        easing: 'cubic-bezier(0.2, 0, 0, 1)',
-      });
-      var start = Object.assign({}, from, { offset: 0, easing: 'cubic-bezier(0.4, 0, 0.2, 1)' });
+      var w = parseFloat(from.width) || window.innerWidth, h = parseFloat(from.height) || 0;
+      var midW = Math.round(w * 0.76), midH = Math.round(h * 0.86);
+      var at = 'matrix(1, 0, 0, 1, ' + (n[4] + (w - midW) / 2) + ', ' + (n[5] + (h - midH) / 2) + ')';
+      var squeezed = { transform: at, width: midW + 'px', height: midH + 'px' };
+      var start = Object.assign({}, from, { offset: 0, easing: 'cubic-bezier(0.2, 0, 0, 1)' });
+      var mid1 = Object.assign({}, from, squeezed, { offset: 0.3, easing: 'linear' });
+      var mid2 = Object.assign({}, from, squeezed, { offset: 0.44, easing: 'cubic-bezier(0.4, 0, 0.2, 1)' });
       var end = Object.assign({}, to, { offset: 1 });
-      delete start.composite; delete mid.composite; delete end.composite;
-      delete start.computedOffset; delete mid.computedOffset; delete end.computedOffset;
-      a.effect.setKeyframes([start, mid, end]);
-      a.effect.updateTiming({ duration: 640, easing: 'linear' });
+      [start, mid1, mid2, end].forEach(function (k) { delete k.composite; delete k.computedOffset; });
+      a.effect.setKeyframes([start, mid1, mid2, end]);
+      a.effect.updateTiming({ duration: 820, easing: 'linear' });
     };
 
     var here = location.pathname.replace(/\.html$/, '').replace(/\/+$/, '') || '/';
@@ -153,7 +150,7 @@
       if (mode === 'canvas' || mode === 'fade') root.classList.add('pt-go');
       // when the page's entrance may start: as the frame settles, as the sheet starts to lift,
       // or partway through the pan
-      vt.ready.then(function () { setTimeout(release, mode === 'fade' ? 0 : mode === 'squeeze' ? 420 : mode === 'zoom' ? (window.innerWidth < 901 ? 220 : 360) : mode === 'stamp' ? 250 : 300); }, release);
+      vt.ready.then(function () { setTimeout(release, mode === 'fade' ? 0 : mode === 'squeeze' ? 560 : mode === 'zoom' ? (window.innerWidth < 901 ? 220 : 360) : mode === 'stamp' ? 250 : 300); }, release);
       var done = function () {
         release();
         root.classList.remove('pt-run', 'pt-back', 'pt-zoom-in', 'pt-go', 'pt-m-' + mode);
