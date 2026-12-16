@@ -107,7 +107,38 @@
       }
       a.effect.setKeyframes(keys);
       a.effect.updateTiming({ duration: DUR[mode], easing: 'linear' });
+      if (ARROWED.indexOf(mode) >= 0) arrowPath(keys);
     };
+    // The card's arrow (squeeze, ghost, lift): it turns to point up and moves to the middle of the
+    // card as the move begins, rides up with it, and fades out as it lands
+    var ARROWED = ['squeeze', 'ghost', 'lift'];
+    var arrowPath = function (keys) {
+      if (!hand || !hand.a) return;
+      var aw = hand.a.w, ah = hand.a.h;
+      var centre = function (k) {
+        var m = /matrix\(([^)]+)\)/.exec(k.transform || '');
+        var n = m ? m[1].split(',').map(Number) : [1, 0, 0, 1, 0, 0];
+        return { x: n[4] + parseFloat(k.width) / 2 - aw / 2, y: n[5] + parseFloat(k.height) / 2 - ah / 2 };
+      };
+      var at = function (p, turn) { return 'matrix(1, 0, 0, 1, ' + p.x + ', ' + p.y + ') rotate(' + (turn ? -90 : 0) + 'deg)'; };
+      var frames = [{ offset: 0, transform: at({ x: hand.a.x, y: hand.a.y }, false), opacity: 1, easing: EASE }];
+      // the second frame key is where the move's first step lands: the arrow is turned and centred by then
+      var firstStep = keys[1].offset;
+      frames.push({ offset: Math.min(firstStep, 0.3), transform: at(centre(keys[1]), true), opacity: 1, easing: keys[1].easing });
+      for (var i = 2; i < keys.length; i++) {
+        var o = keys[i].offset;
+        if (o <= Math.min(firstStep, 0.3)) continue;
+        var last = i === keys.length - 1;
+        if (last) frames.push({ offset: Math.max(0.72, keys[i - 1].offset), transform: at(centre(keys[i - 1]), true), opacity: 1, easing: keys[i - 1].easing });
+        frames.push({ offset: o, transform: at(centre(keys[i]), true), opacity: last ? 0 : 1, easing: keys[i].easing });
+      }
+      // keep offsets in order
+      frames.sort(function (x, y) { return x.offset - y.offset; });
+      try {
+        root.animate(frames, { duration: DUR[mode0], pseudoElement: '::view-transition-group(pt-arrow)', fill: 'both' });
+      } catch (e) {}
+    };
+    var mode0 = null;
     // The ghost: the header's own outline, drawn corner to corner before the card moves into it
     var ghost = function () {
       var hero = document.querySelector('.hero');
@@ -198,6 +229,8 @@
         if (PHONE.indexOf(mode) >= 0) {
           root.classList.add('pt-phonemock');
           if (mode === 'ghost') extra = ghost();
+          mode0 = mode;
+          if (ARROWED.indexOf(mode) >= 0 && hand.a) root.classList.add('pt-arrowed');
           vt.ready.then(function () { framePath(mode); }, function () {});
         }
       }
@@ -207,7 +240,7 @@
       vt.ready.then(function () { setTimeout(release, mode === 'fade' ? 0 : DUR[mode] ? Math.round(DUR[mode] * 0.68) : mode === 'zoom' ? (window.innerWidth < 901 ? 220 : 360) : mode === 'stamp' ? 250 : 300); }, release);
       var done = function () {
         release();
-        root.classList.remove('pt-run', 'pt-back', 'pt-zoom-in', 'pt-go', 'pt-phonemock', 'pt-m-' + mode);
+        root.classList.remove('pt-run', 'pt-back', 'pt-zoom-in', 'pt-go', 'pt-phonemock', 'pt-arrowed', 'pt-m-' + mode);
         if (extra) extra.remove();
         root.style.removeProperty('--pt-o');
       };

@@ -113,6 +113,10 @@
   html.pt-phonemock::view-transition-old(pt-nav) { animation: pt-fade-out 160ms cubic-bezier(0.2, 0, 0, 1) both; }
   @keyframes pt-nav-open { from { opacity: 0; transform: scaleX(0.9); } to { opacity: 1; transform: none; } }
   html.pt-phonemock::view-transition-group(pt-frame) { outline: 2px solid transparent; outline-offset: -2px; }
+  /* the arrow (squeeze, ghost, lift): its path is set in pt-flag.js (arrowPath); it stays fully
+     visible until that path fades it, and sits above the frame */
+  html.pt-arrowed::view-transition-group(pt-arrow) { animation: none; z-index: 5; }
+  html.pt-arrowed::view-transition-old(pt-arrow) { animation: none; opacity: 1; }
   /* squeeze */
   html.pt-m-squeeze::view-transition-old(pt-frame) { animation: pt-fade-out 200ms cubic-bezier(0.2, 0, 0, 1) 380ms both; }
   html.pt-m-squeeze::view-transition-new(pt-frame) { animation: pt-fade-in 260ms cubic-bezier(0.2, 0, 0, 1) 380ms both; }
@@ -207,10 +211,13 @@
     };
 
     let named: HTMLElement | null = null;
+    let namedArrow: HTMLElement | null = null;
     const clear = () => {
       root.classList.remove('pt-go');
       if (named) named.style.viewTransitionName = '';
+      if (namedArrow) namedArrow.style.viewTransitionName = '';
       named = null;
+      namedArrow = null;
     };
     // Desktop stamp: on a click, the sheet rises over this page and the seal is pressed into it;
     // the next page is opened once the sheet is up (about 0.3s), and lifts it off itself
@@ -272,13 +279,21 @@
       const url = e.activation?.entry?.url ?? clicked?.href ?? null;
       const to = url ? norm(url) : null;
       if (!to) { vt.skipTransition(); return; }
-      const hand: { to: string; o?: string } = { to };
+      const hand: { to: string; o?: string; a?: { x: number; y: number; w: number; h: number } } = { to };
       if (mode === 'zoom' || PHONE.includes(mode)) {
         // Only a project's own frame zooms; any other link changes page as normal
         const frame = frameFor(to);
         if (!frame) { vt.skipTransition(); return; }
         frame.style.viewTransitionName = 'pt-frame';
         named = frame;
+        // the card's arrow moves on its own in the squeeze, ghost and lift mockups
+        const arrow = ['squeeze', 'ghost', 'lift'].includes(mode) ? frame.querySelector<HTMLElement>('.card__arrow, .band__arrow') : null;
+        if (arrow && arrow.getBoundingClientRect().width > 0) {
+          arrow.style.viewTransitionName = 'pt-arrow';
+          namedArrow = arrow;
+          const ar = arrow.getBoundingClientRect();
+          hand.a = { x: Math.round(ar.left), y: Math.round(ar.top), w: Math.round(ar.width), h: Math.round(ar.height) };
+        }
         const r = frame.getBoundingClientRect();
         hand.o = `${Math.round(r.left + r.width / 2)}px ${Math.round(r.top + r.height / 2)}px`;
       }
