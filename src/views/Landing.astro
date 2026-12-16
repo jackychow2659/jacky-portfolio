@@ -50,15 +50,15 @@ const t = isZh
     min-height: calc(100svh - 76px);
     box-sizing: border-box;
   }
-  /* Under the cards, the way on to every project: an empty frame across the whole page width,
-     filling the space down to the footer */
+  /* Under the cards, the way on to every project: an empty frame the width of the cards, filling
+     the space down to the footer */
   .landing__after {
     display: grid;
     grid-template-columns: 1fr 626px;
     column-gap: 48px;
   }
   .landing__all {
-    grid-column: 1 / -1;
+    grid-column: 2;
     display: flex;
     align-items: center;
     justify-content: space-between;
