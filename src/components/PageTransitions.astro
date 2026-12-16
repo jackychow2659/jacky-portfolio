@@ -69,52 +69,40 @@
   @keyframes pt-fade-out { to { opacity: 0; } }
   @keyframes pt-fade-in { from { opacity: 0; } to { opacity: 1; } }
 
-  /* ---------- stamp: a paper sheet with the seal ---------- */
-  .pt-cover, .pt-seal { position: fixed; pointer-events: none; transform: translateY(100%); }
-  /* Only ever seen through the transition: in the page itself they sit off screen */
+  /* ---------- stamp (desktop): a paper sheet with the seal ----------
+     Not a view transition: the sheet starts rising the moment the link is clicked, so there is no
+     wait before anything happens, and the page change happens out of sight under it. The next page
+     opens with the same sheet already in place and lifts it off once it is ready.
+     Leaving: .pt-cover and .pt-seal, put in by the script below. Arriving: html.pt-sheet (pt-flag.js) */
+  .pt-cover, .pt-seal { position: fixed; pointer-events: none; transform: translateY(100%); will-change: transform; }
   .pt-cover {
     inset: 0;
-    z-index: 200;
+    z-index: 2147483000;
     background: #f2f2f0;   /* the intro's sheet (Intro.astro) */
-    view-transition-name: pt-cover;
   }
   /* Paper tooth, the intro's desktop grain: two offset layers of the same tile */
-  .pt-cover::before {
-    content: '';
-    position: absolute;
-    inset: 0;
+  .pt-cover::before, html.pt-sheet::after {
     background-image: url('/intro-paper.png'), url('/intro-paper.png');
     background-size: 192px 192px, 256px 256px;
     background-position: 0 0, 71px 113px;
   }
-  .pt-seal { z-index: 201; left: 50%; top: 50%; width: 88px; height: 88px; margin: -44px 0 0 -44px; color: #101010; view-transition-name: pt-seal; }
+  .pt-cover::before { content: ''; position: absolute; inset: 0; }
+  .pt-seal { z-index: 2147483001; left: 50%; top: 50%; width: 88px; height: 88px; margin: -44px 0 0 -44px; color: #101010; }
   .pt-seal svg { display: block; width: 100%; height: 100%; fill: currentColor; }
-  html.pt-run .pt-cover, html.pt-run .pt-seal { transform: none; }
-  /* Everything moves in the transition's own layers with CSS animations of transform and opacity,
-     so the browser runs it on the GPU and nothing the new page does can make it stutter.
-     0 to 160ms the sheet rises over the old page; the seal is pressed in as it lands;
-     250 to 450ms the sheet lifts off with the seal, uncovering the new page */
-  html.pt-m-stamp.pt-run::view-transition-group(pt-cover),
-  html.pt-m-stamp.pt-run::view-transition-group(pt-seal) { animation: none; }
-  html.pt-m-stamp.pt-run::view-transition-new(pt-cover) { animation: pt-sheet 450ms both; }
-  html.pt-m-stamp.pt-run::view-transition-new(pt-seal) { animation: pt-seal 450ms both; }
-  @keyframes pt-sheet {
-    0% { transform: translateY(100vh); animation-timing-function: cubic-bezier(0.4, 0, 0.2, 1); }
-    35.5% { transform: none; }
-    55.5% { transform: none; animation-timing-function: cubic-bezier(0.7, 0, 0.2, 1); }
-    100% { transform: translateY(-100vh); }
+  /* Arriving: the sheet and seal are there from the first paint, then lift off together */
+  html.pt-sheet::after, html.pt-sheet::before { content: ''; position: fixed; pointer-events: none; will-change: transform; }
+  html.pt-sheet::after { inset: 0; z-index: 2147483000; background-color: #f2f2f0; }
+  html.pt-sheet::before {
+    z-index: 2147483001;
+    left: 50%;
+    top: 50%;
+    width: 88px;
+    height: 88px;
+    margin: -44px 0 0 -44px;
+    background: var(--pt-seal) center / contain no-repeat;
   }
-  @keyframes pt-seal {
-    0%, 33% { opacity: 0; transform: scale(1.08); animation-timing-function: cubic-bezier(0.2, 0, 0, 1); }
-    50% { opacity: 1; transform: none; }
-    55.5% { opacity: 1; transform: none; animation-timing-function: cubic-bezier(0.7, 0, 0.2, 1); }
-    100% { opacity: 1; transform: translateY(-100vh); }
-  }
-  /* The old page stays as it is until the sheet covers it, then the new page is there under the sheet */
-  html.pt-m-stamp.pt-run::view-transition-old(root) { animation: none; mix-blend-mode: normal; }
-  html.pt-m-stamp.pt-run::view-transition-new(root) { opacity: 0; mix-blend-mode: normal; animation: pt-under 450ms step-end both; }
-  /* the sheet is fully up by 160ms: the new page is put in under it just after */
-  @keyframes pt-under { 0% { opacity: 0; } 40% { opacity: 1; } 100% { opacity: 1; } }
+  html.pt-sheet.pt-lift::after { transform: translateY(-100%); transition: transform 420ms cubic-bezier(0.7, 0, 0.2, 1); }
+  html.pt-sheet.pt-lift::before { transform: translateY(-100vh); transition: transform 420ms cubic-bezier(0.7, 0, 0.2, 1); }
 
   /* ---------- MOCKUP squeeze (?pt=squeeze, phones): the frame's path is set in pt-flag.js ---------- */
   /* The card keeps its picture while it squeezes in; as it starts to rise, the hero's picture takes over */
@@ -186,8 +174,54 @@
       if (named) named.style.viewTransitionName = '';
       named = null;
     };
+    // Desktop stamp: on a click, the sheet rises over this page and the seal is pressed into it;
+    // the next page is opened once the sheet is up (about 0.3s), and lifts it off itself
+    let cover: HTMLElement[] = [];
+    const SEAL = ['M4 4H60V60H44V52H52V12H12V60H4Z', 'M30 16H34V18H42V22H34V26H44V30H20V26H30V22H22V18H30Z', 'M22 34H42V48H22ZM28 39H36V43H28Z'];
+    const stampable = (e: MouseEvent, a: HTMLAnchorElement | null): a is HTMLAnchorElement => {
+      if (!a || e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return false;
+      if (modeNow() !== 'stamp' || (v !== 'auto' && v !== 'stamp')) return false;
+      if ((a.target && a.target !== '_self') || a.hasAttribute('download')) return false;
+      const url = new URL(a.href, location.href);
+      if (url.origin !== location.origin || /\.(pdf|png|jpe?g|webp|mp4|zip)$/i.test(url.pathname)) return false;
+      // links within this page (chapter boxes) scroll instead
+      if (norm(url.href) === norm(location.href) && url.hash) return false;
+      return true;
+    };
+    document.addEventListener('click', (e) => {
+      const a = (e.target as Element | null)?.closest?.<HTMLAnchorElement>('a[href]') ?? null;
+      if (!stampable(e, a)) return;
+      e.preventDefault();
+      if (cover.length) return;   // already on its way
+      const sheet = document.createElement('div');
+      sheet.className = 'pt-cover';
+      sheet.setAttribute('aria-hidden', 'true');
+      const seal = document.createElement('div');
+      seal.className = 'pt-seal';
+      seal.setAttribute('aria-hidden', 'true');
+      seal.innerHTML = '<svg viewBox="0 0 64 64">' + SEAL.map((d) => `<path d="${d}" fill-rule="evenodd"/>`).join('') + '</svg>';
+      document.body.append(sheet, seal);
+      cover = [sheet, seal];
+      const DRAG = 'cubic-bezier(0.4, 0, 0.2, 1)';
+      sheet.animate([{ transform: 'translateY(100%)' }, { transform: 'none' }], { duration: 280, easing: DRAG, fill: 'forwards' });
+      // the seal rides up with the sheet's last stretch, then is pressed in
+      seal.animate([
+        { transform: 'translateY(100vh) scale(1.08)', opacity: 0, offset: 0, easing: DRAG },
+        { transform: 'translateY(0) scale(1.08)', opacity: 0, offset: 0.62, easing: 'cubic-bezier(0.2, 0, 0, 1)' },
+        { transform: 'none', opacity: 1, offset: 1 },
+      ], { duration: 380, fill: 'forwards' });
+      try { sessionStorage.setItem('pt:go', JSON.stringify({ to: norm(a.href), stamp: true, t: Date.now() })); } catch { /* private mode */ }
+      const href = a.href;
+      window.setTimeout(() => { location.href = href; }, 300);
+    });
+
     // Back on this page from the browser's cache: as it was before the transition
-    window.addEventListener('pageshow', (e) => { if (e.persisted) clear(); });
+    window.addEventListener('pageshow', (e) => {
+      if (!e.persisted) return;
+      clear();
+      cover.forEach((el) => el.remove());
+      cover = [];
+    });
 
     window.addEventListener('pageswap', (ev) => {
       const e = ev as Event & { viewTransition: ViewTransition | null; activation: { entry?: { url: string | null } } | null };

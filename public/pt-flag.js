@@ -1,6 +1,8 @@
 // Page transitions. On by default:
-//   desktop  the seal stamp: a paper sheet rises over the page, the seal is pressed into it, the
-//            sheet lifts off the new page (about 0.45s)
+//   desktop  the seal stamp: a paper sheet rises over the page the moment a link is clicked, the
+//            seal is pressed into it, and the next page lifts it off once it's ready. Not a view
+//            transition, so it never waits on the next page before starting
+//            (leaving: PageTransitions.astro; arriving: here, html.pt-sheet)
 //   phones   a project card grows into the case study's hero; every other link changes page as normal
 // For comparing, ?pt=zoom, ?pt=stamp or ?pt=canvas forces one variant for the visit (desktop only),
 // ?pt=0 turns transitions off for the visit and ?pt=auto goes back to the default.
@@ -33,8 +35,10 @@
     var opt = document.createElement('style');
     // MOCKUP ?pt=squeeze: the default, except a project tapped on a phone first squeezes into the
     // content column, then rises and opens out into the hero; the nav fades back in, opening outwards
+    // (desktop stamp is not a view transition, so desktop only opts in for the forced zoom or canvas)
     opt.textContent = v === 'auto' || v === 'squeeze'
-      ? '@view-transition { navigation: auto; }'
+      ? '@media (max-width: 900px), (prefers-reduced-motion: reduce) { @view-transition { navigation: auto; } }'
+      : v === 'stamp' ? ''
       : '@media (min-width: 901px) and (prefers-reduced-motion: no-preference) { @view-transition { navigation: auto; } }';
     document.head.appendChild(opt);
     // Which transition this width gets
@@ -88,24 +92,39 @@
       setTimeout(release, 1000);   // safety net
     } else released = true;
 
-    // The seal for the stamp cover: same paths as src/data/seal.ts (SEAL_PATHS)
-    var SEAL = ['M4 4H60V60H44V52H52V12H12V60H4Z', 'M30 16H34V18H42V22H34V26H44V30H20V26H30V22H22V18H30Z', 'M22 34H42V48H22ZM28 39H36V43H28Z'];
-
-    // The sheet and the seal, put in for the transition to animate (PageTransitions.astro)
-    var stamp = function () {
-      var host = document.body || root;
-      var sheet = document.createElement('div');
-      sheet.className = 'pt-cover';
-      sheet.setAttribute('aria-hidden', 'true');
-      var seal = document.createElement('div');
-      seal.className = 'pt-seal';
-      seal.setAttribute('aria-hidden', 'true');
-      seal.innerHTML = '<svg viewBox="0 0 64 64">' +
-        SEAL.map(function (d) { return '<path d="' + d + '" fill-rule="evenodd"/>'; }).join('') + '</svg>';
-      host.appendChild(sheet);
-      host.appendChild(seal);
-      return [sheet, seal];
-    };
+    // Arriving under the stamp's sheet: it's in place from the first paint, then lifts off once the
+    // page is ready (its scripts have run and the fonts are in, or 250ms at most), taking the seal
+    // with it; the page's entrance starts as it lifts
+    if (arriving && hand.stamp && Date.now() - (hand.t || 0) < 8000 && modeNow() === 'stamp') {
+      var SEAL0 = [   // same paths as src/data/seal.ts (SEAL_PATHS)
+        'M4 4H60V60H44V52H52V12H12V60H4Z', 'M30 16H34V18H42V22H34V26H44V30H20V26H30V22H22V18H30Z', 'M22 34H42V48H22ZM28 39H36V43H28Z'];
+      var svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="%23101010">' +
+        SEAL0.map(function (d) { return '<path d="' + d + '" fill-rule="evenodd"/>'; }).join('') + '</svg>';
+      root.style.setProperty('--pt-seal', 'url("data:image/svg+xml,' + svg.replace(/"/g, "'").replace(/</g, '%3C').replace(/>/g, '%3E') + '")');
+      root.classList.add('pt-sheet');
+      var lifted = false;
+      var lift = function () {
+        if (lifted) return;
+        lifted = true;
+        // two frames, so the sheet has been painted in place before it starts to move
+        requestAnimationFrame(function () {
+          requestAnimationFrame(function () {
+            root.classList.add('pt-lift');
+            setTimeout(release, 60);
+            setTimeout(function () { root.classList.remove('pt-sheet', 'pt-lift'); root.style.removeProperty('--pt-seal'); }, 460);
+          });
+        });
+      };
+      var ready = function () {
+        var fonts = document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve();
+        Promise.race([fonts, new Promise(function (r) { setTimeout(r, 250); })]).then(lift);
+      };
+      if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', ready, { once: true });
+      else ready();
+      setTimeout(lift, 1500);   // never left covered
+      // Back to this page from the browser's cache later: no sheet
+      window.addEventListener('pageshow', function (e) { if (e.persisted) root.classList.remove('pt-sheet', 'pt-lift'); });
+    }
 
     var first = true;
     window.addEventListener('pagereveal', function (e) {
@@ -117,7 +136,7 @@
       first = false;
       sessionStorage.removeItem('pt:go');
       var vt = e.viewTransition;
-      if (!vt) { release(); return; }
+      if (!vt) { if (!root.classList.contains('pt-sheet')) release(); return; }
       var mode = modeNow();
       if (v !== 'auto' && v !== 'squeeze' && (window.innerWidth < 901 || still())) { vt.skipTransition(); release(); return; }
       // Back button: the canvas pans the other way
@@ -125,7 +144,6 @@
       var back = !!(act && act.navigationType === 'traverse' && act.from && act.entry && act.entry.index < act.from.index);
       root.classList.toggle('pt-back', back);
       root.classList.add('pt-run', 'pt-m-' + mode);
-      var cover = null;
       if (mode === 'zoom' || mode === 'squeeze') {
         if (!arriving || !hand.o) { vt.skipTransition(); release(); return; }
         root.style.setProperty('--pt-o', hand.o);
@@ -133,7 +151,6 @@
         if (mode === 'squeeze') vt.ready.then(squeezePath, function () {});
       }
       if (mode === 'canvas' || mode === 'fade') root.classList.add('pt-go');
-      if (mode === 'stamp') cover = stamp();
       // when the page's entrance may start: as the frame settles, as the sheet starts to lift,
       // or partway through the pan
       vt.ready.then(function () { setTimeout(release, mode === 'fade' ? 0 : mode === 'squeeze' ? 420 : mode === 'zoom' ? (window.innerWidth < 901 ? 220 : 360) : mode === 'stamp' ? 250 : 300); }, release);
@@ -141,7 +158,6 @@
         release();
         root.classList.remove('pt-run', 'pt-back', 'pt-zoom-in', 'pt-go', 'pt-m-' + mode);
         root.style.removeProperty('--pt-o');
-        if (cover) cover.forEach(function (el) { el.remove(); });
       };
       vt.finished.then(done, done);
     });
