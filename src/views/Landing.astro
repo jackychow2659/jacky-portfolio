@@ -29,7 +29,11 @@ const t = isZh
     </section>
   </div>
   <div class="wrap landing__after">
-    <a class="btn btn--large landing__all" href={`${isZh ? '/zh' : ''}/projects`}>{isZh ? '查看全部项目' : 'View all projects'}</a>
+    <a class="landing__all fig-target" href={`${isZh ? '/zh' : ''}/projects`}>
+      <span class="landing__all-text">{isZh ? '查看全部项目' : 'View all projects'}</span>
+      <svg class="landing__all-arrow" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M8.5 3.5 13 8l-4.5 4.5" /></svg>
+      <span class="fig-sel" aria-hidden="true"></span>
+    </a>
   </div>
 </Base>
 
@@ -46,15 +50,28 @@ const t = isZh
     min-height: calc(100svh - 76px);
     box-sizing: border-box;
   }
-  /* Under the cards, the way on to every project, then the footer */
+  /* Under the cards, the way on to every project: an empty frame the width of the cards, carrying
+     on the stack, then the footer */
   .landing__after {
     display: grid;
     grid-template-columns: 1fr 626px;
     column-gap: 48px;
-    padding-top: 64px;
-    padding-bottom: 64px;
+    padding-bottom: 96px;
   }
-  .landing__all { grid-column: 2; }
+  .landing__all {
+    grid-column: 2;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 96px;
+    padding: 0 16px;
+    border: 1px solid var(--stroke);
+    border-top: 0;
+    color: var(--text);
+    text-decoration: none;
+    font: 700 24px/1.2 var(--font-heading);   /* the cards' title type */
+  }
+  .landing__all-arrow { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: square; }
   .landing__hero { align-self: center; }
   /* Contact, straight from the first screen: to the About page's Contact Me list */
   .landing__cta { margin-top: 24px; }
@@ -72,7 +89,8 @@ const t = isZh
   }
   @media (max-width: 1100px) {
     .landing { grid-template-columns: 1fr; row-gap: 64px; padding-top: 64px; min-height: 0; align-items: center; }
-    .landing__after { grid-template-columns: 1fr; padding-top: 48px; padding-bottom: 48px; }
-    .landing__all { grid-column: 1; }
+    .landing__after { grid-template-columns: 1fr; padding-bottom: 64px; }
+    /* edge to edge like the cards above, text on the 24px column */
+    .landing__all { grid-column: 1; margin: 0 calc(var(--gutter) * -1); padding: 0 var(--gutter); border-width: 0 0 1px; height: 80px; font-size: 20px; }
   }
 </style>
