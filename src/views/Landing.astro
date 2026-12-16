@@ -28,6 +28,9 @@ const t = isZh
       </div>
     </section>
   </div>
+  <div class="wrap landing__after">
+    <a class="btn btn--large landing__all" href={`${isZh ? '/zh' : ''}/projects`}>{isZh ? '查看全部项目' : 'View all projects'}</a>
+  </div>
 </Base>
 
 <style>
@@ -41,9 +44,17 @@ const t = isZh
        cards sit on the bottom edge of the screen, with the room left over above them, and the footer
        waits below with room to breathe once you scroll to it */
     min-height: calc(100svh - 76px);
-    margin-bottom: 120px;
     box-sizing: border-box;
   }
+  /* Under the cards, the way on to every project, then the footer */
+  .landing__after {
+    display: grid;
+    grid-template-columns: 1fr 626px;
+    column-gap: 48px;
+    padding-top: 64px;
+    padding-bottom: 64px;
+  }
+  .landing__all { grid-column: 2; }
   .landing__hero { align-self: center; }
   /* Contact, straight from the first screen: to the About page's Contact Me list */
   .landing__cta { margin-top: 24px; }
@@ -60,6 +71,8 @@ const t = isZh
     .landing__hero p { font-size: 16px; line-height: 22px; }
   }
   @media (max-width: 1100px) {
-    .landing { grid-template-columns: 1fr; row-gap: 64px; padding-top: 64px; min-height: 0; margin-bottom: 0; align-items: center; }
+    .landing { grid-template-columns: 1fr; row-gap: 64px; padding-top: 64px; min-height: 0; align-items: center; }
+    .landing__after { grid-template-columns: 1fr; padding-top: 48px; padding-bottom: 48px; }
+    .landing__all { grid-column: 1; }
   }
 </style>
