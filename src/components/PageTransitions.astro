@@ -358,8 +358,9 @@
   /* lift */
   html.pt-m-lift::view-transition-old(pt-frame) { animation: pt-fade-out 200ms cubic-bezier(0.2, 0, 0, 1) 200ms both; }
   html.pt-m-lift::view-transition-new(pt-frame) { animation: pt-fade-in 240ms cubic-bezier(0.2, 0, 0, 1) 200ms both; }
-  html.pt-m-lift::view-transition-new(root) { animation: pt-fade-in 260ms cubic-bezier(0.2, 0, 0, 1) 460ms both; }
-  html.pt-m-lift::view-transition-new(pt-nav) { animation: pt-nav-open 300ms cubic-bezier(0.2, 0, 0, 1) 420ms both; }
+  /* the page under the header comes in while the card is still gliding, so it arrives with it */
+  html.pt-m-lift::view-transition-new(root) { animation: pt-fade-in 380ms cubic-bezier(0.4, 0, 0.2, 1) 160ms both; }
+  html.pt-m-lift::view-transition-new(pt-nav) { animation: pt-nav-open 320ms cubic-bezier(0.2, 0, 0, 1) 240ms both; }
   /* unfold */
   html.pt-m-unfold::view-transition-old(pt-frame) { animation: pt-fade-out 200ms cubic-bezier(0.2, 0, 0, 1) 120ms both; }
   html.pt-m-unfold::view-transition-new(pt-frame) { animation: pt-fade-in 240ms cubic-bezier(0.2, 0, 0, 1) 120ms both; }

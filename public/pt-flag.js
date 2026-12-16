@@ -376,7 +376,7 @@
       if (mode === 'canvas' || mode === 'fade') root.classList.add('pt-go');
       // when the page's entrance may start: as the frame settles, as the sheet starts to lift,
       // or partway through the pan
-      vt.ready.then(function () { setTimeout(release, mode === 'fade' ? 0 : DUR[mode] ? Math.round(DUR[mode] * 0.68) : mode === 'zoom' ? (window.innerWidth < 901 ? 220 : 360) : mode === 'stamp' ? 250 : 300); }, release);
+      vt.ready.then(function () { setTimeout(release, mode === 'fade' ? 0 : DUR[mode] ? Math.round(DUR[mode] * (mode === 'lift' ? 0.4 : 0.68)) : mode === 'zoom' ? (window.innerWidth < 901 ? 220 : 360) : mode === 'stamp' ? 250 : 300); }, release);
       var done = function () {
         release();
         root.classList.remove('pt-run', 'pt-back', 'pt-zoom-in', 'pt-go', 'pt-phonemock', 'pt-arrowed', 'pt-aligned', 'pt-curve', 'pt-m-' + mode);
