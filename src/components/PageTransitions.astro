@@ -184,13 +184,36 @@
      from where it sat in the card to where it sits in the header, a little behind the frame, and the
      frame moves over it like a window. Card picture and header picture line up exactly, so the
      crisp card fades into the dimmed header in place (--o the card's picture, --n the header's) */
-  html.pt-m-squeeze.pt-aligned::view-transition-old(pt-frame), html.pt-m-squeeze.pt-aligned::view-transition-new(pt-frame) { position: absolute; left: 0; top: 0; object-fit: fill; object-position: 0 0; }
+  html.pt-m-squeeze.pt-aligned::view-transition-old(pt-frame), html.pt-m-squeeze.pt-aligned::view-transition-new(pt-frame) { position: absolute; left: 0; top: 0; object-fit: fill; object-position: 0 0; mix-blend-mode: normal; }
   /* Neither picture covers the moving frame the whole way (the header shows more of the artwork than
      the card), so the frame is filled with the header's own colour and shade, and the swap happens
      mid-move, the header's picture over the card's */
   html.pt-m-squeeze.pt-aligned::view-transition-group(pt-frame) { background: var(--pt-fbg, transparent); }
-  html.pt-m-squeeze.pt-aligned::view-transition-old(pt-frame) { animation: pt-po-squeeze 820ms linear both, pt-fade-out 260ms cubic-bezier(0.2, 0, 0, 1) 260ms both; }
-  html.pt-m-squeeze.pt-aligned::view-transition-new(pt-frame) { animation: pt-pn-squeeze 820ms linear both, pt-fade-in 240ms cubic-bezier(0.2, 0, 0, 1) 210ms both; }
+  /* The two pictures each show a part of the artwork the other doesn't, so there is always an edge
+     somewhere. To hide it: the card's picture dims and softens to the header's look as it rises
+     (--pt-oa, the header's picture strength), and the header's picture comes in over it with its
+     left edge feathered, the feather sliding off as it reaches the frame's edge */
+  html.pt-m-squeeze.pt-aligned::view-transition-old(pt-frame) { animation: pt-po-squeeze 820ms linear both, pt-old-dim 820ms linear both; }
+  html.pt-m-squeeze.pt-aligned::view-transition-new(pt-frame) {
+    animation: pt-pn-squeeze 820ms linear both, pt-new-in 820ms linear both;
+    -webkit-mask-image: linear-gradient(90deg, transparent, #000 80px);
+    mask-image: linear-gradient(90deg, transparent, #000 80px);
+    -webkit-mask-size: calc(100% + 80px) 100%;
+    mask-size: calc(100% + 80px) 100%;
+    -webkit-mask-repeat: no-repeat;
+    mask-repeat: no-repeat;
+  }
+  @keyframes pt-old-dim {
+    0%, 22% { opacity: 1; filter: blur(0); }
+    58% { opacity: var(--pt-oa, 0.25); filter: blur(1.5px); animation-timing-function: linear; }
+    86% { opacity: var(--pt-oa, 0.25); filter: blur(1.5px); }
+    100% { opacity: 0; filter: blur(1.5px); }
+  }
+  @keyframes pt-new-in {
+    0%, 38% { opacity: 0; -webkit-mask-position: 0 0; mask-position: 0 0; animation-timing-function: cubic-bezier(0.4, 0, 0.2, 1); }
+    68% { opacity: 1; }
+    86%, 100% { opacity: 1; -webkit-mask-position: -80px 0; mask-position: -80px 0; }
+  }
   @keyframes pt-po-squeeze {
     0.0% { width: var(--o0w); height: var(--o0h); transform: translate(var(--o0x), var(--o0y)); }
     4.167% { width: var(--o1w); height: var(--o1h); transform: translate(var(--o1x), var(--o1y)); }
