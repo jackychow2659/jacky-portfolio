@@ -140,7 +140,9 @@ import CopyButton from '../components/CopyButton.astro';
   .row--contact .h2 { font-weight: 700; }
   /* Email: the link, then a copy button beside it */
   .contact-side { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 8px; }
-  .contact-side .copy-btn { margin: -10px 0; }
+  /* the copy button keeps its 44px tap area without making the row taller (the button is its own
+     component, so the rule has to reach it globally) */
+  .contact-side :global(.copy-btn) { margin: -12px 0; }
   .contact-link { text-decoration: none; color: var(--muted); font-weight: 600; transition: color var(--mi-out) var(--ease), opacity var(--mi-press) linear; }
   /* CV and portfolio: a download icon after the text, in the link's colour; only the text is underlined */
   .contact-link:has(.contact-link__icon) { display: inline-flex; align-items: center; gap: 8px; }
