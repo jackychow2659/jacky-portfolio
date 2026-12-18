@@ -51,14 +51,18 @@
     var KEY = 'flag:pt';
     var q = new URLSearchParams(location.search).get('pt');
     var v = 'auto';
+    // TEST takes on the phone project tap, from Jacky's preloader reel (?pt=blur|drop|curtain|sweep), and from his page transition reel (clip|stack|diagonal|cover);
+    // styles in PageTransitions.astro (html.pt-x-*). The default stays Lift
+    var TAKES = ['blur', 'drop', 'curtain', 'sweep', 'clip', 'stack', 'diagonal', 'cover'];
+    var TRY = ['0', 'fast'].concat(TAKES);
     try {
       // ?pt=0 turns them off, ?pt=fast tries the Fast move (TEST); anything else (old test links
       // included) is the default
-      if (q === '0' || q === 'fast') sessionStorage.setItem(KEY, q);
+      if (TRY.indexOf(q) >= 0) sessionStorage.setItem(KEY, q);
       else if (q) sessionStorage.removeItem(KEY);
       var kept = sessionStorage.getItem(KEY);
-      v = kept === '0' || kept === 'fast' ? kept : 'auto';
-    } catch (e) { v = q === '0' || q === 'fast' ? q : 'auto'; }
+      v = TRY.indexOf(kept) >= 0 ? kept : 'auto';
+    } catch (e) { v = TRY.indexOf(q) >= 0 ? q : 'auto'; }
     if (v === '0') return;   // ?pt=0: off for this visit
     // What the page we came from left for us as it went (read once)
     var hand = null;
@@ -73,7 +77,7 @@
     opt.textContent = '@media (max-width: 900px), (prefers-reduced-motion: reduce) { @view-transition { navigation: auto; } }';
     document.head.appendChild(opt);
     var still = function () { return window.matchMedia('(prefers-reduced-motion: reduce)').matches; };
-    var modeNow = function () { return still() ? 'fade' : window.innerWidth < 901 ? (v === 'fast' ? 'fast' : 'lift') : 'stamp'; };
+    var modeNow = function () { return still() ? 'fade' : window.innerWidth < 901 ? (v === 'fast' ? 'fast' : TAKES.indexOf(v) >= 0 ? v : 'lift') : 'stamp'; };
 
     // ---------- phones: the card's path into the header ----------
     // Sampled 24 times here as the page arrives and handed to the CSS keyframes in
@@ -276,6 +280,17 @@
       if (!vt) { if (!root.classList.contains('pt-sheet')) release(); return; }
       var mode = modeNow();
       if (mode === 'stamp') { vt.skipTransition(); release(); return; }
+      if (TAKES.indexOf(mode) >= 0) {
+        // TEST takes: only a project tap plays one; the header does the moving, not the card
+        if (!arriving) { vt.skipTransition(); release(); return; }
+        var cls = ['pt-run', 'pt-go', 'pt-x', 'pt-x-' + mode];
+        cls.concat('pt-arrived').forEach(function (c) { root.classList.add(c); });
+        vt.ready.then(function () { setTimeout(release, 250); }, release);
+        // the header's own animations run on past the transition: its classes come off after them
+        var off = function () { setTimeout(function () { cls.forEach(function (c) { root.classList.remove(c); }); }, 1400); };
+        vt.finished.then(off, off);
+        return;
+      }
       root.classList.add('pt-run', 'pt-go', 'pt-m-' + mode);
       if (mode === 'fast' || mode === 'lift') {
         if (!arriving || !hand.f || !setPath(mode)) { vt.skipTransition(); release(); return; }
