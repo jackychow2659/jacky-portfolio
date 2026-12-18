@@ -6,7 +6,7 @@
     var root = document.documentElement;
     // MOCKUPS ?intro=zoom|slice|curtain|sweep|cube|blur|drop (IntroMocks.astro): play that take
     // instead, on every load while it's set; ?intro=0 back to the real intro
-    var MOCKS = ['zoom', 'slice', 'curtain', 'sweep', 'cube', 'blur', 'drop', 'dropdark'];
+    var MOCKS = ['zoom', 'slice', 'curtain', 'sweep', 'cube', 'blur', 'drop', 'droppaper', 'dropdark'];
     var q = new URLSearchParams(location.search).get('intro');
     if (q && MOCKS.indexOf(q) >= 0) window.sessionStorage.setItem('flag:intro', q);
     else if (q) window.sessionStorage.removeItem('flag:intro');

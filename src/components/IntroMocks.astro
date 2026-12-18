@@ -174,10 +174,12 @@ const shots = [
       anim(name, [{ opacity: 1 }, { opacity: 0, filter: 'blur(10px)' }], { duration: 400, delay: 1250 });
       anim(panel, [{ backdropFilter: 'blur(24px)', background: 'rgba(16, 16, 16, 0.55)' } as Keyframe, { backdropFilter: 'blur(0px)', background: 'rgba(16, 16, 16, 0)' } as Keyframe], { duration: 600, delay: 1300 });
       going(1300, 600);
-    } else if (v === 'drop' || v === 'dropdark') {
+    } else if (v === 'drop' || v === 'droppaper' || v === 'dropdark') {
       // Hero drop: the seal stamped in, then the page drops in from the top over it. On the intro's
       // paper sheet (black seal), or ?intro=dropdark on the site's own dark
-      if (v === 'drop') {
+      // ?intro=drop follows the device's light/dark setting; droppaper and dropdark force one
+      const paper = v === 'droppaper' || (v === 'drop' && matchMedia('(prefers-color-scheme: light)').matches);
+      if (paper) {
         panel.classList.add('im--paper');
         seal.querySelectorAll('path').forEach((p) => ((p as SVGPathElement).style.fill = '#101010'));
       }
