@@ -1,141 +1,87 @@
 ---
-// Landing page logo reveal (once per visit, skippable). On a white sheet, a thin grey line
-// sketches the seal (周, trial from 14 Dec) shape by shape. Once drawn, the sheet fades to the
-// site's dark colour, the seal fills in and CHOW appears right below it, then the panel lifts
-// away like a curtain. CHOW is Nunito Sans 800 (the heading font) pre-drawn as SVG paths in
-// src/data/intro-chow.json, as wide as the seal, so nothing waits for the font.
+// Landing page intro, "Hero drop" (once per visit, skippable, never with reduced motion): the seal
+// (周) is stamped in, then the page drops in from the top as the sheet slides away. Follows the
+// device's light/dark setting: paper sheet with a black seal in light, the site's dark in dark.
+// Only the intro does this; the site itself stays dark.
 // Turned on by Base's `intro` prop (which also loads /intro-flag.js in the head).
 import chow from '../data/intro-chow.json';
 import { sealPaths } from '../data/seal';
-const W = chow.width;                 // seal as wide as CHOW
-const GAP = Math.round(W * 0.14);
-const PAD = 40;
-const K = W / 56;                     // the seal's ink runs 4 to 60 on its 64 grid: line its edges up with CHOW's
+const W = chow.width;
+const K = W / 56;                     // the seal's ink runs 4 to 60 on its 64 grid
 const seal = sealPaths(K, -4 * K, -4 * K);
-const chowY = W + GAP + chow.height;  // CHOW's baseline
-const viewBox = [-PAD, -PAD, W + PAD * 2, chowY + PAD * 2].join(' ');
+const sealBox = `-8 -8 ${W + 16} ${W + 16}`;
 ---
 <div class="intro-panel" aria-hidden="true">
-  <svg class="intro__name" viewBox={viewBox} preserveAspectRatio="xMidYMid meet">
-    {seal.map((d) => <path class="intro__draw" d={d} pathLength="1" fill-rule="evenodd" />)}
-    <g transform={`translate(0 ${chowY})`}>
-      {chow.letters.map((l) => <path class="intro__appear" d={l.d} />)}
-    </g>
-  </svg>
+  <svg class="intro__seal" viewBox={sealBox}>{seal.map((d) => <path d={d} fill-rule="evenodd" />)}</svg>
 </div>
 
 <style is:global>
   .intro-panel { display: none; }
-  /* The page can scroll again as soon as the panel starts to lift, while it still covers the page:
-     with a classic scrollbar (Windows) the page narrows by 15px when it can scroll, and doing that
-     once the panel had gone shifted everything 7px sideways in the middle of the page's entrance */
+  /* The page can scroll again as soon as the panel starts to go, while it still covers the page:
+     with a classic scrollbar (Windows) the page narrows by 15px when it can scroll */
   html.intro:not(.intro-lifting) { overflow: hidden; }
   html.intro .intro-panel {
-    display: flex;
+    display: grid;
+    place-items: center;
     position: fixed;
     inset: 0;
     z-index: 100;
-    align-items: center;
-    justify-content: center;
-    padding: 0 var(--gutter);
-    /* starts as a white sheet, fades to the site's dark colour once the name is drawn */
-    background: #f2f2f0;
-    transition: background-color 450ms cubic-bezier(0.2, 0, 0, 1);
+    background: var(--bg);
+    overflow: hidden;
     will-change: transform;
   }
-  .intro__name { display: block; width: min(46vw, 280px); height: auto; overflow: visible; }
-  /* Desktop: sized by the screen's height, so the seal is about 40% as tall as the screen */
-  @media (min-width: 901px) { .intro__name { width: min(40vh, 46vw); } }
-  .intro__name path {
-    fill: var(--text);
-    fill-opacity: 0;
-    stroke: #5c5c5c;            /* dark enough to read clearly as a pencil line on the white sheet */
-    stroke-width: 6;            /* replaced with a 1.25px line once the size is known */
-    stroke-linejoin: round;
-    stroke-linecap: round;
-    stroke-dasharray: 1;
-    stroke-dashoffset: 1;       /* hidden until drawn */
-    transition: fill-opacity 450ms cubic-bezier(0.2, 0, 0, 1), stroke-opacity 450ms cubic-bezier(0.2, 0, 0, 1);
+  .intro__seal { position: relative; width: min(28vw, 150px); height: auto; overflow: visible; opacity: 0; }
+  .intro__seal path { fill: var(--text); }
+  /* Light setting: the paper sheet, with its grain, and a black seal */
+  @media (prefers-color-scheme: light) {
+    html.intro .intro-panel { background: #f2f2f0; }
+    html.intro .intro-panel::before { content: ''; position: absolute; inset: 0; background: url('/intro-paper.png') repeat; background-size: 128px 128px; pointer-events: none; }
+    .intro__seal path { fill: #101010; }
   }
-  /* Paper tooth on the white sheet, so the sketch reads as drawn on paper; it goes as the sheet turns dark */
-  html.intro .intro-panel::before {
-    content: '';
-    position: absolute;
-    inset: 0;
-    background: url('/intro-paper.png') repeat;
-    background-size: 128px 128px;   /* 256px tile at 2x, so each grain is crisp on phones */
-    pointer-events: none;
-    transition: opacity 450ms cubic-bezier(0.2, 0, 0, 1);
+  @media (prefers-color-scheme: light) and (min-width: 901px) {
+    html.intro .intro-panel::before { background-image: url('/intro-paper.png'), url('/intro-paper.png'); background-size: 192px 192px, 256px 256px; background-position: 0 0, 71px 113px; }
   }
-  html.intro .intro-panel.is-built::before { opacity: 0; }
-  /* Large screens: a coarser, denser grain (two offset layers at a larger tile) so it still reads as paper */
-  @media (min-width: 901px) {
-    html.intro .intro-panel::before {
-      background-image: url('/intro-paper.png'), url('/intro-paper.png');
-      background-size: 192px 192px, 256px 256px;
-      background-position: 0 0, 71px 113px;
-    }
-  }
-  .intro__name { position: relative; }
-  html.intro .intro-panel.is-built { background-color: var(--bg); }
-  .is-built .intro__name path { fill-opacity: 1; stroke-opacity: 0; stroke-dashoffset: 0; }
-  /* CHOW isn't sketched: it's simply there once the seal is built */
-  .intro__name .intro__appear { stroke: none; }
 </style>
 
 <script>
   const root = document.documentElement;
   const panel = document.querySelector<HTMLElement>('.intro-panel');
-  if (panel && root.classList.contains('intro') && !root.classList.contains('intro-mock')) {
+  if (panel && root.classList.contains('intro')) {
     root.classList.add('intro-running');
-    const svg = panel.querySelector<SVGSVGElement>('.intro__name')!;
-    const paths = [...svg.querySelectorAll<SVGPathElement>('path.intro__draw')];
-    // The curtain's own curve: a stronger start than the site's DRAG (Motion.astro), so it lifts away decisively
-    const LIFT = 'cubic-bezier(0.7, 0, 0.2, 1)';
-    const SKETCH = 'cubic-bezier(0.45, 0, 0.25, 1)';
-    let finished = false;
+    const seal = panel.querySelector<SVGSVGElement>('.intro__seal')!;
+    const EASE = 'cubic-bezier(0.2, 0, 0, 1)';
+    const DRAG = 'cubic-bezier(0.4, 0, 0.2, 1)';
+    let done = false;
     const finish = () => {
-      if (finished) return;
-      finished = true;
+      if (done) return;
+      done = true;
       try { sessionStorage.setItem('introSeen', '1'); } catch { /* private mode */ }
       root.classList.remove('intro', 'intro-running', 'intro-lifting');
       panel.remove();
       window.dispatchEvent(new Event('intro:done'));
     };
-    // The panel lifts away; the site's own entrance starts as it goes
-    const lift = (delay: number, dur: number) => {
-      setTimeout(() => root.classList.add('intro-lifting'), delay);
-      panel.animate([{ transform: 'none' }, { transform: 'translateY(-100%)' }], { duration: dur, delay, easing: LIFT, fill: 'forwards' });
-      setTimeout(() => window.dispatchEvent(new Event('intro:lifting')), delay + dur * 0.35);
-      setTimeout(finish, delay + dur);
-    };
-    const drawn: Animation[] = [];
-    let lifted = false;
-    const build = () => panel.classList.add('is-built');
-    const skip = () => {
-      if (lifted) return;
-      lifted = true;
-      drawn.forEach((a) => a.finish());
-      build();
-      lift(0, 380);
-    };
-    ['pointerdown', 'wheel', 'touchmove', 'keydown'].forEach((t) => window.addEventListener(t, skip, { once: true, passive: true }));
+    const lifting = () => { root.classList.add('intro-lifting'); window.dispatchEvent(new Event('intro:lifting')); };
 
-    // A 2px pencil line whatever size the seal is drawn at
-    const vbW = svg.viewBox.baseVal.width;
-    const w = svg.getBoundingClientRect().width || 1;
-    const sw = String(Math.round(((2 * vbW) / w) * 100) / 100);
-    paths.forEach((p) => (p.style.strokeWidth = sw));
+    // 1. The seal is stamped in, then rises away
+    seal.animate([{ transform: 'scale(1.25)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 380, delay: 150, easing: EASE, fill: 'both' });
+    seal.animate([{ translate: '0 0' }, { translate: '0 -40px', opacity: 0 }], { duration: 400, delay: 900, easing: DRAG, fill: 'both' });
+    // 2. The page drops in from the top as the sheet slides down and away
+    const OUT = 1150, DUR = 650;
+    const timers = [
+      setTimeout(() => {
+        lifting();
+        document.querySelector<HTMLElement>('#main')?.animate([{ transform: 'translateY(-60px)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: DUR, easing: DRAG, fill: 'backwards' });
+        panel.animate([{ transform: 'none' }, { transform: 'translateY(100%)' }], { duration: DUR, easing: DRAG, fill: 'forwards' });
+      }, OUT),
+      setTimeout(finish, OUT + DUR),
+    ];
 
-    // 1. Sketch: each letter's outline is traced in grey, one after another, overlapping
-    const DRAW = 1000, STAGGER = 220;   // slow enough to watch each shape being drawn
-    paths.forEach((p, i) => {
-      drawn.push(p.animate([{ strokeDashoffset: 1 }, { strokeDashoffset: 0 }], { duration: DRAW, delay: 80 + i * STAGGER, easing: SKETCH, fill: 'forwards' }));
-    });
-    const drawnAt = 80 + (paths.length - 1) * STAGGER + DRAW;
-    // 2. Built: the sheet fades to the dark site colour as the letters fill in
-    setTimeout(() => { if (!lifted) build(); }, drawnAt);
-    // 3. Lift
-    setTimeout(() => { if (!lifted) { lifted = true; lift(0, 650); } }, drawnAt + 450 + 150);
+    // Skippable
+    ['pointerdown', 'wheel', 'touchmove', 'keydown'].forEach((t) => window.addEventListener(t, () => {
+      if (done) return;
+      timers.forEach(clearTimeout);
+      lifting();
+      finish();
+    }, { once: true, passive: true }));
   }
 </script>
