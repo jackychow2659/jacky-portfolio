@@ -3,8 +3,8 @@
 //            seal is pressed into it, and the next page fades it out once it's ready. Not a view
 //            transition, so it never waits on the next page before starting
 //            (leaving: PageTransitions.astro; arriving: here, html.pt-sheet)
-//   phones   a tapped project card glides into the case study's header in one 0.45s move, the
-//            picture zooming from the centre; every other link changes page as normal
+//   phones   a tapped project card lifts, glides into the case study's header and settles (0.65s),
+//            the picture zooming from the centre; every other link changes page as normal
 //   reduced motion  a quick crossfade on every width
 // ?pt=0 turns transitions off for the visit and ?pt=auto turns them back on.
 // Read here in the head because the arriving half of a cross-document view transition (the
@@ -50,13 +50,13 @@
     var q = new URLSearchParams(location.search).get('pt');
     var v = 'auto';
     try {
-      // ?pt=0 turns them off, ?pt=lift tries the Lift (TEST); anything else (old test links
+      // ?pt=0 turns them off, ?pt=fast tries the Fast move (TEST); anything else (old test links
       // included) is the default
-      if (q === '0' || q === 'lift') sessionStorage.setItem(KEY, q);
+      if (q === '0' || q === 'fast') sessionStorage.setItem(KEY, q);
       else if (q) sessionStorage.removeItem(KEY);
       var kept = sessionStorage.getItem(KEY);
-      v = kept === '0' || kept === 'lift' ? kept : 'auto';
-    } catch (e) { v = q === '0' || q === 'lift' ? q : 'auto'; }
+      v = kept === '0' || kept === 'fast' ? kept : 'auto';
+    } catch (e) { v = q === '0' || q === 'fast' ? q : 'auto'; }
     if (v === '0') return;   // ?pt=0: off for this visit
     // What the page we came from left for us as it went (read once)
     var hand = null;
@@ -71,7 +71,7 @@
     opt.textContent = '@media (max-width: 900px), (prefers-reduced-motion: reduce) { @view-transition { navigation: auto; } }';
     document.head.appendChild(opt);
     var still = function () { return window.matchMedia('(prefers-reduced-motion: reduce)').matches; };
-    var modeNow = function () { return still() ? 'fade' : window.innerWidth < 901 ? (v === 'lift' ? 'lift' : 'fast') : 'stamp'; };
+    var modeNow = function () { return still() ? 'fade' : window.innerWidth < 901 ? (v === 'fast' ? 'fast' : 'lift') : 'stamp'; };
 
     // ---------- phones: the card's path into the header ----------
     // Sampled 24 times here as the page arrives and handed to the CSS keyframes in
@@ -90,9 +90,9 @@
     };
     var lerp = function (a, b, u) { return a + (b - a) * u; };
     var SN = 24;
-    var ease = bez(0.3, 0, 0, 1);   // quick off the mark, easing into place
-    // TEST ?pt=lift: lifted up (4% bigger, with a shadow), one long glide that slows into the header,
-    // set down as it slows; the page under the header comes in with it
+    // Lift (the default): lifted up (4% bigger, with a shadow), one long glide that slows into the
+    // header, set down as it slows; the page under the header comes in with it
+    var ease = bez(0.3, 0, 0, 1);   // TEST ?pt=fast: one 0.45s move, quick off the mark
     var liftE = bez(0.35, 0, 0, 1), up = bez(0.2, 0, 0, 1), down = bez(0.45, 0, 0.25, 1);
     var cl = function (x) { return x < 0 ? 0 : x > 1 ? 1 : x; };
     // How each card picture lines up with its header picture (measured from the image files):

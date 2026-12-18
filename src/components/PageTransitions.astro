@@ -2,10 +2,10 @@
 // Page transitions (cross-document view transitions: Chrome and Edge 126+, Safari 18.2+; other
 // browsers just change page). On by default:
 //   desktop  Seal stamp: a paper sheet rises over the page, the seal is pressed in, the sheet fades off
-//   phones   a tapped project card (or My Projects band) glides into the case study's header in one
-//            0.45s move; any other link changes page as normal
+//   phones   a tapped project card (or My Projects band) lifts, glides into the case study's header
+//            and settles (0.65s); any other link changes page as normal. ?pt=fast tries the 0.45s move
 //   reduced motion  a quick crossfade on every width
-// ?pt=0 turns them off for the visit, ?pt=auto back on.
+// ?pt=0 turns them off for the visit, ?pt=auto back to the default.
 // The browser only runs them for same-site links in the same tab, so new tabs, downloads, links
 // within the page and modifier clicks are left alone, and back and forward work.
 // The arriving half lives in /pt-flag.js (it has to run before the page paints); this is the
@@ -73,8 +73,8 @@
   /* The header's title and tags: in place, fading in as the card lands */
   html.pt-phone::view-transition-group(pt-htext) { animation: none; z-index: 4; }
   html.pt-phone::view-transition-new(pt-htext) { animation: pt-fade-in 240ms cubic-bezier(0.2, 0, 0, 1) calc(var(--pt-d, 450ms) * 0.62) both; }
-  /* TEST ?pt=lift: lifted with a shadow, set down as it settles; the page under the header comes in
-     while the card is still gliding, so it arrives with it */
+  /* Lift (the default): lifted with a shadow, set down as it settles; the page under the header
+     comes in while the card is still gliding, so it arrives with it */
   html.pt-phone.pt-m-lift::view-transition-group(pt-frame) { animation: pt-f-path var(--pt-d) linear both, pt-lift-shadow var(--pt-d) linear both; }
   html.pt-phone.pt-m-lift::view-transition-new(root) { animation: pt-fade-in 300ms cubic-bezier(0, 0, 0.2, 1) 140ms both; }
   html.pt-phone.pt-m-lift::view-transition-new(pt-nav) { animation: pt-nav-open 320ms cubic-bezier(0.2, 0, 0, 1) 240ms both; }
@@ -220,10 +220,10 @@
 
 <script>
   // Set by /pt-flag.js when transitions are on (not with ?pt=0)
-  if (document.documentElement.dataset.pt === 'auto' || document.documentElement.dataset.pt === 'lift') {
+  if (document.documentElement.dataset.pt === 'auto' || document.documentElement.dataset.pt === 'fast') {
     const root = document.documentElement;
-    const lift = root.dataset.pt === 'lift';   // TEST ?pt=lift
-    const modeNow = () => (matchMedia('(prefers-reduced-motion: reduce)').matches ? 'fade' : innerWidth < 901 ? (lift ? 'lift' : 'fast') : 'stamp');
+    const fast = root.dataset.pt === 'fast';   // TEST ?pt=fast
+    const modeNow = () => (matchMedia('(prefers-reduced-motion: reduce)').matches ? 'fade' : innerWidth < 901 ? (fast ? 'fast' : 'lift') : 'stamp');
     const norm = (u: string) => {
       const url = new URL(u, location.href);
       if (url.origin !== location.origin) return null;
