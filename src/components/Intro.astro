@@ -86,7 +86,7 @@ const viewBox = [-PAD, -PAD, W + PAD * 2, chowY + PAD * 2].join(' ');
 <script>
   const root = document.documentElement;
   const panel = document.querySelector<HTMLElement>('.intro-panel');
-  if (panel && root.classList.contains('intro')) {
+  if (panel && root.classList.contains('intro') && !root.classList.contains('intro-mock')) {
     root.classList.add('intro-running');
     const svg = panel.querySelector<SVGSVGElement>('.intro__name')!;
     const paths = [...svg.querySelectorAll<SVGPathElement>('path.intro__draw')];

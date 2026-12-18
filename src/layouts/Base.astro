@@ -5,6 +5,7 @@ import Spotlight from '../components/Spotlight.astro';
 import FitUnderline from '../components/FitUnderline.astro';
 import Motion from '../components/Motion.astro';
 import Intro from '../components/Intro.astro';
+import IntroMocks from '../components/IntroMocks.astro';
 import PageTransitions from '../components/PageTransitions.astro';
 import '@fontsource/nunito-sans/400.css';
 import '@fontsource/nunito-sans/600.css';
@@ -98,6 +99,7 @@ const zhHref = otherPath ? new URL(lang === 'zh' ? cleanPath : otherPath, Astro.
     <Spotlight />
     <FitUnderline />
     {intro && <Intro />}
+    {intro && <IntroMocks />}
     {motion && <Motion />}
   </body>
 </html>
