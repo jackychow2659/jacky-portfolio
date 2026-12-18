@@ -91,5 +91,7 @@ const t = isZh
     .landing__after { grid-template-columns: 1fr; }
     /* edge to edge like the cards above, text on the 24px column */
     .landing__all { grid-column: 1; margin: 0 calc(var(--gutter) * -1); padding: 0 var(--gutter); border-width: 1px 0 0; height: 120px; font-size: 20px; }
+    /* the arrow takes the cards' 32px arrow box, so its middle lines up with theirs */
+    .landing__all-arrow { width: 32px; height: 32px; padding: 6px; box-sizing: border-box; }
   }
 </style>

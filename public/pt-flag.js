@@ -50,12 +50,14 @@
     var q = new URLSearchParams(location.search).get('pt');
     var v = 'auto';
     try {
-      // only ?pt=0 turns them off; anything else (old test links included) is the default
-      if (q === '0') sessionStorage.setItem(KEY, '0');
+      // ?pt=0 turns them off, ?pt=lift tries the Lift (TEST); anything else (old test links
+      // included) is the default
+      if (q === '0' || q === 'lift') sessionStorage.setItem(KEY, q);
       else if (q) sessionStorage.removeItem(KEY);
-      v = sessionStorage.getItem(KEY) === '0' ? '0' : 'auto';
-    } catch (e) { v = q === '0' ? '0' : 'auto'; }
-    if (v !== 'auto') return;   // ?pt=0: off for this visit
+      var kept = sessionStorage.getItem(KEY);
+      v = kept === '0' || kept === 'lift' ? kept : 'auto';
+    } catch (e) { v = q === '0' || q === 'lift' ? q : 'auto'; }
+    if (v === '0') return;   // ?pt=0: off for this visit
     // What the page we came from left for us as it went (read once)
     var hand = null;
     try { hand = JSON.parse(sessionStorage.getItem('pt:go') || 'null'); } catch (e) {}
@@ -69,13 +71,13 @@
     opt.textContent = '@media (max-width: 900px), (prefers-reduced-motion: reduce) { @view-transition { navigation: auto; } }';
     document.head.appendChild(opt);
     var still = function () { return window.matchMedia('(prefers-reduced-motion: reduce)').matches; };
-    var modeNow = function () { return still() ? 'fade' : window.innerWidth < 901 ? 'fast' : 'stamp'; };
+    var modeNow = function () { return still() ? 'fade' : window.innerWidth < 901 ? (v === 'lift' ? 'lift' : 'fast') : 'stamp'; };
 
     // ---------- phones: the card's path into the header ----------
     // Sampled 24 times here as the page arrives and handed to the CSS keyframes in
     // PageTransitions.astro as custom properties (--s the frame, --o the card's picture, --n the
     // header's), so frame and pictures run on one clock
-    var DUR = 450;
+    var DURS = { fast: 450, lift: 650 }, DUR = 450;
     // Cubic-bezier easing, as in CSS
     var bez = function (x1, y1, x2, y2) {
       var at = function (a, b, u) { return 3 * a * u * (1 - u) * (1 - u) + 3 * b * u * u * (1 - u) + u * u * u; };
@@ -89,6 +91,10 @@
     var lerp = function (a, b, u) { return a + (b - a) * u; };
     var SN = 24;
     var ease = bez(0.3, 0, 0, 1);   // quick off the mark, easing into place
+    // TEST ?pt=lift: lifted up (4% bigger, with a shadow), one long glide that slows into the header,
+    // set down as it slows; the page under the header comes in with it
+    var liftE = bez(0.35, 0, 0, 1), up = bez(0.2, 0, 0, 1), down = bez(0.45, 0, 0.25, 1);
+    var cl = function (x) { return x < 0 ? 0 : x > 1 ? 1 : x; };
     // How each card picture lines up with its header picture (measured from the image files):
     // card pixel = a * header pixel + (bx, by). The phone cards use the band image, My Projects the wide one
     var ART = {
@@ -132,7 +138,8 @@
       return { Sc: c.s * reg[0], Ocx: c.x + c.s * reg[1], Ocy: c.y + c.s * reg[2], Sh: h.s, Ohx: h.x, Ohy: h.y };
     };
     var set = function (k, val) { root.style.setProperty(k, val); };
-    var setPath = function () {
+    var setPath = function (mode) {
+      DUR = DURS[mode];
       var hero = document.querySelector('.hero');
       if (!hero || !hand.f) return false;
       var hr = hero.getBoundingClientRect();
@@ -148,8 +155,12 @@
         art.X = art.still === null ? 0 : art.Ocx + art.Sc * art.still;
       }
       for (var i = 0; i <= SN; i++) {
-        var p = ease(i / SN);
-        var w = lerp(A.w, B.w, p), h = lerp(A.h, B.h, p), cx = lerp(acx, bcx, p), cy = lerp(acy, bcy, p);
+        var t = i / SN, p = ease(t), f = 1;
+        if (mode === 'lift') {
+          p = liftE(cl((t - 0.06) / 0.94));
+          f = 1 + 0.04 * (t < 0.18 ? up(t / 0.18) : 1 - down(cl((t - 0.42) / 0.58)));
+        }
+        var w = lerp(A.w, B.w, p) * f, h = lerp(A.h, B.h, p) * f, cx = lerp(acx, bcx, p), cy = lerp(acy, bcy, p);
         var fx = cx - w / 2, fy = cy - h / 2;
         set('--s' + i + 'x', fx + 'px');
         set('--s' + i + 'y', fy + 'px');
@@ -161,6 +172,8 @@
           var S = lerp(art.Sc, art.Sh, p);
           var Ox = art.still === null ? lerp(art.Ocx, art.Ohx, p) : art.X - S * art.still;
           var Oy = lerp(art.Ocy + art.Sc * hy, art.Ohy + art.Sh * hy, p) - S * hy;
+          // lifted: the artwork grows with the frame, about its centre
+          if (f !== 1) { Ox = cx + f * (Ox - cx); Oy = cy + f * (Oy - cy); S *= f; }
           var ko = S / art.Sc, kn = S / art.Sh;
           set('--o' + i + 'x', (Ox + ko * (A.x - art.Ocx) - fx) + 'px');
           set('--o' + i + 'y', (Oy + ko * (A.y - art.Ocy) - fy) + 'px');
@@ -261,13 +274,13 @@
       var mode = modeNow();
       if (mode === 'stamp') { vt.skipTransition(); release(); return; }
       root.classList.add('pt-run', 'pt-go', 'pt-m-' + mode);
-      if (mode === 'fast') {
-        if (!arriving || !hand.f || !setPath()) { vt.skipTransition(); release(); return; }
+      if (mode === 'fast' || mode === 'lift') {
+        if (!arriving || !hand.f || !setPath(mode)) { vt.skipTransition(); release(); return; }
         // pt-arrived stays: Motion.astro doesn't animate in again what the transition brought in
         root.classList.add('pt-phone', 'pt-arrived');
       }
       // the page's entrance may start as the card settles
-      vt.ready.then(function () { setTimeout(release, mode === 'fast' ? Math.round(DUR * 0.68) : 0); }, release);
+      vt.ready.then(function () { setTimeout(release, mode === 'fast' ? Math.round(DUR * 0.68) : mode === 'lift' ? Math.round(DUR * 0.4) : 0); }, release);
       var done = function () {
         release();
         root.classList.remove('pt-run', 'pt-go', 'pt-phone', 'pt-aligned', 'pt-m-' + mode);

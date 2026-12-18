@@ -68,6 +68,16 @@
   /* The header's title and tags: in place, fading in as the card lands */
   html.pt-phone::view-transition-group(pt-htext) { animation: none; z-index: 4; }
   html.pt-phone::view-transition-new(pt-htext) { animation: pt-fade-in 240ms cubic-bezier(0.2, 0, 0, 1) calc(var(--pt-d, 450ms) * 0.62) both; }
+  /* TEST ?pt=lift: lifted with a shadow, set down as it settles; the page under the header comes in
+     while the card is still gliding, so it arrives with it */
+  html.pt-phone.pt-m-lift::view-transition-group(pt-frame) { animation: pt-f-path var(--pt-d) linear both, pt-lift-shadow var(--pt-d) linear both; }
+  html.pt-phone.pt-m-lift::view-transition-new(root) { animation: pt-fade-in 380ms cubic-bezier(0.4, 0, 0.2, 1) 160ms both; }
+  html.pt-phone.pt-m-lift::view-transition-new(pt-nav) { animation: pt-nav-open 320ms cubic-bezier(0.2, 0, 0, 1) 240ms both; }
+  @keyframes pt-lift-shadow {
+    0% { box-shadow: 0 0 0 rgba(0, 0, 0, 0); animation-timing-function: cubic-bezier(0.2, 0, 0, 1); }
+    18%, 42% { box-shadow: 0 16px 36px rgba(0, 0, 0, 0.5); animation-timing-function: cubic-bezier(0.45, 0, 0.25, 1); }
+    100% { box-shadow: 0 0 0 rgba(0, 0, 0, 0); }
+  }
   /* After a tap, the page ignores taps until the next one takes over, so it can't be set off twice */
   html.pt-leaving body { pointer-events: none; }
   @keyframes pt-old-dim {
@@ -205,9 +215,10 @@
 
 <script>
   // Set by /pt-flag.js when transitions are on (not with ?pt=0)
-  if (document.documentElement.dataset.pt === 'auto') {
+  if (document.documentElement.dataset.pt === 'auto' || document.documentElement.dataset.pt === 'lift') {
     const root = document.documentElement;
-    const modeNow = () => (matchMedia('(prefers-reduced-motion: reduce)').matches ? 'fade' : innerWidth < 901 ? 'fast' : 'stamp');
+    const lift = root.dataset.pt === 'lift';   // TEST ?pt=lift
+    const modeNow = () => (matchMedia('(prefers-reduced-motion: reduce)').matches ? 'fade' : innerWidth < 901 ? (lift ? 'lift' : 'fast') : 'stamp');
     const norm = (u: string) => {
       const url = new URL(u, location.href);
       if (url.origin !== location.origin) return null;
@@ -346,7 +357,7 @@
       if (!to) { vt.skipTransition(); return; }
       type Rect = { x: number; y: number; w: number; h: number };
       const hand: { to: string; f?: Rect; c?: ReturnType<typeof imgMap> } = { to };
-      if (mode === 'fast') {
+      if (mode === 'fast' || mode === 'lift') {
         // Only a project's own card or band moves; any other link changes page as normal
         const frame = frameFor(to);
         if (!frame) { vt.skipTransition(); return; }
