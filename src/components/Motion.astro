@@ -870,7 +870,13 @@
         heroLine(250);
       }
     };
-    if (root.classList.contains('motion-calm')) {
+    // Arrived by a phone project transition (pt-flag.js): the transition was the entrance, so the
+    // header is simply there, not typed in again after it lands
+    const arrived = root.classList.contains('pt-arrived');
+    if (arrived) {
+      hero?.querySelector('h1')?.classList.add('m-lined');
+      heroParts.forEach(showNow);
+    } else if (root.classList.contains('motion-calm')) {
       // Reduced motion: the hero's parts just fade in, in order (no cursors, typing or drawn lines)
       hero?.querySelector('h1')?.classList.add('m-lined');
       heroParts.forEach((e, i) => { showNow(e); e.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 400, delay: 100 + i * 80, easing: EASE, fill: 'backwards' }); });
@@ -907,13 +913,17 @@
     // Checking is driven by scroll events plus a light timer, not a requestAnimationFrame loop:
     // iOS Safari can pause animation frames for seconds at a time (seen on device), which left
     // everything below the pause hidden.
+    let first = arrived;   // arrived by a transition: what is on screen already came in with it
     const check = () => {
       preload();
       const now = performance.now();
       const nav = navBottom();
       let wave = 0;   // parts starting in the same check follow each other down the page
+      const shown = first;
+      first = false;
       pending.forEach((b) => {
         try {
+          if (shown && b.el.getBoundingClientRect().top < window.innerHeight) { pending.delete(b); b.skip(); return; }
           const end = (b.zoneEnd ?? b.el).getBoundingClientRect();
           // Scrolled past, or a built moment whose top has gone under the nav before it could
           // start: show it as it is rather than build it out of view

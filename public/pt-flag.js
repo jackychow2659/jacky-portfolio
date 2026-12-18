@@ -246,6 +246,10 @@
       root.style.setProperty('--pt-d', (mode === 'lift' && hand.l ? 580 : DUR[mode]) + 'ms');
       root.style.setProperty('--pt-tf', mode === 'squeeze' ? '160ms' : '100ms');
       root.classList.add('pt-curve');
+      // the header's title and tags aren't part of the zooming picture: they appear in place as
+      // the card lands (PageTransitions.astro, pt-htext)
+      var htext = hero && hero.querySelector('.hero__inner');
+      if (htext) htext.style.viewTransitionName = 'pt-htext';
       if (hand.l) root.classList.add('pt-lifted');
       return true;
     };
@@ -376,7 +380,7 @@
         root.classList.add('pt-zoom-in', 'pt-go');
         if (PHONE.indexOf(mode) >= 0) {
           if (!setPath(mode)) { vt.skipTransition(); release(); return; }
-          root.classList.add('pt-phonemock');
+          root.classList.add('pt-phonemock', 'pt-arrived');
           if (mode === 'ghost') extra = ghost();
         }
       }
@@ -389,6 +393,8 @@
         root.classList.remove('pt-run', 'pt-back', 'pt-zoom-in', 'pt-go', 'pt-phonemock', 'pt-arrowed', 'pt-aligned', 'pt-curve', 'pt-lifted', 'pt-m-' + mode);
         if (extra) extra.remove();
         clearPath();
+        var ht = document.querySelector('.hero__inner');
+        if (ht) ht.style.viewTransitionName = '';
         root.style.removeProperty('--pt-o');
       };
       vt.finished.then(done, done);

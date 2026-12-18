@@ -110,7 +110,10 @@
      card's arrow riding on it, runs in one set of CSS keyframes: the arrow's keyframes use the same
      steps, timings and easings as the frame's, so the two always move as one. Shared: everything
      else falls away as the move starts; the nav and the new page fade back as the frame lands */
-  html.pt-phonemock::view-transition-old(root) { animation: pt-fade-out 200ms cubic-bezier(0.2, 0, 0, 1) both; }
+  /* the page tapped from stays under the moving card while the new page fades in over it, so it goes
+     page to page rather than through black */
+  html.pt-phonemock::view-transition-old(root) { animation: none; opacity: 1; mix-blend-mode: normal; }
+  html.pt-phonemock::view-transition-new(root) { mix-blend-mode: normal; }
   html.pt-phonemock::view-transition-group(pt-nav) { animation: none; }
   html.pt-phonemock::view-transition-old(pt-nav) { animation: pt-fade-out 160ms cubic-bezier(0.2, 0, 0, 1) both; }
   @keyframes pt-nav-open { from { opacity: 0; transform: scaleX(0.9); } to { opacity: 1; transform: none; } }
@@ -274,6 +277,9 @@
   /* MOCKUPS ?pt=fast and ?pt=lift: the same sampled path (pt-flag.js), shaped differently. The arrow
      fades where it is as the card starts to move */
   html.pt-leaving body { pointer-events: none; }
+  /* the header's title and tags: in place, fading in as the card lands */
+  html.pt-curve::view-transition-group(pt-htext) { animation: none; z-index: 4; }
+  html.pt-curve::view-transition-new(pt-htext) { animation: pt-fade-in 240ms cubic-bezier(0.2, 0, 0, 1) calc(var(--pt-d, 820ms) * 0.62) both; }
   html.pt-m-fast::view-transition-group(pt-frame) { animation: pt-f-squeeze var(--pt-d) linear both; }
   html.pt-m-lift.pt-curve::view-transition-group(pt-frame) { animation: pt-f-squeeze var(--pt-d) linear both, pt-lift-shadow var(--pt-d) linear both; }
   /* already lifted on the page before: it starts with its shadow, and loses it as it settles */
@@ -289,7 +295,7 @@
   }
   html.pt-m-fast::view-transition-group(pt-arrow), html.pt-m-lift.pt-curve::view-transition-group(pt-arrow) { animation: none; z-index: 5; }
   html.pt-m-fast::view-transition-old(pt-arrow), html.pt-m-lift.pt-curve::view-transition-old(pt-arrow) { animation: pt-fade-out 90ms cubic-bezier(0.2, 0, 0, 1) both; }
-  html.pt-m-fast::view-transition-new(root) { animation: pt-fade-in 220ms cubic-bezier(0.2, 0, 0, 1) 260ms both; }
+  html.pt-m-fast::view-transition-new(root) { animation: pt-fade-in 300ms cubic-bezier(0.4, 0, 0.2, 1) 60ms both; }
   html.pt-m-fast::view-transition-new(pt-nav) { animation: pt-nav-open 260ms cubic-bezier(0.2, 0, 0, 1) 240ms both; }
   html.pt-m-resize::view-transition-group(pt-frame) { animation: pt-f-resize 860ms linear both; }
   @keyframes pt-f-resize {
@@ -335,7 +341,7 @@
   /* squeeze */
   html.pt-m-squeeze::view-transition-old(pt-frame) { animation: pt-fade-out 220ms cubic-bezier(0.2, 0, 0, 1) 400ms both; }
   html.pt-m-squeeze::view-transition-new(pt-frame) { animation: pt-fade-in 260ms cubic-bezier(0.2, 0, 0, 1) 380ms both; }
-  html.pt-m-squeeze::view-transition-new(root) { animation: pt-fade-in 280ms cubic-bezier(0.2, 0, 0, 1) 560ms both; }
+  html.pt-m-squeeze::view-transition-new(root) { animation: pt-fade-in 400ms cubic-bezier(0.4, 0, 0.2, 1) 200ms both; }
   html.pt-m-squeeze::view-transition-new(pt-nav) { animation: pt-nav-open 320ms cubic-bezier(0.2, 0, 0, 1) 500ms both; }
   /* resize: like a Figma frame being resized, the frame's edges move but its contents keep their
      size (pinned top left, cropped by the frame), and the picture hands over while it's dragged */
