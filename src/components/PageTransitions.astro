@@ -69,13 +69,13 @@
   /* The card's title and tags fade where they are as it starts to move */
   html.pt-phone::view-transition-group(pt-ftext) { animation: none; z-index: 4; }
   html.pt-phone::view-transition-old(pt-ftext) { animation: pt-fade-out 100ms cubic-bezier(0.2, 0, 0, 1) both; }
-  /* The header's title and tags: in place, fading in as the card lands. They're shown from the
-     first frame (not held back for the page's entrance, which a project tap skips), so they're in
-     the picture the transition takes and come in once */
+  /* The header's title and tags: not held back for the page's entrance (a project tap skips it),
+     but kept out of sight while the card travels, then faded in on the page itself as it lands
+     (pt-flag.js takes off pt-htext-wait), so they come in once, in place, in every browser */
   html.motion.pt-arrived .hero__inner > *:not(.m-in) { opacity: 1; }
   html.motion.pt-arrived .hero__inner > .underlined:not(.m-lined) { border-bottom-color: var(--stroke); }
-  html.pt-phone::view-transition-group(pt-htext) { animation: none; z-index: 4; }
-  html.pt-phone::view-transition-new(pt-htext) { animation: pt-fade-in 240ms cubic-bezier(0.2, 0, 0, 1) calc(var(--pt-d, 450ms) * 0.62) both; }
+  html.pt-arrived .hero__inner { transition: opacity 260ms cubic-bezier(0.2, 0, 0, 1); }
+  html.pt-htext-wait .hero__inner { opacity: 0; transition: none; }
   /* Lift (the default): lifted with a shadow, set down as it settles; the page under the header
      comes in while the card is still gliding, so it arrives with it */
   html.pt-phone.pt-m-lift::view-transition-group(pt-frame) { animation: pt-f-path var(--pt-d) linear both, pt-lift-shadow var(--pt-d) linear both; }
@@ -90,9 +90,8 @@
   html.pt-leaving body { pointer-events: none; }
   @keyframes pt-old-dim {
     0%, 22% { opacity: 1; filter: blur(0); }
-    58% { opacity: var(--pt-oa, 0.25); filter: blur(1.5px); }
-    86% { opacity: var(--pt-oa, 0.25); filter: blur(1.5px); }
-    100% { opacity: 0; filter: blur(1.5px); }
+    52% { opacity: var(--pt-oa, 0.25); filter: blur(1.5px); }
+    70%, 100% { opacity: 0; filter: blur(1.5px); }
   }
   @keyframes pt-new-in {
     0%, 38% { opacity: 0; -webkit-mask-position: 0 0; mask-position: 0 0; animation-timing-function: cubic-bezier(0.4, 0, 0.2, 1); }
@@ -252,7 +251,7 @@
     const clear = () => {
       root.classList.remove('pt-go');
       if (named) named.style.viewTransitionName = '';
-      if (namedArrow) namedArrow.style.viewTransitionName = '';
+      if (namedArrow) namedArrow.style.visibility = '';
       if (namedText) namedText.style.viewTransitionName = '';
       named = null;
       namedArrow = null;
@@ -371,8 +370,10 @@
         if (!frame) { vt.skipTransition(); return; }
         frame.style.viewTransitionName = 'pt-frame';
         named = frame;
-        // the title and tags fade where they are rather than moving with the picture (the arrow is
-        // already gone: it fades as the card is pressed, LandingCard.astro)
+        // the arrow is hidden outright before the snapshot (its quick fade on the press may not have
+        // run yet, and Safari can't draw its frosted backdrop); the title and tags fade where they are
+        const arrow = frame.querySelector<HTMLElement>('.card__arrow');
+        if (arrow) { arrow.style.visibility = 'hidden'; namedArrow = arrow; }
         const text = frame.querySelector<HTMLElement>('.card__text, .band__inner');
         if (text) { text.style.viewTransitionName = 'pt-ftext'; namedText = text; }
         // where the card and its picture sit, so the next page can carry on from exactly here

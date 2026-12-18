@@ -197,17 +197,16 @@
         root.classList.add('pt-aligned');
       }
       set('--pt-d', DUR + 'ms');
-      // the header's title and tags aren't part of the zooming picture: they appear in place as
-      // the card lands (pt-htext)
-      var htext = hero.querySelector('.hero__inner');
-      if (htext) htext.style.viewTransitionName = 'pt-htext';
+      // the header's title and tags fade in on the page itself as the card lands (in every browser;
+      // a separate transition layer for them isn't drawn by Safari)
+      root.classList.add('pt-htext-wait');
+      setTimeout(function () { root.classList.remove('pt-htext-wait'); }, Math.round(DUR * 0.55));
       return true;
     };
     var clearPath = function () {
       for (var j = 0; j <= SN; j++) ['x', 'y', 'w', 'h'].forEach(function (p) { ['s', 'o', 'n'].forEach(function (z) { root.style.removeProperty('--' + z + j + p); }); });
       ['--pt-fbg', '--pt-oa', '--pt-d'].forEach(function (k) { root.style.removeProperty(k); });
-      var ht = document.querySelector('.hero__inner');
-      if (ht) ht.style.viewTransitionName = '';
+      root.classList.remove('pt-htext-wait');
     };
 
     var here = location.pathname.replace(/\.html$/, '').replace(/\/+$/, '') || '/';
