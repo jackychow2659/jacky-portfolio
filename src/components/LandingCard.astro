@@ -172,6 +172,9 @@ const tags = tagLabels(projectTags[project.slug], lang);
   @media (hover: none) and (prefers-reduced-motion: no-preference) {
     .card, :global(html.journey) .card { transition: scale var(--mi-press) var(--ease), background-color 500ms var(--ease); }
     .card:active, .card.is-pressed { scale: 0.97; }
+    /* the arrow goes as the card is pressed: its frosted backdrop can't be carried by the transition
+       (Safari draws it as an empty square) */
+    .card.is-pressed .card__arrow { opacity: 0; transition: opacity var(--mi-press) var(--ease); }
   }
 </style>
 

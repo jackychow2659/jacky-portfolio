@@ -90,11 +90,11 @@
     };
     var lerp = function (a, b, u) { return a + (b - a) * u; };
     var SN = 24;
-    // Lift (the default): lifted up (4% bigger, with a shadow), one long glide that slows into the
-    // header, set down as it slows; the page under the header comes in with it
+    // Lift (the default): picked up (a shadow), one long glide that slows into the header, set down
+    // as it slows; the page under the header comes in with it. The card only ever grows on its way
+    // to the header (no scale up and back, which read as a wobble)
     var ease = bez(0.3, 0, 0, 1);   // TEST ?pt=fast: one 0.45s move, quick off the mark
-    var liftE = bez(0.35, 0, 0, 1), up = bez(0.2, 0, 0, 1), down = bez(0.45, 0, 0.25, 1);
-    var cl = function (x) { return x < 0 ? 0 : x > 1 ? 1 : x; };
+    var liftE = bez(0.35, 0, 0, 1);
     // How each card picture lines up with its header picture (measured from the image files):
     // card pixel = a * header pixel + (bx, by). The phone cards use the band image, My Projects the wide one
     var ART = {
@@ -155,12 +155,9 @@
         art.X = art.still === null ? 0 : art.Ocx + art.Sc * art.still;
       }
       for (var i = 0; i <= SN; i++) {
-        var t = i / SN, p = ease(t), f = 1;
-        if (mode === 'lift') {
-          p = liftE(cl((t - 0.06) / 0.94));
-          f = 1 + 0.04 * (t < 0.18 ? up(t / 0.18) : 1 - down(cl((t - 0.42) / 0.58)));
-        }
-        var w = lerp(A.w, B.w, p) * f, h = lerp(A.h, B.h, p) * f, cx = lerp(acx, bcx, p), cy = lerp(acy, bcy, p);
+        var t = i / SN, p = ease(t);
+        if (mode === 'lift') p = liftE(t);
+        var w = lerp(A.w, B.w, p), h = lerp(A.h, B.h, p), cx = lerp(acx, bcx, p), cy = lerp(acy, bcy, p);
         var fx = cx - w / 2, fy = cy - h / 2;
         set('--s' + i + 'x', fx + 'px');
         set('--s' + i + 'y', fy + 'px');
@@ -172,8 +169,6 @@
           var S = lerp(art.Sc, art.Sh, p);
           var Ox = art.still === null ? lerp(art.Ocx, art.Ohx, p) : art.X - S * art.still;
           var Oy = lerp(art.Ocy + art.Sc * hy, art.Ohy + art.Sh * hy, p) - S * hy;
-          // lifted: the artwork grows with the frame, about its centre
-          if (f !== 1) { Ox = cx + f * (Ox - cx); Oy = cy + f * (Oy - cy); S *= f; }
           var ko = S / art.Sc, kn = S / art.Sh;
           set('--o' + i + 'x', (Ox + ko * (A.x - art.Ocx) - fx) + 'px');
           set('--o' + i + 'y', (Oy + ko * (A.y - art.Ocy) - fy) + 'px');

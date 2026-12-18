@@ -66,11 +66,14 @@
   html.pt-phone::view-transition-old(pt-nav) { animation: pt-fade-out 160ms cubic-bezier(0.2, 0, 0, 1) both; }
   html.pt-phone::view-transition-new(pt-nav) { animation: pt-nav-open 260ms cubic-bezier(0.2, 0, 0, 1) 240ms both; }
   @keyframes pt-nav-open { from { opacity: 0; transform: scaleX(0.9); } to { opacity: 1; transform: none; } }
-  /* The card's title, tags and arrow fade where they are as it starts to move */
-  html.pt-phone::view-transition-group(pt-ftext), html.pt-phone::view-transition-group(pt-arrow) { animation: none; z-index: 4; }
+  /* The card's title and tags fade where they are as it starts to move */
+  html.pt-phone::view-transition-group(pt-ftext) { animation: none; z-index: 4; }
   html.pt-phone::view-transition-old(pt-ftext) { animation: pt-fade-out 100ms cubic-bezier(0.2, 0, 0, 1) both; }
-  html.pt-phone::view-transition-old(pt-arrow) { animation: pt-fade-out 90ms cubic-bezier(0.2, 0, 0, 1) both; }
-  /* The header's title and tags: in place, fading in as the card lands */
+  /* The header's title and tags: in place, fading in as the card lands. They're shown from the
+     first frame (not held back for the page's entrance, which a project tap skips), so they're in
+     the picture the transition takes and come in once */
+  html.motion.pt-arrived .hero__inner > *:not(.m-in) { opacity: 1; }
+  html.motion.pt-arrived .hero__inner > .underlined:not(.m-lined) { border-bottom-color: var(--stroke); }
   html.pt-phone::view-transition-group(pt-htext) { animation: none; z-index: 4; }
   html.pt-phone::view-transition-new(pt-htext) { animation: pt-fade-in 240ms cubic-bezier(0.2, 0, 0, 1) calc(var(--pt-d, 450ms) * 0.62) both; }
   /* Lift (the default): lifted with a shadow, set down as it settles; the page under the header
@@ -368,9 +371,8 @@
         if (!frame) { vt.skipTransition(); return; }
         frame.style.viewTransitionName = 'pt-frame';
         named = frame;
-        // the arrow, title and tags fade where they are rather than moving with the picture
-        const arrow = frame.querySelector<HTMLElement>('.card__arrow, .band__arrow');
-        if (arrow && arrow.getBoundingClientRect().width > 0) { arrow.style.viewTransitionName = 'pt-arrow'; namedArrow = arrow; }
+        // the title and tags fade where they are rather than moving with the picture (the arrow is
+        // already gone: it fades as the card is pressed, LandingCard.astro)
         const text = frame.querySelector<HTMLElement>('.card__text, .band__inner');
         if (text) { text.style.viewTransitionName = 'pt-ftext'; namedText = text; }
         // where the card and its picture sit, so the next page can carry on from exactly here
