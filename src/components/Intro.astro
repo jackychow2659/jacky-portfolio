@@ -64,13 +64,15 @@ const sealBox = `-8 -8 ${W + 16} ${W + 16}`;
 
     // 1. The seal is stamped in, then rises away
     seal.animate([{ transform: 'scale(1.25)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 380, delay: 150, easing: EASE, fill: 'both' });
-    seal.animate([{ translate: '0 0' }, { translate: '0 -40px', opacity: 0 }], { duration: 400, delay: 900, easing: DRAG, fill: 'both' });
-    // 2. The page drops in from the top as the sheet slides down and away
-    const OUT = 1150, DUR = 650;
+    seal.animate([{ translate: '0 0' }, { translate: '0 -40px', opacity: 0 }], { duration: 350, delay: 850, easing: DRAG, fill: 'both' });
+    // 2. The page drops in from the top as the sheet slides down and away, starting while the seal
+    //    is still lifting so there's no empty beat. The drop is movement only: the page's own
+    //    entrance (Motion.astro) does the fading, so the hero doesn't fade in twice
+    const OUT = 950, DUR = 650;
     const timers = [
       setTimeout(() => {
         lifting();
-        document.querySelector<HTMLElement>('#main')?.animate([{ transform: 'translateY(-60px)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: DUR, easing: DRAG, fill: 'backwards' });
+        document.querySelector<HTMLElement>('#main')?.animate([{ transform: 'translateY(-60px)' }, { transform: 'none' }], { duration: DUR, easing: DRAG, fill: 'backwards' });
         panel.animate([{ transform: 'none' }, { transform: 'translateY(100%)' }], { duration: DUR, easing: DRAG, fill: 'forwards' });
       }, OUT),
       setTimeout(finish, OUT + DUR),
