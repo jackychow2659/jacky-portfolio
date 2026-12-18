@@ -53,6 +53,12 @@ const shots = [
   .im__name { margin: 0; font: 800 clamp(44px, 13vw, 150px)/1 var(--font-heading); letter-spacing: -0.02em; color: var(--text); white-space: nowrap; opacity: 0; }
   .im__shots { position: absolute; inset: 0; }
   .im__shots img { position: absolute; display: block; object-fit: cover; opacity: 0; }
+  /* the intro's paper sheet, with its grain (Intro.astro) */
+  .im--paper { background: #f2f2f0; }
+  .im--paper::before { content: ''; position: absolute; inset: 0; background: url('/intro-paper.png') repeat; background-size: 128px 128px; pointer-events: none; }
+  @media (min-width: 901px) {
+    .im--paper::before { background-image: url('/intro-paper.png'), url('/intro-paper.png'); background-size: 192px 192px, 256px 256px; background-position: 0 0, 71px 113px; }
+  }
   .im__slice { position: absolute; display: grid; place-items: center; inset: 0; pointer-events: none; }
 </style>
 
@@ -168,9 +174,13 @@ const shots = [
       anim(name, [{ opacity: 1 }, { opacity: 0, filter: 'blur(10px)' }], { duration: 400, delay: 1250 });
       anim(panel, [{ backdropFilter: 'blur(24px)', background: 'rgba(16, 16, 16, 0.55)' } as Keyframe, { backdropFilter: 'blur(0px)', background: 'rgba(16, 16, 16, 0)' } as Keyframe], { duration: 600, delay: 1300 });
       going(1300, 600);
-    } else if (v === 'drop') {
-      // Hero drop: Figma blue, the seal stamped in, then the page drops in from the top over it
-      panel.style.background = 'var(--fig, #18a0fb)';
+    } else if (v === 'drop' || v === 'dropdark') {
+      // Hero drop: the seal stamped in, then the page drops in from the top over it. On the intro's
+      // paper sheet (black seal), or ?intro=dropdark on the site's own dark
+      if (v === 'drop') {
+        panel.classList.add('im--paper');
+        seal.querySelectorAll('path').forEach((p) => ((p as SVGPathElement).style.fill = '#101010'));
+      }
       seal.style.opacity = '1';
       anim(seal, [{ transform: 'scale(1.25)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 380, delay: 150, easing: 'cubic-bezier(0.2, 0, 0, 1)' });
       anim(seal, [{ translate: '0 0' }, { translate: '0 -40px', opacity: 0 }], { duration: 400, delay: 900, easing: DRAG });
