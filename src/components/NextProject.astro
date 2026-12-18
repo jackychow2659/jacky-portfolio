@@ -1,5 +1,5 @@
 ---
-// MOCKUP (page transitions, desktop ?pt=zoom only): a "Next project" band at the end of each case study, linking
+// MOCKUP (desktop, ?next only): a "Next project" band at the end of each case study, linking
 // to the next one in the site's project order (src/data/site.ts), wrapping round at the end.
 // Kept in a <template> and only put on the page when the zoom variant is on (desktop), so the
 // default site is untouched. Clicking it zooms into the next case study (PageTransitions.astro).
@@ -67,5 +67,5 @@ const label = lang === 'zh' ? '下一个项目' : 'Next project';
 
 <script>
   const tpl = document.getElementById('pt-next') as HTMLTemplateElement | null;
-  if (tpl && document.documentElement.dataset.pt === 'zoom') tpl.replaceWith(tpl.content.cloneNode(true));
+  if (tpl && /[?&]next\b/.test(location.search)) tpl.replaceWith(tpl.content.cloneNode(true));
 </script>

@@ -111,7 +111,5 @@ const tags = tagLabels(projectTags[project.slug], lang);
   @media (hover: none) and (prefers-reduced-motion: no-preference) {
     .band, :global(html.journey) .band { transition: scale var(--mi-press) var(--ease); }
     .band:active, .band.is-pressed { scale: 0.97; }
-    /* Lift (?pt=lift): lifted up the moment the finger comes off */
-    :global(html) .band.is-lifted { scale: 1.04; z-index: 3; box-shadow: 0 16px 36px rgba(0, 0, 0, 0.5); transition: scale 160ms var(--ease), box-shadow 160ms var(--ease); }
   }
 </style>
