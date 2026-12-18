@@ -53,7 +53,7 @@
     var v = 'auto';
     // TEST takes on the phone project tap, from Jacky's preloader reel (?pt=blur|drop|curtain|sweep), and from his page transition reel (clip|stack|diagonal|cover);
     // styles in PageTransitions.astro (html.pt-x-*). The default stays Lift
-    var TAKES = ['blur', 'drop', 'curtain', 'sweep', 'clip', 'stack', 'diagonal', 'cover'];
+    var TAKES = ['blur', 'drop', 'curtain', 'sweep', 'clip', 'stack', 'diagonal', 'cover', 'scribble', 'scribblepaper'];
     var TRY = ['0', 'fast'].concat(TAKES);
     try {
       // ?pt=0 turns them off, ?pt=fast tries the Fast move (TEST); anything else (old test links
@@ -267,6 +267,24 @@
       window.addEventListener('pageshow', function (e) { if (e.persisted) root.classList.remove('pt-sheet', 'pt-lift'); });
     }
 
+    // TEST Scribble (?pt=scribble|scribblepaper): the tapped page was scribbled over by a thick brush
+    // line before it went (PageTransitions.astro); here the line scribbles itself out to show this one
+    if (arriving && hand.scr && window.innerWidth < 901) {
+      root.style.setProperty('--pt-scr', hand.scr);
+      root.classList.add('pt-scr');
+      var out = function () {
+        if (!document.body || !window.__ptScribble) return;
+        var svg = window.__ptScribble(hand.scr, true);
+        document.body.appendChild(svg);
+        root.classList.remove('pt-scr');
+        var a = svg.querySelector('path').animate([{ strokeDashoffset: 0 }, { strokeDashoffset: -1 }], { duration: 560, delay: 60, easing: 'cubic-bezier(0.5, 0, 0.3, 1)', fill: 'both' });
+        setTimeout(release, 200);
+        a.finished.then(function () { svg.remove(); }, function () { svg.remove(); });
+      };
+      if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', out, { once: true }); else out();
+      setTimeout(function () { root.classList.remove('pt-scr'); }, 2500);   // never left covered
+    }
+
     var first = true;
     window.addEventListener('pagereveal', function (e) {
       // Coming back to this page from the browser's cache: the hand-off is the one just written
@@ -277,9 +295,10 @@
       first = false;
       sessionStorage.removeItem('pt:go');
       var vt = e.viewTransition;
-      if (!vt) { if (!root.classList.contains('pt-sheet')) release(); return; }
+      if (!vt) { if (!root.classList.contains('pt-sheet') && !root.classList.contains('pt-scr')) release(); return; }
       var mode = modeNow();
       if (mode === 'stamp') { vt.skipTransition(); release(); return; }
+      if (/^scribble/.test(mode)) { vt.skipTransition(); release(); return; }
       if (TAKES.indexOf(mode) >= 0) {
         // TEST takes: only a project tap plays one; the header does the moving, not the card
         if (!arriving) { vt.skipTransition(); release(); return; }
@@ -308,3 +327,27 @@
     });
   } catch (e) {}
 })();
+
+// TEST Scribble: one thick brush line zigzagging down the screen in tight passes, so together they cover all of it.
+// drawn=true starts it fully drawn (the arriving page). Used by both pages, so it's global
+window.__ptScribble = function (colour, drawn) {
+  var NS = 'http://www.w3.org/2000/svg', W = window.innerWidth, H = window.innerHeight;
+  var ys = [];
+  for (var y = -0.06; y < 1.2; y += 0.1) ys.push(y);
+  var pts = ys.map(function (y, i) { return [(i % 2 ? 1.4 : -0.4) * W, y * H]; });
+  var d = 'M' + pts[0][0] + ' ' + pts[0][1];
+  for (var i = 1; i < pts.length - 1; i++) {
+    d += ' Q' + pts[i][0] + ' ' + pts[i][1] + ' ' + (pts[i][0] + pts[i + 1][0]) / 2 + ' ' + (pts[i][1] + pts[i + 1][1]) / 2;
+  }
+  d += ' L' + pts[pts.length - 1][0] + ' ' + pts[pts.length - 1][1];
+  var svg = document.createElementNS(NS, 'svg');
+  svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H);
+  svg.setAttribute('aria-hidden', 'true');
+  svg.style.cssText = 'position:fixed;inset:0;width:100%;height:100%;z-index:200;pointer-events:none;overflow:visible';
+  var p = document.createElementNS(NS, 'path');
+  p.setAttribute('d', d);
+  p.setAttribute('pathLength', '1');
+  p.style.cssText = 'fill:none;stroke:' + colour + ';stroke-width:' + Math.round(H * 0.22) + 'px;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:1 1;stroke-dashoffset:' + (drawn ? 0 : 1);
+  svg.appendChild(p);
+  return svg;
+};

@@ -162,6 +162,8 @@
     100% { opacity: 0; transform: translateY(-100vh); }
   }
   html.pt-x-cover { --pt-x-t: 820ms; }
+  /* Scribble: covered in the line's colour from the first paint until the line is put in */
+  html.pt-scr::before { content: ''; position: fixed; inset: 0; z-index: 200; background: var(--pt-scr); }
   /* After a tap, the page ignores taps until the next one takes over, so it can't be set off twice */
   html.pt-leaving body { pointer-events: none; }
   @keyframes pt-old-dim {
@@ -298,7 +300,7 @@
 
 <script>
   // Set by /pt-flag.js when transitions are on (not with ?pt=0)
-  const TAKES = ['blur', 'drop', 'curtain', 'sweep', 'clip', 'stack', 'diagonal', 'cover'];   // TEST takes (?pt=), see pt-flag.js
+  const TAKES = ['blur', 'drop', 'curtain', 'sweep', 'clip', 'stack', 'diagonal', 'cover', 'scribble', 'scribblepaper'];   // TEST takes (?pt=), see pt-flag.js
   if (['auto', 'fast', ...TAKES].includes(document.documentElement.dataset.pt ?? '')) {
     const root = document.documentElement;
     const fast = root.dataset.pt === 'fast';   // TEST ?pt=fast
@@ -427,6 +429,29 @@
       if (!touch.matches || e.defaultPrevented) return;
       const c = (e.target as Element | null)?.closest?.<HTMLElement>('.card, .band');
       if (!c) return;
+      // TEST Scribble: a thick brush line scribbles over this page, then the next one opens under it
+      const m = modeNow();
+      const link = (e.target as Element).closest<HTMLAnchorElement>('a[href]');
+      const draw = (window as unknown as { __ptScribble?: (c: string, d?: boolean) => SVGSVGElement }).__ptScribble;
+      if (/^scribble/.test(m) && link && draw) {
+        e.preventDefault();
+        const PAPER = '#f2f2f0';
+        let col = PAPER;
+        if (m === 'scribble') {
+          const v = (getComputedStyle(c).getPropertyValue('--band-bg').trim().match(/^#([0-9a-f]{6})$/i) || [])[1];
+          // the two near-black projects (Momentum+, Personal Website) would vanish on the dark page
+          if (v) { const n = parseInt(v, 16), lum = 0.2126 * (n >> 16) + 0.7152 * ((n >> 8) & 255) + 0.0722 * (n & 255); if (lum > 70) col = `#${v}`; }
+        }
+        const svg = draw(col);
+        document.body.appendChild(svg);
+        root.classList.add('pt-leaving');
+        svg.querySelector('path')!.animate([{ strokeDashoffset: 1 }, { strokeDashoffset: 0 }], { duration: 480, easing: 'cubic-bezier(0.5, 0, 0.3, 1)', fill: 'both' });
+        try { sessionStorage.setItem('pt:go', JSON.stringify({ to: norm(link.href), scr: col })); } catch { /* private mode */ }
+        window.setTimeout(() => { location.href = link.href; }, 480);
+        window.setTimeout(() => { svg.remove(); root.classList.remove('pt-leaving'); }, 4000);
+        window.addEventListener('pageshow', (ev) => { if (ev.persisted) { svg.remove(); root.classList.remove('pt-leaving'); } }, { once: true });
+        return;
+      }
       unpress();
       c.classList.add('is-pressed');
       root.classList.add('pt-leaving');
@@ -454,6 +479,7 @@
       if (!to) { vt.skipTransition(); return; }
       type Rect = { x: number; y: number; w: number; h: number };
       const hand: { to: string; f?: Rect; c?: ReturnType<typeof imgMap> } = { to };
+      if (/^scribble/.test(mode)) { vt.skipTransition(); return; }
       if (TAKES.includes(mode) && !frameFor(to)) { vt.skipTransition(); return; }
       if (mode === 'fast' || mode === 'lift') {
         // Only a project's own card or band moves; any other link changes page as normal
