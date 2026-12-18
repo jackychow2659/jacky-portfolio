@@ -129,6 +129,8 @@ const tags = tagLabels(projectTags[project.slug], lang);
     /* Slide the image right so the logo falls off the card edge;
        the mockup moves right into the space the logo used */
     .card__img { object-position: calc(100% + 160px) 50%; }
+    /* TEST ?cards=centre (pt-flag.js): the picture centred on the card */
+    :global(html.cards-centre) .card__img { object-position: 50% 50%; }
     /* the title and tags run further across on a phone, so the shade does too */
     .card::after { background: linear-gradient(90deg, rgba(0, 0, 0, 0.35) 0, rgba(0, 0, 0, 0.35) 58%, rgba(0, 0, 0, 0.12) 76%, transparent 90%); }
     .card::before {

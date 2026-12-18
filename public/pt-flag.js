@@ -25,10 +25,20 @@
       'personal-website': [1252, 0.37748, 0]
     };
     var AVG = [1246, 0.3755, 0.2];
+    // TEST ?cards=centre: the home page cards' pictures centred (html.cards-centre), so the tap
+    // zooms straight out from them; ?cards=0 back to the default
+    var centred = false;
+    try {
+      var cq = new URLSearchParams(location.search).get('cards');
+      if (cq === 'centre') sessionStorage.setItem('flag:cards', 'centre');
+      else if (cq) sessionStorage.removeItem('flag:cards');
+      centred = sessionStorage.getItem('flag:cards') === 'centre';
+    } catch (e) {}
+    if (centred) root.classList.add('cards-centre');
     // the header-image pixel under the card's middle: the card is 171px tall, image 342 tall,
-    // held at calc(100% + 160px) (LandingCard.astro)
+    // held at calc(100% + 160px), or centred (LandingCard.astro)
     var mid = function (W, c) {
-      var sc = Math.max(W / c[0], 0.5), ox = W - c[0] * sc + 160;
+      var sc = Math.max(W / c[0], 0.5), ox = centred ? (W - c[0] * sc) / 2 : W - c[0] * sc + 160;
       return (W / 2 - ox - sc * c[2]) / (sc * c[1]);
     };
     var set = function () {
