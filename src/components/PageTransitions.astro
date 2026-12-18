@@ -31,6 +31,10 @@
   html.pt-phone .hero { view-transition-name: pt-frame; }
   html.pt-phone::view-transition { background: #101010; }
   html.pt-phone::view-transition-group(pt-frame) { overflow: clip; animation: pt-f-path var(--pt-d, 450ms) linear both; }
+  /* The pictures are clipped to the moving card. Safari ignores overflow on the group, so the clip is
+     on the layer holding the two pictures, which is the group's size (the group itself stays
+     unclipped, so the Lift's shadow still shows) */
+  html.pt-phone::view-transition-image-pair(pt-frame) { position: absolute; inset: 0; overflow: hidden; clip-path: inset(0); }
   /* Without the pictures lined up (an image not measured): they fill the frame and cross quickly */
   html.pt-phone::view-transition-old(pt-frame),
   html.pt-phone::view-transition-new(pt-frame) { width: 100%; height: 100%; object-fit: cover; object-position: left center; }
@@ -53,10 +57,11 @@
     -webkit-mask-repeat: no-repeat;
     mask-repeat: no-repeat;
   }
-  /* The page tapped from stays under the moving card while the new page fades in over it, so it goes
-     page to page rather than through black */
-  html.pt-phone::view-transition-old(root) { animation: none; opacity: 1; mix-blend-mode: normal; }
-  html.pt-phone::view-transition-new(root) { mix-blend-mode: normal; animation: pt-fade-in 300ms cubic-bezier(0.4, 0, 0.2, 1) 60ms both; }
+  /* The page tapped from hands over to the new one around the moving card: it fades out quickly as
+     the new page fades in, overlapping only briefly, so the two pages' text is never read on top of
+     each other, and there's no dark gap between them */
+  html.pt-phone::view-transition-old(root) { mix-blend-mode: normal; animation: pt-fade-out 150ms cubic-bezier(0.4, 0, 1, 1) both; }
+  html.pt-phone::view-transition-new(root) { mix-blend-mode: normal; animation: pt-fade-in 260ms cubic-bezier(0, 0, 0.2, 1) 130ms both; }
   html.pt-phone::view-transition-group(pt-nav) { animation: none; }
   html.pt-phone::view-transition-old(pt-nav) { animation: pt-fade-out 160ms cubic-bezier(0.2, 0, 0, 1) both; }
   html.pt-phone::view-transition-new(pt-nav) { animation: pt-nav-open 260ms cubic-bezier(0.2, 0, 0, 1) 240ms both; }
@@ -71,7 +76,7 @@
   /* TEST ?pt=lift: lifted with a shadow, set down as it settles; the page under the header comes in
      while the card is still gliding, so it arrives with it */
   html.pt-phone.pt-m-lift::view-transition-group(pt-frame) { animation: pt-f-path var(--pt-d) linear both, pt-lift-shadow var(--pt-d) linear both; }
-  html.pt-phone.pt-m-lift::view-transition-new(root) { animation: pt-fade-in 380ms cubic-bezier(0.4, 0, 0.2, 1) 160ms both; }
+  html.pt-phone.pt-m-lift::view-transition-new(root) { animation: pt-fade-in 300ms cubic-bezier(0, 0, 0.2, 1) 140ms both; }
   html.pt-phone.pt-m-lift::view-transition-new(pt-nav) { animation: pt-nav-open 320ms cubic-bezier(0.2, 0, 0, 1) 240ms both; }
   @keyframes pt-lift-shadow {
     0% { box-shadow: 0 0 0 rgba(0, 0, 0, 0); animation-timing-function: cubic-bezier(0.2, 0, 0, 1); }
