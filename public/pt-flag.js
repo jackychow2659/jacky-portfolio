@@ -53,7 +53,7 @@
     var v = 'auto';
     // TEST takes on the phone project tap, from Jacky's preloader reel (?pt=blur|drop|curtain|sweep), and from his page transition reel (clip|stack|diagonal|cover);
     // styles in PageTransitions.astro (html.pt-x-*). The default stays Lift
-    var TAKES = ['blur', 'drop', 'curtain', 'sweep', 'clip', 'stack', 'diagonal', 'cover', 'scribble', 'scribblepaper'];
+    var TAKES = ['blur', 'drop', 'curtain', 'sweep', 'clip', 'stack', 'diagonal', 'cover', 'scribble', 'scribblepaper', 'cardscribble', 'cardcurtain', 'fly'];
     var TRY = ['0', 'fast'].concat(TAKES);
     try {
       // ?pt=0 turns them off, ?pt=fast tries the Fast move (TEST); anything else (old test links
@@ -83,7 +83,7 @@
     // Sampled 24 times here as the page arrives and handed to the CSS keyframes in
     // PageTransitions.astro as custom properties (--s the frame, --o the card's picture, --n the
     // header's), so frame and pictures run on one clock
-    var DURS = { fast: 450, lift: 650 }, DUR = 450;
+    var DURS = { fast: 450, lift: 650, fly: 820 }, DUR = 450;
     // Cubic-bezier easing, as in CSS
     var bez = function (x1, y1, x2, y2) {
       var at = function (a, b, u) { return 3 * a * u * (1 - u) * (1 - u) + 3 * b * u * u * (1 - u) + u * u * u; };
@@ -167,7 +167,11 @@
       for (var i = 0; i <= SN; i++) {
         var t = i / SN, p = ease(t);
         if (mode === 'lift') p = liftE(t);
-        var w = lerp(A.w, B.w, p), h = lerp(A.h, B.h, p), cx = lerp(acx, bcx, p), cy = lerp(acy, bcy, p);
+        // TEST Fly (?pt=fly, Jacky's idea): the card flies up to the header's place at its own size
+        // (first 55%), then opens out to the header's size about its middle (from 45%)
+        var pp = p, ps = p;
+        if (mode === 'fly') { pp = liftE(Math.min(1, t / 0.55)); ps = liftE(Math.max(0, (t - 0.45) / 0.55)); }
+        var w = lerp(A.w, B.w, ps), h = lerp(A.h, B.h, ps), cx = lerp(acx, bcx, pp), cy = lerp(acy, bcy, pp);
         var fx = cx - w / 2, fy = cy - h / 2;
         set('--s' + i + 'x', fx + 'px');
         set('--s' + i + 'y', fy + 'px');
@@ -176,9 +180,9 @@
         if (art) {
           // the artwork rides up with the frame and zooms from the card's size to the header's;
           // both pictures are placed to match it, so they line up as one fades into the other
-          var S = lerp(art.Sc, art.Sh, p);
-          var Ox = art.still === null ? lerp(art.Ocx, art.Ohx, p) : art.X - S * art.still;
-          var Oy = lerp(art.Ocy + art.Sc * hy, art.Ohy + art.Sh * hy, p) - S * hy;
+          var S = lerp(art.Sc, art.Sh, ps);
+          var Ox = art.still === null ? lerp(art.Ocx, art.Ohx, pp) : art.X - S * art.still;
+          var Oy = lerp(art.Ocy + art.Sc * hy, art.Ohy + art.Sh * hy, pp) - S * hy;
           var ko = S / art.Sc, kn = S / art.Sh;
           set('--o' + i + 'x', (Ox + ko * (A.x - art.Ocx) - fx) + 'px');
           set('--o' + i + 'y', (Oy + ko * (A.y - art.Ocy) - fy) + 'px');
@@ -285,6 +289,30 @@
       setTimeout(function () { root.classList.remove('pt-scr'); }, 2500);   // never left covered
     }
 
+    // TEST Card curtain (?pt=cardcurtain): the tapped card grew to fill the screen before the page
+    // went (PageTransitions.astro); here it's in place from the first paint, then lifts away
+    if (arriving && hand.cc && window.innerWidth < 901) {
+      root.style.setProperty('--pt-cc', hand.cc);
+      root.classList.add('pt-cc');
+      var lifted2 = false;
+      var liftCC = function () {
+        if (lifted2) return;
+        lifted2 = true;
+        requestAnimationFrame(function () {
+          root.classList.add('pt-cc-lift');
+          setTimeout(release, 150);
+          setTimeout(function () { root.classList.remove('pt-cc', 'pt-cc-lift'); root.style.removeProperty('--pt-cc'); }, 950);
+        });
+      };
+      var readyCC = function () {
+        var f = document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve();
+        Promise.race([f, new Promise(function (r) { setTimeout(r, 200); })]).then(liftCC);
+      };
+      if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', readyCC, { once: true }); else readyCC();
+      setTimeout(liftCC, 1500);   // never left covered
+      window.addEventListener('pageshow', function (e) { if (e.persisted) root.classList.remove('pt-cc', 'pt-cc-lift'); });
+    }
+
     var first = true;
     window.addEventListener('pagereveal', function (e) {
       // Coming back to this page from the browser's cache: the hand-off is the one just written
@@ -295,11 +323,11 @@
       first = false;
       sessionStorage.removeItem('pt:go');
       var vt = e.viewTransition;
-      if (!vt) { if (!root.classList.contains('pt-sheet') && !root.classList.contains('pt-scr')) release(); return; }
+      if (!vt) { if (!root.classList.contains('pt-sheet') && !root.classList.contains('pt-scr') && !root.classList.contains('pt-cc')) release(); return; }
       var mode = modeNow();
       if (mode === 'stamp') { vt.skipTransition(); release(); return; }
-      if (/^scribble/.test(mode)) { vt.skipTransition(); release(); return; }
-      if (TAKES.indexOf(mode) >= 0) {
+      if (/scribble/.test(mode) || mode === 'cardcurtain') { vt.skipTransition(); release(); return; }
+      if (TAKES.indexOf(mode) >= 0 && mode !== 'fly') {
         // TEST takes: only a project tap plays one; the header does the moving, not the card
         if (!arriving) { vt.skipTransition(); release(); return; }
         var cls = ['pt-run', 'pt-go', 'pt-x', 'pt-x-' + mode];
@@ -311,13 +339,14 @@
         return;
       }
       root.classList.add('pt-run', 'pt-go', 'pt-m-' + mode);
-      if (mode === 'fast' || mode === 'lift') {
+      if (mode === 'fly') root.classList.add('pt-m-lift');   // Lift's shadow and page fade
+      if (mode === 'fast' || mode === 'lift' || mode === 'fly') {
         if (!arriving || !hand.f || !setPath(mode)) { vt.skipTransition(); release(); return; }
         // pt-arrived stays: Motion.astro doesn't animate in again what the transition brought in
         root.classList.add('pt-phone', 'pt-arrived');
       }
       // the page's entrance may start as the card settles
-      vt.ready.then(function () { setTimeout(release, mode === 'fast' ? Math.round(DUR * 0.68) : mode === 'lift' ? Math.round(DUR * 0.4) : 0); }, release);
+      vt.ready.then(function () { setTimeout(release, mode === 'fast' ? Math.round(DUR * 0.68) : mode === 'lift' ? Math.round(DUR * 0.4) : mode === 'fly' ? Math.round(DUR * 0.55) : 0); }, release);
       var done = function () {
         release();
         root.classList.remove('pt-run', 'pt-go', 'pt-phone', 'pt-aligned', 'pt-m-' + mode);
@@ -330,11 +359,13 @@
 
 // TEST Scribble: one thick brush line zigzagging down the screen in tight passes, so together they cover all of it.
 // drawn=true starts it fully drawn (the arriving page). Used by both pages, so it's global
-window.__ptScribble = function (colour, drawn) {
+window.__ptScribble = function (colour, drawn, from) {
   var NS = 'http://www.w3.org/2000/svg', W = window.innerWidth, H = window.innerHeight;
   var ys = [];
   for (var y = -0.06; y < 1.2; y += 0.1) ys.push(y);
   var pts = ys.map(function (y, i) { return [(i % 2 ? 1.4 : -0.4) * W, y * H]; });
+  // from: start at the tapped card, then sweep up to the top left and zigzag down from there
+  if (from) pts.unshift([from[0], from[1]]);
   var d = 'M' + pts[0][0] + ' ' + pts[0][1];
   for (var i = 1; i < pts.length - 1; i++) {
     d += ' Q' + pts[i][0] + ' ' + pts[i][1] + ' ' + (pts[i][0] + pts[i + 1][0]) / 2 + ' ' + (pts[i][1] + pts[i + 1][1]) / 2;
