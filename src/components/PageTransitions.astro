@@ -90,8 +90,8 @@
   html.pt-leaving body { pointer-events: none; }
   @keyframes pt-old-dim {
     0%, 22% { opacity: 1; filter: blur(0); }
-    52% { opacity: var(--pt-oa, 0.25); filter: blur(1.5px); }
-    70%, 100% { opacity: 0; filter: blur(1.5px); }
+    52% { opacity: var(--pt-oa, 0.25); filter: blur(var(--pt-ob, 1.5px)); }
+    70%, 100% { opacity: 0; filter: blur(var(--pt-ob, 1.5px)); }
   }
   @keyframes pt-new-in {
     0%, 38% { opacity: 0; -webkit-mask-position: 0 0; mask-position: 0 0; animation-timing-function: cubic-bezier(0.4, 0, 0.2, 1); }

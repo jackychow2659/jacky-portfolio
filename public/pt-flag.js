@@ -26,6 +26,14 @@
       'personal-website': [1860, 0.56088, -177.1]
     };
     var AVG = [1860, 0.56121, -214.3];
+    // TEST ?hero=card: phone headers show the picture crisp, with the card's colour fade and shade
+    // behind the text (CaseHero.astro), so the tapped card just grows into the header
+    try {
+      var hq = new URLSearchParams(location.search).get('hero');
+      if (hq === 'card') sessionStorage.setItem('flag:hero', 'card');
+      else if (hq) sessionStorage.removeItem('flag:hero');
+      if (sessionStorage.getItem('flag:hero') === 'card') root.classList.add('hero-card');
+    } catch (e) {}
     // the header-image pixel under the card's middle: the card is 171px tall, its phone image 513
     // tall, centred (LandingCard.astro)
     var mid = function (W, c) {
@@ -192,20 +200,23 @@
         var bg = rgb(getComputedStyle(hero).backgroundColor), sh = rgb(getComputedStyle(hero, '::after').backgroundColor);
         var mix = function (k) { return Math.round(bg[k] * (1 - sh[3]) + sh[k] * sh[3]); };
         set('--pt-fbg', 'rgb(' + mix(0) + ', ' + mix(1) + ', ' + mix(2) + ')');
-        // how strongly the header shows its picture (30%, under its shade): the card's picture dims to this
-        set('--pt-oa', (0.3 * (1 - sh[3])).toFixed(3));
+        // how strongly the header shows its picture (its opacity, under its shade), and whether it's
+        // blurred: the card's picture takes on the same look as the two cross
+        var hi = getComputedStyle(hero.querySelector('.hero__img'));
+        set('--pt-oa', (parseFloat(hi.opacity) * (1 - sh[3])).toFixed(3));
+        set('--pt-ob', hi.filter && hi.filter !== 'none' ? '1.5px' : '0px');
         root.classList.add('pt-aligned');
       }
       set('--pt-d', DUR + 'ms');
       // the header's title and tags fade in on the page itself as the card lands (in every browser;
       // a separate transition layer for them isn't drawn by Safari)
       root.classList.add('pt-htext-wait');
-      setTimeout(function () { root.classList.remove('pt-htext-wait'); }, Math.round(DUR * 0.55));
+      setTimeout(function () { root.classList.remove('pt-htext-wait'); }, Math.round(DUR * 0.72));
       return true;
     };
     var clearPath = function () {
       for (var j = 0; j <= SN; j++) ['x', 'y', 'w', 'h'].forEach(function (p) { ['s', 'o', 'n'].forEach(function (z) { root.style.removeProperty('--' + z + j + p); }); });
-      ['--pt-fbg', '--pt-oa', '--pt-d'].forEach(function (k) { root.style.removeProperty(k); });
+      ['--pt-fbg', '--pt-oa', '--pt-ob', '--pt-d'].forEach(function (k) { root.style.removeProperty(k); });
       root.classList.remove('pt-htext-wait');
     };
 
