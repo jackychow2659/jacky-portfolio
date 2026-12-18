@@ -26,14 +26,6 @@
       'personal-website': [1860, 0.56088, -177.1]
     };
     var AVG = [1860, 0.56121, -214.3];
-    // TEST ?hero=card: phone headers show the picture crisp, with the card's colour fade and shade
-    // behind the text (CaseHero.astro), so the tapped card just grows into the header
-    try {
-      var hq = new URLSearchParams(location.search).get('hero');
-      if (hq === 'card') sessionStorage.setItem('flag:hero', 'card');
-      else if (hq) sessionStorage.removeItem('flag:hero');
-      if (sessionStorage.getItem('flag:hero') === 'card') root.classList.add('hero-card');
-    } catch (e) {}
     // the header-image pixel under the card's middle: the card is 171px tall, its phone image 513
     // tall, centred (LandingCard.astro)
     var mid = function (W, c) {

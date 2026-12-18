@@ -15,7 +15,6 @@ const rest = m ? m[2] : '';
 ---
 <header class="hero" style={`--hero-bg: ${cs.heroBg}; --hero-muted: ${cs.heroWhiteText ? 'var(--text)' : 'var(--muted)'}; --hero-shade: ${cs.heroShade ?? 0}; --hero-shade-m: ${Math.max(0.15, cs.heroShade ?? 0)}`}>
   <img class="hero__img" src={cs.hero.src} alt={cs.hero.alt} width="1658" height="431" fetchpriority="high" />
-  <img class="hero__card" src={`/images/shared/shared-band-${cs.slug}-phone.webp`} alt="" width="620" height="171" loading="lazy" decoding="async" />
   <div class="hero__inner">
     <h1 class="h1 underlined">{cs.title}</h1>
     <p class="h2 hero__muted hero__label">{cs.label}</p>
@@ -199,41 +198,5 @@ const rest = m ? m[2] : '';
       object-fit: fill;
       transform: translateX(calc(var(--hero-cx, 0.433) * -100%));
     }
-  }
-  /* TEST ?hero=card (pt-flag.js): on phones the top of the header is the home page card itself, the
-     same picture, colour fade and shade, with the title and tags on it; the rest of the header sits
-     below on the plain background. A tapped card then just moves up into its place */
-  .hero__card { display: none; }
-  @media (max-width: 700px) {
-    :global(html.hero-card) .hero { padding-top: 0; }
-    :global(html.hero-card) .hero__img { display: none; }
-    :global(html.hero-card) .hero__card { display: block; position: absolute; top: 0; left: 0; width: 100%; height: 171px; object-fit: cover; object-position: 50% 50%; }
-    :global(html.hero-card) .hero::before,
-    :global(html.hero-card) .hero::after { content: ''; position: absolute; inset: 0 0 auto 0; height: 171px; pointer-events: none; }
-    :global(html.hero-card) .hero::before {
-      z-index: 1;
-      background: linear-gradient(90deg,
-        var(--hero-bg) 15%,
-        color-mix(in srgb, var(--hero-bg) 85%, transparent) 30%,
-        color-mix(in srgb, var(--hero-bg) 60%, transparent) 48%,
-        color-mix(in srgb, var(--hero-bg) 32%, transparent) 66%,
-        color-mix(in srgb, var(--hero-bg) 10%, transparent) 82%,
-        transparent 95%);
-    }
-    :global(html.hero-card) .hero::after { z-index: 1; background: linear-gradient(90deg, rgba(0, 0, 0, 0.35) 0, rgba(0, 0, 0, 0.35) 58%, rgba(0, 0, 0, 0.12) 76%, transparent 90%); }
-    :global(html.hero-card) .hero__inner {
-      z-index: 2;
-      display: grid;
-      grid-template-columns: 100%;
-      grid-template-rows: 93px 78px auto auto auto auto;
-      row-gap: 0;
-    }
-    /* title and tags centred on the 171px band, as on the card */
-    :global(html.hero-card) .hero h1 { grid-row: 1; align-self: end; justify-self: start; margin-bottom: 6px; }
-    :global(html.hero-card) .hero__tags { grid-row: 2; align-self: start; margin-top: 6px; }
-    :global(html.hero-card) .hero__label { grid-row: 3; margin-top: 24px; }
-    :global(html.hero-card) .hero__desc { grid-row: 4; }
-    :global(html.hero-card) .hero__more { grid-row: 5; justify-self: start; }
-    :global(html.hero-card) .hero__meta { grid-row: 6; }
   }
 </style>
