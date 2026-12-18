@@ -29,10 +29,10 @@ Jacky Chow，设计师
 Jacky Chow 的作品集。他是一名常驻奥克兰的设计师，涉及网页、品牌与平面设计。展示作品背后的过程，包括那些没有成功的部分。
 
 [landing.title]
-我是 Jacky，一名设计师
+我是 Jacky，一名 UX/UI 设计师
 
 [landing.subtitle]
-展示作品背后的过程，包括那些没有成功的部分。
+常驻奥克兰。展示作品背后的过程，包括那些没有成功的部分。
 
 [landing.featured]
 精选项目

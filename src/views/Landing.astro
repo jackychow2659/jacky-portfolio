@@ -10,15 +10,20 @@ const { lang = 'en' } = Astro.props;
 const isZh = lang === 'zh';
 const t = isZh
   ? { desc: zh('landing.meta_description'), title: zh('landing.title'), sub: zh('landing.subtitle'), featured: zh('landing.featured') }
-  : { desc: 'Portfolio of Jacky Chow, an Auckland designer working across web, brand and graphic design. Showing the process behind the work, including the parts that didn’t work.', title: 'I’m Jacky, a designer', sub: '', featured: 'Featured Projects' };
+  : { desc: 'Portfolio of Jacky Chow, an Auckland designer working across web, brand and graphic design. Showing the process behind the work, including the parts that didn’t work.', title: 'I’m Jacky, a UX/UI designer', sub: '', featured: 'Featured Projects' };
+// The title wraps after the comma, never inside the role ("a UX/UI designer" / "一名 UX/UI 设计师" stay on one line)
+const cut = t.title.search(/[,，]\s*/);
+const tailAt = cut < 0 ? 0 : cut + t.title.slice(cut).match(/^[,，]\s*/)![0].length;
+const titleHead = t.title.slice(0, tailAt);
+const titleTail = t.title.slice(tailAt);
 ---
 <Base title="Jacky Chow" description={t.desc} lang={lang} motion intro>
   <div class="wrap landing">
     <div class="landing__hero">
-      <h1 class="h1">{t.title}</h1>
+      <h1 class="h1">{titleHead}<span class="landing__nowrap">{titleTail}</span></h1>
       {isZh
         ? <p class="h3 muted">{t.sub}</p>
-        : <p class="h3 muted">Showing the process behind the work, <br class="desktop-break" />including the parts that didn’t work.</p>}
+        : <p class="h3 muted">Based in Auckland. <br class="desktop-break" />Showing the process behind the work, <br class="desktop-break" />including the parts that didn’t work.</p>}
       <a class="btn btn--large landing__cta" href={`${isZh ? '/zh' : ''}/about#contacts`}>{isZh ? '联系我' : 'Get in touch'}</a>
     </div>
     <section class="landing__featured" aria-labelledby="featured">
@@ -72,6 +77,7 @@ const t = isZh
   }
   .landing__all-arrow { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: square; }
   .landing__hero { align-self: center; }
+  .landing__nowrap { white-space: nowrap; }
   /* Contact, straight from the first screen: to the About page's Contact Me list */
   .landing__cta { margin-top: 24px; }
   .landing__hero p { font-weight: 400; font-family: var(--font-body); }
