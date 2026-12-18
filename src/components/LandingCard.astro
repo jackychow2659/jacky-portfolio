@@ -6,10 +6,15 @@ import { projectTags, tagLabels } from '../data/tags';
 interface Props { project: Project; eager?: boolean; lang?: Lang }
 const { project, eager = false, lang = 'en' } = Astro.props;
 const img = `/images/shared/shared-band-${project.slug}.webp`;
+// Phones: the mockups centred, no logo, cut from the case study header's artwork at 3x
+const imgPhone = `/images/shared/shared-band-${project.slug}-phone.webp`;
 const tags = tagLabels(projectTags[project.slug], lang);
 ---
 <a class="card fig-target fig-link" data-astro-prefetch="viewport" href={`${base(lang)}/${project.slug}`} style={`--band-bg: ${project.bandColour}; --label: ${project.landingLabel}`}>
-  <img class="card__img" src={img} alt="" width="626" height="171" loading={eager ? 'eager' : 'lazy'} decoding="async" />
+  <picture>
+    <source media="(max-width: 700px)" srcset={imgPhone} width="620" height="171" />
+    <img class="card__img" src={img} alt="" width="626" height="171" loading={eager ? 'eager' : 'lazy'} decoding="async" />
+  </picture>
   <span class="card__text">
     <span class="card__title">{project.title}</span>
     <span class="card__label">{project.label}</span>
@@ -39,10 +44,10 @@ const tags = tagLabels(projectTags[project.slug], lang);
   }
   :global(html.journey) .card.is-wire .card__wire { opacity: 1; transition: none; }
   /* The real card stays hidden under its wireframe, then fades up as the wireframe goes */
-  :global(html.journey) .card > .card__img,
+  :global(html.journey) .card .card__img,
   :global(html.journey) .card > .card__text,
   :global(html.journey) .card > .card__arrow { transition: opacity 500ms var(--ease); }
-  :global(html.journey) .card.is-wire > .card__img,
+  :global(html.journey) .card.is-wire .card__img,
   :global(html.journey) .card.is-wire > .card__text,
   :global(html.journey) .card.is-wire > .card__arrow { opacity: 0; transition: none; }
   :global(html.journey) .card.is-wire { background: #1c1c1c; }
@@ -126,11 +131,9 @@ const tags = tagLabels(projectTags[project.slug], lang);
       border-right: 2px solid #fff;
       transform: translateX(-2px) rotate(45deg);
     }
-    /* Slide the image right so the logo falls off the card edge;
-       the mockup moves right into the space the logo used */
-    .card__img { object-position: calc(100% + 160px) 50%; }
-    /* TEST ?cards=centre (pt-flag.js): the picture centred on the card */
-    :global(html.cards-centre) .card__img { object-position: 50% 50%; }
+    /* The phone picture (no logo, mockups in the middle) sits centred, so a tapped card zooms
+       straight out from its middle into the header (pt-flag.js works this out from the same) */
+    .card__img { object-position: 50% 50%; }
     /* the title and tags run further across on a phone, so the shade does too */
     .card::after { background: linear-gradient(90deg, rgba(0, 0, 0, 0.35) 0, rgba(0, 0, 0, 0.35) 58%, rgba(0, 0, 0, 0.12) 76%, transparent 90%); }
     .card::before {

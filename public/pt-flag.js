@@ -17,28 +17,19 @@
 (function () {
   try {
     var root = document.documentElement;
-    // per project: card image width, and how it lines up with the header image (card = a * header + bx)
+    // per project: the phone card image's width, and how it lines up with the header image
+    // (card = a * header + bx), measured from the files
     var CARD = {
-      momentum: [1252, 0.37675, 1.32],
-      artikulate: [1240, 0.37396, -0.14],
-      'campus-culture': [1240, 0.374, -0.28],
-      'personal-website': [1252, 0.37748, 0]
+      momentum: [1860, 0.56222, -235.9],
+      artikulate: [1860, 0.56078, -86.9],
+      'campus-culture': [1860, 0.56097, -357.2],
+      'personal-website': [1860, 0.56088, -177.1]
     };
-    var AVG = [1246, 0.3755, 0.2];
-    // TEST ?cards=centre: the home page cards' pictures centred (html.cards-centre), so the tap
-    // zooms straight out from them; ?cards=0 back to the default
-    var centred = false;
-    try {
-      var cq = new URLSearchParams(location.search).get('cards');
-      if (cq === 'centre') sessionStorage.setItem('flag:cards', 'centre');
-      else if (cq) sessionStorage.removeItem('flag:cards');
-      centred = sessionStorage.getItem('flag:cards') === 'centre';
-    } catch (e) {}
-    if (centred) root.classList.add('cards-centre');
-    // the header-image pixel under the card's middle: the card is 171px tall, image 342 tall,
-    // held at calc(100% + 160px), or centred (LandingCard.astro)
+    var AVG = [1860, 0.56121, -214.3];
+    // the header-image pixel under the card's middle: the card is 171px tall, its phone image 513
+    // tall, centred (LandingCard.astro)
     var mid = function (W, c) {
-      var sc = Math.max(W / c[0], 0.5), ox = centred ? (W - c[0] * sc) / 2 : W - c[0] * sc + 160;
+      var sc = Math.max(W / c[0], 171 / 513), ox = (W - c[0] * sc) / 2;
       return (W / 2 - ox - sc * c[2]) / (sc * c[1]);
     };
     var set = function () {
@@ -46,8 +37,9 @@
       if (!W || W > 700) return;
       var slug = location.pathname.replace(/\/$/, '').split('/').pop();
       root.style.setProperty('--hero-cx', (mid(W, CARD[slug] || AVG) / 3316).toFixed(4));
-      // the bands use the wide image: wide = 1.04584 * header (sideways)
-      root.style.setProperty('--band-cx', (1.04584 * mid(W, AVG) / 3468).toFixed(4));
+      // the My Projects bands, one each (they're all on one page): the wide image is
+      // 1.04584 * header sideways
+      Object.keys(CARD).forEach(function (k) { root.style.setProperty('--band-cx-' + k, (1.04584 * mid(W, CARD[k]) / 3468).toFixed(4)); });
     };
     set();
     window.addEventListener('resize', set);
@@ -112,6 +104,10 @@
       'shared-band-artikulate': [0.37396, -0.14, 9.64],
       'shared-band-campus-culture': [0.374, -0.28, 9.91],
       'shared-band-personal-website': [0.37748, 0, 8.19],
+      'shared-band-momentum-phone': [0.56222, -235.9, 13.3],
+      'shared-band-artikulate-phone': [0.56078, -86.9, 14.7],
+      'shared-band-campus-culture-phone': [0.56097, -357.2, 14.5],
+      'shared-band-personal-website-phone': [0.56088, -177.1, 14.7],
       wide: [1.04584, 0, -156.73]
     };
     // The same reading of a picture as on the leaving side (PageTransitions.astro imgMap)
