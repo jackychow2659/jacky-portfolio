@@ -306,10 +306,10 @@
 <script>
   // Set by /pt-flag.js when transitions are on (not with ?pt=0)
   const TAKES = ['blur', 'drop', 'curtain', 'sweep', 'clip', 'stack', 'diagonal', 'cover', 'scribble', 'scribblepaper', 'cardscribble', 'cardcurtain', 'fly'];   // TEST takes (?pt=), see pt-flag.js
-  if (['auto', 'fast', ...TAKES].includes(document.documentElement.dataset.pt ?? '')) {
+  if (['auto', 'fast', 'lift', ...TAKES].includes(document.documentElement.dataset.pt ?? '')) {
     const root = document.documentElement;
     const fast = root.dataset.pt === 'fast';   // TEST ?pt=fast
-    const modeNow = () => (matchMedia('(prefers-reduced-motion: reduce)').matches ? 'fade' : innerWidth < 901 ? (fast ? 'fast' : TAKES.includes(root.dataset.pt ?? '') ? root.dataset.pt! : 'lift') : 'stamp');
+    const modeNow = () => (matchMedia('(prefers-reduced-motion: reduce)').matches ? 'fade' : innerWidth < 901 ? (fast ? 'fast' : root.dataset.pt === 'lift' ? 'lift' : TAKES.includes(root.dataset.pt ?? '') ? root.dataset.pt! : 'fly') : 'stamp');
     const norm = (u: string) => {
       const url = new URL(u, location.href);
       if (url.origin !== location.origin) return null;
