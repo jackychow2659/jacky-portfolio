@@ -68,7 +68,7 @@
     root.setAttribute('data-pt', v);
     if (v !== 'auto' && !phoneMock) root.classList.add('pt-' + v);
     // Opt in to cross-document view transitions, never with reduced motion. The default runs on
-    // every width (phones get the squeeze); the forced variants are desktop only
+    // every width (phones get the fast move); the forced variants are desktop only
     var opt = document.createElement('style');
     // MOCKUP ?pt=squeeze: the default, except a project tapped on a phone first squeezes into the
     // content column, then rises and opens out into the hero; the nav fades back in, opening outwards
@@ -82,7 +82,7 @@
     // With reduced motion the default is a plain, quick crossfade
     var still = function () { return window.matchMedia('(prefers-reduced-motion: reduce)').matches; };
     var modeNow = function () {
-      if (v === 'auto' || phoneMock) return still() ? 'fade' : window.innerWidth < 901 ? (phoneMock ? v : 'squeeze') : 'stamp';
+      if (v === 'auto' || phoneMock) return still() ? 'fade' : window.innerWidth < 901 ? (phoneMock ? v : 'fast') : 'stamp';
       return v;
     };
     // The phone mockups' paths for the frame: each step is a rect, handed to the CSS keyframes in

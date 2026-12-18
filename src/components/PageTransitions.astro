@@ -412,7 +412,7 @@
   const phoneMock = !!v && PHONE.includes(v);
   if (v === 'auto' || v === 'zoom' || v === 'stamp' || v === 'canvas' || phoneMock) {
     const root = document.documentElement;
-    const modeNow = () => (v === 'auto' || phoneMock ? (matchMedia('(prefers-reduced-motion: reduce)').matches ? 'fade' : innerWidth < 901 ? (phoneMock ? v! : 'squeeze') : 'stamp') : v!);
+    const modeNow = () => (v === 'auto' || phoneMock ? (matchMedia('(prefers-reduced-motion: reduce)').matches ? 'fade' : innerWidth < 901 ? (phoneMock ? v! : 'fast') : 'stamp') : v!);
     const norm = (u: string) => {
       const url = new URL(u, location.href);
       if (url.origin !== location.origin) return null;
