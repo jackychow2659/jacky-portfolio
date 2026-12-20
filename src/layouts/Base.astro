@@ -43,7 +43,7 @@ const homeTitle = lang === 'zh' ? zh('landing.meta_title') : 'Jacky Chow, Design
 const fullTitle = title === 'Jacky Chow' ? homeTitle : `${title} | Jacky Chow`;
 const cleanPath = Astro.url.pathname.replace(/\/index\.html$/, '/').replace(/\.html$/, '');
 const canonical = new URL(cleanPath, Astro.site);
-const ogImage = new URL('/og-image.png', Astro.site);
+const ogImage = new URL('/og-card.jpg', Astro.site);   // share card (21 Dec): the seal on the dark grain gradient
 const otherPath = alternate ? otherLangPath(cleanPath, lang) : null;
 const enHref = otherPath ? new URL(lang === 'en' ? cleanPath : otherPath, Astro.site) : null;
 const zhHref = otherPath ? new URL(lang === 'zh' ? cleanPath : otherPath, Astro.site) : null;
