@@ -1,4 +1,5 @@
 ---
+import BtnArrow from './BtnArrow.astro';
 // Full-width project band on the Projects page.
 import type { Project } from '../data/site';
 import { type Lang, base, zh } from '../i18n';
@@ -19,7 +20,7 @@ const tags = tagLabels(projectTags[project.slug], lang);
     <div class="band__text">
       <p class="h2 band__label">{project.label}</p>
       {tags.length > 0 && <ul class="tags band__tags">{tags.map((t) => <li class="tag">{t}</li>)}</ul>}
-      <a class="btn btn--large" href={href}>{view}<span class="visually-hidden">: {project.title}</span></a>
+      <a class="btn btn--large" href={href}>{view}<span class="visually-hidden">: {project.title}</span><BtnArrow /></a>
     </div>
   </div>
 </section>

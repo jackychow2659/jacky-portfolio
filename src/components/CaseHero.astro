@@ -1,4 +1,5 @@
 ---
+import BtnArrow from './BtnArrow.astro';
 import type { CaseStudy } from '../data/types';
 import { type Lang, zh } from '../i18n';
 import { projectTags, tagLabels } from '../data/tags';
@@ -26,7 +27,7 @@ const rest = m ? m[2] : '';
       {cs.live && (
         <>
           <span class="hero__sep" aria-hidden="true"></span>
-          <a class="btn btn--small" href={cs.live} target="_blank" rel="noopener"><span class="hero__btn-desk">{t.viewHere}{t.liveSite && <span class="visually-hidden">{t.liveSite}</span>}</span><span class="hero__btn-mob">{t.viewLive}</span></a>
+          <a class="btn btn--small" href={cs.live} target="_blank" rel="noopener"><span class="hero__btn-desk">{t.viewHere}{t.liveSite && <span class="visually-hidden">{t.liveSite}</span>}</span><span class="hero__btn-mob">{t.viewLive}</span><BtnArrow /></a>
         </>
       )}
     </p>

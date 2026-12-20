@@ -1,4 +1,5 @@
 ---
+import BtnArrow from '../components/BtnArrow.astro';
 // Landing page body, shared by / and /zh.
 import Base from '../layouts/Base.astro';
 import LandingCard from '../components/LandingCard.astro';
@@ -24,7 +25,7 @@ const titleTail = t.title.slice(tailAt);
       {isZh
         ? <p class="h3 muted">{t.sub}</p>
         : <p class="h3 muted">Based in Auckland. <br class="desktop-break" />Showing the process behind the work, <br class="desktop-break" />including the parts that didn’t work.</p>}
-      <a class="btn btn--large landing__cta" href={`${isZh ? '/zh' : ''}/about#contacts`}>{isZh ? '联系我' : 'Get in touch'}</a>
+      <a class="btn btn--large landing__cta" href={`${isZh ? '/zh' : ''}/about#contacts`}>{isZh ? '联系我' : 'Get in touch'}<BtnArrow /></a>
     </div>
     <section class="landing__featured" aria-labelledby="featured">
       <h2 id="featured" class="h2 landing__heading">{t.featured}</h2>
@@ -36,7 +37,7 @@ const titleTail = t.title.slice(tailAt);
   <div class="wrap landing__after">
     <a class="landing__all fig-target" href={`${isZh ? '/zh' : ''}/projects`}>
       <span class="landing__all-text">{isZh ? '查看全部项目' : 'View all projects'}</span>
-      <svg class="landing__all-arrow" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M8.5 3.5 13 8l-4.5 4.5" /></svg>
+      <BtnArrow class="landing__all-arrow" />
       <span class="fig-sel" aria-hidden="true"></span>
     </a>
   </div>
@@ -75,7 +76,7 @@ const titleTail = t.title.slice(tailAt);
     text-decoration: none;
     font: 700 24px/1.2 var(--font-heading);   /* the cards' title type */
   }
-  .landing__all-arrow { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: square; }
+  :global(.landing__all-arrow) { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: square; }
   .landing__hero { align-self: center; }
   .landing__nowrap { white-space: nowrap; }
   /* Contact, straight from the first screen: to the About page's Contact Me list */
@@ -98,6 +99,7 @@ const titleTail = t.title.slice(tailAt);
     /* edge to edge like the cards above, text on the 24px column */
     .landing__all { grid-column: 1; margin: 0 calc(var(--gutter) * -1); padding: 0 var(--gutter); border-width: 1px 0 0; height: 120px; font-size: 20px; }
     /* the arrow takes the cards' 32px arrow box, so its middle lines up with theirs */
-    .landing__all-arrow { width: 32px; height: 32px; padding: 6px; box-sizing: border-box; }
+    :global(.landing__all-arrow) { width: 32px; height: 32px; padding: 6px; box-sizing: border-box; }
+    :global(.landing__all-arrow > svg) { inset: 6px; width: auto; height: auto; }
   }
 </style>

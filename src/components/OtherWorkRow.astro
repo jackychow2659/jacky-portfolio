@@ -1,4 +1,5 @@
 ---
+import BtnArrow from './BtnArrow.astro';
 // One Other Work project: label column on the left, static images on the right.
 import type { OtherWork } from '../data/site';
 import { otherWorkTags, tagLabels } from '../data/tags';
@@ -15,7 +16,7 @@ const external = item.link?.startsWith('http') ?? false;
     {tags.length > 0 && <ul class="tags tags--plain ow__tags">{tags.map((t) => <li class="tag">{t}</li>)}</ul>}
     {item.link && (
       <a class="btn btn--small ow__btn" href={item.link} target={external ? '_blank' : undefined} rel={external ? 'noopener' : undefined}>
-        {item.button}<span class="visually-hidden">: {item.title}</span>
+        {item.button}<span class="visually-hidden">: {item.title}</span><BtnArrow />
       </a>
     )}
   </div>

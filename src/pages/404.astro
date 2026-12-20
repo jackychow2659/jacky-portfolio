@@ -1,4 +1,5 @@
 ---
+import BtnArrow from '../components/BtnArrow.astro';
 import Base from '../layouts/Base.astro';
 ---
 <Base title="Page not found" description="This page doesn’t exist." alternate={false}>
@@ -6,8 +7,8 @@ import Base from '../layouts/Base.astro';
     <h1 class="h1 underlined">Page not found</h1>
     <p class="body-muted">This page doesn’t exist, or it has moved.</p>
     <div class="missing__actions">
-      <a class="btn btn--large" href="/projects">View My Projects</a>
-      <a class="btn btn--large" href="/">Back to Home</a>
+      <a class="btn btn--large" href="/projects">View My Projects<BtnArrow /></a>
+      <a class="btn btn--large" href="/">Back to Home<BtnArrow /></a>
     </div>
   </div>
 </Base>
