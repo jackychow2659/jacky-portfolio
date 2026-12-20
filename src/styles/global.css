@@ -288,6 +288,14 @@ html.paper body::before {
     url('/paper-dark.png') repeat 0 0 / 128px 128px,
     linear-gradient(180deg, var(--grad-top) 0%, var(--grad-bottom) 85%);
 }
+/* Landing page only (21 Dec): the gradient runs diagonally, dark at the bottom left to lighter at
+   the top right, like the share card */
+html.grain:has(.landing) body::before { background: linear-gradient(to top right, var(--grad-bottom) 15%, var(--grad-top) 100%); }
+html.paper:has(.landing) body::before {
+  background:
+    url('/paper-dark.png') repeat 0 0 / 128px 128px,
+    linear-gradient(to top right, var(--grad-bottom) 15%, var(--grad-top) 100%);
+}
 
 /* MOCKUP (journey): a clean surface that covers the paper grain in the last chapter */
 .clean-surface {
