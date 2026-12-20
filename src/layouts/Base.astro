@@ -30,6 +30,7 @@ interface Props {
   lang?: Lang;
   /** False for pages with no translated version (404). */
   alternate?: boolean;
+  noindex?: boolean;   // test pages: kept out of search
   /** Motion system, mobile and desktop (case studies, Landing, My Projects, About). Set false to switch it off. */
   motion?: boolean;
   /** Landing page logo reveal (once per visit). */
@@ -37,7 +38,7 @@ interface Props {
   /** Paper grain over the background gradient (trial on Landing, 14 Dec). */
 }
 
-const { title, description, active = null, lang = 'en', alternate = true, motion = false, intro = false } = Astro.props;
+const { title, description, active = null, lang = 'en', alternate = true, motion = false, intro = false, noindex = false } = Astro.props;
 const homeTitle = lang === 'zh' ? zh('landing.meta_title') : 'Jacky Chow, Designer';
 const fullTitle = title === 'Jacky Chow' ? homeTitle : `${title} | Jacky Chow`;
 const cleanPath = Astro.url.pathname.replace(/\/index\.html$/, '/').replace(/\.html$/, '');
@@ -50,6 +51,7 @@ const zhHref = otherPath ? new URL(lang === 'zh' ? cleanPath : otherPath, Astro.
 <!doctype html>
 <html lang={lang === 'zh' ? 'zh-Hans' : 'en-NZ'} class="grain paper">
   <head>
+    {noindex && <meta name="robots" content="noindex" />}
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{fullTitle}</title>

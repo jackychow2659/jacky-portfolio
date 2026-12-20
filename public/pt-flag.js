@@ -51,7 +51,7 @@
     var KEY = 'flag:pt';
     var q = new URLSearchParams(location.search).get('pt');
     var v = 'auto';
-    // Fly is the default phone project tap (since 18 Dec). TEST takes on it, from Jacky's preloader reel (?pt=blur|drop|curtain|sweep), and from his page transition reel (clip|stack|diagonal|cover);
+    // Curtain lift is the default phone project tap (since 21 Dec). TEST takes on it, from Jacky's preloader reel (?pt=blur|drop|curtain|sweep), and from his page transition reel (clip|stack|diagonal|cover);
     // styles in PageTransitions.astro (html.pt-x-*). The default stays Lift
     var TAKES = ['blur', 'drop', 'curtain', 'sweep', 'clip', 'stack', 'diagonal', 'cover', 'scribble', 'scribblepaper', 'cardscribble', 'cardcurtain', 'fly'];
     var TRY = ['0', 'fast', 'lift'].concat(TAKES);   // ?pt=lift: the default before 18 Dec
@@ -77,7 +77,7 @@
     opt.textContent = '@media (max-width: 900px), (prefers-reduced-motion: reduce) { @view-transition { navigation: auto; } }';
     document.head.appendChild(opt);
     var still = function () { return window.matchMedia('(prefers-reduced-motion: reduce)').matches; };
-    var modeNow = function () { return still() ? 'fade' : window.innerWidth < 901 ? (v === 'fast' || v === 'lift' ? v : TAKES.indexOf(v) >= 0 ? v : 'fly') : 'stamp'; };
+    var modeNow = function () { return still() ? 'fade' : window.innerWidth < 901 ? (v === 'fast' || v === 'lift' ? v : TAKES.indexOf(v) >= 0 ? v : 'curtain') : 'stamp'; };
 
     // ---------- phones: the card's path into the header ----------
     // Sampled 24 times here as the page arrives and handed to the CSS keyframes in

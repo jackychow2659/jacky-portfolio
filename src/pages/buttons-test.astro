@@ -1,0 +1,118 @@
+---
+// TEST page: four button motions from Jacky's "buttons" reel, on the site's own buttons.
+// Not linked anywhere, not in the sitemap, noindex. Hover plays them on desktop; on a phone a tap
+// plays one (the buttons here go nowhere). Delete this page once one is picked.
+import Base from '../layouts/Base.astro';
+const arrow = '<svg class="bx__a" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M8.5 3.5 13 8l-4.5 4.5" /></svg>';
+const takes = [
+  { id: 'shift', name: 'Arrow Shift', note: 'The arrow slides out to the right and a new one slides in from the left.' },
+  { id: 'liquid', name: 'Liquid Arrow', note: 'The arrow’s square stretches across the button until it fills it.' },
+  { id: 'swap', name: 'Side Swap', note: 'The label and the arrow trade sides.' },
+  { id: 'roll', name: 'Rollover', note: 'The label rolls up and a copy rolls in from below. Needs no arrow.' },
+];
+---
+<Base title="Button tests" description="Button motion tests." alternate={false} noindex>
+  <div class="wrap bt">
+    <h1 class="h1 underlined">Button tests</h1>
+    <p class="body-muted">Hover on desktop, tap on a phone. Nothing here goes anywhere.</p>
+    <button type="button" class="btn btn--large bt__all">Play all</button>
+    {takes.map((t) => (
+      <section class="bt__take">
+        <h2 class="h3">{t.name}</h2>
+        <p class="body-muted bt__note">{t.note}</p>
+        <div class="bt__row">
+          <a href="#" class={`btn btn--large bx bx--${t.id}`}><span class="bx__l" data-t="Get in touch">Get in touch</span>{t.id !== 'roll' && <span class="bx__ar" set:html={arrow + arrow} />}{t.id === 'liquid' && <span class="bx__fill" />}</a>
+          <a href="#" class={`btn btn--small bx bx--${t.id}`}><span class="bx__l" data-t="View Live Site">View Live Site</span>{t.id !== 'roll' && <span class="bx__ar" set:html={arrow + arrow} />}{t.id === 'liquid' && <span class="bx__fill" />}</a>
+          {t.id !== 'liquid' && <a href="#" class={`bx bx--link bx--${t.id}`}><span class="bx__l" data-t="View all projects">View all projects</span><span class="bx__ar" set:html={arrow + arrow} /></a>}
+        </div>
+      </section>
+    ))}
+  </div>
+</Base>
+
+<style is:global>
+  .bt { padding-top: 96px; padding-bottom: 96px; display: flex; flex-direction: column; align-items: flex-start; gap: 16px; }
+  .bt__all { margin-top: 8px; }
+  .bt__take { display: flex; flex-direction: column; gap: 8px; padding-top: 48px; width: 100%; }
+  .bt__note { margin: 0; }
+  .bt__row { display: flex; flex-wrap: wrap; align-items: center; gap: 24px; margin-top: 16px; }
+
+  /* shared: the site's button, with room for an arrow; is-on is the tap (phone) or hover (desktop) */
+  .bx { position: relative; overflow: hidden; gap: 8px; --d: 320ms; --e: cubic-bezier(0.2, 0, 0, 1); }
+  .btn.bx--shift, .btn.bx--liquid, .btn.bx--swap { width: auto; padding-left: 16px; padding-right: 12px; }
+  .btn--small.bx { padding-left: 8px; padding-right: 6px; gap: 6px; }
+  .bx__l { position: relative; z-index: 1; display: inline-block; transition: transform var(--d) var(--e), color var(--d) var(--e); }
+  .bx__ar { position: relative; z-index: 1; display: inline-block; width: 16px; height: 16px; overflow: hidden; flex: none; transition: transform var(--d) var(--e); }
+  .btn--small .bx__ar { width: 12px; height: 12px; }
+  .bx__a { position: absolute; inset: 0; width: 100%; height: 100%; fill: none; stroke: currentColor; stroke-width: 1.6; transition: transform var(--d) var(--e); }
+  .bx__a + .bx__a { transform: translateX(-110%); }
+  .bx--link { display: inline-flex; align-items: center; gap: 8px; color: var(--text); text-decoration: none; font-family: var(--font-heading); font-weight: 700; font-size: 16px; overflow: hidden; }
+  /* phones: the tap shows the fill (as :hover does on desktop) while the move plays */
+  .btn.bx.is-on { background: var(--text); color: var(--bg); transition-duration: var(--mi-in); }
+
+  /* Arrow Shift */
+  .bx--shift.is-on .bx__a:first-child { transform: translateX(110%); }
+  .bx--shift.is-on .bx__a + .bx__a { transform: none; }
+
+  /* Liquid Arrow: a solid square behind the arrow stretches left across the button */
+  .bx--liquid { background: transparent !important; }
+  .btn.bx--liquid { gap: 18px; }
+  .btn--small.bx--liquid { gap: 10px; }
+  .bx--liquid .bx__fill { position: absolute; z-index: 0; top: 0; bottom: 0; right: 0; width: 36px; background: var(--text); transition: width calc(var(--d) * 1.3) var(--e); }
+  .btn--small.bx--liquid .bx__fill { width: 22px; }
+  .bx--liquid .bx__ar { color: var(--bg); }
+  .bx--liquid .bx__a + .bx__a { display: none; }
+  .bx--liquid.is-on .bx__fill { width: 100%; }
+  .bx--liquid.is-on .bx__l { color: var(--bg); }
+
+  /* Side Swap: distances set by the script from the real widths */
+  .bx--swap.is-on .bx__l { transform: translateX(var(--to-r, 0px)); }
+  .bx--swap.is-on .bx__ar { transform: translateX(var(--to-l, 0px)); }
+  .bx--swap .bx__a + .bx__a { display: none; }
+
+  /* Rollover: the label's line is a window; the script puts the label and a copy under it in a strip */
+  .bx--roll .bx__in { display: block; transition: transform var(--d) var(--e); }
+  .bx--roll .bx__in::after { content: attr(data-t); display: block; }
+  .bx--roll.is-on .bx__in { transform: translateY(-50%); }   /* the strip is two lines tall */
+  .bx--link.bx--roll .bx__ar { display: none; }
+
+  @media (prefers-reduced-motion: reduce) { .bx * { transition-duration: 1ms !important; } }
+</style>
+
+<script>
+  const all = [...document.querySelectorAll<HTMLElement>('.bx')];
+  // Rollover: the label becomes a two-line strip (label, then its copy) inside a one-line window
+  all.filter((b) => b.classList.contains('bx--roll')).forEach((b) => {
+    const l = b.querySelector<HTMLElement>('.bx__l')!;
+    const t = l.dataset.t ?? '';
+    l.textContent = '';
+    l.removeAttribute('data-t');
+    const strip = document.createElement('span');
+    strip.className = 'bx__in';
+    strip.dataset.t = t;
+    strip.textContent = t;
+    l.appendChild(strip);
+    l.style.cssText = 'display:inline-block;overflow:hidden;height:1.2em;line-height:1.2';
+  });
+  // Side Swap: how far each part moves to take the other's place
+  const measure = () => all.filter((b) => b.classList.contains('bx--swap')).forEach((b) => {
+    const l = b.querySelector<HTMLElement>('.bx__l')!, a = b.querySelector<HTMLElement>('.bx__ar')!;
+    const gap = parseFloat(getComputedStyle(b).columnGap) || 8;
+    b.style.setProperty('--to-r', `${a.offsetWidth + gap}px`);
+    b.style.setProperty('--to-l', `${-(l.offsetWidth + gap)}px`);
+  });
+  measure();
+  document.fonts?.ready.then(measure);
+  const hover = matchMedia('(hover: hover)');
+  const play = (b: HTMLElement, hold = 700) => {
+    b.classList.add('is-on');
+    window.setTimeout(() => b.classList.remove('is-on'), hold);
+  };
+  all.forEach((b) => {
+    b.addEventListener('click', (e) => e.preventDefault());
+    b.addEventListener('pointerenter', () => { if (hover.matches) b.classList.add('is-on'); });
+    b.addEventListener('pointerleave', () => { if (hover.matches) b.classList.remove('is-on'); });
+    b.addEventListener('pointerdown', (e) => { if (e.pointerType !== 'mouse') play(b); });
+  });
+  document.querySelector('.bt__all')?.addEventListener('click', () => all.forEach((b, i) => window.setTimeout(() => play(b, 900), i * 250)));
+</script>

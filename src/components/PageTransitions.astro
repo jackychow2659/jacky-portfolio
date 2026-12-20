@@ -309,7 +309,7 @@
   if (['auto', 'fast', 'lift', ...TAKES].includes(document.documentElement.dataset.pt ?? '')) {
     const root = document.documentElement;
     const fast = root.dataset.pt === 'fast';   // TEST ?pt=fast
-    const modeNow = () => (matchMedia('(prefers-reduced-motion: reduce)').matches ? 'fade' : innerWidth < 901 ? (fast ? 'fast' : root.dataset.pt === 'lift' ? 'lift' : TAKES.includes(root.dataset.pt ?? '') ? root.dataset.pt! : 'fly') : 'stamp');
+    const modeNow = () => (matchMedia('(prefers-reduced-motion: reduce)').matches ? 'fade' : innerWidth < 901 ? (fast ? 'fast' : root.dataset.pt === 'lift' ? 'lift' : TAKES.includes(root.dataset.pt ?? '') ? root.dataset.pt! : 'curtain') : 'stamp');
     const norm = (u: string) => {
       const url = new URL(u, location.href);
       if (url.origin !== location.origin) return null;
