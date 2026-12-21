@@ -64,6 +64,9 @@ const switchHref = alternate ? otherLangPath(path, lang) : (lang === 'zh' ? '/' 
         const ink = document.createElement('span');
         ink.className = 'nav__ink';
         ink.setAttribute('aria-hidden', 'true');
+        // sat exactly over the seal, wherever the seal is in its block (the split nav pads it)
+        const sr = seal.getBoundingClientRect(), hr = home.getBoundingClientRect();
+        Object.assign(ink.style, { left: `${sr.left - hr.left - home.clientLeft}px`, top: `${sr.top - hr.top - home.clientTop}px`, width: `${sr.width}px`, height: `${sr.height}px`, marginTop: '0' });
         seal.after(ink);
         ink.animate(
           [{ opacity: 0.7, transform: 'scale(1)' }, { opacity: 0, transform: 'scale(1.9)' }],
