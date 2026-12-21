@@ -89,20 +89,18 @@
   }
   /* ---------- Phone project tap: Curtain lift (21 Dec) ----------
      From Jacky's preloader reel. The case study's header does the moving, so every card looks
-     the same; the menu bar stays on top throughout, the header's text comes in last */
+     the same; the menu bar stays on top throughout, and the header builds itself in as it's
+     uncovered (Motion.astro's hero moment) */
   html.pt-x::view-transition-group(pt-nav) { animation: none; z-index: 5; }
   html.pt-x::view-transition-old(pt-nav) { animation: pt-fade-out 200ms cubic-bezier(0.2, 0, 0, 1) both; }
   html.pt-x::view-transition-new(pt-nav) { animation: pt-fade-in 200ms cubic-bezier(0.2, 0, 0, 1) both; }
   html.pt-x::view-transition-old(root), html.pt-x::view-transition-new(root) { mix-blend-mode: normal; }
-  html.pt-x .hero__inner > * { animation: pt-x-text 420ms cubic-bezier(0.2, 0, 0, 1) var(--pt-x-t, 400ms) both; }
-  @keyframes pt-x-text { from { opacity: 0; transform: translateY(10px); } }
   /* Curtain lift: the old page lifts away over the new one, whose header settles as it's uncovered */
   html.pt-x-curtain::view-transition-old(root) { z-index: 1; animation: pt-x-lift 650ms cubic-bezier(0.7, 0, 0.2, 1) both; }
   html.pt-x-curtain::view-transition-new(root) { animation: none; }
   @keyframes pt-x-lift { to { transform: translateY(-100%); } }
   html.pt-x-curtain .hero__img { animation: pt-x-settle 900ms cubic-bezier(0.2, 0, 0, 1) both; }
   @keyframes pt-x-settle { from { transform: scale(1.15); } }
-  html.pt-x-curtain { --pt-x-t: 500ms; }
   /* After a tap, the page ignores taps until the next one takes over, so it can't be set off twice */
   html.pt-leaving body { pointer-events: none; }
   @keyframes pt-old-dim {

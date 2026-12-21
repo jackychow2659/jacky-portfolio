@@ -283,8 +283,9 @@
         // Curtain lift: only a project tap plays it; the old page lifts off the case study
         if (!arriving) { vt.skipTransition(); release(); return; }
         var cls = ['pt-run', 'pt-go', 'pt-x', 'pt-x-' + mode];
-        cls.concat('pt-arrived').forEach(function (c) { root.classList.add(c); });
-        vt.ready.then(function () { setTimeout(release, 250); }, release);
+        // no pt-arrived: the header builds itself in (Motion.astro) as the curtain comes off it
+        cls.forEach(function (c) { root.classList.add(c); });
+        vt.ready.then(function () { setTimeout(release, 300); }, release);
         // the header's own animations run on past the transition: its classes come off after them
         var off = function () { setTimeout(function () { cls.forEach(function (c) { root.classList.remove(c); }); }, 1400); };
         vt.finished.then(off, off);
