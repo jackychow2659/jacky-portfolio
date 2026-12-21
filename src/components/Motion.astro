@@ -198,9 +198,11 @@
     const split = (el: HTMLElement, by: 'word' | 'char') => {
       const original = el.innerHTML;
       const text = el.textContent || '';
-      const parts = by === 'char' ? [...text] : text.split(/(\s+)/);
+      // Chinese has no spaces: words come from the dictionary, and stay inline so lines break where they did
+      const cjk = by === 'word' && /[\u3400-\u9fff]/.test(text);
+      const parts = by === 'char' ? [...text] : cjk ? wordParts(text) : text.split(/(\s+)/);
       const esc = (t: string) => t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-      const vis = parts.map((p) => (/^\s+$/.test(p) ? p : `<span class="m-w">${p === ' ' ? '&nbsp;' : esc(p)}</span>`)).join('');
+      const vis = parts.map((p) => (/^\s+$/.test(p) ? p : `<span class="m-w"${cjk ? ' style="display:inline"' : ''}>${p === ' ' ? '&nbsp;' : esc(p)}</span>`)).join('');
       // Letters as separate boxes lose the font's kerning (e.g. "We" or "Pe" spread apart), so
       // note where each letter sits in the real text first and nudge the boxes back onto it
       const natural: { x: number; y: number }[] = [];
@@ -280,14 +282,15 @@
     // ---------- cursor moments ----------
     // Which case studies have them, who Jacky built each with, and which parts of the page
     // carry the moments. Each finder returns nothing on pages (or languages) without that part.
-    const h3 = (text: string) => [...document.querySelectorAll<HTMLElement>('.cs__h2')].find((h) => h.textContent?.trim() === text) ?? null;
+    // Headings are found by their text, in English or Chinese: if one is reworded, change it here too
+    const h3 = (...text: string[]) => [...document.querySelectorAll<HTMLElement>('.cs__h2')].find((h) => text.includes(h.textContent?.trim() ?? '')) ?? null;
     const blockWith = (text: string) => [...document.querySelectorAll<HTMLElement>('.cs__section > *')].find((b) => [...b.querySelectorAll('h3, h4')].some((h) => h.textContent?.trim() === text)) ?? null;
     type Page = { partner: Who; boxHeading?: HTMLElement | null; boxGroup?: HTMLElement | null; text?: HTMLElement | null; frameAt?: HTMLElement | null; frameIn?: HTMLElement | null };
     const pages: Record<string, () => Page> = {
       momentum: () => {
-        const rc = document.getElementById('the-real-constraint');
+        const rc = [...document.querySelectorAll<HTMLElement>('.cs__section > h2')].find((h) => ['The Real Constraint', '真正的限制'].includes(h.textContent?.trim() ?? '')) ?? null;
         const sec = rc?.closest('.cs__section');
-        const concept = h3('Concepting');
+        const concept = h3('Concepting', '概念构思');
         return { partner: 'hannah', boxHeading: rc, boxGroup: sec?.querySelector<HTMLElement>('.cs__criteria-wrap'), text: sec?.querySelector<HTMLElement>('.cs__cols-wrap'),
           frameAt: concept, frameIn: concept?.nextElementSibling as HTMLElement | null };
       },
