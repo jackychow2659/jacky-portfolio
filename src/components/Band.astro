@@ -114,5 +114,8 @@ const tags = tagLabels(projectTags[project.slug], lang);
     .band::after { transition: box-shadow var(--mi-press) var(--ease); }
     .band:active, .band.is-pressed { clip-path: inset(6px); }
     .band:active::after, .band.is-pressed::after { box-shadow: inset 0 0 0 100vmax rgba(0, 0, 0, 0.25); }
+    /* the picture shrinks a touch with the frame, like the home page cards */
+    .band__img { transition: scale 220ms var(--ease); }
+    .band:active .band__img, .band.is-pressed .band__img { scale: 0.97; }
   }
 </style>

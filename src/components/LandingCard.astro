@@ -177,11 +177,12 @@ const tags = tagLabels(projectTags[project.slug], lang);
      white from its rim inwards as the arrow turns dark and nudges on: gradual, not a switch */
   @media (hover: none) {
     .card { clip-path: inset(0); transition: clip-path var(--mi-press) var(--ease), background-color 500ms var(--ease); }
-    .card__img { transition: filter 220ms var(--ease); }
+    .card__img { transition: filter 220ms var(--ease), scale 220ms var(--ease); }
     .card__arrow { box-shadow: inset 0 0 0 0 var(--text); transition: box-shadow 280ms cubic-bezier(0.3, 0, 0.2, 1); }
     .card__arrow::before { transition: border-color 160ms var(--ease) 90ms, translate 280ms var(--ease); }
     .card:active, .card.is-pressed { clip-path: inset(6px); }
-    .card:active .card__img, .card.is-pressed .card__img { filter: brightness(0.7); }
+    /* the picture shrinks a touch with the frame (3%, about the frame's 6px at the sides) */
+    .card:active .card__img, .card.is-pressed .card__img { filter: brightness(0.7); scale: 0.97; }
     .card:active .card__arrow, .card.is-pressed .card__arrow { box-shadow: inset 0 0 0 16px var(--text); }
     .card:active .card__arrow::before, .card.is-pressed .card__arrow::before { border-color: var(--bg); translate: 2px 0; }
   }
