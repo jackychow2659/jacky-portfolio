@@ -22,7 +22,7 @@ const tags = tagLabels(projectTags[project.slug], lang);
   </span>
   <span class="card__arrow" aria-hidden="true"></span>
   <span class="fig-sel" aria-hidden="true"></span>
-  <span class="card__wire" aria-hidden="true"><svg class="card__wire-img" viewBox="0 0 100 100" preserveAspectRatio="none"><rect x="0" y="0" width="100" height="100" /><line x1="0" y1="0" x2="100" y2="100" /><line x1="100" y1="0" x2="0" y2="100" /></svg><span class="card__wire-bars"><span></span><span></span></span></span>
+  <span class="card__wire" aria-hidden="true"><span class="card__wire-img"><svg viewBox="0 0 100 100" preserveAspectRatio="none"><rect x="0" y="0" width="100" height="100" /><line x1="0" y1="0" x2="100" y2="100" /><line x1="100" y1="0" x2="0" y2="100" /></svg></span><span class="card__wire-bars"><span></span><span></span></span></span>
 </a>
 
 <style>
@@ -56,22 +56,22 @@ const tags = tagLabels(projectTags[project.slug], lang);
   .card__wire-bars span { display: block; width: 150px; height: 14px; background: #2e2e2e; }
   .card__wire-bars span + span { width: 96px; height: 10px; }
   /* Image placeholder: a box with a cross, as in a wireframe */
-  /* placed, not a flex item: an SVG's own default width pushed it past the card's right edge */
+  /* A placed box that the SVG fills: on its own, an SVG took its default size (too wide) or, in
+     Safari, the square of its viewBox (too tall) */
   .card__wire-img {
     position: absolute;
     top: 14px;
     bottom: 14px;
-    left: 40%;
+    left: calc(190px + 40%);
     right: 16px;
-    width: auto;
-    height: auto;
   }
+  .card__wire-img svg { display: block; width: 100%; height: 100%; overflow: visible; }
   /* drawn in as the wireframe arrives (script below): the box, then its cross */
-  .card__wire-img rect, .card__wire-img line { fill: none; stroke: #3a3a3a; stroke-width: 1; vector-effect: non-scaling-stroke; }
+  .card__wire-img svg rect, .card__wire-img svg line { fill: none; stroke: #3a3a3a; stroke-width: 1; vector-effect: non-scaling-stroke; }
   .card__wire-bars span { transform-origin: left center; }
   @media (max-width: 700px) {
     :global(html.journey) .card__wire { padding: 0 var(--gutter); }
-    .card__wire-img { left: 25%; right: var(--gutter); }
+    .card__wire-img { left: 60%; right: var(--gutter); }
   }
 
   .card {
@@ -186,15 +186,15 @@ const tags = tagLabels(projectTags[project.slug], lang);
        coming away from the tile's (at 97% a strip of the tile's colour showed round it) */
     .card__img { scale: 1.03; transition: scale var(--mi-spring) var(--spring); }
     .card__arrow { box-shadow: inset 0 0 0 0 var(--text); transition: box-shadow 280ms cubic-bezier(0.3, 0, 0.2, 1), scale var(--mi-spring) var(--spring); }
-    .card__arrow::before { transition: border-color 160ms var(--ease) 90ms, translate var(--mi-spring) var(--spring); }
-    .card:active .card__img, .card.is-pressed .card__img { scale: 1; transition-duration: 160ms; }
+    .card__arrow::before { transition: border-color 120ms var(--ease), translate var(--mi-spring) var(--spring); }
+    .card.is-down .card__img, .card.is-pressed .card__img { scale: 1; transition-duration: 160ms; }
     /* Darkened with a deeper shade of the card's own colour, not black (21 Dec). Campus Culture's
        teal stays a little brighter (white text still 7.3:1 there, 7.0:1 at rest) */
     .card::after { transition: box-shadow var(--mi-spring) var(--ease); }
-    .card:active::after, .card.is-pressed::after { box-shadow: inset 0 0 0 100vmax color-mix(in srgb, color-mix(in srgb, var(--band-bg) var(--press-k, 45%), #000) var(--press-a, 60%), transparent); transition-duration: 160ms; }
+    .card.is-down::after, .card.is-pressed::after { box-shadow: inset 0 0 0 100vmax color-mix(in srgb, color-mix(in srgb, var(--band-bg) var(--press-k, 45%), #000) var(--press-a, 60%), transparent); transition-duration: 160ms; }
     .card[data-slug='campus-culture'] { --press-a: 35%; --press-k: 60%; }
-    .card:active .card__arrow, .card.is-pressed .card__arrow { box-shadow: inset 0 0 0 16px var(--text); scale: 0.92; }
-    .card:active .card__arrow::before, .card.is-pressed .card__arrow::before { border-color: var(--bg); translate: 2px 0; }
+    .card.is-down .card__arrow, .card.is-pressed .card__arrow { box-shadow: inset 0 0 0 16px var(--text); scale: 0.92; }
+    .card.is-down .card__arrow::before, .card.is-pressed .card__arrow::before { border-color: var(--bg); translate: 2px 0; transition: border-color 160ms var(--ease) 90ms, translate var(--mi-spring) var(--spring); }
   }
 </style>
 
@@ -211,8 +211,9 @@ const tags = tagLabels(projectTags[project.slug], lang);
       const d = i * 120, E = 'cubic-bezier(0.4, 0, 0.2, 1)';
       // Lines are redrawn at the box's real size in pixels so the dash lengths are exact (Safari
       // measured the stretched 100x100 version wrongly, leaving the box half drawn)
-      const svg = c.querySelector<SVGSVGElement>('.card__wire-img');
-      const w = svg?.clientWidth ?? 0, h = svg?.clientHeight ?? 0;
+      const box = c.querySelector<HTMLElement>('.card__wire-img');
+      const svg = box?.querySelector('svg');
+      const w = box?.clientWidth ?? 0, h = box?.clientHeight ?? 0;
       if (svg && w && h) {
         svg.setAttribute('viewBox', `0 0 ${w} ${h}`);
         const r = svg.querySelector('rect')!;

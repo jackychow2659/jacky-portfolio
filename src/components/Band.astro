@@ -114,9 +114,9 @@ const tags = tagLabels(projectTags[project.slug], lang);
     .band::after { transition: box-shadow var(--mi-spring) var(--ease); }
     /* rests at 103% and presses back to 100%: it shrinks without its edges coming away */
     .band__img { scale: 1.03; transition: scale var(--mi-spring) var(--spring); }
-    .band:active::after, .band.is-pressed::after { box-shadow: inset 0 0 0 100vmax color-mix(in srgb, color-mix(in srgb, var(--band-bg) var(--press-k, 45%), #000) var(--press-a, 60%), transparent); transition-duration: 160ms; }
+    .band.is-down::after, .band.is-pressed::after { box-shadow: inset 0 0 0 100vmax color-mix(in srgb, color-mix(in srgb, var(--band-bg) var(--press-k, 45%), #000) var(--press-a, 60%), transparent); transition-duration: 160ms; }
     .band[data-slug='campus-culture'] { --press-a: 35%; --press-k: 60%; }
-    .band:active .band__img, .band.is-pressed .band__img { scale: 1; transition-duration: 160ms; }
+    .band.is-down .band__img, .band.is-pressed .band__img { scale: 1; transition-duration: 160ms; }
   }
   /* Desktop (21 Dec): the band isn't a link there, its button is; pressing the button darkens the
      band in a deeper shade of its own colour and eases the picture in, like the tiles on phones */
