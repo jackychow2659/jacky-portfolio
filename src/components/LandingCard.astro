@@ -190,7 +190,9 @@ const tags = tagLabels(projectTags[project.slug], lang);
     .card.is-down .card__img, .card.is-pressed .card__img { scale: 1; transition-duration: 160ms; }
     /* Darkened with a deeper shade of the card's own colour, not black (21 Dec). Campus Culture's
        teal stays a little brighter (white text still 7.3:1 there, 7.0:1 at rest) */
-    .card::after { transition: box-shadow var(--mi-spring) var(--ease); }
+    /* 1px past every edge (the card clips it): while the picture eases back in, Safari draws it on
+       its own layer, which can round to a pixel the shade doesn't reach and leave a light sliver */
+    .card::after { inset: -1px; transition: box-shadow var(--mi-spring) var(--ease); }
     .card.is-down::after, .card.is-pressed::after { box-shadow: inset 0 0 0 100vmax color-mix(in srgb, color-mix(in srgb, var(--band-bg) var(--press-k, 45%), #000) var(--press-a, 60%), transparent); transition-duration: 160ms; }
     .card[data-slug='campus-culture'] { --press-a: 35%; --press-k: 60%; }
     .card.is-down .card__arrow, .card.is-pressed .card__arrow { box-shadow: inset 0 0 0 16px var(--text); scale: 0.92; }

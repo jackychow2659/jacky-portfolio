@@ -111,7 +111,7 @@ const tags = tagLabels(projectTags[project.slug], lang);
      evenly in a deeper shade of its own colour (no inner shadow: it read as a vignette), the picture shrinks a touch, and it all
      springs back on release */
   @media (hover: none) {
-    .band::after { transition: box-shadow var(--mi-spring) var(--ease); }
+    .band::after { inset: -1px; transition: box-shadow var(--mi-spring) var(--ease); }   /* past the edges: see LandingCard.astro */
     /* rests at 103% and presses back to 100%: it shrinks without its edges coming away */
     .band__img { scale: 1.03; transition: scale var(--mi-spring) var(--spring); }
     .band.is-down::after, .band.is-pressed::after { box-shadow: inset 0 0 0 100vmax color-mix(in srgb, color-mix(in srgb, var(--band-bg) var(--press-k, 45%), #000) var(--press-a, 60%), transparent); transition-duration: 160ms; }
