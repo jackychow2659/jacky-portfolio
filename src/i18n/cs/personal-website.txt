@@ -203,8 +203,8 @@ ZH: Hannah 的光标在 Figma 棋盘格上画出画框，然后 Jacky 的光标�
 EN: Hannah draws the frame, I drop the image in
 ZH: Hannah 画框，我放图
 
-EN: The seal sketched in pencil on paper, then CHOW appears beneath it
-ZH: 印章用铅笔在纸上描画出来，然后 CHOW 出现在下方
+EN: On a phone, the 周 seal is stamped onto a pale sheet, then the home page drops in and the first project card draws itself in
+ZH: 在手机上，周字印章盖在浅色纸面上，随后首页落下，第一张项目卡片自己画出来
 
 EN: The seal intro
 ZH: 印章开场
