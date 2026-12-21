@@ -18,8 +18,11 @@ const switchHref = alternate ? otherLangPath(path, lang) : (lang === 'zh' ? '/' 
       <span class="nav__name-text">Jacky Chow</span>
     </a>
     <nav class="nav__links" aria-label="Main">
+      <span class="nav__main">
       <a href={`${b}/projects`} class:list={['nav__link', 'ulink', { 'is-active': active === 'projects' }]} aria-current={active === 'projects' ? 'page' : undefined}>{t.projects}</a>
       <a href={`${b}/about`} class:list={['nav__link', 'ulink', { 'is-active': active === 'about' }]} aria-current={active === 'about' ? 'page' : undefined}>{t.about}</a>
+      </span>
+      <span class="nav__end">
       <span class="lang" role="group" aria-label={lang === 'zh' ? '语言' : 'Language'}>
         {lang === 'en'
           ? <span class="lang__opt is-current" aria-current="true" lang="en">EN</span>
@@ -27,6 +30,11 @@ const switchHref = alternate ? otherLangPath(path, lang) : (lang === 'zh' ? '/' 
         {lang === 'zh'
           ? <span class="lang__opt is-current" aria-current="true" lang="zh-Hans">中文</span>
           : <a class="lang__opt" href={switchHref} hreflang="zh-Hans" lang="zh-Hans" aria-label="中文（简体）">中文</a>}
+      </span>
+      <button type="button" class="snd" data-sound-toggle aria-pressed="true" aria-label={lang === 'zh' ? '声音' : 'Sound'}>
+        <svg class="snd__on" viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 6h2.5l3.5-3v10L5 10H2.5z" /><path d="M11 5.5a3.5 3.5 0 0 1 0 5M12.8 3.6a6 6 0 0 1 0 8.8" /></svg>
+        <svg class="snd__off" viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 6h2.5l3.5-3v10L5 10H2.5z" /><path d="M11 6l3.5 4M14.5 6 11 10" /></svg>
+      </button>
       </span>
     </nav>
   </div>
@@ -158,7 +166,7 @@ const switchHref = alternate ? otherLangPath(path, lang) : (lang === 'zh' ? '/' 
   .nav__link.is-active { font-weight: 800; background-size: 100% 1px; }
   /* Language switch: square two-way control, current language filled white */
   .nav__links { align-items: center; }
-  .lang { display: inline-flex; gap: 2px; padding: 2px; border: 1px solid var(--stroke); }
+  .lang { display: inline-flex; gap: 2px; }
   .lang__opt {
     display: flex;
     align-items: center;
@@ -182,4 +190,57 @@ const switchHref = alternate ? otherLangPath(path, lang) : (lang === 'zh' ? '/' 
   a.lang__opt:active { background: #bdbdbd; color: var(--bg); transition-duration: var(--mi-press); }
   a.lang__opt:focus-visible { outline: 2px solid var(--text); outline-offset: 1px; }
   @media (max-width: 700px) { .nav__links { gap: 16px; } }
+  /* The links and the end controls (language, sound) sit in two groups, so the split nav (TEST,
+     below) can give each its own block */
+  .nav__main { display: flex; align-items: center; gap: inherit; }
+  /* language and sound share one outlined box: EN | 中文 | speaker */
+  .nav__end { display: flex; align-items: center; gap: 2px; padding: 2px; border: 1px solid var(--stroke); }
+  /* Sound on/off (21 Dec, src/scripts/sound.ts): the last cell of the language box.
+     White speaker while on, grey with a cross while off */
+  .snd { display: flex; align-items: center; justify-content: center; width: 28px; height: 24px; padding: 0; border: 0; background: none; color: var(--text); cursor: pointer; transition: background-color var(--mi-out) var(--ease), color var(--mi-out) var(--ease); }
+  .snd svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round; }
+  :global(html.sound-off) .snd { color: var(--muted); }
+  :global(html.sound-off) .snd__on, :global(html:not(.sound-off)) .snd__off { display: none; }
+  @media (hover: hover) { .snd:hover { background: var(--text); color: var(--bg); transition-duration: var(--mi-in); } }
+  .snd:active { background: #bdbdbd; color: var(--bg); transition-duration: var(--mi-press); }
+  .snd:focus-visible { outline: 2px solid var(--text); outline-offset: 1px; }
+  /* narrow phones: a little less between the nav items so it all stays on one line */
+  @media (max-width: 400px) { .nav__links { gap: 12px; } }
+  @media (max-width: 374px) { .nav__links { gap: 8px; } }
+  @media (max-width: 700px) { .nav__inner { flex-wrap: nowrap; } .nav__link { white-space: nowrap; } }
+  /* the language box gets a little tighter on narrow phones so the speaker fits beside it */
+  @media (max-width: 400px) { .lang__opt { min-width: 30px; padding: 4px 6px; } .snd { width: 24px; } }
+  @media (max-width: 374px) { .nav__link { font-size: 15px; } }
+  @media (max-width: 340px) { .nav__link { font-size: 13px; } .nav__links { gap: 6px; } .lang__opt { min-width: 26px; padding: 4px 4px; } }
+
+  /* ---------- TEST: split nav (?nav=split, nav-flag.js), after Displace Agency's ----------
+     Three separate frosted blocks with a small gap: the seal on its own (where their menu
+     button is), the links, then the language switch and sound. Square corners like the rest
+     of the site. Always floating: no attached-to-the-top state */
+  :global(html.nav-split) .nav, :global(html.nav-split) .nav.is-top {
+    background: none; -webkit-backdrop-filter: none; backdrop-filter: none; border-color: transparent; padding: 0;
+  }
+  @media (max-width: 900px) { :global(html.nav-split) .nav, :global(html.nav-split) .nav.is-top { top: 12px; margin: 12px 12px 0; } }
+  @media (min-width: 901px) { :global(html.nav-split) .nav, :global(html.nav-split) .nav.is-top { top: 16px; width: min(var(--content), calc(100% - var(--gutter) * 2)); margin: 16px calc((100% - min(var(--content), 100% - var(--gutter) * 2)) / 2) 0; } }
+  :global(html.nav-split) .nav__inner { max-width: none; flex-wrap: nowrap; justify-content: flex-start; align-items: stretch; gap: 4px; }
+  :global(html.nav-split) .nav__links { display: contents; }
+  :global(html.nav-split) .nav__name,
+  :global(html.nav-split) .nav__main,
+  :global(html.nav-split) .nav__end {
+    background: rgba(30, 30, 30, 0.72); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px);
+    border: 1px solid rgba(255, 255, 255, 0.12); min-height: 48px;
+  }
+  :global(html.nav-split) .nav__name { justify-content: center; padding: 0 13px; flex: none; }
+  :global(html.nav-split) .nav__main { flex: 1; padding: 0 16px; gap: 20px; }
+  :global(html.nav-split) .nav__end { padding: 0 8px; }
+  :global(html.nav-split) .nav__main > a { white-space: nowrap; }
+  /* Phones: three blocks with two links, the language and sound don't all fit, so the language
+     switch shows only the other language (tap 中文 to switch, and EN on the Chinese pages) */
+  @media (max-width: 700px) {
+    :global(html.nav-split) .lang__opt.is-current { display: none; }
+    :global(html.nav-split) .nav__name { padding: 0 11px; }
+    :global(html.nav-split) .nav__main { padding: 0 10px; gap: 14px; justify-content: center; }
+    :global(html.nav-split) .nav__end { padding: 0 6px; }
+  }
+  @media (max-width: 374px) { :global(html.nav-split) .nav__main { gap: 10px; padding: 0 8px; } :global(html.nav-split) .nav__main > a { font-size: 15px; } }
 </style>
