@@ -21,10 +21,6 @@ const switchHref = alternate ? otherLangPath(path, lang) : (lang === 'zh' ? '/' 
     <a class="nav__tool nav__lang" href={switchHref} hreflang={lang === 'zh' ? 'en' : 'zh-Hans'} aria-label={lang === 'zh' ? 'English' : '中文（简体）'}>
       <svg viewBox="0 0 24 24" aria-hidden="true"><text class="nav__lang-zh" x="2" y="13">文</text><text class="nav__lang-en" x="12.5" y="21">A</text></svg>
     </a>
-    <button type="button" class="nav__tool snd" data-sound-toggle aria-pressed="false" aria-label={lang === 'zh' ? '声音' : 'Sound'}>
-      <svg class="snd__on" viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 6h2.5l3.5-3v10L5 10H2.5z" /><path d="M11 5.5a3.5 3.5 0 0 1 0 5M12.8 3.6a6 6 0 0 1 0 8.8" /></svg>
-      <svg class="snd__off" viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 6h2.5l3.5-3v10L5 10H2.5z" /><path d="M11 6l3.5 4M14.5 6 11 10" /></svg>
-    </button>
     <button type="button" class="nav__tool nav__burger" aria-expanded="false" aria-controls="nav-menu" aria-label={t.menu}>
       <span></span><span></span>
     </button>
@@ -142,7 +138,7 @@ const switchHref = alternate ? otherLangPath(path, lang) : (lang === 'zh' ? '/' 
     }
   }
   /* ---------- Nav (21 Dec): joined blocks, after Displace Agency's ----------
-     Seal and name, then square tool boxes (language, sound, menu), each its own frosted block
+     Seal and name, then square tool boxes (language, menu), each its own frosted block
      joined edge to edge at single 1px seams. At the top of the page it's one combined bar,
      attached and full width, and splits as you scroll; same height either way. The pages live
      in the menu, so more tools or pages can be added without crowding the bar */
@@ -169,7 +165,7 @@ const switchHref = alternate ? otherLangPath(path, lang) : (lang === 'zh' ? '/' 
   .nav__name:active :global(.nav__seal) { transform: scale(0.86); opacity: 0.7; transition-duration: var(--mi-press); }
   /* The stamp's impact: a square ring the size of the seal, spreading out as it fades */
   .nav__name :global(.nav__ink) { position: absolute; border: 1px solid currentColor; pointer-events: none; transform-origin: 50% 50%; }
-  /* Square tool boxes: language, sound, menu */
+  /* Square tool boxes: language, menu */
   .nav__tool {
     flex: none; width: 48px; min-height: 48px; display: flex; align-items: center; justify-content: center; padding: 0;
     color: var(--text); text-decoration: none; cursor: pointer;
@@ -185,11 +181,6 @@ const switchHref = alternate ? otherLangPath(path, lang) : (lang === 'zh' ? '/' 
   @media (hover: hover) { .nav__tool:hover { background-color: var(--text); color: var(--bg); transition-duration: var(--mi-in); } }
   .nav__tool:active { background-color: #bdbdbd; color: var(--bg); transition-duration: var(--mi-press); }
   .nav__tool:focus-visible, .nav__name:focus-visible, .nav__item:focus-visible { outline: 2px solid var(--text); outline-offset: -3px; }
-  /* Sound (src/scripts/sound.ts): white speaker while on, grey with a cross while off (the default).
-     Touch screens only: no sound and no button with a mouse */
-  :global(html:not(.sound-on)) .snd { color: var(--muted); }
-  :global(html:not(.sound-on)) .snd__on, :global(html.sound-on) .snd__off { display: none; }
-  @media (hover: hover) { .snd { display: none; } }
   /* Menu button: two lines that turn into a cross */
   .nav__burger span { position: absolute; width: 18px; height: 1.5px; background: currentColor; transition: transform 250ms cubic-bezier(0.2, 0, 0, 1); }
   .nav__burger { position: relative; }
