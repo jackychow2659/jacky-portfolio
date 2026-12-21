@@ -285,7 +285,8 @@
         var cls = ['pt-run', 'pt-go', 'pt-x', 'pt-x-' + mode];
         // no pt-arrived: the header builds itself in (Motion.astro) as the curtain comes off it
         cls.forEach(function (c) { root.classList.add(c); });
-        vt.ready.then(function () { setTimeout(release, 300); }, release);
+        // ...once the curtain is most of the way off (it takes 0.48s), so none of the build is hidden
+        vt.ready.then(function () { setTimeout(release, 380); }, release);
         // the header's own animations run on past the transition: its classes come off after them
         var off = function () { setTimeout(function () { cls.forEach(function (c) { root.classList.remove(c); }); }, 1400); };
         vt.finished.then(off, off);

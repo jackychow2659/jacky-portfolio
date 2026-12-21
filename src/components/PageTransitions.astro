@@ -96,7 +96,7 @@
   html.pt-x::view-transition-new(pt-nav) { animation: pt-fade-in 200ms cubic-bezier(0.2, 0, 0, 1) both; }
   html.pt-x::view-transition-old(root), html.pt-x::view-transition-new(root) { mix-blend-mode: normal; }
   /* Curtain lift: the old page lifts away over the new one, whose header settles as it's uncovered */
-  html.pt-x-curtain::view-transition-old(root) { z-index: 1; animation: pt-x-lift 650ms cubic-bezier(0.7, 0, 0.2, 1) both; }
+  html.pt-x-curtain::view-transition-old(root) { z-index: 1; animation: pt-x-lift 480ms cubic-bezier(0.7, 0, 0.2, 1) both; }
   html.pt-x-curtain::view-transition-new(root) { animation: none; }
   @keyframes pt-x-lift { to { transform: translateY(-100%); } }
   html.pt-x-curtain .hero__img { animation: pt-x-settle 900ms cubic-bezier(0.2, 0, 0, 1) both; }

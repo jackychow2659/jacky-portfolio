@@ -701,6 +701,8 @@
 
     // ---------- hero ----------
     const heroIn = () => {
+      // Pace of the header build (21 Dec: 30% quicker, Jacky found it slow after the curtain lift)
+      const SP = 0.7;
       const heroTitle = hero?.querySelector<HTMLElement>('h1') ?? null;
       // The title's underline (desktop only; phones have none) draws in once the title is in
       const heroLine = (at: number) => {
@@ -726,7 +728,7 @@
         const rightOf = (k: number) => spans[k].getBoundingClientRect().right + scrollX;
         // Quicker pace (was about 1.5s before the rest of the hero appeared): cursor in by 0.3s,
         // typing from 0.4s at 35ms a letter, tags dragged in over 0.6s from 0.25s
-        const T0 = 400, per = 35;
+        const T0 = Math.round(400 * SP), per = Math.round(35 * SP);
         const caret = make('m-caret', 'jacky');
         Object.assign(caret.style, { left: `${rt.x}px`, top: `${rt.y + 6}px`, height: `${rt.h - 12}px` });
         const box = make('m-sel', 'jacky');
@@ -754,7 +756,7 @@
         // tags dragged in from the right edge
         // One continuous drag: the tags, the partner's selection and cursor share the same path,
         // timing and easing
-        const M0 = 250, MD = 600, dx = vw() - rg.x + 10, dy = 14;
+        const M0 = Math.round(250 * SP), MD = Math.round(600 * SP), dx = vw() - rg.x + 10, dy = 14;
         const grab = { x: rg.x + rg.w * 0.55, y: rg.y + rg.h * 0.6 };
         showNow(heroTags);
         // One move that lands on the tags' place: no stopping a few px short and snapping in after
@@ -770,7 +772,7 @@
         if (cols === 12) grid.style.columnGap = '24px';
         grid.innerHTML = '<span></span>'.repeat(cols);
         Object.assign(grid.style, { left: `${rt.x}px`, top: `${heroBox.y}px`, width: `${vw() - rt.x * 2}px`, height: `${heroBox.h}px` });
-        grid.animate([{ opacity: 0 }, { opacity: 1, offset: 0.2 }, { opacity: 1, offset: 0.8 }, { opacity: 0 }], { duration: MD + 700, delay: M0 - 150, fill: 'forwards' });
+        grid.animate([{ opacity: 0 }, { opacity: 1, offset: 0.2 }, { opacity: 1, offset: 0.8 }, { opacity: 0 }], { duration: MD + Math.round(700 * SP), delay: Math.max(0, M0 - 150), fill: 'forwards' });
         const guide = make('m-guide'), space = make('m-guide'), num = make('m-guide-num');
         // Guides only appear once the tags have landed, so they confirm the alignment rather
         // than showing while the tags are still moving. They're measured from the page as
@@ -786,9 +788,9 @@
           Object.assign(space.style, { left: `${sx}px`, top: `${t.y + t.h}px`, width: '1px', height: `${Math.max(gap, 0)}px` });
           num.textContent = String(gap);
           Object.assign(num.style, { left: `${sx + 5}px`, top: `${t.y + t.h + Math.max(gap, 0) / 2 - 8}px` });
-          [guide, space, num].forEach((el) => el.animate([{ opacity: 0 }, { opacity: 1, offset: 0.08 }, { opacity: 1, offset: 0.75 }, { opacity: 0 }], { duration: 700, fill: 'forwards' }));
+          [guide, space, num].forEach((el) => el.animate([{ opacity: 0 }, { opacity: 1, offset: 0.08 }, { opacity: 1, offset: 0.75 }, { opacity: 0 }], { duration: Math.round(700 * SP), fill: 'forwards' }));
         }, landed);
-        later(() => { [grid, guide, space, num].forEach((g) => g.remove()); }, M0 + MD + 750);
+        later(() => { [grid, guide, space, num].forEach((g) => g.remove()); }, M0 + MD + Math.round(750 * SP));
         heroTags.animate(move, { duration: MD, delay: M0, fill: 'backwards' });
         heroTags.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 150, delay: M0, fill: 'backwards' });
         // no bounce after landing, so the tags stay exactly on the guides
@@ -823,14 +825,15 @@
         heroTitle.appendChild(zhName);   // after split(), so restore() brings back only the real title
         const zs = [...zhName.querySelectorAll<HTMLElement>('.m-w')];
         spans.forEach((sp) => (sp.style.opacity = '0'));
-        zs.forEach((c, k) => c.animate([{ opacity: 0, transform: 'translateY(8px)' }, { opacity: 1, transform: 'none' }], { duration: 350, delay: 100 + k * 40, easing: EASE, fill: 'backwards' }));
-        const OUT = 1100;
+        zs.forEach((c, k) => c.animate([{ opacity: 0, transform: 'translateY(8px)' }, { opacity: 1, transform: 'none' }], { duration: 350, delay: 100 + k * Math.round(40 * SP), easing: EASE, fill: 'backwards' }));
+        const OUT = Math.round(1100 * SP);
         zs.forEach((c, k) => c.animate([{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'translateY(-8px)' }], { duration: 260, delay: OUT + k * 30, easing: EASE, fill: 'forwards' }));
+        const zper = Math.round(35 * SP);
         spans.forEach((sp, k) => {
-          later(() => { sp.style.opacity = '1'; }, OUT + 120 + k * 35);
-          sp.animate([{ opacity: 0, transform: 'translateY(8px)' }, { opacity: 1, transform: 'none' }], { duration: 300, delay: OUT + 120 + k * 35, easing: EASE, fill: 'backwards' });
+          later(() => { sp.style.opacity = '1'; }, OUT + 120 + k * zper);
+          sp.animate([{ opacity: 0, transform: 'translateY(8px)' }, { opacity: 1, transform: 'none' }], { duration: 300, delay: OUT + 120 + k * zper, easing: EASE, fill: 'backwards' });
         });
-        const done = OUT + 120 + spans.length * 35 + 300;
+        const done = OUT + 120 + spans.length * zper + 300;
         later(() => { zhName.remove(); restore(); heroTitle.style.position = ''; }, done + 50);
         heroLine(done + 60);
         heroParts.filter((e) => e !== heroTitle).forEach((e, i) => fadeIn(e, done - 150 + i * 80, 400, 6));
@@ -849,7 +852,7 @@
           const rs = [...r.getClientRects()];
           return (rs.length ? rs[rs.length - 1].right : rt.x - scrollX) + scrollX;
         };
-        const T0 = 250, per = 45;
+        const T0 = Math.round(250 * SP), per = Math.round(45 * SP);
         const caret = make('m-caret');
         Object.assign(caret.style, { left: `${rt.x}px`, top: `${rt.y + 6}px`, height: `${rt.h - 12}px`, background: '#fff' });
         caret.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 120, fill: 'forwards' });
