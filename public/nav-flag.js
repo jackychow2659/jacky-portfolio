@@ -1,13 +1,16 @@
-// TEST takes (21 Dec), chosen per browser tab: ?nav=split for the split nav (Nav.astro), and
-// ?reveal=words for the word-by-word text reveal (Motion.astro). ?nav=0 / ?reveal=0 go back
+// Nav and text reveal, chosen per browser tab (21 Dec). The split nav is the default; ?nav=classic
+// shows the old single bar (Nav.astro). ?reveal=words tries the word-by-word text reveal
+// (Motion.astro, TEST). ?nav=0 / ?reveal=0 go back to the defaults
 (function () {
   try {
     var q = new URLSearchParams(location.search), root = document.documentElement;
-    [['nav', 'split', 'nav-split'], ['reveal', 'words', 'reveal-words']].forEach(function (t) {
-      var v = q.get(t[0]);
-      if (v === t[1]) sessionStorage.setItem('try:' + t[0], v);
-      else if (v !== null) sessionStorage.removeItem('try:' + t[0]);
-      if (sessionStorage.getItem('try:' + t[0]) === t[1]) root.classList.add(t[2]);
-    });
-  } catch (e) {}
+    var keep = function (k, ok) {
+      var v = q.get(k);
+      if (ok.indexOf(v) >= 0) sessionStorage.setItem('try:' + k, v);
+      else if (v !== null) sessionStorage.removeItem('try:' + k);
+      return sessionStorage.getItem('try:' + k);
+    };
+    if (keep('nav', ['classic']) !== 'classic') root.classList.add('nav-split');
+    if (keep('reveal', ['words']) === 'words') root.classList.add('reveal-words');
+  } catch (e) { document.documentElement.classList.add('nav-split'); }
 })();

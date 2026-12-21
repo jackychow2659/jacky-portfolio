@@ -213,27 +213,38 @@ const switchHref = alternate ? otherLangPath(path, lang) : (lang === 'zh' ? '/' 
   @media (max-width: 374px) { .nav__link { font-size: 15px; } }
   @media (max-width: 340px) { .nav__link { font-size: 13px; } .nav__links { gap: 6px; } .lang__opt { min-width: 26px; padding: 4px 4px; } }
 
-  /* ---------- TEST: split nav (?nav=split, nav-flag.js), after Displace Agency's ----------
-     Three separate frosted blocks with a small gap: the seal on its own (where their menu
-     button is), the links, then the language switch and sound. Square corners like the rest
-     of the site. Always floating: no attached-to-the-top state */
-  :global(html.nav-split) .nav, :global(html.nav-split) .nav.is-top {
+  /* ---------- Split nav (21 Dec, after Displace Agency's; html.nav-split, nav-flag.js) ----------
+     Floating: three frosted blocks joined edge to edge, each with its own outline, so they read
+     as separate pieces of one bar: the seal on its own (where Displace has its menu button), the
+     links, then language and sound. At the top of the page it's one combined bar, attached and
+     full width, and splits as you scroll. Same height either way, so nothing below jumps.
+     Square corners like the rest of the site. ?nav=classic shows the old single bar */
+  :global(html.nav-split) .nav {
     background: none; -webkit-backdrop-filter: none; backdrop-filter: none; border-color: transparent; padding: 0;
+    transition: top 250ms cubic-bezier(0.2, 0, 0, 1), margin 250ms cubic-bezier(0.2, 0, 0, 1), padding 250ms cubic-bezier(0.2, 0, 0, 1), width 250ms cubic-bezier(0.2, 0, 0, 1), background-color 250ms cubic-bezier(0.2, 0, 0, 1), border-color 250ms cubic-bezier(0.2, 0, 0, 1);
   }
-  @media (max-width: 900px) { :global(html.nav-split) .nav, :global(html.nav-split) .nav.is-top { top: 12px; margin: 12px 12px 0; } }
-  @media (min-width: 901px) { :global(html.nav-split) .nav, :global(html.nav-split) .nav.is-top { top: 16px; width: min(var(--content), calc(100% - var(--gutter) * 2)); margin: 16px calc((100% - min(var(--content), 100% - var(--gutter) * 2)) / 2) 0; } }
-  :global(html.nav-split) .nav__inner { max-width: none; flex-wrap: nowrap; justify-content: flex-start; align-items: stretch; gap: 4px; }
+  @media (max-width: 900px) { :global(html.nav-split) .nav { top: 12px; margin: 12px 12px 0; } }
+  @media (min-width: 901px) { :global(html.nav-split) .nav { top: 16px; width: min(var(--content), calc(100% - var(--gutter) * 2)); margin: 16px calc((100% - min(var(--content), 100% - var(--gutter) * 2)) / 2) 0; } }
+  :global(html.nav-split) .nav__inner { max-width: none; flex-wrap: nowrap; justify-content: flex-start; align-items: stretch; gap: 0; }
   :global(html.nav-split) .nav__links { display: contents; }
   :global(html.nav-split) .nav__name,
   :global(html.nav-split) .nav__main,
   :global(html.nav-split) .nav__end {
     background: rgba(30, 30, 30, 0.72); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px);
     border: 1px solid rgba(255, 255, 255, 0.12); min-height: 48px;
+    transition: background-color 250ms cubic-bezier(0.2, 0, 0, 1), border-color 250ms cubic-bezier(0.2, 0, 0, 1);
   }
+  /* joined: each block's left edge sits on the one before, so the seams are single 1px lines */
+  :global(html.nav-split) .nav__main, :global(html.nav-split) .nav__end { margin-left: -1px; }
   :global(html.nav-split) .nav__name { justify-content: center; padding: 0 13px; flex: none; }
   :global(html.nav-split) .nav__main { flex: 1; padding: 0 16px; gap: 20px; }
   :global(html.nav-split) .nav__end { padding: 0 8px; }
   :global(html.nav-split) .nav__main > a { white-space: nowrap; }
+  /* At the top: one bar, attached and full width; the blocks lose their own fill and outlines */
+  :global(html.nav-split) .nav.is-top { top: 0; margin: 0; background: rgba(30, 30, 30, 0.72); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); border-color: transparent transparent rgba(255, 255, 255, 0.12); }
+  @media (max-width: 900px) { :global(html.nav-split) .nav.is-top { padding: 6px 12px; } }
+  @media (min-width: 901px) { :global(html.nav-split) .nav.is-top { width: 100%; padding: 8px calc((100% - min(var(--content), 100% - var(--gutter) * 2)) / 2); } }
+  :global(html.nav-split) .nav.is-top :is(.nav__name, .nav__main, .nav__end) { background-color: transparent; border-color: transparent; -webkit-backdrop-filter: none; backdrop-filter: none; }
   /* Phones: three blocks with two links, the language and sound don't all fit, so the language
      switch shows only the other language (tap 中文 to switch, and EN on the Chinese pages) */
   @media (max-width: 700px) {
