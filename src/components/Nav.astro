@@ -164,7 +164,7 @@ const switchHref = alternate ? otherLangPath(path, lang) : (lang === 'zh' ? '/' 
     flex: 1; min-height: 48px; display: flex; align-items: center; gap: 10px; padding: 0 13px; position: relative;
     font-family: var(--font-heading); font-size: 16px; font-weight: 600; line-height: 22px; letter-spacing: -0.03em; color: var(--text); text-decoration: none;
   }
-  .nav__name :global(.nav__seal) { display: block; width: 22px; height: 22px; flex: none; transition: transform var(--mi-out) var(--ease), opacity var(--mi-out) var(--ease); }
+  .nav__name :global(.nav__seal) { display: block; width: 22px; height: 22px; flex: none; transition: transform var(--mi-spring) var(--spring), opacity var(--mi-out) var(--ease); }
   /* Pressed in while held, and a little darker */
   .nav__name:active :global(.nav__seal) { transform: scale(0.86); opacity: 0.7; transition-duration: var(--mi-press); }
   /* The stamp's impact: a square ring the size of the seal, spreading out as it fades */
@@ -174,6 +174,9 @@ const switchHref = alternate ? otherLangPath(path, lang) : (lang === 'zh' ? '/' 
     flex: none; width: 48px; min-height: 48px; display: flex; align-items: center; justify-content: center; padding: 0;
     color: var(--text); text-decoration: none; cursor: pointer;
   }
+  /* the icon presses in and springs back (the box itself stays put, so the seams don't move) */
+  .nav__tool > * { transition: scale var(--mi-spring) var(--spring); }
+  .nav__tool:active > * { scale: 0.84; transition-duration: var(--mi-press); }
   .nav__tool svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round; }
   .nav__lang svg { width: 22px; height: 22px; }
   .nav__lang text { stroke: none; fill: currentColor; font-family: var(--font-heading), 'PingFang SC', 'Noto Sans SC', sans-serif; font-weight: 700; }
@@ -216,6 +219,8 @@ const switchHref = alternate ? otherLangPath(path, lang) : (lang === 'zh' ? '/' 
   .nav__item:active { color: var(--text); background-color: rgba(255, 255, 255, 0.08); }
   /* the rows come in just after the panel opens */
   .nav__item { opacity: 0; transform: translateY(-6px); transition: opacity 200ms var(--ease), transform 250ms var(--ease), color var(--mi-out) var(--ease), background-color var(--mi-out) var(--ease); }
+  .nav__item-text { display: inline-block; transition: scale var(--mi-spring) var(--spring); }
+  .nav__item:active .nav__item-text { scale: 0.97; transition-duration: var(--mi-press); }
   .nav.is-open .nav__item { opacity: 1; transform: none; }
   .nav.is-open .nav__item:nth-child(1) { transition-delay: 60ms, 60ms, 0s, 0s; }
   .nav.is-open .nav__item:nth-child(2) { transition-delay: 110ms, 110ms, 0s, 0s; }

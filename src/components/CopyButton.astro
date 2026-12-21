@@ -33,12 +33,12 @@ const t = zh ? { copy: '复制', copied: '已复制', aria: '复制邮箱地址'
     color: var(--muted);
     font: 600 16px/22px var(--font-heading);
     cursor: pointer;
-    transition: color var(--mi-out) var(--ease), opacity var(--mi-press) linear;
+    transition: color var(--mi-out) var(--ease), opacity var(--mi-press) linear, scale var(--mi-spring) var(--spring);
   }
   @media (hover: hover) {
     .copy-btn:hover { color: var(--text); transition-duration: var(--mi-in), var(--mi-press); }
   }
-  .copy-btn:active { opacity: 0.7; }
+  .copy-btn:active { opacity: 0.7; scale: 0.92; transition-duration: var(--mi-out), var(--mi-press), var(--mi-press); }
   .copy-btn:focus-visible { outline: 1px solid var(--text); outline-offset: 2px; }
   .copy-btn__icon { width: 16px; height: 16px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: square; stroke-linejoin: miter; }
   .copy-btn__icon--done { display: none; }

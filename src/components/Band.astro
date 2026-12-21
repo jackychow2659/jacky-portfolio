@@ -107,15 +107,12 @@ const tags = tagLabels(projectTags[project.slug], lang);
     }
   }
   /* Phones: the band presses in under the finger, and stays in (.is-pressed, PageTransitions.astro)
-     until the page changes (21 Dec): its edges close in by the same 6px on every side (a clip, so
-     nothing is scaled and the edges stay even) and the picture darkens, like the home page cards */
+     until the page changes (21 Dec), like the home page cards: no gap opens, the band sinks with
+     a soft inner shadow, the picture shrinks a touch, and it all springs back on release */
   @media (hover: none) {
-    .band { clip-path: inset(0); transition: clip-path var(--mi-press) var(--ease); }
-    .band::after { transition: box-shadow var(--mi-press) var(--ease); }
-    .band:active, .band.is-pressed { clip-path: inset(6px); }
-    .band:active::after, .band.is-pressed::after { box-shadow: inset 0 0 0 100vmax rgba(0, 0, 0, 0.25); }
-    /* the picture shrinks a touch with the frame, like the home page cards */
-    .band__img { transition: scale 220ms var(--ease); }
-    .band:active .band__img, .band.is-pressed .band__img { scale: 0.97; }
+    .band::after { transition: box-shadow var(--mi-spring) var(--ease); }
+    .band__img { transition: scale var(--mi-spring) var(--spring); }
+    .band:active::after, .band.is-pressed::after { box-shadow: inset 0 0 28px 4px rgba(0, 0, 0, 0.6), inset 0 0 0 100vmax rgba(0, 0, 0, 0.15); transition-duration: 160ms; }
+    .band:active .band__img, .band.is-pressed .band__img { scale: 0.97; transition-duration: 160ms; }
   }
 </style>

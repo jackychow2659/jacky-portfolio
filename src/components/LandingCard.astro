@@ -172,18 +172,18 @@ const tags = tagLabels(projectTags[project.slug], lang);
     color: var(--label);
   }
   /* Phones: the card presses in under the finger, and stays in (.is-pressed, PageTransitions.astro)
-     until the page changes (21 Dec). Its edges close in by the same 6px on every side (a clip, so
-     nothing is scaled and the edges stay even), the picture darkens, and the arrow's circle fills
-     white from its rim inwards as the arrow turns dark and nudges on: gradual, not a switch */
+     until the page changes (21 Dec). No gap opens between the cards: the tile stays where it is
+     and sinks instead. A soft inner shadow darkens its edges, the picture darkens and shrinks a
+     touch, and the arrow's circle fills white from its rim inwards as the arrow nudges on. In
+     quickly, back on a spring (--spring, after Apple's) */
   @media (hover: none) {
-    .card { clip-path: inset(0); transition: clip-path var(--mi-press) var(--ease), background-color 500ms var(--ease); }
-    .card__img { transition: filter 220ms var(--ease), scale 220ms var(--ease); }
-    .card__arrow { box-shadow: inset 0 0 0 0 var(--text); transition: box-shadow 280ms cubic-bezier(0.3, 0, 0.2, 1); }
-    .card__arrow::before { transition: border-color 160ms var(--ease) 90ms, translate 280ms var(--ease); }
-    .card:active, .card.is-pressed { clip-path: inset(6px); }
-    /* the picture shrinks a touch with the frame (3%, about the frame's 6px at the sides) */
-    .card:active .card__img, .card.is-pressed .card__img { filter: brightness(0.7); scale: 0.97; }
-    .card:active .card__arrow, .card.is-pressed .card__arrow { box-shadow: inset 0 0 0 16px var(--text); }
+    .card::after { transition: box-shadow var(--mi-spring) var(--ease); }
+    .card__img { transition: filter var(--mi-spring) var(--ease), scale var(--mi-spring) var(--spring); }
+    .card__arrow { box-shadow: inset 0 0 0 0 var(--text); transition: box-shadow 280ms cubic-bezier(0.3, 0, 0.2, 1), scale var(--mi-spring) var(--spring); }
+    .card__arrow::before { transition: border-color 160ms var(--ease) 90ms, translate var(--mi-spring) var(--spring); }
+    .card:active::after, .card.is-pressed::after { box-shadow: inset 0 0 28px 4px rgba(0, 0, 0, 0.6); transition-duration: 160ms; }
+    .card:active .card__img, .card.is-pressed .card__img { filter: brightness(0.75); scale: 0.97; transition-duration: 160ms, 160ms; }
+    .card:active .card__arrow, .card.is-pressed .card__arrow { box-shadow: inset 0 0 0 16px var(--text); scale: 0.92; }
     .card:active .card__arrow::before, .card.is-pressed .card__arrow::before { border-color: var(--bg); translate: 2px 0; }
   }
 </style>
