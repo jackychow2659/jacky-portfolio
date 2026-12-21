@@ -320,34 +320,39 @@
           const B = cBoxes.map(abs);
           // without a heading the line part is skipped and everything starts 1.1s earlier
           const o = cHead ? 0 : -1100;
+          // Beats in ms: cursors meet, line drawn, box 1, box 2, box 3, and how long a box takes.
+          // Side by side (desktop) all three boxes are in view at once, so the third can't keep a
+          // reader waiting: same moves, about half the time. Stacked (phones) keeps the slower pace.
+          const quick = !!cHead && Math.abs(B[0].y - B[2].y) < 2;
+          const T = quick ? { meet: 300, line: 650, a: 750, b: 800, c: 1200, dur: 320 } : { meet: 600, line: 1150, a: 1400 + o, b: 1500 + o, c: 2350 + o, dur: 450 };
           const pathJ: Pt[] = [], pathH: Pt[] = [];
           if (cHead) {
             fadeIn(cHead, 0, 350, 6);
             const t = abs(cHead), ly = t.y + t.h - 1, mid = t.x + t.w / 2;
             const L = underline(cHead, 0, 50, 'right', WHO.jacky.colour), R = underline(cHead, 50, 50, 'left', WHO[P].colour);
             [L, R].forEach((x, i) => {
-              x.animate([{ transform: 'scaleX(0)' }, { transform: 'scaleX(1)' }], { duration: 550, delay: 600, easing: DRAG, fill: 'forwards' });   // in step with the cursors
+              x.animate([{ transform: 'scaleX(0)' }, { transform: 'scaleX(1)' }], { duration: T.line - T.meet, delay: T.meet, easing: DRAG, fill: 'forwards' });   // in step with the cursors
               const from = i ? WHO[P].colour : WHO.jacky.colour;   // colour settles to the site grey
-              later(() => x.animate([{ backgroundColor: from }, { backgroundColor: '#575757' }], { duration: 400, fill: 'forwards' }), 1250);
+              later(() => x.animate([{ backgroundColor: from }, { backgroundColor: '#575757' }], { duration: 400, fill: 'forwards' }), T.line + 100);
             });
-            later(() => finishLine(cHead, [L, R]), 1700);
+            later(() => finishLine(cHead, [L, R]), T.line + 550);
             J.dataset.flip = 'left';   // side by side in the middle: Jacky's tag on his left, the partner's on their right
-            later(() => { delete J.dataset.flip; }, 750);
-            pathJ.push({ t: 0, x: -30, y: ly + 50, o: 0 }, { t: 600, x: mid - 1, y: ly }, { t: 1150, x: t.x, y: ly, e: DRAG });
-            pathH.push({ t: 0, x: vw() + 30, y: ly + 50, o: 0 }, { t: 600, x: mid + 1, y: ly }, { t: 1150, x: t.x + t.w, y: ly, e: DRAG });
+            later(() => { delete J.dataset.flip; }, T.meet + 150);
+            pathJ.push({ t: 0, x: -30, y: ly + 50, o: 0 }, { t: T.meet, x: mid - 1, y: ly }, { t: T.line, x: t.x, y: ly, e: DRAG });
+            pathH.push({ t: 0, x: vw() + 30, y: ly + 50, o: 0 }, { t: T.meet, x: mid + 1, y: ly }, { t: T.line, x: t.x + t.w, y: ly, e: DRAG });
           } else {
             pathJ.push({ t: 0, x: -30, y: B[0].y + 40, o: 0 });
             pathH.push({ t: 0, x: vw() + 30, y: B[1].y + 40, o: 0 });
           }
-          drawBox(cBoxes[0], 1400 + o, 'jacky');
-          drawBox(cBoxes[1], 1500 + o, P);
-          drawBox(cBoxes[2], 2350 + o, undefined, 'c');
-          pathJ.push({ t: 1400 + o, x: B[0].x, y: B[0].y }, { t: 1850 + o, x: B[0].x + B[0].w, y: B[0].y + B[0].h, e: DRAG }, { t: 2350 + o, x: B[2].x + B[2].w / 2 - 4, y: B[2].y + B[2].h / 2 },
-            { t: 2800 + o, x: B[2].x, y: B[2].y, e: DRAG }, { t: 3000 + o, x: B[2].x, y: B[2].y }, { t: 3400 + o, x: B[2].x, y: B[2].y, o: 0 });
-          pathH.push({ t: 1500 + o, x: B[1].x, y: B[1].y }, { t: 1950 + o, x: B[1].x + B[1].w, y: B[1].y + B[1].h, e: DRAG }, { t: 2350 + o, x: B[2].x + B[2].w / 2 + 4, y: B[2].y + B[2].h / 2 },
-            { t: 2800 + o, x: B[2].x + B[2].w, y: B[2].y + B[2].h, e: DRAG }, { t: 3000 + o, x: B[2].x + B[2].w, y: B[2].y + B[2].h }, { t: 3400 + o, x: B[2].x + B[2].w, y: B[2].y + B[2].h, o: 0 });
+          drawBox(cBoxes[0], T.a, 'jacky', 'tl', T.dur);
+          drawBox(cBoxes[1], T.b, P, 'tl', T.dur);
+          drawBox(cBoxes[2], T.c, undefined, 'c', T.dur);
+          pathJ.push({ t: T.a, x: B[0].x, y: B[0].y }, { t: T.a + T.dur, x: B[0].x + B[0].w, y: B[0].y + B[0].h, e: DRAG }, { t: T.c, x: B[2].x + B[2].w / 2 - 4, y: B[2].y + B[2].h / 2 },
+            { t: T.c + T.dur, x: B[2].x, y: B[2].y, e: DRAG }, { t: T.c + T.dur + 200, x: B[2].x, y: B[2].y }, { t: T.c + T.dur + 600, x: B[2].x, y: B[2].y, o: 0 });
+          pathH.push({ t: T.b, x: B[1].x, y: B[1].y }, { t: T.b + T.dur, x: B[1].x + B[1].w, y: B[1].y + B[1].h, e: DRAG }, { t: T.c, x: B[2].x + B[2].w / 2 + 4, y: B[2].y + B[2].h / 2 },
+            { t: T.c + T.dur, x: B[2].x + B[2].w, y: B[2].y + B[2].h, e: DRAG }, { t: T.c + T.dur + 200, x: B[2].x + B[2].w, y: B[2].y + B[2].h }, { t: T.c + T.dur + 600, x: B[2].x + B[2].w, y: B[2].y + B[2].h, o: 0 });
           track(J, pathJ); track(H, pathH);
-          return 3400 + o;
+          return T.c + T.dur + 600;
         },
       });
     }
