@@ -107,12 +107,13 @@ const tags = tagLabels(projectTags[project.slug], lang);
     }
   }
   /* Phones: the band presses in under the finger, and stays in (.is-pressed, PageTransitions.astro)
-     until the page changes (21 Dec), like the home page cards: no gap opens, the band sinks with
-     a soft inner shadow, the picture shrinks a touch, and it all springs back on release */
+     until the page changes (21 Dec), like the home page cards: no gap opens, the band darkens
+     evenly (no inner shadow: it read as a vignette), the picture shrinks a touch, and it all
+     springs back on release */
   @media (hover: none) {
     .band::after { transition: box-shadow var(--mi-spring) var(--ease); }
     .band__img { transition: scale var(--mi-spring) var(--spring); }
-    .band:active::after, .band.is-pressed::after { box-shadow: inset 0 0 28px 4px rgba(0, 0, 0, 0.6), inset 0 0 0 100vmax rgba(0, 0, 0, 0.15); transition-duration: 160ms; }
+    .band:active::after, .band.is-pressed::after { box-shadow: inset 0 0 0 100vmax rgba(0, 0, 0, 0.28); transition-duration: 160ms; }
     .band:active .band__img, .band.is-pressed .band__img { scale: 0.97; transition-duration: 160ms; }
   }
 </style>
