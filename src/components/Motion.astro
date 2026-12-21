@@ -549,7 +549,7 @@
     // Images get their own, more visible entrance: they fade in slightly smaller and expand
     // to fill their space. It waits for the image to load, so it never fades in an empty box and then pops.
     // Resolves once the images are decoded, or after 400ms at most
-    const ready = (imgs: HTMLImageElement[]) => Promise.race([Promise.all(imgs.map((i) => i.decode().catch(() => {}))), new Promise((r) => setTimeout(r, 400))]);
+    const ready = (imgs: HTMLImageElement[], max = 400) => Promise.race([Promise.all(imgs.map((i) => i.decode().catch(() => {}))), new Promise((r) => setTimeout(r, max))]);
     const revealImage = (img: HTMLImageElement, delay: number) => {
       // Carousel images off to the side aren't animated: they're simply there when you swipe
       if (img.getBoundingClientRect().left >= window.innerWidth - 8) return;
@@ -609,9 +609,12 @@
         claimed.add(set);
         const items = [...set.children].filter((c): c is HTMLElement => c.matches('.card, .band'));
         items.forEach((it) => { const img = it.querySelector<HTMLImageElement>('.card__img, .band__img'); if (img) { img.loading = 'eager'; imageBlocks.push({ el: it, imgs: [img] }); } });
-        beats.push({ el: set, stagger: true, hit: HIT,
+        // Phones (21 Dec): the set starts as soon as its top is on screen and waits at most 0.15s
+        // for its pictures, so the bands and cards land quickly on a fast scroll
+        const phone = vw() <= 900;
+        beats.push({ el: set, stagger: true, hit: phone ? 1 : HIT,
           skip: () => items.forEach((it) => { showNow(it); it.querySelector('.band__title')?.classList.add('m-lined'); }),
-          run: (d0) => { const imgs = items.map((it) => it.querySelector<HTMLImageElement>('.card__img, .band__img')).filter((x): x is HTMLImageElement => !!x); ready(imgs).then(() => {
+          run: (d0) => { const imgs = items.map((it) => it.querySelector<HTMLImageElement>('.card__img, .band__img')).filter((x): x is HTMLImageElement => !!x); ready(imgs, phone ? 150 : 400).then(() => {
             set.style.overflow = 'hidden';
             if (vw() > 900) {
               // Desktop: the whole set rises out of its bottom edge as one plain strip, then each
@@ -645,7 +648,7 @@
             // 24px in from the screen edge. They start fully off screen to the left anyway.
             set.style.overflow = '';
             items.forEach((it, i) => {
-            const d = d0 + i * 110;
+            const d = d0 + i * 60;   // was 110ms apart and 600ms long (21 Dec)
             // The item fills in from its left edge to the right: the content stays still and the
             // empty space is filled. Done as a sliding mask, transforms only: the item slides in
             // from the left while everything inside it slides the other way by the same amount,
@@ -653,7 +656,7 @@
             // blur and all, on every frame, which is what made it lag on phones).
             showNow(it);
             const W = it.getBoundingClientRect().width;
-            const T = { duration: 600, delay: d, easing: DRAG, fill: 'backwards' as FillMode };
+            const T = { duration: 420, delay: d, easing: DRAG, fill: 'backwards' as FillMode };
             it.animate([{ transform: `translateX(${-W}px)` }, { transform: 'none' }], T);
             [...it.children].forEach((ch) => {
               const base = getComputedStyle(ch).transform;
@@ -664,10 +667,10 @@
             try { it.animate([{ transform: `translateX(${W}px)` }, { transform: 'none' }], { ...T, pseudoElement: '::before' }); } catch { /* older browsers */ }
             const title = it.querySelector<HTMLElement>('.band__title');
             const bg = getComputedStyle(it).getPropertyValue('--band-bg').trim();
-            if (title) drawLine(title, d + 450, bg ? `color-mix(in srgb, ${bg} 55%, #fff)` : undefined);
+            if (title) drawLine(title, d + 300, bg ? `color-mix(in srgb, ${bg} 55%, #fff)` : undefined);
             it.querySelector('.card__arrow')?.animate(
               [{ opacity: 0, transform: 'translateY(-50%) scale(0.5)' }, { opacity: 1, transform: 'translateY(-50%) scale(1)' }],
-              { duration: 450, delay: d + 450, easing: EASE, fill: 'backwards' });
+              { duration: 450, delay: d + 300, easing: EASE, fill: 'backwards' });
           }); }); },
         });
         return;
