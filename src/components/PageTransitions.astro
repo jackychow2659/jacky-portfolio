@@ -2,8 +2,8 @@
 // Page transitions (cross-document view transitions: Chrome and Edge 126+, Safari 18.2+; other
 // browsers just change page). On by default:
 //   desktop  Seal stamp: a paper sheet rises over the page, the seal is pressed in, the sheet fades off
-//   phones   a tapped project card (or My Projects band) lifts, glides into the case study's header
-//            and settles (0.65s); any other link changes page as normal. ?pt=fast tries the 0.45s move
+//   phones   Curtain lift: after a project card or band tap the page lifts off the case study;
+//            any other link changes page as normal
 //   reduced motion  a quick crossfade on every width
 // ?pt=0 turns them off for the visit, ?pt=auto back to the default.
 // The browser only runs them for same-site links in the same tab, so new tabs, downloads, links
@@ -25,68 +25,6 @@
   @keyframes pt-fade-out { to { opacity: 0; } }
   @keyframes pt-fade-in { from { opacity: 0; } to { opacity: 1; } }
 
-  /* ---------- phones: the tapped card glides into the header ----------
-     pt-flag.js samples the move (--s the frame, --o the card's picture, --n the header's) when the
-     page arrives, so one set of keyframes moves everything on one clock */
-  html.pt-phone .hero { view-transition-name: pt-frame; }
-  html.pt-phone::view-transition { background: #101010; }
-  html.pt-phone::view-transition-group(pt-frame) { overflow: clip; animation: pt-f-path var(--pt-d, 450ms) linear both; }
-  /* The pictures are clipped to the moving card. Safari ignores overflow on the group, so the clip is
-     on the layer holding the two pictures, which is the group's size (the group itself stays
-     unclipped, so the Lift's shadow still shows) */
-  html.pt-phone::view-transition-image-pair(pt-frame) { position: absolute; inset: 0; overflow: hidden; clip-path: inset(0); }
-  /* Without the pictures lined up (an image not measured): they fill the frame and cross quickly */
-  html.pt-phone::view-transition-old(pt-frame),
-  html.pt-phone::view-transition-new(pt-frame) { width: 100%; height: 100%; object-fit: cover; object-position: left center; }
-  html.pt-phone::view-transition-old(pt-frame) { animation: pt-fade-out 140ms cubic-bezier(0.2, 0, 0, 1) both; }
-  html.pt-phone::view-transition-new(pt-frame) { animation: pt-fade-in 220ms cubic-bezier(0.2, 0, 0, 1) both; }
-  /* Lined up: the artwork rides up and zooms from the centre while the frame moves over it like a
-     window; the crisp card picture dims and softens to the header's look, and the header's picture
-     comes in over it with its left edge feathered, so there is no seam where they meet. Where
-     neither picture reaches, the frame shows the header's own colour */
-  html.pt-phone.pt-aligned::view-transition-group(pt-frame) { background: var(--pt-fbg, transparent); }
-  html.pt-phone.pt-aligned::view-transition-old(pt-frame),
-  html.pt-phone.pt-aligned::view-transition-new(pt-frame) { position: absolute; left: 0; top: 0; object-fit: fill; object-position: 0 0; mix-blend-mode: normal; }
-  html.pt-phone.pt-aligned::view-transition-old(pt-frame) { animation: pt-po-path var(--pt-d) linear both, pt-old-dim var(--pt-d) linear both; }
-  html.pt-phone.pt-aligned::view-transition-new(pt-frame) {
-    animation: pt-pn-path var(--pt-d) linear both, pt-new-in var(--pt-d) linear both;
-    -webkit-mask-image: linear-gradient(90deg, transparent, #000 80px);
-    mask-image: linear-gradient(90deg, transparent, #000 80px);
-    -webkit-mask-size: calc(100% + 80px) 100%;
-    mask-size: calc(100% + 80px) 100%;
-    -webkit-mask-repeat: no-repeat;
-    mask-repeat: no-repeat;
-  }
-  /* The page tapped from hands over to the new one around the moving card: it fades out quickly as
-     the new page fades in, overlapping only briefly, so the two pages' text is never read on top of
-     each other, and there's no dark gap between them */
-  html.pt-phone::view-transition-old(root) { mix-blend-mode: normal; animation: pt-fade-out 150ms cubic-bezier(0.4, 0, 1, 1) both; }
-  html.pt-phone::view-transition-new(root) { mix-blend-mode: normal; animation: pt-fade-in 260ms cubic-bezier(0, 0, 0.2, 1) 130ms both; }
-  /* The menu bar stays on screen and on top the whole time, so the card slides under it as the
-     header does on the page; only its contents cross. Before, it faded out and back, and with a
-     card near the top (Momentum+) that blink was most of what you saw */
-  html.pt-phone::view-transition-group(pt-nav) { animation: none; z-index: 5; }
-  html.pt-phone::view-transition-old(pt-nav) { animation: pt-fade-out 200ms cubic-bezier(0.2, 0, 0, 1) both; }
-  html.pt-phone::view-transition-new(pt-nav) { animation: pt-fade-in 200ms cubic-bezier(0.2, 0, 0, 1) both; }
-  /* The card's title and tags fade where they are as it starts to move */
-  html.pt-phone::view-transition-group(pt-ftext) { animation: none; z-index: 4; }
-  html.pt-phone::view-transition-old(pt-ftext) { animation: pt-fade-out 100ms cubic-bezier(0.2, 0, 0, 1) both; }
-  /* The header's title and tags: not held back for the page's entrance (a project tap skips it),
-     but kept out of sight while the card travels, then faded in on the page itself as it lands
-     (pt-flag.js takes off pt-htext-wait), so they come in once, in place, in every browser */
-  html.motion.pt-arrived .hero__inner > *:not(.m-in) { opacity: 1; }
-  html.motion.pt-arrived .hero__inner > .underlined:not(.m-lined) { border-bottom-color: var(--stroke); }
-  html.pt-arrived .hero__inner { transition: opacity 260ms cubic-bezier(0.2, 0, 0, 1); }
-  html.pt-htext-wait .hero__inner { opacity: 0; transition: none; }
-  /* Lift (the default): lifted with a shadow, set down as it settles; the page under the header
-     comes in while the card is still gliding, so it arrives with it */
-  html.pt-phone.pt-m-lift::view-transition-group(pt-frame) { animation: pt-f-path var(--pt-d) linear both, pt-lift-shadow var(--pt-d) linear both; }
-  html.pt-phone.pt-m-lift::view-transition-new(root) { animation: pt-fade-in 300ms cubic-bezier(0, 0, 0.2, 1) 140ms both; }
-  @keyframes pt-lift-shadow {
-    0% { box-shadow: 0 0 0 rgba(0, 0, 0, 0); animation-timing-function: cubic-bezier(0.2, 0, 0, 1); }
-    18%, 42% { box-shadow: 0 16px 36px rgba(0, 0, 0, 0.5); animation-timing-function: cubic-bezier(0.45, 0, 0.25, 1); }
-    100% { box-shadow: 0 0 0 rgba(0, 0, 0, 0); }
-  }
   /* ---------- Phone project tap: Curtain lift (21 Dec) ----------
      From Jacky's preloader reel. The case study's header does the moving, so every card looks
      the same; the menu bar stays on top throughout, and the header builds itself in as it's
@@ -103,97 +41,6 @@
   @keyframes pt-x-settle { from { transform: scale(1.15); } }
   /* After a tap, the page ignores taps until the next one takes over, so it can't be set off twice */
   html.pt-leaving body { pointer-events: none; }
-  @keyframes pt-old-dim {
-    0%, 22% { opacity: 1; filter: blur(0); }
-    52% { opacity: var(--pt-oa, 0.25); filter: blur(var(--pt-ob, 1.5px)); }
-    70%, 100% { opacity: 0; filter: blur(var(--pt-ob, 1.5px)); }
-  }
-  @keyframes pt-new-in {
-    0%, 38% { opacity: 0; -webkit-mask-position: 0 0; mask-position: 0 0; animation-timing-function: cubic-bezier(0.4, 0, 0.2, 1); }
-    68% { opacity: 1; }
-    86%, 100% { opacity: 1; -webkit-mask-position: -80px 0; mask-position: -80px 0; }
-  }
-  @keyframes pt-f-path {
-    0.0% { transform: translate(var(--s0x), var(--s0y)); width: var(--s0w); height: var(--s0h); }
-    4.167% { transform: translate(var(--s1x), var(--s1y)); width: var(--s1w); height: var(--s1h); }
-    8.333% { transform: translate(var(--s2x), var(--s2y)); width: var(--s2w); height: var(--s2h); }
-    12.5% { transform: translate(var(--s3x), var(--s3y)); width: var(--s3w); height: var(--s3h); }
-    16.667% { transform: translate(var(--s4x), var(--s4y)); width: var(--s4w); height: var(--s4h); }
-    20.833% { transform: translate(var(--s5x), var(--s5y)); width: var(--s5w); height: var(--s5h); }
-    25.0% { transform: translate(var(--s6x), var(--s6y)); width: var(--s6w); height: var(--s6h); }
-    29.167% { transform: translate(var(--s7x), var(--s7y)); width: var(--s7w); height: var(--s7h); }
-    33.333% { transform: translate(var(--s8x), var(--s8y)); width: var(--s8w); height: var(--s8h); }
-    37.5% { transform: translate(var(--s9x), var(--s9y)); width: var(--s9w); height: var(--s9h); }
-    41.667% { transform: translate(var(--s10x), var(--s10y)); width: var(--s10w); height: var(--s10h); }
-    45.833% { transform: translate(var(--s11x), var(--s11y)); width: var(--s11w); height: var(--s11h); }
-    50.0% { transform: translate(var(--s12x), var(--s12y)); width: var(--s12w); height: var(--s12h); }
-    54.167% { transform: translate(var(--s13x), var(--s13y)); width: var(--s13w); height: var(--s13h); }
-    58.333% { transform: translate(var(--s14x), var(--s14y)); width: var(--s14w); height: var(--s14h); }
-    62.5% { transform: translate(var(--s15x), var(--s15y)); width: var(--s15w); height: var(--s15h); }
-    66.667% { transform: translate(var(--s16x), var(--s16y)); width: var(--s16w); height: var(--s16h); }
-    70.833% { transform: translate(var(--s17x), var(--s17y)); width: var(--s17w); height: var(--s17h); }
-    75.0% { transform: translate(var(--s18x), var(--s18y)); width: var(--s18w); height: var(--s18h); }
-    79.167% { transform: translate(var(--s19x), var(--s19y)); width: var(--s19w); height: var(--s19h); }
-    83.333% { transform: translate(var(--s20x), var(--s20y)); width: var(--s20w); height: var(--s20h); }
-    87.5% { transform: translate(var(--s21x), var(--s21y)); width: var(--s21w); height: var(--s21h); }
-    91.667% { transform: translate(var(--s22x), var(--s22y)); width: var(--s22w); height: var(--s22h); }
-    95.833% { transform: translate(var(--s23x), var(--s23y)); width: var(--s23w); height: var(--s23h); }
-    100.0% { transform: translate(var(--s24x), var(--s24y)); width: var(--s24w); height: var(--s24h); }
-  }
-  @keyframes pt-po-path {
-    0.0% { width: var(--o0w); height: var(--o0h); transform: translate(var(--o0x), var(--o0y)); }
-    4.167% { width: var(--o1w); height: var(--o1h); transform: translate(var(--o1x), var(--o1y)); }
-    8.333% { width: var(--o2w); height: var(--o2h); transform: translate(var(--o2x), var(--o2y)); }
-    12.5% { width: var(--o3w); height: var(--o3h); transform: translate(var(--o3x), var(--o3y)); }
-    16.667% { width: var(--o4w); height: var(--o4h); transform: translate(var(--o4x), var(--o4y)); }
-    20.833% { width: var(--o5w); height: var(--o5h); transform: translate(var(--o5x), var(--o5y)); }
-    25.0% { width: var(--o6w); height: var(--o6h); transform: translate(var(--o6x), var(--o6y)); }
-    29.167% { width: var(--o7w); height: var(--o7h); transform: translate(var(--o7x), var(--o7y)); }
-    33.333% { width: var(--o8w); height: var(--o8h); transform: translate(var(--o8x), var(--o8y)); }
-    37.5% { width: var(--o9w); height: var(--o9h); transform: translate(var(--o9x), var(--o9y)); }
-    41.667% { width: var(--o10w); height: var(--o10h); transform: translate(var(--o10x), var(--o10y)); }
-    45.833% { width: var(--o11w); height: var(--o11h); transform: translate(var(--o11x), var(--o11y)); }
-    50.0% { width: var(--o12w); height: var(--o12h); transform: translate(var(--o12x), var(--o12y)); }
-    54.167% { width: var(--o13w); height: var(--o13h); transform: translate(var(--o13x), var(--o13y)); }
-    58.333% { width: var(--o14w); height: var(--o14h); transform: translate(var(--o14x), var(--o14y)); }
-    62.5% { width: var(--o15w); height: var(--o15h); transform: translate(var(--o15x), var(--o15y)); }
-    66.667% { width: var(--o16w); height: var(--o16h); transform: translate(var(--o16x), var(--o16y)); }
-    70.833% { width: var(--o17w); height: var(--o17h); transform: translate(var(--o17x), var(--o17y)); }
-    75.0% { width: var(--o18w); height: var(--o18h); transform: translate(var(--o18x), var(--o18y)); }
-    79.167% { width: var(--o19w); height: var(--o19h); transform: translate(var(--o19x), var(--o19y)); }
-    83.333% { width: var(--o20w); height: var(--o20h); transform: translate(var(--o20x), var(--o20y)); }
-    87.5% { width: var(--o21w); height: var(--o21h); transform: translate(var(--o21x), var(--o21y)); }
-    91.667% { width: var(--o22w); height: var(--o22h); transform: translate(var(--o22x), var(--o22y)); }
-    95.833% { width: var(--o23w); height: var(--o23h); transform: translate(var(--o23x), var(--o23y)); }
-    100.0% { width: var(--o24w); height: var(--o24h); transform: translate(var(--o24x), var(--o24y)); }
-  }
-  @keyframes pt-pn-path {
-    0.0% { width: var(--n0w); height: var(--n0h); transform: translate(var(--n0x), var(--n0y)); }
-    4.167% { width: var(--n1w); height: var(--n1h); transform: translate(var(--n1x), var(--n1y)); }
-    8.333% { width: var(--n2w); height: var(--n2h); transform: translate(var(--n2x), var(--n2y)); }
-    12.5% { width: var(--n3w); height: var(--n3h); transform: translate(var(--n3x), var(--n3y)); }
-    16.667% { width: var(--n4w); height: var(--n4h); transform: translate(var(--n4x), var(--n4y)); }
-    20.833% { width: var(--n5w); height: var(--n5h); transform: translate(var(--n5x), var(--n5y)); }
-    25.0% { width: var(--n6w); height: var(--n6h); transform: translate(var(--n6x), var(--n6y)); }
-    29.167% { width: var(--n7w); height: var(--n7h); transform: translate(var(--n7x), var(--n7y)); }
-    33.333% { width: var(--n8w); height: var(--n8h); transform: translate(var(--n8x), var(--n8y)); }
-    37.5% { width: var(--n9w); height: var(--n9h); transform: translate(var(--n9x), var(--n9y)); }
-    41.667% { width: var(--n10w); height: var(--n10h); transform: translate(var(--n10x), var(--n10y)); }
-    45.833% { width: var(--n11w); height: var(--n11h); transform: translate(var(--n11x), var(--n11y)); }
-    50.0% { width: var(--n12w); height: var(--n12h); transform: translate(var(--n12x), var(--n12y)); }
-    54.167% { width: var(--n13w); height: var(--n13h); transform: translate(var(--n13x), var(--n13y)); }
-    58.333% { width: var(--n14w); height: var(--n14h); transform: translate(var(--n14x), var(--n14y)); }
-    62.5% { width: var(--n15w); height: var(--n15h); transform: translate(var(--n15x), var(--n15y)); }
-    66.667% { width: var(--n16w); height: var(--n16h); transform: translate(var(--n16x), var(--n16y)); }
-    70.833% { width: var(--n17w); height: var(--n17h); transform: translate(var(--n17x), var(--n17y)); }
-    75.0% { width: var(--n18w); height: var(--n18h); transform: translate(var(--n18x), var(--n18y)); }
-    79.167% { width: var(--n19w); height: var(--n19h); transform: translate(var(--n19x), var(--n19y)); }
-    83.333% { width: var(--n20w); height: var(--n20h); transform: translate(var(--n20x), var(--n20y)); }
-    87.5% { width: var(--n21w); height: var(--n21h); transform: translate(var(--n21x), var(--n21y)); }
-    91.667% { width: var(--n22w); height: var(--n22h); transform: translate(var(--n22x), var(--n22y)); }
-    95.833% { width: var(--n23w); height: var(--n23h); transform: translate(var(--n23x), var(--n23y)); }
-    100.0% { width: var(--n24w); height: var(--n24h); transform: translate(var(--n24x), var(--n24y)); }
-  }
 
   /* ---------- stamp (desktop): a paper sheet with the seal ----------
      Not a view transition: the sheet starts rising the moment the link is clicked, so there is no
@@ -237,10 +84,9 @@
 
 <script>
   // Set by /pt-flag.js when transitions are on (not with ?pt=0)
-  if (['auto', 'fast', 'lift'].includes(document.documentElement.dataset.pt ?? '')) {
+  if (document.documentElement.dataset.pt === 'auto') {
     const root = document.documentElement;
-    const fast = root.dataset.pt === 'fast';   // TEST ?pt=fast
-    const modeNow = () => (matchMedia('(prefers-reduced-motion: reduce)').matches ? 'fade' : innerWidth < 901 ? (fast ? 'fast' : root.dataset.pt === 'lift' ? 'lift' : 'curtain') : 'stamp');
+    const modeNow = () => (matchMedia('(prefers-reduced-motion: reduce)').matches ? 'fade' : innerWidth < 901 ? 'curtain' : 'stamp');
     const norm = (u: string) => {
       const url = new URL(u, location.href);
       if (url.origin !== location.origin) return null;
@@ -260,46 +106,7 @@
       return seen.find((el) => clicked && el.contains(clicked)) ?? seen[0] ?? null;
     };
 
-    let named: HTMLElement | null = null;
-    let namedArrow: HTMLElement | null = null;
-    let namedText: HTMLElement | null = null;
-    const clear = () => {
-      root.classList.remove('pt-go');
-      if (named) named.style.viewTransitionName = '';
-      if (namedArrow) namedArrow.style.visibility = '';
-      if (namedText) namedText.style.viewTransitionName = '';
-      named = null;
-      namedArrow = null;
-      namedText = null;
-    };
-    // Where a card's picture sits on screen: screen = (x, y) + s * (pixel in the image file), from
-    // its box, object-fit: cover, object-position and any scale. Read by the arriving page to keep
-    // the artwork in one place while the frame moves over it
-    const imgMap = (img: HTMLImageElement | null, frame: HTMLElement) => {
-      if (!img || !img.naturalWidth) return null;
-      const cs = getComputedStyle(img);
-      if (cs.objectFit !== 'cover' && cs.objectFit !== 'fill') return null;
-      const fr = frame.getBoundingClientRect();
-      const own = img.offsetParent === frame;
-      const br = img.getBoundingClientRect();
-      // the card may be pressed in (scaled) when this is read: kf is that scale
-      const kf = own && frame.offsetWidth ? fr.width / frame.offsetWidth : 1;
-      const W = own ? img.offsetWidth * kf : br.width, H = own ? img.offsetHeight * kf : br.height;
-      const bx = own ? fr.left + img.offsetLeft * kf : br.left, by = own ? fr.top + img.offsetTop * kf : br.top;
-      const nw = img.naturalWidth, nh = img.naturalHeight;
-      const fill = cs.objectFit === 'fill';
-      const sc = fill ? W / nw : Math.max(W / nw, H / nh);
-      const parts = cs.objectPosition.match(/calc\([^)]*\)|\S+/g) || ['50%', '50%'];
-      const at = (v: string, free: number) => {
-        const pc = v.match(/(-?[\d.]+)%/), px = v.match(/([+-])?\s*(-?[\d.]+)px/);
-        return (pc ? free * parseFloat(pc[1]) / 100 : 0) + (px ? (px[1] === '-' ? -1 : 1) * parseFloat(px[2]) * kf : 0);
-      };
-      const ox = fill ? 0 : at(parts[0], W - nw * sc), oy = fill ? 0 : at(parts[1] ?? '50%', H - nh * sc);
-      const m = new DOMMatrix(cs.transform === 'none' ? undefined : cs.transform);
-      const to = cs.transformOrigin.split(' ').map((n) => parseFloat(n) * kf);
-      const k = own ? m.a : 1, ex = own ? m.e * kf : 0, ey = own ? m.f * kf : 0;
-      return { x: bx + to[0] + k * (ox - to[0]) + ex, y: by + to[1] + k * (oy - to[1]) + ey, s: k * sc, src: img.currentSrc || img.src };
-    };
+    const clear = () => root.classList.remove('pt-go');
     // Desktop stamp: on a click, the sheet rises over this page and the seal is pressed into it;
     // the next page is opened once the sheet is up (about 0.3s), and lifts it off itself
     let cover: HTMLElement[] = [];
@@ -390,26 +197,8 @@
       const url = e.activation?.entry?.url ?? clicked?.href ?? null;
       const to = url ? norm(url) : null;
       if (!to) { vt.skipTransition(); return; }
-      type Rect = { x: number; y: number; w: number; h: number };
-      const hand: { to: string; f?: Rect; c?: ReturnType<typeof imgMap> } = { to };
+      const hand = { to };
       if (mode === 'curtain' && !frameFor(to)) { vt.skipTransition(); return; }
-      if (mode === 'fast' || mode === 'lift') {
-        // Only a project's own card or band moves; any other link changes page as normal
-        const frame = frameFor(to);
-        if (!frame) { vt.skipTransition(); return; }
-        frame.style.viewTransitionName = 'pt-frame';
-        named = frame;
-        // the arrow is hidden outright before the snapshot (its quick fade on the press may not have
-        // run yet, and Safari can't draw its frosted backdrop); the title and tags fade where they are
-        const arrow = frame.querySelector<HTMLElement>('.card__arrow');
-        if (arrow) { arrow.style.visibility = 'hidden'; namedArrow = arrow; }
-        const text = frame.querySelector<HTMLElement>('.card__text, .band__inner');
-        if (text) { text.style.viewTransitionName = 'pt-ftext'; namedText = text; }
-        // where the card and its picture sit, so the next page can carry on from exactly here
-        const r = frame.getBoundingClientRect();
-        hand.f = { x: Math.round(r.left), y: Math.round(r.top), w: Math.round(r.width), h: Math.round(r.height) };
-        hand.c = imgMap(frame.querySelector<HTMLImageElement>('.card__img, .band__img'), frame);
-      }
       if (mode !== 'stamp') root.classList.add('pt-go');
       try { sessionStorage.setItem('pt:go', JSON.stringify(hand)); } catch { /* private mode */ }
     });

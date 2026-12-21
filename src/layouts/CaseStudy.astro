@@ -4,7 +4,6 @@ import CaseHero from '../components/CaseHero.astro';
 import RoleSection from '../components/RoleSection.astro';
 import CaseBlocks from '../components/CaseBlocks.astro';
 import ProjectFrames from '../components/ProjectFrames.astro';
-import NextProject from '../components/NextProject.astro';
 import BackToTop from '../components/BackToTop.astro';
 import type { CaseStudy } from '../data/types';
 interface Props { cs: CaseStudy }
@@ -15,6 +14,5 @@ const { cs } = Astro.props;
   <RoleSection cs={cs} />
   <ProjectFrames cs={cs} />
   <CaseBlocks sections={cs.sections} />
-  <NextProject slug={cs.slug} />
   <BackToTop />
 </Base>

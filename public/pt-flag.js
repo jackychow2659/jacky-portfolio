@@ -3,8 +3,8 @@
 //            seal is pressed into it, and the next page fades it out once it's ready. Not a view
 //            transition, so it never waits on the next page before starting
 //            (leaving: PageTransitions.astro; arriving: here, html.pt-sheet)
-//   phones   a tapped project card lifts, glides into the case study's header and settles (0.65s),
-//            the picture zooming from the centre; every other link changes page as normal
+//   phones   Curtain lift: after a project tap the home page lifts off the case study, whose
+//            header builds itself in as it's uncovered; every other link changes page as normal
 //   reduced motion  a quick crossfade on every width
 // ?pt=0 turns transitions off for the visit and ?pt=auto turns them back on.
 // Read here in the head because the arriving half of a cross-document view transition (the
@@ -51,12 +51,10 @@
     var KEY = 'flag:pt';
     var q = new URLSearchParams(location.search).get('pt');
     var v = 'auto';
-    // Phone project tap: Curtain lift (21 Dec), styles in PageTransitions.astro (html.pt-x-curtain).
-    // ?pt=lift and ?pt=fast try the older card moves, which use the frame path below
-    var TRY = ['0', 'fast', 'lift'];
+    // Phone project tap: Curtain lift (21 Dec), styles in PageTransitions.astro (html.pt-x-curtain)
+    var TRY = ['0'];
     try {
-      // ?pt=0 turns them off, ?pt=fast tries the Fast move (TEST); anything else (old test links
-      // included) is the default
+      // ?pt=0 turns them off; anything else (old test links included) is the default
       if (TRY.indexOf(q) >= 0) sessionStorage.setItem(KEY, q);
       else if (q) sessionStorage.removeItem(KEY);
       var kept = sessionStorage.getItem(KEY);
@@ -76,144 +74,7 @@
     opt.textContent = '@media (max-width: 900px), (prefers-reduced-motion: reduce) { @view-transition { navigation: auto; } }';
     document.head.appendChild(opt);
     var still = function () { return window.matchMedia('(prefers-reduced-motion: reduce)').matches; };
-    var modeNow = function () { return still() ? 'fade' : window.innerWidth < 901 ? (v === 'fast' || v === 'lift' ? v : 'curtain') : 'stamp'; };
-
-    // ---------- phones: the card's path into the header ----------
-    // Sampled 24 times here as the page arrives and handed to the CSS keyframes in
-    // PageTransitions.astro as custom properties (--s the frame, --o the card's picture, --n the
-    // header's), so frame and pictures run on one clock
-    var DURS = { fast: 450, lift: 650 }, DUR = 450;
-    // Cubic-bezier easing, as in CSS
-    var bez = function (x1, y1, x2, y2) {
-      var at = function (a, b, u) { return 3 * a * u * (1 - u) * (1 - u) + 3 * b * u * u * (1 - u) + u * u * u; };
-      return function (x) {
-        if (x <= 0) return 0; if (x >= 1) return 1;
-        var lo = 0, hi = 1, u = x;
-        for (var k = 0; k < 24; k++) { u = (lo + hi) / 2; if (at(x1, x2, u) < x) lo = u; else hi = u; }
-        return at(y1, y2, u);
-      };
-    };
-    var lerp = function (a, b, u) { return a + (b - a) * u; };
-    var SN = 24;
-    // Lift (the default): picked up (a shadow), one long glide that slows into the header, set down
-    // as it slows; the page under the header comes in with it. The card only ever grows on its way
-    // to the header (no scale up and back, which read as a wobble)
-    var ease = bez(0.3, 0, 0, 1);   // TEST ?pt=fast: one 0.45s move, quick off the mark
-    var liftE = bez(0.35, 0, 0, 1);
-    // How each card picture lines up with its header picture (measured from the image files):
-    // card pixel = a * header pixel + (bx, by). The phone cards use the band image, My Projects the wide one
-    var ART = {
-      'shared-band-momentum': [0.37675, 1.32, 8.78],
-      'shared-band-artikulate': [0.37396, -0.14, 9.64],
-      'shared-band-campus-culture': [0.374, -0.28, 9.91],
-      'shared-band-personal-website': [0.37748, 0, 8.19],
-      'shared-band-momentum-phone': [0.56222, -235.9, 13.3],
-      'shared-band-artikulate-phone': [0.56078, -86.9, 14.7],
-      'shared-band-campus-culture-phone': [0.56097, -357.2, 14.5],
-      'shared-band-personal-website-phone': [0.56088, -177.1, 14.7],
-      wide: [1.04584, 0, -156.73]
-    };
-    // The same reading of a picture as on the leaving side (PageTransitions.astro imgMap)
-    var imgMap = function (img, frame) {
-      if (!img) return null;
-      var cs = getComputedStyle(img);
-      if (cs.objectFit !== 'cover' && cs.objectFit !== 'fill') return null;
-      var fr = frame.getBoundingClientRect();
-      var W = img.offsetWidth, H = img.offsetHeight;
-      // the header's picture may still be loading: its files are all 2x the size given in the markup
-      var nw = img.naturalWidth || 2 * +img.getAttribute('width'), nh = img.naturalHeight || 2 * +img.getAttribute('height');
-      if (!nw || !nh || !W) return null;
-      var fill = cs.objectFit === 'fill';
-      var sc = fill ? W / nw : Math.max(W / nw, H / nh);
-      var parts = cs.objectPosition.match(/calc\([^)]*\)|\S+/g) || ['50%', '50%'];
-      var at = function (v, free) {
-        var pc = v.match(/(-?[\d.]+)%/), px = v.match(/([+-])?\s*(-?[\d.]+)px/);
-        return (pc ? free * parseFloat(pc[1]) / 100 : 0) + (px ? (px[1] === '-' ? -1 : 1) * parseFloat(px[2]) : 0);
-      };
-      var ox = fill ? 0 : at(parts[0], W - nw * sc), oy = fill ? 0 : at(parts[1] || '50%', H - nh * sc);
-      var m = new DOMMatrix(cs.transform === 'none' ? undefined : cs.transform);
-      var to = cs.transformOrigin.split(' ').map(parseFloat);
-      var bx = fr.left + img.offsetLeft, by = fr.top + img.offsetTop;
-      return { x: bx + to[0] + m.a * (ox - to[0]) + m.e, y: by + to[1] + m.a * (oy - to[1]) + m.f, s: m.a * sc };
-    };
-    // Card and header picture in the header picture's pixels: screen = O + S * pixel
-    var artPath = function (hero) {
-      var c = hand.c;
-      if (!c || !c.src) return null;
-      var name = c.src.split('/').pop().replace(/\.\w+(\?.*)?$/, '');
-      var reg = /-wide$/.test(name) ? ART.wide : ART[name];
-      var h = imgMap(hero.querySelector('.hero__img'), hero);
-      if (!reg || !h) return null;
-      return { Sc: c.s * reg[0], Ocx: c.x + c.s * reg[1], Ocy: c.y + c.s * reg[2], Sh: h.s, Ohx: h.x, Ohy: h.y };
-    };
-    var set = function (k, val) { root.style.setProperty(k, val); };
-    var setPath = function (mode) {
-      DUR = DURS[mode];
-      var hero = document.querySelector('.hero');
-      if (!hero || !hand.f) return false;
-      var hr = hero.getBoundingClientRect();
-      var A = hand.f, B = { x: hr.left, y: hr.top, w: hr.width, h: hr.height };
-      var acx = A.x + A.w / 2, acy = A.y + A.h / 2, bcx = B.x + B.w / 2, bcy = B.y + B.h / 2;
-      var art = artPath(hero);
-      var hy = 0;
-      if (art) {
-        hy = (bcy - art.Ohy) / art.Sh;
-        // the artwork's x that is at the same place on screen in card and header: it zooms about
-        // that point, so it never slides across (with the centred phone headers, the screen's middle)
-        art.still = Math.abs(art.Sh - art.Sc) > 1e-4 ? (art.Ocx - art.Ohx) / (art.Sh - art.Sc) : null;
-        art.X = art.still === null ? 0 : art.Ocx + art.Sc * art.still;
-      }
-      for (var i = 0; i <= SN; i++) {
-        var t = i / SN, p = ease(t);
-        if (mode === 'lift') p = liftE(t);
-        var w = lerp(A.w, B.w, p), h = lerp(A.h, B.h, p), cx = lerp(acx, bcx, p), cy = lerp(acy, bcy, p);
-        var fx = cx - w / 2, fy = cy - h / 2;
-        set('--s' + i + 'x', fx + 'px');
-        set('--s' + i + 'y', fy + 'px');
-        set('--s' + i + 'w', w + 'px');
-        set('--s' + i + 'h', h + 'px');
-        if (art) {
-          // the artwork rides up with the frame and zooms from the card's size to the header's;
-          // both pictures are placed to match it, so they line up as one fades into the other
-          var S = lerp(art.Sc, art.Sh, p);
-          var Ox = art.still === null ? lerp(art.Ocx, art.Ohx, p) : art.X - S * art.still;
-          var Oy = lerp(art.Ocy + art.Sc * hy, art.Ohy + art.Sh * hy, p) - S * hy;
-          var ko = S / art.Sc, kn = S / art.Sh;
-          set('--o' + i + 'x', (Ox + ko * (A.x - art.Ocx) - fx) + 'px');
-          set('--o' + i + 'y', (Oy + ko * (A.y - art.Ocy) - fy) + 'px');
-          set('--o' + i + 'w', (A.w * ko) + 'px');
-          set('--o' + i + 'h', (A.h * ko) + 'px');
-          set('--n' + i + 'x', (Ox + kn * (B.x - art.Ohx) - fx) + 'px');
-          set('--n' + i + 'y', (Oy + kn * (B.y - art.Ohy) - fy) + 'px');
-          set('--n' + i + 'w', (B.w * kn) + 'px');
-          set('--n' + i + 'h', (B.h * kn) + 'px');
-        }
-      }
-      if (art) {
-        // the frame's fill: the header's colour under its shade, as the header shows them
-        var rgb = function (c) { var v = (c.match(/[\d.]+/g) || []).map(Number); return [v[0] || 0, v[1] || 0, v[2] || 0, v.length > 3 ? v[3] : 1]; };
-        var bg = rgb(getComputedStyle(hero).backgroundColor), sh = rgb(getComputedStyle(hero, '::after').backgroundColor);
-        var mix = function (k) { return Math.round(bg[k] * (1 - sh[3]) + sh[k] * sh[3]); };
-        set('--pt-fbg', 'rgb(' + mix(0) + ', ' + mix(1) + ', ' + mix(2) + ')');
-        // how strongly the header shows its picture (its opacity, under its shade), and whether it's
-        // blurred: the card's picture takes on the same look as the two cross
-        var hi = getComputedStyle(hero.querySelector('.hero__img'));
-        set('--pt-oa', (parseFloat(hi.opacity) * (1 - sh[3])).toFixed(3));
-        set('--pt-ob', hi.filter && hi.filter !== 'none' ? '1.5px' : '0px');
-        root.classList.add('pt-aligned');
-      }
-      set('--pt-d', DUR + 'ms');
-      // the header's title and tags fade in on the page itself as the card lands (in every browser;
-      // a separate transition layer for them isn't drawn by Safari)
-      root.classList.add('pt-htext-wait');
-      setTimeout(function () { root.classList.remove('pt-htext-wait'); }, Math.round(DUR * 0.72));
-      return true;
-    };
-    var clearPath = function () {
-      for (var j = 0; j <= SN; j++) ['x', 'y', 'w', 'h'].forEach(function (p) { ['s', 'o', 'n'].forEach(function (z) { root.style.removeProperty('--' + z + j + p); }); });
-      ['--pt-fbg', '--pt-oa', '--pt-ob', '--pt-d'].forEach(function (k) { root.style.removeProperty(k); });
-      root.classList.remove('pt-htext-wait');
-    };
+    var modeNow = function () { return still() ? 'fade' : window.innerWidth < 901 ? 'curtain' : 'stamp'; };
 
     var here = location.pathname.replace(/\.html$/, '').replace(/\/+$/, '') || '/';
     var arriving = !!hand && hand.to === here;
@@ -292,18 +153,12 @@
         vt.finished.then(off, off);
         return;
       }
+      // Reduced motion: a quick crossfade
       root.classList.add('pt-run', 'pt-go', 'pt-m-' + mode);
-      if (mode === 'fast' || mode === 'lift') {
-        if (!arriving || !hand.f || !setPath(mode)) { vt.skipTransition(); release(); return; }
-        // pt-arrived stays: Motion.astro doesn't animate in again what the transition brought in
-        root.classList.add('pt-phone', 'pt-arrived');
-      }
-      // the page's entrance may start as the card settles
-      vt.ready.then(function () { setTimeout(release, mode === 'fast' ? Math.round(DUR * 0.68) : mode === 'lift' ? Math.round(DUR * 0.4) : 0); }, release);
+      vt.ready.then(release, release);
       var done = function () {
         release();
-        root.classList.remove('pt-run', 'pt-go', 'pt-phone', 'pt-aligned', 'pt-m-' + mode);
-        clearPath();
+        root.classList.remove('pt-run', 'pt-go', 'pt-m-' + mode);
       };
       vt.finished.then(done, done);
     });

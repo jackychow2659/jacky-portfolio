@@ -2,7 +2,7 @@
 // - any script error or failed file, as it happens
 // - once per page view, a short summary: browser size, reduced motion, whether the page's motion
 //   ran or fell back, whether the page change transition ran, and how many errors there were
-// Only on the live site. Loaded first thing in the head so it can see early failures.
+// Only on the live site (api/report.js turns away anything else). Loaded first thing in the head so it can see early failures.
 (function () {
   try {
     if (!/(^|\.)jackychowdesign\.com$/.test(location.hostname) && !/[?&]report\b/.test(location.search)) return;

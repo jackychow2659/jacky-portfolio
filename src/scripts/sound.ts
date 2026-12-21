@@ -1,5 +1,6 @@
 // Sound for micro interactions (21 Dec): tiny sounds made in the browser (Web Audio), no files.
-// On by default, the nav's speaker button turns it off (kept in localStorage, see sound-flag.js).
+// Off by default and only on touch screens (none on desktop); the nav's speaker button turns it on
+// (kept in localStorage, see sound-flag.js).
 // iPhone: plays as "ambient" sound, so it stays silent with the ring switch on silent and never
 // stops the visitor's music. Browsers only allow sound after a first tap, so the first tap on a
 // page may be silent.
@@ -8,7 +9,8 @@ type Nav = Navigator & { audioSession?: { type: string } };
 let ctx: AudioContext | null = null;
 let out: GainNode | null = null;
 let noise: AudioBuffer | null = null;
-const enabled = () => !root.classList.contains('sound-off');
+const touch = matchMedia('(hover: none)');
+const enabled = () => touch.matches && root.classList.contains('sound-on');
 
 const init = () => {
   if (ctx) return ctx;
@@ -90,7 +92,7 @@ document.addEventListener('click', (e) => {
   const b = (e.target as Element | null)?.closest?.('[data-sound-toggle]');
   if (!b) return;
   const turnOn = !enabled();
-  root.classList.toggle('sound-off', !turnOn);
+  root.classList.toggle('sound-on', turnOn);
   try { localStorage.setItem('sound', turnOn ? 'on' : 'off'); } catch { /* private mode */ }
   sync();
   if (turnOn) { unlock(); window.setTimeout(() => play(() => tick(0.5, 3200)), 30); }
