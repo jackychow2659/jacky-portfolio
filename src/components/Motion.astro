@@ -701,8 +701,10 @@
 
     // ---------- hero ----------
     const heroIn = () => {
-      // Pace of the header build (21 Dec: 30% quicker, Jacky found it slow after the curtain lift)
-      const SP = 0.7;
+      // Pace of the header build (21 Dec: 30% quicker after the curtain lift, then eased back 15%)
+      const SP = 0.8;
+      // Typing glides rather than steps (21 Dec): each letter fades in and the caret and selection
+      // slide to it, instead of jumping a letter at a time (which read as a low frame rate)
       const heroTitle = hero?.querySelector<HTMLElement>('h1') ?? null;
       // The title's underline (desktop only; phones have none) draws in once the title is in
       const heroLine = (at: number) => {
@@ -736,15 +738,19 @@
         box.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 60, delay: T0 - 80, fill: 'forwards' });
         caret.animate([{ opacity: 0 }, { opacity: 1 }, { opacity: 0 }, { opacity: 1 }], { duration: 300, delay: T0 - 300, fill: 'forwards' });
         let at = -1;   // the last letter typed
+        let lastL = rt.x, lastW = 6;
         const sync = () => {
           if (at < 0) return;
-          const right = rightOf(at);
-          caret.style.left = `${right + 1}px`;
-          box.style.width = `${right - rt.x + 6}px`;
+          const right = rightOf(at), L = right + 1, W = right - rt.x + 6;
+          caret.style.left = `${L}px`;
+          box.style.width = `${W}px`;
+          caret.animate([{ left: `${lastL}px` }, { left: `${L}px` }], { duration: per, easing: 'linear' });
+          box.animate([{ width: `${lastW}px` }, { width: `${W}px` }], { duration: per, easing: 'linear' });
+          lastL = L; lastW = W;
         };
         // and again if the font lands after the last letter, so the caret and box don't stay behind
         document.fonts.addEventListener('loadingdone', sync);
-        spans.forEach((s, k) => later(() => { s.style.opacity = '1'; at = k; sync(); }, T0 + k * per));
+        spans.forEach((s, k) => later(() => { s.style.opacity = '1'; s.animate([{ opacity: 0 }, { opacity: 1 }], { duration: per * 2 }); at = k; sync(); }, T0 + k * per));
         const typed = T0 + spans.length * per;
         later(() => { document.fonts.removeEventListener('loadingdone', sync); caret.remove(); box.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 200, fill: 'forwards' }); }, typed + 200);
         later(() => { box.remove(); restore(); heroTitle.style.height = ''; }, typed + 450);
@@ -856,10 +862,16 @@
         const caret = make('m-caret');
         Object.assign(caret.style, { left: `${rt.x}px`, top: `${rt.y + 6}px`, height: `${rt.h - 12}px`, background: '#fff' });
         caret.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 120, fill: 'forwards' });
-        let at = -1;
-        const sync = () => { if (at >= 0) caret.style.transform = `translateX(${rightOf(at) + 1 - rt.x}px)`; };
+        let at = -1, lastX = 0;
+        const sync = () => {
+          if (at < 0) return;
+          const X = rightOf(at) + 1 - rt.x;
+          caret.style.transform = `translateX(${X}px)`;
+          caret.animate([{ transform: `translateX(${lastX}px)` }, { transform: `translateX(${X}px)` }], { duration: per, easing: 'linear', composite: 'replace' });
+          lastX = X;
+        };
         document.fonts.addEventListener('loadingdone', sync);
-        spans.forEach((sp, k) => later(() => { sp.style.opacity = '1'; at = k; sync(); }, T0 + k * per));
+        spans.forEach((sp, k) => later(() => { sp.style.opacity = '1'; sp.animate([{ opacity: 0 }, { opacity: 1 }], { duration: per * 2 }); at = k; sync(); }, T0 + k * per));
         const typed = T0 + spans.length * per;
         later(() => document.fonts.removeEventListener('loadingdone', sync), typed + 950);
         // caret blinks twice once the title is done, then goes
