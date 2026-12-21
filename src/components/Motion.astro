@@ -18,6 +18,7 @@
   html.motion .role__inner > *:not(.m-in),
   html.motion .cs__section > *:not(.m-in),
   html.motion .summary__inner > *:not(.m-in) { opacity: 0; }
+  html.motion .m-side:not(.m-in) { opacity: 0; }
   html.motion .cs__box:not(.m-drawn) { border-color: transparent; }
   html.motion .cs__box:not(.m-drawn) > * { opacity: 0; }
   html.motion .role__inner > .underlined:not(.m-lined),
@@ -524,14 +525,44 @@
       }
       return a;
     };
-    // TEST (?reveal=words, nav-flag.js), after bymonolog.com: a paragraph's words come up from
-    // faint to full one after another, the whole paragraph within about 1.5s
+    // Paragraphs come up word by word (after bymonolog.com): faint to full, one word after
+    // another, the whole paragraph within about 1.5s. The words are plain inline spans and links
+    // and bold stay in place, so nothing re-wraps. Screen readers get the sentence whole:
+    // text split into inline spans reads as one run, and the spans go once it has played.
+    const segmenter = 'Segmenter' in Intl ? new Intl.Segmenter('zh', { granularity: 'word' }) : null;
+    const wordParts = (t: string) => {
+      if (!/[\u3400-\u9fff]/.test(t)) return t.split(/(\s+)/).filter(Boolean);
+      // Chinese has no spaces: go by dictionary words, punctuation staying with the word before it
+      const out: string[] = [];
+      for (const w of segmenter ? [...segmenter.segment(t)].map((x) => x.segment) : [...t]) {
+        if (out.length && /^[^\p{L}\p{N}]+$/u.test(w)) out[out.length - 1] += w; else out.push(w);
+      }
+      return out;
+    };
     const wordsIn = (p: HTMLElement, delay: number) => {
       if (p.querySelector('img, svg, button, input')) { focusIn(p, delay); return; }
-      const { spans, restore } = split(p, 'word');
-      const per = Math.min(40, 1400 / Math.max(spans.length, 1));
-      spans.forEach((w, k) => w.animate([{ opacity: 0.12 }, { opacity: 1 }], { duration: 500, delay: delay + k * per, easing: 'linear', fill: 'backwards' }));
-      later(restore, delay + spans.length * per + 540);
+      const height = p.offsetHeight;
+      const walker = document.createTreeWalker(p, NodeFilter.SHOW_TEXT);
+      const texts: Text[] = [];
+      for (let n = walker.nextNode() as Text | null; n; n = walker.nextNode() as Text | null) texts.push(n);
+      const words: HTMLElement[] = [];
+      const undo = texts.map((n) => {
+        const nodes = wordParts(n.data).map((w) => {
+          if (/^\s+$/.test(w)) return document.createTextNode(w);
+          const sp = document.createElement('span');
+          sp.textContent = w;
+          words.push(sp);
+          return sp;
+        });
+        if (!nodes.length) return () => {};
+        n.replaceWith(...nodes);
+        return () => { nodes[0].before(n); nodes.forEach((x) => x.remove()); };
+      });
+      // If the split moved a line break after all, put the text back and use the plain entrance
+      if (Math.abs(p.offsetHeight - height) > 1) { undo.forEach((u) => u()); focusIn(p, delay); return; }
+      const per = Math.min(40, 1400 / Math.max(words.length, 1));
+      words.forEach((w, k) => w.animate([{ opacity: 0.12 }, { opacity: 1 }], { duration: 500, delay: delay + k * per, easing: EASE, fill: 'backwards' }));
+      later(() => undo.forEach((u) => u()), delay + words.length * per + 540);
     };
     const textIn = (e: HTMLElement) => {
       e.classList.add('m-in');
@@ -543,8 +574,7 @@
       if (!heads.length && !body.length) { fadeUp(e, lead, 450, 10); return; }
       heads.forEach((h) => fadeUp(h, lead, 400, 8));
       const start = lead + (heads.length ? 140 : 0);
-      if (root.classList.contains('reveal-words')) { body.forEach((p, i) => wordsIn(p, start + i * 220)); return; }
-      body.forEach((p, i) => focusIn(p, start + Math.min(i, 4) * 90));
+      body.forEach((p, i) => wordsIn(p, start + Math.min(i, 4) * 220));
     };
     // Images get their own, more visible entrance: they fade in slightly smaller and expand
     // to fill their space. It waits for the image to load, so it never fades in an empty box and then pops.
@@ -578,6 +608,12 @@
       const imgs = [...e.querySelectorAll<HTMLImageElement>('img')];
       if (imgs.length) {
         imageBlocks.push({ el: e, imgs });
+        // Text beside a picture comes up by itself once it's in view, not when the picture is
+        const side = e.querySelector<HTMLElement>('.cs__media-text');
+        if (side) {
+          side.classList.add('m-side');
+          beats.push({ el: side, skip: () => showNow(side), run: () => textIn(side) });
+        }
         beats.push({ el: e, skip: () => showNow(e), run: () => {
           // the block (captions, dots) fades as usual; each visible image gets the image entrance
           fadeIn(e, 0, 450, 10);
