@@ -1,0 +1,32 @@
+---
+// /cv/<company>: one page per application (names in src/data/cv-links.ts). Vercel Analytics counts
+// the visit under this page's own address, then the CV opens. Not linked anywhere, noindex
+import Base from '../../layouts/Base.astro';
+import BtnArrow from '../../components/BtnArrow.astro';
+import { CV_LINKS } from '../../data/cv-links';
+export function getStaticPaths() {
+  return CV_LINKS.map((company) => ({ params: { company } }));
+}
+const CV = '/Jacky-Chow-CV-2026.pdf';
+---
+<Base title="CV" description="Jacky Chow's CV." alternate={false} noindex>
+  <div class="wrap cvl">
+    <h1 class="h1 underlined">Jacky Chow, CV</h1>
+    <p class="body-muted">Opening the CV now. If it doesn't open, use the button.</p>
+    <div class="cvl__actions">
+      <a class="btn btn--large cvl__open" href={CV}>Open CV (PDF)<BtnArrow /></a>
+      <a class="btn btn--large" href="/">View portfolio<BtnArrow /></a>
+    </div>
+  </div>
+</Base>
+
+<style>
+  .cvl { padding-top: 96px; padding-bottom: 96px; display: flex; flex-direction: column; align-items: flex-start; gap: 16px; }
+  .cvl__actions { display: flex; flex-wrap: wrap; gap: 16px; margin-top: 8px; }
+</style>
+
+<script>
+  // a moment for the visit to be counted, then the CV
+  const a = document.querySelector<HTMLAnchorElement>('.cvl__open');
+  if (a) window.setTimeout(() => location.replace(a.href), 1200);
+</script>
