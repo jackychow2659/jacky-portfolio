@@ -172,14 +172,18 @@ const tags = tagLabels(projectTags[project.slug], lang);
     color: var(--label);
   }
   /* Phones: the card presses in under the finger, and stays in (.is-pressed, PageTransitions.astro)
-     until the page changes, so the transition starts from the press. `scale`, so it adds to any
-     transform the entrance or journey is using */
-  @media (hover: none) and (prefers-reduced-motion: no-preference) {
-    .card, :global(html.journey) .card { transition: scale var(--mi-press) var(--ease), background-color 500ms var(--ease); }
-    .card:active, .card.is-pressed { scale: 0.97; }
-    /* the arrow goes as the card is pressed: its frosted backdrop can't be carried by the transition
-       (Safari draws it as an empty square) */
-    .card.is-pressed .card__arrow { opacity: 0; transition: opacity var(--mi-press) var(--ease); }
+     until the page changes (21 Dec). Its edges close in by the same 6px on every side (a clip, so
+     nothing is scaled and the edges stay even), the picture darkens, and the arrow fills white like
+     a pressed button and nudges on */
+  @media (hover: none) {
+    .card { clip-path: inset(0); transition: clip-path var(--mi-press) var(--ease), background-color 500ms var(--ease); }
+    .card__img { transition: filter var(--mi-press) var(--ease); }
+    .card__arrow { transition: background-color var(--mi-press) var(--ease); }
+    .card__arrow::before { transition: border-color var(--mi-press) var(--ease), translate var(--mi-press) var(--ease); }
+    .card:active, .card.is-pressed { clip-path: inset(6px); }
+    .card:active .card__img, .card.is-pressed .card__img { filter: brightness(0.7); }
+    .card:active .card__arrow, .card.is-pressed .card__arrow { background: var(--text); }
+    .card:active .card__arrow::before, .card.is-pressed .card__arrow::before { border-color: var(--bg); translate: 2px 0; }
   }
 </style>
 

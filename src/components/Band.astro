@@ -106,11 +106,13 @@ const tags = tagLabels(projectTags[project.slug], lang);
       transform: translateX(calc(var(--band-cx, 0.432) * -100%));
     }
   }
-  /* Phones: the card presses in under the finger, and stays in (.is-pressed, PageTransitions.astro)
-     until the page changes, so the transition starts from the press. `scale`, so it adds to any
-     transform the entrance or journey is using */
-  @media (hover: none) and (prefers-reduced-motion: no-preference) {
-    .band, :global(html.journey) .band { transition: scale var(--mi-press) var(--ease); }
-    .band:active, .band.is-pressed { scale: 0.97; }
+  /* Phones: the band presses in under the finger, and stays in (.is-pressed, PageTransitions.astro)
+     until the page changes (21 Dec): its edges close in by the same 6px on every side (a clip, so
+     nothing is scaled and the edges stay even) and the picture darkens, like the home page cards */
+  @media (hover: none) {
+    .band { clip-path: inset(0); transition: clip-path var(--mi-press) var(--ease); }
+    .band::after { transition: box-shadow var(--mi-press) var(--ease); }
+    .band:active, .band.is-pressed { clip-path: inset(6px); }
+    .band:active::after, .band.is-pressed::after { box-shadow: inset 0 0 0 100vmax rgba(0, 0, 0, 0.25); }
   }
 </style>
