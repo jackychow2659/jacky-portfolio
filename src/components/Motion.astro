@@ -104,7 +104,8 @@
   };
   if (root.classList.contains('motion')) {
     window.addEventListener('error', (e) => bail(e.error || e.message));
-    window.addEventListener('unhandledrejection', (e) => bail(e.reason));
+    // A page change animation cut short isn't a fault (PageTransitions and pt-flag.js skip it on purpose)
+    window.addEventListener('unhandledrejection', (e) => { if (!/transition/i.test(e.reason?.message ?? '') || e.reason?.name === 'TypeError') bail(e.reason); });
   }
 
   function start() {

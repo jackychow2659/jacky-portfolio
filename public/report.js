@@ -31,8 +31,10 @@
       }
     }, true);
     window.addEventListener('unhandledrejection', function (e) {
-      errors++;
       var r = e.reason;
+      // A page change animation cut short (often on purpose) isn't an error
+      if (r && r.name !== 'TypeError' && /transition/i.test(String(r.message || ''))) return;
+      errors++;
       send({ t: 'error', kind: 'promise', msg: String((r && r.message) || r).slice(0, 300), stack: String((r && r.stack) || '').slice(0, 800) });
     });
     window.addEventListener('pagereveal', function (e) { transition = e.viewTransition ? 'ran' : 'none'; }, { once: true });
