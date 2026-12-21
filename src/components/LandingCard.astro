@@ -22,7 +22,7 @@ const tags = tagLabels(projectTags[project.slug], lang);
   </span>
   <span class="card__arrow" aria-hidden="true"></span>
   <span class="fig-sel" aria-hidden="true"></span>
-  <span class="card__wire" aria-hidden="true"><span class="card__wire-img"><svg viewBox="0 0 100 100" preserveAspectRatio="none"><rect x="0" y="0" width="100" height="100" /><line x1="0" y1="0" x2="100" y2="100" /><line x1="100" y1="0" x2="0" y2="100" /></svg></span><span class="card__wire-bars"><span></span><span></span></span></span>
+  <span class="card__wire" aria-hidden="true"><span class="card__wire-img"><svg viewBox="0 0 100 100" preserveAspectRatio="none"><rect x="0" y="0" width="100" height="100" /><line x1="0" y1="0" x2="100" y2="100" /><line x1="100" y1="0" x2="0" y2="100" /></svg></span><span class="card__wire-bars"><span class="cw-title"></span><span class="cw-sub"></span><span class="cw-tags"><span></span><span></span></span></span><span class="cw-arrow"></span></span>
 </a>
 
 <style>
@@ -37,7 +37,6 @@ const tags = tagLabels(projectTags[project.slug], lang);
     gap: 24px;
     padding: 0 16px;
     background: #1c1c1c;
-    border: 1px solid #3a3a3a;
     opacity: 0;
     pointer-events: none;
     transition: opacity 500ms var(--ease);
@@ -52,26 +51,30 @@ const tags = tagLabels(projectTags[project.slug], lang);
   :global(html.journey) .card.is-wire > .card__arrow { opacity: 0; transition: none; }
   :global(html.journey) .card.is-wire { background: #1c1c1c; }
   :global(html.journey) .card { transition: background-color 500ms var(--ease); }
-  .card__wire-bars { display: flex; flex-direction: column; gap: 10px; order: -1; }
-  .card__wire-bars span { display: block; width: 150px; height: 14px; background: #2e2e2e; }
-  .card__wire-bars span + span { width: 96px; height: 10px; }
-  /* Image placeholder: a box with a cross, as in a wireframe */
+  /* The card as a wireframe (21 Dec): its picture fills the tile, so the image placeholder's cross
+     runs across the whole card behind the text; then the title, what's under it (desktop a line of
+     text, phones the two tags) and, on phones, the arrow button */
+  .card__wire-bars { position: relative; z-index: 1; display: flex; flex-direction: column; align-items: flex-start; gap: 10px; }
+  .cw-title, .cw-sub { display: block; width: 150px; height: 14px; background: #2e2e2e; transform-origin: left center; }
+  .cw-sub { width: 96px; height: 10px; }
+  .cw-tags { display: none; gap: 8px; }
+  .cw-tags span { display: block; width: 78px; height: 24px; border: 1px solid #3a3a3a; background: #1c1c1c; transform-origin: left center; }
+  .cw-tags span + span { width: 44px; }
+  .cw-arrow { display: none; }
   /* A placed box that the SVG fills: on its own, an SVG took its default size (too wide) or, in
-     Safari, the square of its viewBox (too tall) */
-  .card__wire-img {
-    position: absolute;
-    top: 14px;
-    bottom: 14px;
-    left: calc(190px + 40%);
-    right: 16px;
-  }
+     Safari, the square of its viewBox (too tall). Its outline is the card's edge */
+  .card__wire-img { position: absolute; inset: 0; }
   .card__wire-img svg { display: block; width: 100%; height: 100%; overflow: visible; }
   /* drawn in as the wireframe arrives (script below): the box, then its cross */
   .card__wire-img svg rect, .card__wire-img svg line { fill: none; stroke: #3a3a3a; stroke-width: 1; vector-effect: non-scaling-stroke; }
-  .card__wire-bars span { transform-origin: left center; }
   @media (max-width: 700px) {
     :global(html.journey) .card__wire { padding: 0 var(--gutter); }
-    .card__wire-img { left: 60%; right: var(--gutter); }
+    .card__wire-bars { gap: 14px; }
+    .cw-title { width: 140px; height: 18px; }
+    .cw-sub { display: none; }
+    .cw-tags { display: flex; }
+    /* the arrow button, where the real one sits (right on the page column, centred) */
+    .cw-arrow { display: block; position: absolute; z-index: 1; right: var(--gutter); top: 50%; width: 32px; height: 32px; margin-top: -16px; border-radius: 50%; border: 1px solid #3a3a3a; background: #1c1c1c; }
   }
 
   .card {
@@ -230,7 +233,8 @@ const tags = tagLabels(projectTags[project.slug], lang);
         trace(r, 2 * (w + h), 520, d);
         ls.forEach((l) => trace(l, Math.hypot(w, h), 420, d + 300));
       }
-      c.querySelectorAll('.card__wire-bars span').forEach((b, k) => b.animate([{ transform: 'scaleX(0)' }, { transform: 'none' }], { duration: 340, delay: d + 120 + k * 80, easing: E, fill: 'backwards' }));
+      c.querySelectorAll('.cw-title, .cw-sub, .cw-tags span').forEach((b, k) => b.animate([{ transform: 'scaleX(0)' }, { transform: 'none' }], { duration: 340, delay: d + 120 + k * 80, easing: E, fill: 'backwards' }));
+      c.querySelector('.cw-arrow')?.animate([{ transform: 'scale(0)' }, { transform: 'none' }], { duration: 320, delay: d + 420, easing: 'cubic-bezier(0.2, 0, 0, 1)', fill: 'backwards' });
     });
     const fill = () => { draw(); all.forEach((c, i) => window.setTimeout(() => c.classList.remove('is-wire'), 1300 + i * 260)); };
     const first = all[0];
