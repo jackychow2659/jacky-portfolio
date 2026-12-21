@@ -11,7 +11,7 @@ const view = lang === 'zh' ? zh('projects.view_full') : 'View Full Project';
 const img = `/images/shared/shared-band-${project.slug}-wide.webp`;
 const tags = tagLabels(projectTags[project.slug], lang);
 ---
-<section class:list={["band", "fig-target", { "is-open": open }]} style={`--band-bg: ${project.bandColour}; --label: ${project.landingLabel}; --band-cx: var(--band-cx-${project.slug})`}>
+<section class:list={["band", "fig-target", { "is-open": open }]} data-slug={project.slug} style={`--band-bg: ${project.bandColour}; --label: ${project.landingLabel}; --band-cx: var(--band-cx-${project.slug})`}>
   <a class="band__link fig-link" data-astro-prefetch="viewport" href={href} aria-label={`${view}: ${project.title}`}></a>
   <span class="fig-sel band__sel" aria-hidden="true"></span>
   <img class="band__img" src={img} alt={project.alt} width="1734" height="294" loading="lazy" decoding="async" />
@@ -108,15 +108,14 @@ const tags = tagLabels(projectTags[project.slug], lang);
   }
   /* Phones: the band presses in under the finger, and stays in (.is-pressed, PageTransitions.astro)
      until the page changes (21 Dec), like the home page cards: no gap opens, the band darkens
-     evenly (no inner shadow: it read as a vignette), the picture shrinks a touch, and it all
+     evenly in a deeper shade of its own colour (no inner shadow: it read as a vignette), the picture shrinks a touch, and it all
      springs back on release */
   @media (hover: none) {
     .band::after { transition: box-shadow var(--mi-spring) var(--ease); }
     /* rests at 103% and presses back to 100%: it shrinks without its edges coming away */
     .band__img { scale: 1.03; transition: scale var(--mi-spring) var(--spring); }
-    .band:active::after, .band.is-pressed::after { box-shadow: inset 0 0 0 100vmax rgba(0, 0, 0, 0.28); transition-duration: 160ms; }
+    .band:active::after, .band.is-pressed::after { box-shadow: inset 0 0 0 100vmax color-mix(in srgb, color-mix(in srgb, var(--band-bg) var(--press-k, 45%), #000) var(--press-a, 60%), transparent); transition-duration: 160ms; }
+    .band[data-slug='campus-culture'] { --press-a: 35%; --press-k: 60%; }
     .band:active .band__img, .band.is-pressed .band__img { scale: 1; transition-duration: 160ms; }
-    /* TEST (?press=tint): a deeper shade of the band's own colour instead of black */
-    :global(html.press-tint) .band:active::after, :global(html.press-tint) .band.is-pressed::after { box-shadow: inset 0 0 0 100vmax color-mix(in srgb, color-mix(in srgb, var(--band-bg) 45%, #000) 60%, transparent); }
   }
 </style>

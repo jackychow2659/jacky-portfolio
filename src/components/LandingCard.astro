@@ -10,7 +10,7 @@ const img = `/images/shared/shared-band-${project.slug}.webp`;
 const imgPhone = `/images/shared/shared-band-${project.slug}-phone.webp`;
 const tags = tagLabels(projectTags[project.slug], lang);
 ---
-<a class="card fig-target fig-link" data-astro-prefetch="viewport" href={`${base(lang)}/${project.slug}`} style={`--band-bg: ${project.bandColour}; --label: ${project.landingLabel}`}>
+<a class="card fig-target fig-link" data-astro-prefetch="viewport" href={`${base(lang)}/${project.slug}`} data-slug={project.slug} style={`--band-bg: ${project.bandColour}; --label: ${project.landingLabel}`}>
   <picture>
     <source media="(max-width: 700px)" srcset={imgPhone} width="620" height="171" />
     <img class="card__img" src={img} alt="" width="626" height="171" loading={eager ? 'eager' : 'lazy'} decoding="async" />
@@ -171,23 +171,24 @@ const tags = tagLabels(projectTags[project.slug], lang);
     line-height: 120%;
     color: var(--label);
   }
-  /* Phones: the card presses in under the finger, and stays in (.is-pressed, PageTransitions.astro)
+  /* The card presses in under the finger (on phones it stays in, .is-pressed, PageTransitions.astro)
      until the page changes (21 Dec). No gap opens between the cards: the tile stays where it is
      and sinks instead: the picture darkens evenly and shrinks a touch (no inner shadow: it read
      as a vignette), and the arrow's circle fills white from its rim inwards as the arrow nudges on. In
      quickly, back on a spring (--spring, after Apple's) */
-  @media (hover: none) {
+  /* phones and desktop alike (21 Dec): a click presses the card in the same way */
+  @media all {
     /* the picture rests at 103% and presses back to 100%, so it shrinks without its edges ever
        coming away from the tile's (at 97% a strip of the tile's colour showed round it) */
-    .card__img { scale: 1.03; transition: filter var(--mi-spring) var(--ease), scale var(--mi-spring) var(--spring); }
+    .card__img { scale: 1.03; transition: scale var(--mi-spring) var(--spring); }
     .card__arrow { box-shadow: inset 0 0 0 0 var(--text); transition: box-shadow 280ms cubic-bezier(0.3, 0, 0.2, 1), scale var(--mi-spring) var(--spring); }
     .card__arrow::before { transition: border-color 160ms var(--ease) 90ms, translate var(--mi-spring) var(--spring); }
-    .card:active .card__img, .card.is-pressed .card__img { filter: brightness(0.68); scale: 1; transition-duration: 160ms, 160ms; }
-    /* TEST (?press=tint, nav-flag.js): darkened with a deeper shade of the card's own colour
-       instead of black */
+    .card:active .card__img, .card.is-pressed .card__img { scale: 1; transition-duration: 160ms; }
+    /* Darkened with a deeper shade of the card's own colour, not black (21 Dec). Campus Culture's
+       teal stays a little brighter (white text still 7.3:1 there, 7.0:1 at rest) */
     .card::after { transition: box-shadow var(--mi-spring) var(--ease); }
-    :global(html.press-tint) .card:active .card__img, :global(html.press-tint) .card.is-pressed .card__img { filter: none; }
-    :global(html.press-tint) .card:active::after, :global(html.press-tint) .card.is-pressed::after { box-shadow: inset 0 0 0 100vmax color-mix(in srgb, color-mix(in srgb, var(--band-bg) 45%, #000) 60%, transparent); transition-duration: 160ms; }
+    .card:active::after, .card.is-pressed::after { box-shadow: inset 0 0 0 100vmax color-mix(in srgb, color-mix(in srgb, var(--band-bg) var(--press-k, 45%), #000) var(--press-a, 60%), transparent); transition-duration: 160ms; }
+    .card[data-slug='campus-culture'] { --press-a: 35%; --press-k: 60%; }
     .card:active .card__arrow, .card.is-pressed .card__arrow { box-shadow: inset 0 0 0 16px var(--text); scale: 0.92; }
     .card:active .card__arrow::before, .card.is-pressed .card__arrow::before { border-color: var(--bg); translate: 2px 0; }
   }
