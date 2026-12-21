@@ -1,12 +1,13 @@
 ---
 import { type Lang, base, otherLangPath, zh } from '../i18n';
 import Seal from './Seal.astro';
+import BtnArrow from './BtnArrow.astro';
 interface Props { active: 'projects' | 'about' | null; lang?: Lang; alternate?: boolean }
 const { active, lang = 'en', alternate = true } = Astro.props;
 const b = base(lang);
 const t = lang === 'zh'
-  ? { projects: zh('nav.projects'), about: zh('nav.about'), home: zh('nav.home_label') }
-  : { projects: 'My Projects', about: 'About Me', home: 'Jacky Chow, home' };
+  ? { projects: zh('nav.projects'), about: zh('nav.about'), home: zh('nav.home_label'), menu: '菜单', main: '主导航' }
+  : { projects: 'My Projects', about: 'About Me', home: 'Jacky Chow, home', menu: 'Menu', main: 'Main' };
 // Language switch: same page in the other language, or that language's home page
 const path = Astro.url.pathname;
 const switchHref = alternate ? otherLangPath(path, lang) : (lang === 'zh' ? '/' : '/zh');
@@ -17,27 +18,21 @@ const switchHref = alternate ? otherLangPath(path, lang) : (lang === 'zh' ? '/' 
       <Seal class="nav__seal" />
       <span class="nav__name-text">Jacky Chow</span>
     </a>
-    <nav class="nav__links" aria-label="Main">
-      <span class="nav__main">
-      <a href={`${b}/projects`} class:list={['nav__link', 'ulink', { 'is-active': active === 'projects' }]} aria-current={active === 'projects' ? 'page' : undefined}>{t.projects}</a>
-      <a href={`${b}/about`} class:list={['nav__link', 'ulink', { 'is-active': active === 'about' }]} aria-current={active === 'about' ? 'page' : undefined}>{t.about}</a>
-      </span>
-      <span class="nav__end">
-      <span class="lang" role="group" aria-label={lang === 'zh' ? '语言' : 'Language'}>
-        {lang === 'en'
-          ? <span class="lang__opt is-current" aria-current="true" lang="en">EN</span>
-          : <a class="lang__opt" href={switchHref} hreflang="en" lang="en" aria-label="English">EN</a>}
-        {lang === 'zh'
-          ? <span class="lang__opt is-current" aria-current="true" lang="zh-Hans">中文</span>
-          : <a class="lang__opt" href={switchHref} hreflang="zh-Hans" lang="zh-Hans" aria-label="中文（简体）">中文</a>}
-      </span>
-      <button type="button" class="snd" data-sound-toggle aria-pressed="true" aria-label={lang === 'zh' ? '声音' : 'Sound'}>
-        <svg class="snd__on" viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 6h2.5l3.5-3v10L5 10H2.5z" /><path d="M11 5.5a3.5 3.5 0 0 1 0 5M12.8 3.6a6 6 0 0 1 0 8.8" /></svg>
-        <svg class="snd__off" viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 6h2.5l3.5-3v10L5 10H2.5z" /><path d="M11 6l3.5 4M14.5 6 11 10" /></svg>
-      </button>
-      </span>
-    </nav>
+    <a class="nav__tool nav__lang" href={switchHref} hreflang={lang === 'zh' ? 'en' : 'zh-Hans'} aria-label={lang === 'zh' ? 'English' : '中文（简体）'}>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><text class="nav__lang-zh" x="2" y="13">文</text><text class="nav__lang-en" x="12.5" y="21">A</text></svg>
+    </a>
+    <button type="button" class="nav__tool snd" data-sound-toggle aria-pressed="true" aria-label={lang === 'zh' ? '声音' : 'Sound'}>
+      <svg class="snd__on" viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 6h2.5l3.5-3v10L5 10H2.5z" /><path d="M11 5.5a3.5 3.5 0 0 1 0 5M12.8 3.6a6 6 0 0 1 0 8.8" /></svg>
+      <svg class="snd__off" viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 6h2.5l3.5-3v10L5 10H2.5z" /><path d="M11 6l3.5 4M14.5 6 11 10" /></svg>
+    </button>
+    <button type="button" class="nav__tool nav__burger" aria-expanded="false" aria-controls="nav-menu" aria-label={t.menu}>
+      <span></span><span></span>
+    </button>
   </div>
+  <nav id="nav-menu" class="nav__menu" aria-label={t.main}>
+    <a href={`${b}/projects`} class:list={['nav__item', { 'is-active': active === 'projects' }]} aria-current={active === 'projects' ? 'page' : undefined}><span class="nav__item-text">{t.projects}</span><BtnArrow /></a>
+    <a href={`${b}/about`} class:list={['nav__item', { 'is-active': active === 'about' }]} aria-current={active === 'about' ? 'page' : undefined}><span class="nav__item-text">{t.about}</span><BtnArrow /></a>
+  </nav>
 </header>
 
 <script>
@@ -46,6 +41,20 @@ const switchHref = alternate ? otherLangPath(path, lang) : (lang === 'zh' ? '/' 
     const update = () => nav.classList.toggle('is-top', window.scrollY < 8);
     update();
     window.addEventListener('scroll', update, { passive: true });
+  }
+
+  // Menu (21 Dec): the hamburger opens a panel under the bar with the two pages. Closes on a
+  // second tap, Escape, or a tap anywhere else
+  const burger = document.querySelector<HTMLButtonElement>('.nav__burger');
+  if (nav && burger) {
+    const setOpen = (open: boolean) => {
+      nav.classList.toggle('is-open', open);
+      burger.setAttribute('aria-expanded', String(open));
+    };
+    burger.addEventListener('click', () => setOpen(!nav.classList.contains('is-open')));
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && nav.classList.contains('is-open')) { setOpen(false); burger.focus(); } });
+    document.addEventListener('pointerdown', (e) => { if (nav.classList.contains('is-open') && !nav.contains(e.target as Node)) setOpen(false); });
+    window.addEventListener('pageshow', () => setOpen(false));
   }
 
   // The seal has weight: it presses in while held, and a click stamps it, a square ring
@@ -132,129 +141,93 @@ const switchHref = alternate ? otherLangPath(path, lang) : (lang === 'zh' ? '/' 
       border-color: transparent transparent rgba(255, 255, 255, 0.12);
     }
   }
-  .nav__inner {
-    max-width: var(--content);
-    margin: 0 auto;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 12px 16px;
-    flex-wrap: wrap;
-  }
-  .nav__name,
-  .nav__link {
-    font-family: var(--font-heading);
-    font-size: 16px;
-    line-height: 22px;
-    letter-spacing: -0.03em;
-    color: var(--text);
-    text-decoration: none;
-  }
-  .nav__name { font-weight: 600; display: flex; align-items: center; }
-  /* The seal (trial): before the name on desktop, on its own on phones where the name is hidden */
-  .nav__name :global(.nav__seal) { display: block; width: 22px; height: 22px; flex: none; margin-right: 10px; transition: transform var(--mi-out) var(--ease), opacity var(--mi-out) var(--ease); }
-  /* Pressed in while held, and a little darker */
-  .nav__name:active :global(.nav__seal) { transform: scale(0.86); opacity: 0.7; transition-duration: var(--mi-press); }
-  .nav__name { position: relative; }
-  /* The stamp's impact: a square ring the size of the seal, spreading out as it fades */
-  .nav__name :global(.nav__ink) { position: absolute; left: 0; top: 50%; width: 22px; height: 22px; margin-top: -11px; border: 1px solid currentColor; pointer-events: none; transform-origin: 50% 50%; }
-  /* Mobile: the JC mark replaces the name */
-  @media (max-width: 700px) {
-    .nav__name-text { display: none; }
-    .nav__name :global(.nav__seal) { margin-right: 0; }
-  }
-  .nav__links { display: flex; gap: 24px; }
-  .nav__link { font-weight: 700; }
-  /* The current page keeps its underline; others draw one in on hover */
-  .nav__link.is-active { font-weight: 800; background-size: 100% 1px; }
-  /* Language switch: square two-way control, current language filled white */
-  .nav__links { align-items: center; }
-  .lang { display: inline-flex; gap: 2px; }
-  .lang__opt {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    min-width: 34px;
-    padding: 4px 8px;
-    font-family: var(--font-heading), 'PingFang SC', 'Noto Sans SC', sans-serif;
-    font-weight: 600;
-    font-size: 13px;
-    line-height: 16px;
-    color: var(--muted);
-    text-decoration: none;
-  }
-  .lang__opt.is-current { background: var(--text); color: #101010; }
-  /* Same as the buttons: fills white on hover, light grey while pressed */
-  a.lang__opt { transition: background-color var(--mi-out) var(--ease), color var(--mi-out) var(--ease); }
-  @media (hover: hover) {
-    a.lang__opt:hover { background: var(--text); color: var(--bg); transition-duration: var(--mi-in); }
-  }
-  a.lang__opt:focus-visible { color: var(--text); }
-  a.lang__opt:active { background: #bdbdbd; color: var(--bg); transition-duration: var(--mi-press); }
-  a.lang__opt:focus-visible { outline: 2px solid var(--text); outline-offset: 1px; }
-  @media (max-width: 700px) { .nav__links { gap: 16px; } }
-  /* The links and the end controls (language, sound) sit in two groups, so the split nav (TEST,
-     below) can give each its own block */
-  .nav__main { display: flex; align-items: center; gap: inherit; }
-  /* language and sound share one outlined box: EN | 中文 | speaker */
-  .nav__end { display: flex; align-items: center; gap: 2px; padding: 2px; border: 1px solid var(--stroke); }
-  /* Sound on/off (21 Dec, src/scripts/sound.ts): the last cell of the language box.
-     White speaker while on, grey with a cross while off */
-  .snd { display: flex; align-items: center; justify-content: center; width: 28px; height: 24px; padding: 0; border: 0; background: none; color: var(--text); cursor: pointer; transition: background-color var(--mi-out) var(--ease), color var(--mi-out) var(--ease); }
-  .snd svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round; }
-  :global(html.sound-off) .snd { color: var(--muted); }
-  :global(html.sound-off) .snd__on, :global(html:not(.sound-off)) .snd__off { display: none; }
-  @media (hover: hover) { .snd:hover { background: var(--text); color: var(--bg); transition-duration: var(--mi-in); } }
-  .snd:active { background: #bdbdbd; color: var(--bg); transition-duration: var(--mi-press); }
-  .snd:focus-visible { outline: 2px solid var(--text); outline-offset: 1px; }
-  /* narrow phones: a little less between the nav items so it all stays on one line */
-  @media (max-width: 400px) { .nav__links { gap: 12px; } }
-  @media (max-width: 374px) { .nav__links { gap: 8px; } }
-  @media (max-width: 700px) { .nav__inner { flex-wrap: nowrap; } .nav__link { white-space: nowrap; } }
-  /* the language box gets a little tighter on narrow phones so the speaker fits beside it */
-  @media (max-width: 400px) { .lang__opt { min-width: 30px; padding: 4px 6px; } .snd { width: 24px; } }
-  @media (max-width: 374px) { .nav__link { font-size: 15px; } }
-  @media (max-width: 340px) { .nav__link { font-size: 13px; } .nav__links { gap: 6px; } .lang__opt { min-width: 26px; padding: 4px 4px; } }
-
-  /* ---------- Split nav (21 Dec, after Displace Agency's; html.nav-split, nav-flag.js) ----------
-     Floating: three frosted blocks joined edge to edge, each with its own outline, so they read
-     as separate pieces of one bar: the seal on its own (where Displace has its menu button), the
-     links, then language and sound. At the top of the page it's one combined bar, attached and
-     full width, and splits as you scroll. Same height either way, so nothing below jumps.
-     Square corners like the rest of the site. ?nav=classic shows the old single bar */
-  :global(html.nav-split) .nav {
-    background: none; -webkit-backdrop-filter: none; backdrop-filter: none; border-color: transparent; padding: 0;
+  /* ---------- Nav (21 Dec): joined blocks, after Displace Agency's ----------
+     Seal and name, then square tool boxes (language, sound, menu), each its own frosted block
+     joined edge to edge at single 1px seams. At the top of the page it's one combined bar,
+     attached and full width, and splits as you scroll; same height either way. The pages live
+     in the menu, so more tools or pages can be added without crowding the bar */
+  .nav { background: none; -webkit-backdrop-filter: none; backdrop-filter: none; border-color: transparent; padding: 0; }
+  .nav {
     transition: top 250ms cubic-bezier(0.2, 0, 0, 1), margin 250ms cubic-bezier(0.2, 0, 0, 1), padding 250ms cubic-bezier(0.2, 0, 0, 1), width 250ms cubic-bezier(0.2, 0, 0, 1), background-color 250ms cubic-bezier(0.2, 0, 0, 1), border-color 250ms cubic-bezier(0.2, 0, 0, 1);
   }
-  @media (max-width: 900px) { :global(html.nav-split) .nav { top: 12px; margin: 12px 12px 0; } }
-  @media (min-width: 901px) { :global(html.nav-split) .nav { top: 16px; width: min(var(--content), calc(100% - var(--gutter) * 2)); margin: 16px calc((100% - min(var(--content), 100% - var(--gutter) * 2)) / 2) 0; } }
-  :global(html.nav-split) .nav__inner { max-width: none; flex-wrap: nowrap; justify-content: flex-start; align-items: stretch; gap: 0; }
-  :global(html.nav-split) .nav__links { display: contents; }
-  :global(html.nav-split) .nav__name,
-  :global(html.nav-split) .nav__main,
-  :global(html.nav-split) .nav__end {
+  @media (max-width: 900px) { .nav { top: 12px; width: auto; margin: 12px 12px 0; } }
+  @media (min-width: 901px) { .nav { top: 16px; width: min(var(--content), calc(100% - var(--gutter) * 2)); margin: 16px calc((100% - min(var(--content), 100% - var(--gutter) * 2)) / 2) 0; } }
+  .nav__inner, .nav .nav__inner { display: flex; align-items: stretch; gap: 0; max-width: none; margin: 0; flex-wrap: nowrap; }
+  .nav__name, .nav__tool, .nav__menu {
     background: rgba(30, 30, 30, 0.72); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px);
-    border: 1px solid rgba(255, 255, 255, 0.12); min-height: 48px;
+    border: 1px solid rgba(255, 255, 255, 0.12);
     transition: background-color 250ms cubic-bezier(0.2, 0, 0, 1), border-color 250ms cubic-bezier(0.2, 0, 0, 1);
   }
   /* joined: each block's left edge sits on the one before, so the seams are single 1px lines */
-  :global(html.nav-split) .nav__main, :global(html.nav-split) .nav__end { margin-left: -1px; }
-  :global(html.nav-split) .nav__name { justify-content: center; padding: 0 13px; flex: none; }
-  :global(html.nav-split) .nav__main { flex: 1; padding: 0 16px; gap: 20px; }
-  :global(html.nav-split) .nav__end { padding: 0 8px; }
-  :global(html.nav-split) .nav__main > a { white-space: nowrap; }
-  /* At the top: one bar, attached and full width; the blocks lose their own fill and outlines */
-  :global(html.nav-split) .nav.is-top { top: 0; margin: 0; background: rgba(30, 30, 30, 0.72); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); border-color: transparent transparent rgba(255, 255, 255, 0.12); }
-  @media (max-width: 900px) { :global(html.nav-split) .nav.is-top { padding: 6px 12px; } }
-  @media (min-width: 901px) { :global(html.nav-split) .nav.is-top { width: 100%; padding: 8px calc((100% - min(var(--content), 100% - var(--gutter) * 2)) / 2); } }
-  :global(html.nav-split) .nav.is-top :is(.nav__name, .nav__main, .nav__end) { background-color: transparent; border-color: transparent; -webkit-backdrop-filter: none; backdrop-filter: none; }
-  /* Phones: three blocks with two links, the language and sound don't all fit, so the language
-     switch shows only the other language (tap 中文 to switch, and EN on the Chinese pages) */
-  @media (max-width: 700px) {
-    :global(html.nav-split) .lang__opt.is-current { display: none; }
-    :global(html.nav-split) .nav__name { padding: 0 11px; }
-    :global(html.nav-split) .nav__main { padding: 0 10px; gap: 14px; justify-content: center; }
-    :global(html.nav-split) .nav__end { padding: 0 6px; }
+  .nav__tool { margin-left: -1px; }
+  .nav__name {
+    flex: 1; min-height: 48px; display: flex; align-items: center; gap: 10px; padding: 0 13px; position: relative;
+    font-family: var(--font-heading); font-size: 16px; font-weight: 600; line-height: 22px; letter-spacing: -0.03em; color: var(--text); text-decoration: none;
   }
-  @media (max-width: 374px) { :global(html.nav-split) .nav__main { gap: 10px; padding: 0 8px; } :global(html.nav-split) .nav__main > a { font-size: 15px; } }
+  .nav__name :global(.nav__seal) { display: block; width: 22px; height: 22px; flex: none; transition: transform var(--mi-out) var(--ease), opacity var(--mi-out) var(--ease); }
+  /* Pressed in while held, and a little darker */
+  .nav__name:active :global(.nav__seal) { transform: scale(0.86); opacity: 0.7; transition-duration: var(--mi-press); }
+  /* The stamp's impact: a square ring the size of the seal, spreading out as it fades */
+  .nav__name :global(.nav__ink) { position: absolute; border: 1px solid currentColor; pointer-events: none; transform-origin: 50% 50%; }
+  /* Square tool boxes: language, sound, menu */
+  .nav__tool {
+    flex: none; width: 48px; min-height: 48px; display: flex; align-items: center; justify-content: center; padding: 0;
+    color: var(--text); text-decoration: none; cursor: pointer;
+  }
+  .nav__tool svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round; }
+  .nav__lang svg { width: 22px; height: 22px; }
+  .nav__lang text { stroke: none; fill: currentColor; font-family: var(--font-heading), 'PingFang SC', 'Noto Sans SC', sans-serif; font-weight: 700; }
+  .nav__lang-zh { font-size: 11px; }
+  .nav__lang-en { font-size: 11px; }
+  @media (hover: hover) { .nav__tool:hover { background-color: var(--text); color: var(--bg); transition-duration: var(--mi-in); } }
+  .nav__tool:active { background-color: #bdbdbd; color: var(--bg); transition-duration: var(--mi-press); }
+  .nav__tool:focus-visible, .nav__name:focus-visible, .nav__item:focus-visible { outline: 2px solid var(--text); outline-offset: -3px; }
+  /* Sound (src/scripts/sound.ts): white speaker while on, grey with a cross while off */
+  :global(html.sound-off) .snd { color: var(--muted); }
+  :global(html.sound-off) .snd__on, :global(html:not(.sound-off)) .snd__off { display: none; }
+  /* Menu button: two lines that turn into a cross */
+  .nav__burger span { position: absolute; width: 18px; height: 1.5px; background: currentColor; transition: transform 250ms cubic-bezier(0.2, 0, 0, 1); }
+  .nav__burger { position: relative; }
+  .nav__burger span:first-child { transform: translateY(-3.5px); }
+  .nav__burger span:last-child { transform: translateY(3.5px); }
+  .nav.is-open .nav__burger span:first-child { transform: rotate(45deg); }
+  .nav.is-open .nav__burger span:last-child { transform: rotate(-45deg); }
+
+  /* The menu: a block joined under the bar, as wide as it, the two pages as large rows */
+  .nav__menu {
+    position: absolute; left: 0; right: 0; top: 100%; margin-top: -1px;
+    display: flex; flex-direction: column;
+    visibility: hidden; clip-path: inset(0 0 100% 0);
+    /* nearly solid: inside the frosted bar its own blur can't reach the page, so it would show through */
+    background: rgba(26, 26, 26, 0.96);
+    transition: clip-path 300ms cubic-bezier(0.2, 0, 0, 1), visibility 0s 300ms, background-color 250ms cubic-bezier(0.2, 0, 0, 1);
+  }
+  .nav.is-open .nav__menu { visibility: visible; clip-path: inset(0); transition: clip-path 300ms cubic-bezier(0.2, 0, 0, 1), visibility 0s; }
+  .nav__item {
+    display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 18px 16px;
+    font-family: var(--font-heading); font-weight: 700; font-size: 26px; line-height: 1.2; letter-spacing: -0.02em; color: var(--muted); text-decoration: none;
+    transition: color var(--mi-out) var(--ease), background-color var(--mi-out) var(--ease);
+  }
+  .nav__item + .nav__item { border-top: 1px solid rgba(255, 255, 255, 0.12); }
+  .nav__item.is-active { color: var(--text); }
+  .nav__item.is-active .nav__item-text { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 6px; }
+  .nav__item :global(.btn__ar) { width: 20px; height: 20px; }
+  @media (hover: hover) { .nav__item:hover { color: var(--text); background-color: rgba(255, 255, 255, 0.04); transition-duration: var(--mi-in); } }
+  .nav__item:active { color: var(--text); background-color: rgba(255, 255, 255, 0.08); }
+  /* the rows come in just after the panel opens */
+  .nav__item { opacity: 0; transform: translateY(-6px); transition: opacity 200ms var(--ease), transform 250ms var(--ease), color var(--mi-out) var(--ease), background-color var(--mi-out) var(--ease); }
+  .nav.is-open .nav__item { opacity: 1; transform: none; }
+  .nav.is-open .nav__item:nth-child(1) { transition-delay: 60ms, 60ms, 0s, 0s; }
+  .nav.is-open .nav__item:nth-child(2) { transition-delay: 110ms, 110ms, 0s, 0s; }
+  @media (min-width: 901px) { .nav__item { font-size: 32px; padding: 22px 24px; } .nav__name { padding: 0 16px; } }
+
+  /* At the top: one bar, attached and full width; the blocks lose their own fill and outlines
+     (the open menu keeps its own, under the bar) */
+  .nav.is-top { top: 0; margin: 0; background: rgba(30, 30, 30, 0.72); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); border-color: transparent transparent rgba(255, 255, 255, 0.12); }
+  @media (max-width: 900px) { .nav.is-top { padding: 6px 12px; } }
+  @media (min-width: 901px) { .nav.is-top { width: 100%; padding: 8px calc((100% - min(var(--content), 100% - var(--gutter) * 2)) / 2); } }
+  .nav.is-top :is(.nav__name, .nav__tool) { background-color: transparent; border-color: transparent; -webkit-backdrop-filter: none; backdrop-filter: none; }
+  .nav.is-top .nav__menu { left: 12px; right: 12px; margin-top: 0; }
+  @media (min-width: 901px) { .nav.is-top .nav__menu { left: calc((100% - min(var(--content), 100% - var(--gutter) * 2)) / 2); right: calc((100% - min(var(--content), 100% - var(--gutter) * 2)) / 2); } }
+  @media (prefers-reduced-motion: reduce) { .nav__menu, .nav__item, .nav__burger span { transition-duration: 1ms !important; transition-delay: 0s !important; } }
 </style>

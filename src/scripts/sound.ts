@@ -69,7 +69,7 @@ const play = (fn: () => void) => { if (!enabled() || !ctx || ctx.state !== 'runn
 // Presses: project cards and bands, buttons and link frames thud softly; nav links and the
 // language switch tick
 const PRESS = '.card, .band, .btn, .landing__all, .ft-hy__frame, .contact-link';
-const TICK = '.nav__link, .lang__opt, .nav__name, .cs__showmore-btn, summary';
+const TICK = '.nav__item, .nav__lang, .nav__burger, .nav__name, .cs__showmore-btn, summary';
 document.addEventListener('pointerdown', (e) => {
   if (e.button > 0) return;
   const el = e.target as Element | null;
