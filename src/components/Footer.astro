@@ -1,19 +1,13 @@
 ---
 // The site footer: Figma's dotted canvas with the contact details as frames, and Jacky's cursor
 // coming in to select the email frame once they're on screen (FooterHybrid.astro).
-// Kept on file for a future project: ?footer=letters swaps in the "letters to images" footer for
-// the visit (?footer=0 goes back).
-import FooterLetters from './FooterLetters.astro';
 import FooterHybrid from './FooterHybrid.astro';
 const isZh = /^\/zh(\/|\.html$|$)/.test(Astro.url.pathname);
 // The About page ends on its own Contact Me list, so its footer is just the © line
 const isAbout = /^(\/zh)?\/about(\.html)?\/?$/.test(Astro.url.pathname);
 ---
 <FooterHybrid zh={isZh} copyOnly={isAbout} />
-<FooterLetters zh={isZh} />
 
 <script>
-  import { flag } from '../scripts/flags';
-  if (flag('footer') === 'letters') import('../scripts/footer-letters').then((m) => m.init());
-  else import('../scripts/footer-hybrid').then((m) => m.init());
+  import('../scripts/footer-hybrid').then((m) => m.init());
 </script>

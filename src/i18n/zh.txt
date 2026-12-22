@@ -17,9 +17,6 @@
 [nav.home_label]
 Jacky Chow，返回首页
 
-[lightbox.close]
-关闭图片
-
 # ===== Landing page =====
 
 [landing.meta_title]
@@ -202,9 +199,6 @@ IT 技术员兼内部设计师
 [about.contact.portfolio]
 作品集
 
-[about.contact.portfolio_value]
-下载（PDF）
-
 # ===== Case study pages (shared) =====
 
 [cs.my_role]
@@ -224,9 +218,6 @@ IT 技术员兼内部设计师
 
 [cs.about_toggle]
 关于此项目
-
-[cs.view_here]
-点击查看
 
 [cs.view_live]
 查看线上网站
@@ -382,15 +373,6 @@ Newsreader 字体样本翻开在目录页
 Eatful 网站页头，写着 A Modern Twist on Classics
 
 # ===== My Projects page: jump links (mobile) =====
-
-[projects.jump_case]
-案例研究
-
-[projects.jump_other]
-其他作品
-
-[projects.jump_label]
-跳转到
 
 # Universal discipline tags (mobile)
 [tag.branding]
