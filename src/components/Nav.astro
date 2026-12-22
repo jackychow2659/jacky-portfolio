@@ -19,7 +19,10 @@ const switchHref = alternate ? otherLangPath(path, lang) : (lang === 'zh' ? '/' 
       <span class="nav__name-text">Jacky Chow</span>
     </a>
     <a class="nav__tool nav__lang" href={switchHref} hreflang={lang === 'zh' ? 'en' : 'zh-Hans'} aria-label={lang === 'zh' ? 'English' : '中文（简体）'}>
-      <svg viewBox="0 0 24 24" aria-hidden="true"><text class="nav__lang-zh" x="2" y="13">文</text><text class="nav__lang-en" x="12.5" y="21">A</text></svg>
+      {/* The language you'd switch to comes first: 文A on English pages, A文 on Chinese ones */}
+      {lang === 'zh'
+        ? <svg viewBox="0 0 24 24" aria-hidden="true"><text class="nav__lang-zh" x="11" y="21.5">文</text><text class="nav__lang-en" x="3.5" y="12.5">A</text></svg>
+        : <svg viewBox="0 0 24 24" aria-hidden="true"><text class="nav__lang-zh" x="2" y="13">文</text><text class="nav__lang-en" x="12.5" y="21">A</text></svg>}
     </a>
     <button type="button" class="nav__tool nav__burger" aria-expanded="false" aria-controls="nav-menu" aria-label={t.menu}>
       <span></span><span></span>
@@ -51,6 +54,37 @@ const switchHref = alternate ? otherLangPath(path, lang) : (lang === 'zh' ? '/' 
     document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && nav.classList.contains('is-open')) { setOpen(false); burger.focus(); } });
     document.addEventListener('pointerdown', (e) => { if (nav.classList.contains('is-open') && !nav.contains(e.target as Node)) setOpen(false); });
     window.addEventListener('pageshow', () => setOpen(false));
+  }
+
+  // Language switch: 文 and A circle round each other into the order the next page shows, so the
+  // swap carries straight on into it
+  const langLink = document.querySelector<HTMLAnchorElement>('.nav__lang');
+  if (langLink) {
+    const plain = (e: MouseEvent) => e.button === 0 && !e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey;
+    const still = window.matchMedia('(prefers-reduced-motion: reduce)');
+    let swap: Animation[] = [];
+    langLink.addEventListener('click', (e) => {
+      if (!plain(e) || still.matches || swap.length) return;
+      const toZh = langLink.hreflang.startsWith('zh');
+      // How far each character ends from where it starts (24-unit icon)
+      const moves: [string, number, number][] = toZh ? [['.nav__lang-zh', 9, 8.5], ['.nav__lang-en', -9, -8.5]] : [['.nav__lang-zh', -9, -8.5], ['.nav__lang-en', 9, 8.5]];
+      swap = moves.map(([sel, dx, dy]) => {
+        const steps = 12;
+        const frames = Array.from({ length: steps + 1 }, (_, i) => {
+          const a = (Math.PI * i) / steps, c = (1 - Math.cos(a)) / 2, n = Math.sin(a) / 2;   // half a turn about the middle of the icon
+          return { transform: `translate(${(c * dx + n * dy).toFixed(2)}px, ${(c * dy - n * dx).toFixed(2)}px)` };
+        });
+        return langLink.querySelector(sel)!.animate(frames, { duration: 300, easing: 'cubic-bezier(0.3, 0, 0.2, 1)', fill: 'forwards' });
+      });
+    });
+    // On window, after everything else has seen the click: where the desktop stamp has taken over the
+    // page change it leaves on its own time, otherwise the page waits for the swap
+    window.addEventListener('click', (e) => {
+      if (e.defaultPrevented || !swap.length || !plain(e) || !langLink.contains(e.target as Node)) return;
+      e.preventDefault();
+      window.setTimeout(() => { window.location.href = langLink.href; }, 260);
+    });
+    window.addEventListener('pageshow', () => { swap.forEach((a) => a.cancel()); swap = []; });
   }
 
   // The seal has weight: it presses in while held, and a click stamps it, a square ring
