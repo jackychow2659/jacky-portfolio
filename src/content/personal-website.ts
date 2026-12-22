@@ -24,6 +24,7 @@ const study: CaseStudy = {
   roleTable: [
     ['Role', 'Web Designer'],
     ['Responsibilities', 'Design System, Type Scale & Spacing, Figma Components, Case Study Template, Copy Structuring, User Testing'],
+    ['Outcome', 'Live, running on its own design system'],
     ['Timeline', 'July 2026 - Present'],
   ],
   sections: [

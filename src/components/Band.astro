@@ -20,7 +20,7 @@ const tags = tagLabels(projectTags[project.slug], lang);
     <div class="band__text">
       <p class="h2 band__label">{project.label}</p>
       {tags.length > 0 && <ul class="tags band__tags">{tags.map((t) => <li class="tag">{t}</li>)}</ul>}
-      <a class="btn btn--large" href={href}>{view}<span class="visually-hidden">: {project.title}</span><BtnArrow /></a>
+      <span class="btn btn--large" aria-hidden="true">{view}<BtnArrow /></span>
     </div>
   </div>
 </section>
@@ -68,7 +68,11 @@ const tags = tagLabels(projectTags[project.slug], lang);
     flex-direction: column;
     gap: 8px;
   }
-  .band__link { display: none; }
+  /* The whole band is the link; its button is the visible cue */
+  .band__link { display: block; position: absolute; inset: 0; z-index: 2; }
+  .band__link:focus-visible { outline: 2px solid #fff; outline-offset: -4px; }
+  .band__inner { pointer-events: none; }
+  @media (hover: hover) { .band:has(.band__link:hover) .btn { background: var(--text); color: var(--bg); } }
   /* Figma selection only where the whole band is the link (phones) */
   .band__sel { display: none; }
   .band__text { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; }
@@ -125,8 +129,8 @@ const tags = tagLabels(projectTags[project.slug], lang);
   @media (hover: hover) and (min-width: 901px) {
     .band::before { transition: box-shadow var(--mi-spring) var(--ease); }
     .band__img { scale: 1.03; transition: scale var(--mi-spring) var(--spring); }
-    .band:has(.btn:active)::before { box-shadow: inset 0 0 0 100vmax color-mix(in srgb, color-mix(in srgb, var(--band-bg) var(--press-k, 45%), #000) var(--press-a, 60%), transparent); transition-duration: 160ms; }
-    .band:has(.btn:active) .band__img { scale: 1; transition-duration: 160ms; }
+    .band:has(.band__link:active)::before { box-shadow: inset 0 0 0 100vmax color-mix(in srgb, color-mix(in srgb, var(--band-bg) var(--press-k, 45%), #000) var(--press-a, 60%), transparent); transition-duration: 160ms; }
+    .band:has(.band__link:active) .band__img { scale: 1; transition-duration: 160ms; }
     .band[data-slug='campus-culture'] { --press-a: 35%; --press-k: 60%; }
   }
 </style>

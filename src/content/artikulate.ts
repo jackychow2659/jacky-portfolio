@@ -27,6 +27,7 @@ const study: CaseStudy = {
   roleTable: [
     ['Role', 'App Designer'],
     ['Responsibilities', 'Brand Identity & App Design'],
+    ['Outcome', 'Graded B+. Testing supported the use case'],
     ['Timeline', '2023'],
   ],
   sections: [

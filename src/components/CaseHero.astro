@@ -7,8 +7,8 @@ interface Props { cs: CaseStudy; lang?: Lang }
 const { cs, lang = 'en' } = Astro.props;
 const tags = tagLabels(projectTags[cs.slug], lang);
 const t = lang === 'zh'
-  ? { viewHere: zh('cs.view_here'), liveSite: '', viewLive: zh('cs.view_live'), more: '展开全文', less: '收起' }
-  : { viewHere: 'View Here', liveSite: ' (live site)', viewLive: 'View Live Site', more: 'Read more', less: 'Show less' };
+  ? { viewLive: zh('cs.view_live'), more: '展开全文', less: '收起' }
+  : { viewLive: 'View Live Site', more: 'Read more', less: 'Show less' };
 // Phones show the description's first sentence; the rest opens with Read more
 const m = /^(.+?[.!?。！？])\s*(.+)$/s.exec(cs.description);
 const lead = m ? m[1] : cs.description;
@@ -27,7 +27,7 @@ const rest = m ? m[2] : '';
       {cs.live && (
         <>
           <span class="hero__sep" aria-hidden="true"></span>
-          <a class="btn btn--small" href={cs.live} target="_blank" rel="noopener"><span class="hero__btn-desk">{t.viewHere}{t.liveSite && <span class="visually-hidden">{t.liveSite}</span>}</span><span class="hero__btn-mob">{t.viewLive}</span><BtnArrow /></a>
+          <a class="btn btn--small" href={cs.live} target="_blank" rel="noopener">{t.viewLive}<BtnArrow /></a>
         </>
       )}
     </p>
@@ -65,7 +65,7 @@ const rest = m ? m[2] : '';
   .hero {
     position: relative;
     min-height: 431px;
-    padding: 64px var(--gutter);
+    padding: 48px var(--gutter);
     background: var(--hero-bg);
     overflow: hidden;
   }
@@ -114,7 +114,6 @@ const rest = m ? m[2] : '';
   .hero__desc { max-width: 484px; }
   .hero__muted { color: var(--hero-muted); }
   .hero__more { display: none; }
-  .hero__btn-mob { display: none; }
   /* Desktop: full-width band. Below about 1660px wide, cropping the image to fill the band
      pushed the mockups under the text, so it's shown whole, anchored bottom right, with the
      band's own colour (the same as the image background) filling the space above */
@@ -153,11 +152,9 @@ const rest = m ? m[2] : '';
     }
     .hero .underlined { border-bottom: 0; }
     .hero__label { margin-top: -6px; }   /* title and label read as one pair */
-    .hero__btn-desk { display: none; }
     /* Discipline tags replace the label: 12 under the title */
     .hero__label { display: none; }
     .hero__tags { display: flex; margin-top: 4px; }
-    .hero__btn-mob { display: inline; }
     /* The description's first sentence shows; the rest opens with Read more, under it */
     .hero__more {
       display: inline-flex;

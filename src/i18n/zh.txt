@@ -216,6 +216,9 @@ IT 技术员兼内部设计师
 [cs.table.responsibilities]
 职责
 
+[cs.table.outcome]
+成果
+
 [cs.table.timeline]
 时间
 
@@ -401,3 +404,15 @@ Eatful 网站页头，写着 A Modern Twist on Classics
 
 [tag.graphic]
 平面
+
+[cs.momentum.outcome]
+已上线，首批页面已完成
+
+[cs.campus-culture.outcome]
+测试版已上线，并有品牌规范文档
+
+[cs.artikulate.outcome]
+成绩 B+，测试证明了使用场景成立
+
+[cs.personal-website.outcome]
+已上线，运行在自己的设计系统上

@@ -25,6 +25,7 @@ const study: CaseStudy = {
   roleTable: [
     ['Role', 'Web Design Lead & Graphic Designer'],
     ['Responsibilities', 'Brand Identity, Design System, Website Wireframing'],
+    ['Outcome', 'Live in beta, with a brand spec sheet'],
     ['Timeline', '2026 - Present'],
   ],
   sections: [

@@ -25,7 +25,7 @@ const titleTail = t.title.slice(tailAt);
       {isZh
         ? <p class="h3 muted">{t.sub}</p>
         : <p class="h3 muted">Based in Auckland. <br class="desktop-break" />Showing the process behind the work, <br class="desktop-break" />including the parts that didn’t work.</p>}
-      <a class="btn btn--large landing__cta" href={`${isZh ? '/zh' : ''}/about#contacts`}>{isZh ? '联系我' : 'Get in touch'}<BtnArrow /></a>
+      <a class="btn btn--large landing__cta" href="#contact">{isZh ? '联系我' : 'Get in touch'}<BtnArrow /></a>
     </div>
     <section class="landing__featured" aria-labelledby="featured">
       <h2 id="featured" class="h2 landing__heading">{t.featured}</h2>
@@ -94,10 +94,10 @@ const titleTail = t.title.slice(tailAt);
     .landing__hero p { font-size: 16px; line-height: 22px; }
   }
   @media (max-width: 1100px) {
-    .landing { grid-template-columns: minmax(0, 1fr); row-gap: 64px; padding-top: 64px; min-height: 0; align-items: center; }
+    .landing { grid-template-columns: minmax(0, 1fr); row-gap: 48px; padding-top: 48px; min-height: 0; align-items: center; }
     .landing__after { grid-template-columns: 1fr; }
     /* edge to edge like the cards above, text on the 24px column */
-    .landing__all { grid-column: 1; margin: 0 calc(var(--gutter) * -1); padding: 0 var(--gutter); border-width: 1px 0 0; height: 120px; font-size: 20px; }
+    .landing__all { grid-column: 1; margin: 0 calc(var(--gutter) * -1); padding: 0 var(--gutter); border-width: 1px 0 0; height: 120px; font-size: 21px; }
     /* the arrow takes the cards' 32px arrow box, so its middle lines up with theirs */
     :global(.landing__all-arrow) { width: 32px; height: 32px; padding: 6px; box-sizing: border-box; }
     :global(.landing__all-arrow > svg) { inset: 6px; width: auto; height: auto; }

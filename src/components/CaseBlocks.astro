@@ -154,7 +154,7 @@ const imgStyle = (img: Img) => [img.bg ? `background:${img.bg}` : '', img.fit ? 
   .cs {
     max-width: calc(var(--content) + var(--gutter) * 2);
     margin: 0 auto;
-    padding: 64px var(--gutter);
+    padding: 48px var(--gutter);
     display: flex;
     flex-direction: column;
     gap: 96px;
@@ -258,7 +258,7 @@ const imgStyle = (img: Img) => [img.bg ? `background:${img.bg}` : '', img.fit ? 
   .cs__spacer { height: 48px; }
 
   @media (max-width: 900px) {
-    .cs { gap: 64px; padding-top: 48px; padding-bottom: 48px; }
+    .cs { gap: 48px; padding-top: 48px; padding-bottom: 48px; }
     .cs__cols,
     .cs__media,
     .cs__images--2 { grid-template-columns: 1fr; }
