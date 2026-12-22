@@ -35,11 +35,11 @@ const sealBox = `-8 -8 ${W + 16} ${W + 16}`;
   /* Light setting: the paper sheet, with its grain, and a black seal */
   @media (prefers-color-scheme: light) {
     html.intro .intro-panel { background: #f2f2f0; }
-    html.intro .intro-panel::before { content: ''; position: absolute; inset: 0; background: url('/intro-paper.png') repeat; background-size: 128px 128px; pointer-events: none; }
+    html.intro .intro-panel::before { content: ''; position: absolute; inset: 0; background: url('/intro-paper.webp') repeat; background-size: 128px 128px; pointer-events: none; }
     .intro__seal path { fill: #101010; }
   }
   @media (prefers-color-scheme: light) and (min-width: 901px) {
-    html.intro .intro-panel::before { background-image: url('/intro-paper.png'), url('/intro-paper.png'); background-size: 192px 192px, 256px 256px; background-position: 0 0, 71px 113px; }
+    html.intro .intro-panel::before { background-image: url('/intro-paper.webp'), url('/intro-paper.webp'); background-size: 192px 192px, 256px 256px; background-position: 0 0, 71px 113px; }
   }
 </style>
 

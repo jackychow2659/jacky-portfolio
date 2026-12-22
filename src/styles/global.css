@@ -328,7 +328,7 @@ html.grain body::before {
    One fixed layer, so it costs nothing while scrolling. */
 html.paper body::before {
   background:
-    url('/paper-dark.png') repeat 0 0 / 128px 128px,
+    url('/paper-dark.webp') repeat 0 0 / 128px 128px,
     var(--page-fade);
 }
 /* MOCKUP (journey): a clean surface that covers the paper grain in the last chapter */

@@ -8,7 +8,6 @@ import CaseBlocks from '../../components/CaseBlocks.astro';
 import NextProject from '../../components/NextProject.astro';
 import BackToTop from '../../components/BackToTop.astro';
 import { zhSections } from '../../i18n/cs';
-import ZhFonts from '../../components/ZhFonts.astro';
 import type { CaseStudy } from '../../data/types';
 import { zh, zhParas } from '../../i18n';
 import momentum from '../../content/momentum';
@@ -42,7 +41,6 @@ const cs: CaseStudy = {
   sections: zhSections(en.slug, en.sections),
 };
 ---
-<ZhFonts />
 <Base title={cs.title} active="projects" description={cs.seoDescription} motion lang="zh">
   <CaseHero cs={cs} lang="zh" />
   <RoleSection cs={cs} lang="zh" />

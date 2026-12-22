@@ -9,14 +9,12 @@ import PageTransitions from '../components/PageTransitions.astro';
 import '@fontsource/nunito-sans/400.css';
 import '@fontsource/nunito-sans/600.css';
 import '@fontsource/nunito-sans/700.css';
-import '@fontsource/nunito-sans/800.css';
 import '@fontsource/nunito/400.css';
-// The nav's weights (600 name and language switch, 700 links, 800 current page), preloaded so the
-// nav doesn't shift sideways when the font swaps in. Same files the CSS above asks for, so each
+// The nav's weights (600 and 700) and the body font, preloaded so nothing shifts when they swap in. Same files the CSS above asks for, so each
 // downloads once (crossorigin below matches how the browser fetches fonts).
 import navFont600 from '@fontsource/nunito-sans/files/nunito-sans-latin-600-normal.woff2?url';
 import navFont700 from '@fontsource/nunito-sans/files/nunito-sans-latin-700-normal.woff2?url';
-import navFont800 from '@fontsource/nunito-sans/files/nunito-sans-latin-800-normal.woff2?url';
+import bodyFont from '@fontsource/nunito/files/nunito-latin-400-normal.woff2?url';
 import '../styles/global.css';
 import Analytics from '@vercel/analytics/astro';
 import Nav from '../components/Nav.astro';
@@ -65,11 +63,12 @@ const zhHref = otherPath ? new URL(lang === 'zh' ? cleanPath : otherPath, Astro.
       </>
     )}
     <meta name="theme-color" content="#101010" />
-    {[navFont600, navFont700, navFont800].map((href) => <link rel="preload" href={href} as="font" type="font/woff2" crossorigin />)}
+    {[navFont600, navFont700, bodyFont].map((href) => <link rel="preload" href={href} as="font" type="font/woff2" crossorigin />)}
     <script is:inline src="/report.js"></script>
     <script is:inline src="/va-off.js"></script>
     {motion && <script is:inline src="/motion-flag.js"></script>}
     {intro && <script is:inline src="/intro-flag.js"></script>}
+    {lang === 'zh' && <Fragment set:html="<!--zh-fonts-->" />}
     <PageTransitions />
 
     <link rel="icon" href="/favicon.ico" sizes="48x48" />

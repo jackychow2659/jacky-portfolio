@@ -72,7 +72,14 @@ const tags = tagLabels(projectTags[project.slug], lang);
   .band__link { display: block; position: absolute; inset: 0; z-index: 2; }
   .band__link:focus-visible { outline: 2px solid #fff; outline-offset: -4px; }
   .band__inner { pointer-events: none; }
-  @media (hover: hover) { .band:has(.band__link:hover) .btn { background: var(--text); color: var(--bg); } }
+  /* ...so the button takes its hover, focus and press from the whole band */
+  @media (hover: hover) {
+    .band:has(.band__link:hover) .btn { background: var(--text); color: var(--bg); transition-duration: var(--mi-in); }
+    .band:has(.band__link:hover) .btn :global(.btn__ar > svg:first-child) { transform: translateX(120%); }
+    .band:has(.band__link:hover) .btn :global(.btn__ar > svg + svg) { transform: none; }
+  }
+  .band:has(.band__link:focus-visible) .btn { background: var(--text); color: var(--bg); }
+  .band:has(.band__link:active) .btn { background: #bdbdbd; border-color: #bdbdbd; color: var(--bg); scale: 0.96; transition-duration: var(--mi-press); }
   /* Figma selection only where the whole band is the link (phones) */
   .band__sel { display: none; }
   .band__text { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; }

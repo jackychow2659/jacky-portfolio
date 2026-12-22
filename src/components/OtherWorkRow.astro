@@ -1,4 +1,5 @@
 ---
+import { srcset } from '../data/img';
 import BtnArrow from './BtnArrow.astro';
 // One Other Work project: label column on the left, static images on the right.
 import type { OtherWork } from '../data/site';
@@ -26,7 +27,7 @@ const external = item.link?.startsWith('http') ?? false;
       return (
         <div class="ow__row" style={`aspect-ratio: ${total} / ${item.height}`}>
           {row.map((img) => (
-            <img src={img.src} alt={img.alt} style={`flex: ${img.width} 1 0`} loading="lazy" decoding="async" />
+            <img src={img.src} {...srcset(img.src, '700px')} alt={img.alt} style={`flex: ${img.width} 1 0`} loading="lazy" decoding="async" />
           ))}
         </div>
       );

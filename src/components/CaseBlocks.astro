@@ -1,4 +1,5 @@
 ---
+import { srcset } from '../data/img';
 // Renders the content sections of a case study from its content file.
 import type { Section, Img } from '../data/types';
 import Prototype from './Prototype.astro';
@@ -73,7 +74,7 @@ const imgStyle = (img: Img) => [img.bg ? `background:${img.bg}` : '', img.fit ? 
           case 'media':
             return (
               <div class:list={['cs__media', `cs__media--${b.side}`]}>
-                <img class="cs__img" src={b.img.src} alt={b.img.alt} style={imgStyle(b.img)} width="638" height="425" loading="lazy" decoding="async" />
+                <img class="cs__img" src={b.img.src} {...srcset(b.img.src)} alt={b.img.alt} style={imgStyle(b.img)} width="638" height="425" loading="lazy" decoding="async" />
                 <div class="cs__media-text">
                   {b.heading && <H class="h3">{b.heading}</H>}
                   {b.label && <H class="body">{b.label}</H>}
@@ -86,7 +87,7 @@ const imgStyle = (img: Img) => [img.bg ? `background:${img.bg}` : '', img.fit ? 
               <div class="cs__images-wrap">
                 <div class:list={['cs__images', `cs__images--${b.imgs.length}`]}>
                   {b.imgs.map((img) => (
-                    <img class="cs__img" src={img.src} alt={img.alt} style={imgStyle(img)} width="638" height="425" loading="lazy" decoding="async" />
+                    <img class="cs__img" src={img.src} {...srcset(img.src)} alt={img.alt} style={imgStyle(img)} width="638" height="425" loading="lazy" decoding="async" />
                   ))}
                 </div>
                 {b.captions && (
@@ -114,7 +115,7 @@ const imgStyle = (img: Img) => [img.bg ? `background:${img.bg}` : '', img.fit ? 
                 </div>
                 <div class="cs__images cs__images--viewer">
                   {b.imgs.map((img, i) => (
-                    <img class:list={['cs__img', { 'is-current': i === 0 }]} src={img.src} alt={img.alt} style={imgStyle(img)} width="638" height="425" loading="lazy" decoding="async" />
+                    <img class:list={['cs__img', { 'is-current': i === 0 }]} src={img.src} {...srcset(img.src)} alt={img.alt} style={imgStyle(img)} width="638" height="425" loading="lazy" decoding="async" />
                   ))}
                 </div>
               </div>
@@ -124,7 +125,7 @@ const imgStyle = (img: Img) => [img.bg ? `background:${img.bg}` : '', img.fit ? 
           case 'video':
             return (
               <video class="cs__wide cs__video" src={b.clip.src} poster={b.clip.poster} aria-label={b.clip.label}
-                width={b.clip.width} height={b.clip.height} muted loop playsinline preload="metadata"></video>
+                width={b.clip.width} height={b.clip.height} muted loop playsinline preload="none"></video>
             );
           case 'videos':
             return (
@@ -132,14 +133,14 @@ const imgStyle = (img: Img) => [img.bg ? `background:${img.bg}` : '', img.fit ? 
                 {b.clips.map((c) => (
                   <figure class="cs__clip">
                     <video class="cs__video" src={c.src} poster={c.poster} aria-label={c.label}
-                      width={c.width} height={c.height} muted loop playsinline preload="metadata"></video>
+                      width={c.width} height={c.height} muted loop playsinline preload="none"></video>
                     {c.caption && <figcaption class="caption muted">{c.caption}</figcaption>}
                   </figure>
                 ))}
               </div>
             );
           case 'wide':
-            return <img class="cs__wide" src={b.img.src} alt={b.img.alt} style={imgStyle(b.img)} loading="lazy" decoding="async" />;
+            return <img class="cs__wide" src={b.img.src} {...srcset(b.img.src, '1300px')} alt={b.img.alt} style={imgStyle(b.img)} loading="lazy" decoding="async" />;
           case 'prototype':
             return <Prototype lang={lang} />;
         }
