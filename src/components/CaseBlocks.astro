@@ -520,11 +520,22 @@ const imgStyle = (img: Img) => [img.bg ? `background:${img.bg}` : '', img.fit ? 
     const maxX = () => (rail ? Math.max(0, rail.scrollWidth - track.clientWidth) : 0);
     // Where each image sits; the last one lines up with the right edge rather than the left
     const stops = () => slides.map((s) => Math.min(s.offsetLeft - slides[0].offsetLeft, maxX()));
-    const setX = (v: number, animate: boolean) => {
+    // Rubber band past the ends, on iOS's own curve: gives easily at first, then stiffens the further it's pulled
+    const GIVE = 0.55;
+    const stretch = (over: number) => { const w = track.clientWidth; return w * (1 - 1 / ((over * GIVE) / w + 1)); };
+    const unstretch = (shown: number) => { const w = track.clientWidth; return (w / GIVE) * (1 / (1 - Math.min(shown, w * 0.9) / w) - 1); };
+    const band = (v: number) => { const max = maxX(); return v < 0 ? -stretch(-v) : v > max ? max + stretch(v - max) : v; };
+    const unband = (v: number) => { const max = maxX(); return v < 0 ? -unstretch(-v) : v > max ? max + unstretch(v - max) : v; };
+    // Where the rail is on screen right now, so it can be caught mid-glide
+    const shownX = () => (rail ? -new DOMMatrixReadOnly(getComputedStyle(rail).transform).m41 : 0);
+    const still = window.matchMedia('(prefers-reduced-motion: reduce)');
+    let recoil = 0;
+    const setX = (v: number, animate: boolean, ease = 'transform 420ms cubic-bezier(0.2, 0, 0, 1)') => {
       if (!rail) return;
+      clearTimeout(recoil);
       x = v;
       // settles straight onto the image, no overshoot
-      rail.style.transition = animate ? 'transform 420ms cubic-bezier(0.2, 0, 0, 1)' : 'none';
+      rail.style.transition = animate ? ease : 'none';
       rail.style.transform = `translate3d(${-v}px, 0, 0)`;
     };
     const mark = () => buttons.forEach((b, i) => b.setAttribute('aria-current', String(i === index)));
@@ -532,6 +543,16 @@ const imgStyle = (img: Img) => [img.bg ? `background:${img.bg}` : '', img.fit ? 
       index = Math.max(0, Math.min(slides.length - 1, i));
       setX(stops()[index], true);
       mark();
+    };
+
+    // Let go past an end: a flick carries on a little first, then the band pulls it back
+    const snapBack = (speed: number) => {
+      const end = stops()[index], dir = Math.sign(shownX() - end) || 1;
+      const back = () => setX(end, true, 'transform 520ms cubic-bezier(0.22, 1, 0.36, 1)');
+      const carry = still.matches ? 0 : Math.min(40, speed * 30);
+      if (carry < 4) { back(); return; }
+      setX(shownX() + dir * carry, true, 'transform 130ms cubic-bezier(0, 0, 0.3, 1)');
+      recoil = window.setTimeout(back, 130);
     };
 
     // Dragging: horizontal moves the rail, vertical is left to the page
@@ -546,13 +567,10 @@ const imgStyle = (img: Img) => [img.bg ? `background:${img.bg}` : '', img.fit ? 
       if (!decided && (Math.abs(dx) > 6 || Math.abs(dy) > 6)) {
         decided = true;
         dragging = Math.abs(dx) > Math.abs(dy);
-        if (dragging) track.setPointerCapture(e.pointerId);
+        if (dragging) { base = unband(shownX()); track.setPointerCapture(e.pointerId); }
       }
       if (!dragging) return;
-      let v = base - dx;
-      const max = maxX();
-      if (v < 0) v /= 3; else if (v > max) v = max + (v - max) / 3;   // resist past the ends
-      setX(v, false);
+      setX(band(base - dx), false);
     };
     const up = (e: PointerEvent) => {
       if (!rail || !startT) return;
@@ -562,6 +580,8 @@ const imgStyle = (img: Img) => [img.bg ? `background:${img.bg}` : '', img.fit ? 
       dragging = false;
       const w = slides[0].getBoundingClientRect().width;
       const fling = dx / dt;   // px per ms
+      const at = shownX();
+      if (at < 0 || at > maxX()) { index = at < 0 ? 0 : slides.length - 1; mark(); snapBack(Math.abs(fling)); return; }
       if (dx < -w * 0.2 || fling < -0.3) go(index + 1);
       else if (dx > w * 0.2 || fling > 0.3) go(index - 1);
       else go(index);

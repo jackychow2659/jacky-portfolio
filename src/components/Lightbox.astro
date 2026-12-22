@@ -22,7 +22,15 @@
     // A tap (not a swipe) anywhere closes the viewer; the arrows move between images
     dialog.addEventListener('click', () => dialog!.close());
     // Glides to the next image, or jumps straight there when the visitor has asked for reduced motion
-    const step = (dir: number) => track.scrollBy({ left: dir * track.clientWidth, behavior: still.matches ? 'auto' : 'smooth' });
+    const step = (dir: number) => {
+      // Nothing further that way: the strip gives a little and springs back, so the press is still answered
+      const atEnd = dir > 0 ? track.scrollLeft + track.clientWidth >= track.scrollWidth - 2 : track.scrollLeft <= 2;
+      if (atEnd) {
+        if (!still.matches) track.animate([{ transform: 'none' }, { transform: `translateX(${-dir * 24}px)`, offset: 0.25, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' }, { transform: 'none' }], { duration: 480, easing: 'cubic-bezier(0, 0, 0.3, 1)' });
+        return;
+      }
+      track.scrollBy({ left: dir * track.clientWidth, behavior: still.matches ? 'auto' : 'smooth' });
+    };
     dialog.querySelector('.ow-lightbox__prev')!.addEventListener('click', (e) => { e.stopPropagation(); step(-1); });
     dialog.querySelector('.ow-lightbox__next')!.addEventListener('click', (e) => { e.stopPropagation(); step(1); });
     dialog.addEventListener('keydown', (e) => { if (e.key === 'ArrowLeft') step(-1); if (e.key === 'ArrowRight') step(1); });
