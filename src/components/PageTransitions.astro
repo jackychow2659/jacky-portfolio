@@ -114,6 +114,7 @@
     const stampable = (e: MouseEvent, a: HTMLAnchorElement | null): a is HTMLAnchorElement => {
       if (!a || e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return false;
       if (modeNow() !== 'stamp') return false;
+      if (a.closest('.card, .band')) return false;   // projects: Curtain lift
       if ((a.target && a.target !== '_self') || a.hasAttribute('download')) return false;
       const url = new URL(a.href, location.href);
       if (url.origin !== location.origin || /\.(pdf|png|jpe?g|webp|mp4|zip)$/i.test(url.pathname)) return false;
@@ -193,11 +194,13 @@
       const vt = e.viewTransition;
       if (!vt) return;
       clear();
-      const mode = modeNow();
+      const project = !!clicked?.closest('.card, .band');
+      const mode = modeNow() === 'stamp' && project ? 'curtain' : modeNow();
+      if (mode === 'stamp') { vt.skipTransition(); return; }
       const url = e.activation?.entry?.url ?? clicked?.href ?? null;
       const to = url ? norm(url) : null;
       if (!to) { vt.skipTransition(); return; }
-      const hand = { to };
+      const hand = { to, curtain: mode === 'curtain' };
       if (mode === 'curtain' && !frameFor(to)) { vt.skipTransition(); return; }
       if (mode !== 'stamp') root.classList.add('pt-go');
       try { sessionStorage.setItem('pt:go', JSON.stringify(hand)); } catch { /* private mode */ }

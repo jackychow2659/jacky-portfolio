@@ -71,7 +71,7 @@
     // Opt in to cross-document view transitions on phones, and everywhere with reduced motion (the
     // desktop stamp is not a view transition)
     var opt = document.createElement('style');
-    opt.textContent = '@media (max-width: 900px), (prefers-reduced-motion: reduce) { @view-transition { navigation: auto; } }';
+    opt.textContent = '@view-transition { navigation: auto; }';
     document.head.appendChild(opt);
     var still = function () { return window.matchMedia('(prefers-reduced-motion: reduce)').matches; };
     var modeNow = function () { return still() ? 'fade' : window.innerWidth < 901 ? 'curtain' : 'stamp'; };
@@ -138,7 +138,8 @@
       sessionStorage.removeItem('pt:go');
       var vt = e.viewTransition;
       if (!vt) { if (!root.classList.contains('pt-sheet')) release(); return; }
-      var mode = modeNow();
+      // Project taps lift the curtain on desktop too; every other desktop link keeps the stamp
+      var mode = !still() && hand && hand.curtain ? 'curtain' : modeNow();
       if (mode === 'stamp') { vt.skipTransition(); release(); return; }
       if (mode === 'curtain') {
         // Curtain lift: only a project tap plays it; the old page lifts off the case study
