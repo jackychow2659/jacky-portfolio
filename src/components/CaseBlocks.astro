@@ -530,39 +530,49 @@ const imgStyle = (img: Img) => [img.bg ? `background:${img.bg}` : '', img.fit ? 
     const shownX = () => (rail ? -new DOMMatrixReadOnly(getComputedStyle(rail).transform).m41 : 0);
     const still = window.matchMedia('(prefers-reduced-motion: reduce)');
     let spring: Animation | null = null;
-    const setX = (v: number, animate: boolean) => {
+    const setX = (v: number) => {
       if (!rail) return;
       spring?.cancel(); spring = null;
       x = v;
-      // settles straight onto the image, no overshoot
-      rail.style.transition = animate ? 'transform 420ms cubic-bezier(0.2, 0, 0, 1)' : 'none';
       rail.style.transform = `translate3d(${-v}px, 0, 0)`;
     };
     const mark = () => buttons.forEach((b, i) => b.setAttribute('aria-current', String(i === index)));
-    const go = (i: number) => {
+    // speed: how fast the rail is already moving (px a second), so a slide carries on from the finger
+    const go = (i: number, speed = 0) => {
       index = Math.max(0, Math.min(slides.length - 1, i));
-      setX(stops()[index], true);
       mark();
+      glide(speed);
     };
 
     // Let go past an end: one spring, starting at the finger's own speed, that swings a little past
     // the resting place before it settles. Worked out in full up front and played as a single
     // animation, so there's no seam between carrying on and coming back.
     const BOUNCE = 0.55, PACE = 15;   // damping (1 = no bounce) and speed (radians a second)
-    const snapBack = (speed: number) => {
-      const end = stops()[index], from = shownX() - end;
-      setX(end, false);
-      if (!rail || still.matches) return;
-      const wd = PACE * Math.sqrt(1 - BOUNCE * BOUNCE), k = (speed + BOUNCE * PACE * from) / wd;
+    const play = (from: number, end: number, path: (t: number) => number) => {
+      setX(end);
+      if (!rail || still.matches || Math.abs(from) < 0.5) return;
       const frames: Keyframe[] = [];
-      let t = 0;
-      for (; t < 1.2; t += 1 / 60) {
-        const d = Math.exp(-BOUNCE * PACE * t);
-        frames.push({ transform: `translate3d(${-(end + d * (from * Math.cos(wd * t) + k * Math.sin(wd * t)))}px, 0, 0)` });
-        if (d * Math.hypot(from, k) < 0.3) break;
+      let t = 0, quiet = 0;
+      for (; t < 1.2 && quiet < 6; t += 1 / 60) {
+        const d = path(t);
+        frames.push({ transform: `translate3d(${-(end + d)}px, 0, 0)` });
+        quiet = Math.abs(d) < 0.3 ? quiet + 1 : 0;
       }
       frames.push({ transform: `translate3d(${-end}px, 0, 0)` });
       spring = rail.animate(frames, { duration: t * 1000, easing: 'linear' });
+    };
+    const snapBack = (speed: number) => {
+      const end = stops()[index], from = shownX() - end;
+      const wd = PACE * Math.sqrt(1 - BOUNCE * BOUNCE), k = (speed + BOUNCE * PACE * from) / wd;
+      play(from, end, (t) => Math.exp(-BOUNCE * PACE * t) * (from * Math.cos(wd * t) + k * Math.sin(wd * t)));
+    };
+    // Between images: a spring with no bounce. It leaves at the finger's speed and eases straight onto the image
+    const GLIDE = 13;
+    const glide = (speed: number) => {
+      const end = stops()[index], from = shownX() - end;
+      // any faster than this towards the image and it would run past it
+      const v = from < 0 ? Math.min(speed, -GLIDE * from) : Math.max(speed, -GLIDE * from);
+      play(from, end, (t) => (from + (v + GLIDE * from) * t) * Math.exp(-GLIDE * t));
     };
 
     // Dragging: horizontal moves the rail, vertical is left to the page
@@ -578,32 +588,34 @@ const imgStyle = (img: Img) => [img.bg ? `background:${img.bg}` : '', img.fit ? 
       if (!decided && (Math.abs(dx) > 6 || Math.abs(dy) > 6)) {
         decided = true;
         dragging = Math.abs(dx) > Math.abs(dy);
-        if (dragging) { trail = []; base = unband(shownX()); track.setPointerCapture(e.pointerId); }
+        // picked up from here, not from where the finger landed, so it doesn't jump the first few pixels
+        if (dragging) { startX = e.clientX; trail = []; base = unband(shownX()); track.setPointerCapture(e.pointerId); }
       }
       if (!dragging) return;
-      setX(band(base - dx), false);
+      setX(band(base - (e.clientX - startX)));
       const now = performance.now();
       trail = [...trail.filter((p) => now - p.t < 80), { t: now, x }];
     };
     const up = (e: PointerEvent) => {
       if (!rail || !startT) return;
-      const dx = e.clientX - startX, dt = Math.max(1, performance.now() - startT);
+      const dx = e.clientX - startX;
       startT = 0;
       if (!dragging) return;
       dragging = false;
       const w = slides[0].getBoundingClientRect().width;
-      const fling = dx / dt;   // px per ms
-      const at = shownX();
-      if (at < 0 || at > maxX()) { index = at < 0 ? 0 : slides.length - 1; mark();
-        // px a second over the last moments; none if the finger had stopped, and capped so a hard flick stays on screen
-        const last = trail[trail.length - 1], first = trail[0];
-        const v = last && performance.now() - last.t < 60 && last.t > first.t ? ((last.x - first.x) / (last.t - first.t)) * 1000 : 0;
-        snapBack(Math.max(-1100, Math.min(1100, v)));
+      // px a second over the last moments; none if the finger had stopped, and capped so a hard flick stays on screen
+      const last = trail[trail.length - 1], first = trail[0];
+      const raw = last && performance.now() - last.t < 60 && last.t > first.t ? ((last.x - first.x) / (last.t - first.t)) * 1000 : 0;
+      const at = shownX(), past = at < 0 || at > maxX(), cap = past ? 1100 : 3000;
+      const speed = Math.max(-cap, Math.min(cap, raw));
+      if (past) { index = at < 0 ? 0 : slides.length - 1; mark();
+        snapBack(speed);
         return;
       }
-      if (dx < -w * 0.2 || fling < -0.3) go(index + 1);
-      else if (dx > w * 0.2 || fling > 0.3) go(index - 1);
-      else go(index);
+      // A flick goes the way it was heading; a slower drag goes by how far it got
+      if (speed > 300 || (dx < -w * 0.2 && speed > -300)) go(index + 1, speed);
+      else if (speed < -300 || (dx > w * 0.2 && speed < 300)) go(index - 1, speed);
+      else go(index, speed);
     };
 
     const mount = () => {
@@ -630,7 +642,7 @@ const imgStyle = (img: Img) => [img.bg ? `background:${img.bg}` : '', img.fit ? 
     };
     const sync = () => (carouselMQ.matches ? mount() : unmount());
     carouselMQ.addEventListener('change', sync);
-    window.addEventListener('resize', () => { if (rail) setX(stops()[index], false); });
+    window.addEventListener('resize', () => { if (rail) setX(stops()[index]); });
     sync();
   });
 </script>
