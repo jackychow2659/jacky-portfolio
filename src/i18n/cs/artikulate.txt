@@ -373,3 +373,6 @@ ZH: 本可以改变什么？
 
 EN: Try the onboarding yourself below. It follows the Cantonese path, the language I grew up speaking at home.
 ZH: 下面可以亲自体验引导流程。它走的是粤语路径，也就是我从小在家里说的语言。
+
+EN: See the three app reviews
+ZH: 查看三款 App 的分析

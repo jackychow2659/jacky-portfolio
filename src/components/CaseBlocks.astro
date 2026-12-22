@@ -99,8 +99,8 @@ const imgStyle = (img: Img) => [img.bg ? `background:${img.bg}` : '', img.fit ? 
             );
           case 'more':
             return (
-              <div class="cs__showmore">
-                <button type="button" class="btn cs__showmore-btn" data-more={b.count}>{lang === 'zh' ? '显示更多' : 'Show more'}</button>
+              <div class:list={['cs__showmore', { 'cs__showmore--phone': b.phone }]}>
+                <button type="button" class="btn cs__showmore-btn" data-more={b.count}>{b.label ?? (lang === 'zh' ? '显示更多' : 'Show more')}</button>
               </div>
             );
           case 'viewer':
@@ -145,7 +145,8 @@ const imgStyle = (img: Img) => [img.bg ? `background:${img.bg}` : '', img.fit ? 
             return <Prototype lang={lang} />;
         }
         })();
-        return gate.length ? <div class="cs__more-body" data-more-body hidden>{el}</div> : el;
+        const phoneGate = gate.length > 0 && gate.every((xi) => (section.blocks[xi] as { phone?: boolean }).phone);
+        return gate.length ? <div class:list={['cs__more-body', { 'cs__more-body--phone': phoneGate }]} data-more-body hidden>{el}</div> : el;
       })}
     </section>
   ))}
@@ -224,9 +225,16 @@ const imgStyle = (img: Img) => [img.bg ? `background:${img.bg}` : '', img.fit ? 
   .cs__captions p { text-align: center; }
   /* Show more: the hidden blocks keep the section's spacing when they open */
   .cs__showmore { display: flex; justify-content: center; }
+  @media (max-width: 900px) { .cs__showmore-btn { min-height: 44px; padding: 2px 16px; } }   /* same tap size as the other phone buttons */
   /* Chapter jumps land with the heading clear of the nav */
   .cs__section > h2 { scroll-margin-top: 112px; }
   .cs__more-body { display: flex; flex-direction: column; gap: inherit; }
+  .cs__more-body[hidden] { display: none; }   /* display: flex above would otherwise beat the hidden attribute */
+  /* Phone-only folds: desktop has the room, so it shows everything and drops the button */
+  @media (min-width: 901px) {
+    .cs__showmore--phone { display: none; }
+    .cs__more-body--phone[hidden] { display: flex; }
+  }
   /* Viewer: thumbnail rail on the left, one large image; on phones it is a normal swipe carousel */
   .cs__rail { display: none; }
   @media (min-width: 901px) {
@@ -489,7 +497,8 @@ const imgStyle = (img: Img) => [img.bg ? `background:${img.bg}` : '', img.fit ? 
       // Keyboard users carry on from where the button was
       const first = bodies[0]?.querySelector<HTMLElement>('button, a');
       gate.remove();
-      first?.focus({ preventScroll: true });
+      if (first) first.focus({ preventScroll: true });
+      else if (bodies[0]) { bodies[0].tabIndex = -1; bodies[0].style.outline = 'none'; bodies[0].focus({ preventScroll: true }); }
     });
   });
 

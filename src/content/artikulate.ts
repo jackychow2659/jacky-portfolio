@@ -41,6 +41,12 @@ const study: CaseStudy = {
         },
         { type: 'h2', text: 'What the Category Was Already Doing' },
         {
+          type: 'callout',
+          title: 'What Are We Solving?',
+          text: ['Three different apps, same two gaps. None of them build context, and none of them assess pronunciation properly. Duolingo leaves it to self-assessment, LingoDeer has no real tools for it, and HiNative outsources it to whichever native speaker happens to answer. Those two gaps are what the AR and AI features were built to close.'],
+        },
+        { type: 'more', count: 3, label: 'See the three app reviews', phone: true },
+        {
           type: 'media', side: 'left',
           img: img('03-duolingo', 'Duolingo owl mascot next to the Duolingo lesson path'),
           heading: 'Duolingo',
@@ -57,11 +63,6 @@ const study: CaseStudy = {
           img: img('05-hinative', 'HiNative mascot next to the HiNative question screen'),
           heading: 'HiNative',
           text: ['Is marketed as a more efficient way to develop knowledge in a language, and that isn\'t wrong. The problem is that a surface-level understanding has to already exist before the app is useful. Questions get answered by a single native speaker carrying their own bias or regional difference, which often leaves users with more questions than they started with. It also offers few less popular languages, gets few responses to some questions and has no direct messaging.'],
-        },
-        {
-          type: 'callout',
-          title: 'What Are We Solving?',
-          text: ['Three different apps, same two gaps. None of them build context, and none of them assess pronunciation properly. Duolingo leaves it to self-assessment, LingoDeer has no real tools for it, and HiNative outsources it to whichever native speaker happens to answer. Those two gaps are what the AR and AI features were built to close.'],
         },
         { type: 'h2', text: 'Whether AR Actually Helps' },
         {

@@ -123,6 +123,7 @@ const study: CaseStudy = {
             'I changed the delivery. When Claude flagged something, I could argue my reasoning, and that reasoning stayed on hand as context for the next flag. If the same argument kept coming up, that was a pattern, which pointed to a problem in the rubric itself, and I could ask Claude to loosen that criterion. Some flags I accepted, like cutting Light. Some I pushed back on. When I raised using motion to let type become part of the design, it broke the rules in my rubric. Once the system was settled, motion fit inside it. It\'s now live, and the case study titles build themselves in as each page opens. The design decisions stay mine.',
           ],
         },
+        { type: 'more', count: 2, label: 'See AI checks and first concept', phone: true },
         {
           type: 'media', side: 'left',
           img: img('14-concept-revised', 'Conversation with Claude about scaling imagery by aspect ratio'),

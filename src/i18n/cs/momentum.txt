@@ -364,3 +364,6 @@ ZH: 反思
 
 EN: The position was arrived at, not set. Next time it gets stated upfront and applied deliberately.
 ZH: 这个定位是一步步摸索出来的，不是一开始就定好的。下次要在一开始就把它说清楚，并有意识地去执行。
+
+EN: See the low fidelity sketches
+ZH: 查看低保真草图

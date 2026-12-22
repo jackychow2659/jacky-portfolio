@@ -37,8 +37,8 @@ export type Block =
   | { type: 'videos'; clips: Clip[] }
   /** A reference set read one at a time: a large image with a thumbnail rail to switch (desktop); a swipe carousel on phones. */
   | { type: 'viewer'; imgs: Img[] }
-  /** Hides the next `count` blocks behind a Show more button. */
-  | { type: 'more'; count: number }
+  /** Hides the next `count` blocks behind a Show more button. `label` says what's behind it; `phone` leaves them open on desktop. */
+  | { type: 'more'; count: number; label?: string; phone?: boolean }
   /** Extra space, to make a 96px gap between groups inside a section. */
   | { type: 'spacer' }
   /** Clickable onboarding prototype. */

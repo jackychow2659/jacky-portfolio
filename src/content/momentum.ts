@@ -94,6 +94,7 @@ const study: CaseStudy = {
             img('06-concepting-2', 'Grid of Momentum wordmark variations in different weights and layouts'),
           ],
         },
+        { type: 'more', count: 2, label: 'See the low fidelity sketches', phone: true },
         { type: 'h2', text: 'Low Fidelity Ideation' },
         {
           type: 'images',
