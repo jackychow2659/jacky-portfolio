@@ -140,7 +140,7 @@ const imgStyle = (img: Img) => [img.bg ? `background:${img.bg}` : '', img.fit ? 
               </div>
             );
           case 'wide':
-            return <img class="cs__wide" src={b.img.src} {...srcset(b.img.src, '1300px')} alt={b.img.alt} style={imgStyle(b.img)} loading="lazy" decoding="async" />;
+            return <img class="cs__wide" width={b.img.width} height={b.img.height} src={b.img.src} {...srcset(b.img.src, '1300px')} alt={b.img.alt} style={imgStyle(b.img)} loading="lazy" decoding="async" />;
           case 'prototype':
             return <Prototype lang={lang} />;
         }

@@ -163,7 +163,7 @@ const study: CaseStudy = {
         },
         { type: 'h2', text: 'Four Flows at High Fidelity' },
         { type: 'label', text: 'Onboarding' },
-        { type: 'wide', img: img('21-flow-onboarding', 'Strip of onboarding screens from language selection to the first lesson') },
+        { type: 'wide', img: img('21-flow-onboarding', 'Strip of onboarding screens from language selection to the first lesson', { width: 2600, height: 663 }) },
         { type: 'p', text: ['Try the onboarding yourself below. It follows the Cantonese path, the language I grew up speaking at home.'] },
         { type: 'prototype' },
         {
@@ -173,7 +173,7 @@ const study: CaseStudy = {
           text: ['This was my first attempt at creating an entire onboarding setup with this approach. I wanted it to create a sense of connection and a personal touch, which is why there are quite a few steps. Across a few rounds of A/B testing, a small group of testers agreed it was a bit too long.'],
         },
         { type: 'label', text: 'AR / AI Setup' },
-        { type: 'wide', img: img('23-flow-ar-ai-setup', 'Strip of AR and AI setup screens, including scanning the room') },
+        { type: 'wide', img: img('23-flow-ar-ai-setup', 'Strip of AR and AI setup screens, including scanning the room', { width: 2600, height: 867 }) },
         {
           type: 'media', side: 'left',
           img: img('24-only-in-concept', 'Voice recognition setup screens with a microphone and a success tick'),
@@ -181,9 +181,9 @@ const study: CaseStudy = {
           text: ['Part of it was built in Bezel, and at the time there was no way to open QR codes or create any kind of external link interaction in Figma prototyping, so I simulated what the onboarding would look like visually.'],
         },
         { type: 'label', text: 'AR / AI Tasks' },
-        { type: 'wide', img: img('25-flow-ar-ai-tasks', 'Strip of AR and AI task screens with right and wrong answers') },
+        { type: 'wide', img: img('25-flow-ar-ai-tasks', 'Strip of AR and AI task screens with right and wrong answers', { width: 2600, height: 663 }) },
         { type: 'label', text: 'Traditional Learning Tasks' },
-        { type: 'wide', img: img('26-flow-traditional-tasks', 'Strip of word matching, pair matching and character writing tasks') },
+        { type: 'wide', img: img('26-flow-traditional-tasks', 'Strip of word matching, pair matching and character writing tasks', { width: 2600, height: 663 }) },
         {
           type: 'cols',
           cols: [

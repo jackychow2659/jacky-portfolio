@@ -7,6 +7,9 @@ export interface Img {
   bg?: string;
   /** How the image sits in its frame. Default is 'cover'. */
   fit?: 'cover' | 'contain';
+  /** Pixel size, for wide images: holds their space before they load so chapter links land in the right place. */
+  width?: number;
+  height?: number;
 }
 
 /** A short silent loop. `label` describes it for screen readers; `caption` sits under it in a row. */
