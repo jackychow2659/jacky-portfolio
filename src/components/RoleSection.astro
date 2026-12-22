@@ -25,7 +25,7 @@ const heading = lang === 'zh' ? zh('cs.my_role') : 'My role';
 </section>
 
 <style>
-  .role { background: var(--surface); padding: 64px var(--gutter); }
+  .role { background: var(--surface); padding: 48px var(--gutter); }
   .role__inner { max-width: var(--content); margin: 0 auto; display: flex; flex-direction: column; gap: 16px; }
   .role__row { display: flex; align-items: flex-start; gap: 80px; }
   .role__text { flex: 1 1 0; max-width: 610px; display: flex; flex-direction: column; gap: 22px; }
@@ -39,7 +39,7 @@ const heading = lang === 'zh' ? zh('cs.my_role') : 'My role';
   }
   .role__tr:last-child { border-bottom: 1px solid var(--stroke); }
   .role__tr dt { flex: none; }
-  .role__tr dd { margin: 0; flex: 1; text-align: right; }
+  .role__tr dd { margin: 0; flex: 1; text-align: right; text-wrap: balance; }
 
   @media (max-width: 900px) {
     .role { padding-top: 48px; padding-bottom: 48px; }

@@ -26,8 +26,8 @@ const education = [
 
 const contacts = [
   { icon: 'email', label: isZh ? zh('about.contact.email') : 'Email', value: links.email, href: `mailto:${links.email}`, copy: true },
-  { icon: 'linkedin', label: 'LinkedIn', value: 'linkedin.com/in/jackychowdesigns', href: links.linkedin, external: true },
-  { icon: 'behance', label: 'Behance', value: 'behance.net/jackychowdesigns', href: links.behance, external: true },
+  { icon: 'linkedin', label: 'LinkedIn', value: 'LinkedIn', href: links.linkedin, external: true },
+  { icon: 'behance', label: 'Behance', value: 'Behance', href: links.behance, external: true },
   { icon: 'cv', label: isZh ? zh('about.contact.cv') : 'CV', value: isZh ? `${zh('about.contact.cv')}（PDF）` : 'CV (PDF)', href: isZh ? links.cvZh : links.cv, external: true, file: true },
   { icon: 'portfolio', label: isZh ? zh('about.contact.portfolio') : 'Portfolio', value: isZh ? `${zh('about.contact.portfolio')}（PDF）` : 'Portfolio (PDF)', href: isZh ? links.portfolioZh : links.portfolio, external: true, file: true },
 ];
@@ -127,7 +127,7 @@ import CopyButton from '../components/CopyButton.astro';
 </Base>
 
 <style>
-  .about { padding-top: 64px; padding-bottom: 64px; display: flex; flex-direction: column; gap: 96px; }
+  .about { padding-top: 48px; padding-bottom: 48px; display: flex; flex-direction: column; gap: 96px; }
   .about__section { display: flex; flex-direction: column; gap: 16px; }
 
   .intro { display: flex; align-items: center; gap: 24px; }
@@ -183,8 +183,8 @@ import CopyButton from '../components/CopyButton.astro';
     .row__side { flex: none; }
 
     /* Compact cards across Experience, Education and Contacts.
-       Title on top (18 bold white); underneath, the company and dates
-       share a line, or the contact link sits alone (15, link muted). */
+       Title on top (16 bold white); underneath, the company, then the
+       dates, or the contact link alone. */
     .rows { gap: 8px; }
     .row, .row--contact {
       display: grid;
@@ -195,27 +195,28 @@ import CopyButton from '../components/CopyButton.astro';
       min-height: 0;
       padding: 12px 16px;
     }
-    /* Experience and education: title on its own line, then company and
-       dates run on as one left-aligned line ("Company · dates"). Inline
-       flow so a long company name wraps before the dates, never leaving
-       the dot at the start of a line. */
+    /* Experience and education: title, company and dates, a line each */
     .row:not(.row--contact) { display: block; }
     .row:not(.row--contact) .row__main { display: contents; }
-    .row .h2 { grid-column: 1 / -1; font-size: 18px; line-height: 24px; text-wrap: pretty; }
+    .row .h2 { grid-column: 1 / -1; font-size: 16px; line-height: 22px; text-wrap: pretty; }
     .row:not(.row--contact) .h2 { margin-bottom: 2px; }
-    .row .caption { font-size: 15px; line-height: 20px; min-width: 0; }
+    .row .caption { font-size: 16px; line-height: 22px; min-width: 0; }
     .row:not(.row--contact) .caption,
-    .row:not(.row--contact) .row__side { display: inline; }
-    .row:not(.row--contact) .caption::after { content: '\00a0\00a0·  '; white-space: pre-wrap; color: var(--muted); }
-    .row:not(.row--contact) .row__side { font-family: var(--font-body); font-weight: 400; font-size: 13px; line-height: 20px; white-space: nowrap; }
+    .row:not(.row--contact) .row__side { display: block; }   /* company, then dates, a line each */
+    .row:not(.row--contact) .row__side { font-family: var(--font-body); font-weight: 400; font-size: 16px; line-height: 22px; white-space: nowrap; }
     .row--contact .h2 { color: var(--text); }
-    .row--contact .contact-link { grid-column: 1 / -1; font-family: var(--font-body); font-weight: 400; font-size: 15px; line-height: 20px; overflow-wrap: anywhere; }
+    .row--contact .contact-link { grid-column: 1 / -1; font-family: var(--font-body); font-weight: 400; font-size: 16px; line-height: 22px; overflow-wrap: anywhere; display: flex; align-items: center; min-height: 44px; }
     /* icon, then the link on one line */
-    .row--contact { grid-template-columns: 20px 1fr; column-gap: 12px; align-items: center; padding: 14px 16px; }
+    .row--contact { grid-template-columns: 20px 1fr; column-gap: 12px; align-items: center; padding: 2px 16px; }
     .row--contact .contact-link,
     .row--contact .contact-side { grid-column: 2; }
     .row--contact .contact-side .contact-link { grid-column: auto; }
+    .row--contact .contact-side { flex-wrap: nowrap; }
+    /* the icon alone, as in the footer, so the address keeps to one line; the word stays for screen readers */
+    .contact-side :global(.copy-btn__txt) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+    .row--contact .contact-side { gap: 0; }
+    .contact-side :global(.copy-btn) { margin: 0 -12px 0 0; min-width: 44px; min-height: 44px; justify-content: center; }
   }
-  /* The smallest phones (320px): the profile addresses stay on one line */
-  @media (max-width: 359px) { .row--contact .contact-link { font-size: 13px; white-space: nowrap; } }
+  /* The smallest phones (320px): the address needs the whole line, and tapping it still opens an email */
+  @media (max-width: 359px) { .contact-side :global(.copy-btn) { display: none; } }
 </style>

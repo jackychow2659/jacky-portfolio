@@ -11,7 +11,7 @@ const items = footerLinks(zh).map((l) => (l.id === 'linkedin' || l.id === 'behan
 const OUT_ICON = '<svg class="ft-hy__icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M5 3.5h7.5V11M12.5 3.5 3.5 12.5" /></svg>';
 import CopyButton from './CopyButton.astro';
 ---
-<footer class:list={['ft-hy', { 'ft-hy--copy': copyOnly }]} data-ft="hybrid">
+<footer id="contact" class:list={['ft-hy', { 'ft-hy--copy': copyOnly }]} data-ft="hybrid">
   <div class="wrap ft-hy__inner">
     {!copyOnly && (
     <ul class="ft-hy__frames">
@@ -62,7 +62,7 @@ import CopyButton from './CopyButton.astro';
   .ft-hy__label {
     font-family: var(--font-heading);
     font-weight: 600;
-    font-size: 11px;
+    font-size: 12px;
     line-height: 14px;
     letter-spacing: 0.01em;
     color: #9a9a9a;
@@ -94,7 +94,7 @@ import CopyButton from './CopyButton.astro';
     text-decoration: none;
     font-family: var(--font-heading);
     font-weight: 700;
-    font-size: 18px;
+    font-size: 20px;
     line-height: 24px;
     transition: background-color var(--mi-out) var(--ease), scale var(--mi-spring) var(--spring);
   }
@@ -130,7 +130,7 @@ import CopyButton from './CopyButton.astro';
     padding: 0 5px;
     background: var(--who);
     color: #fff;
-    font: 600 10px/16px var(--font-heading);
+    font: 600 12px/16px var(--font-heading);
     white-space: nowrap;
     pointer-events: none;
     border-radius: 2px;
@@ -140,8 +140,8 @@ import CopyButton from './CopyButton.astro';
     margin-bottom: 0;
     font-family: var(--font-heading);
     font-weight: 600;
-    font-size: 14px;
-    line-height: 20px;
+    font-size: 16px;
+    line-height: 22px;
     color: var(--muted);
   }
   /* Jacky's cursor, the same arrow and name tag as the case studies (Motion.astro) */
@@ -151,7 +151,7 @@ import CopyButton from './CopyButton.astro';
   .ft-hy__cursor span {
     position: absolute; left: 14px; top: 14px; padding: 2px 6px;
     background: var(--who); color: #fff;
-    font: 600 11px/16px var(--font-heading); letter-spacing: 0.02em; white-space: nowrap;
+    font: 600 12px/16px var(--font-heading); letter-spacing: 0.02em; white-space: nowrap;
   }
 
   @media (max-width: 900px) {

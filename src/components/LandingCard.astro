@@ -199,6 +199,7 @@ const tags = tagLabels(projectTags[project.slug], lang);
     .card.is-down .card__arrow, .card.is-pressed .card__arrow { background: var(--text); scale: 0.92; }
     .card.is-down .card__arrow::before, .card.is-pressed .card__arrow::before { border-color: var(--bg); translate: 2px 0; }
   }
+  @media (max-width: 700px) { .card__title { font-size: 26px; } }
 </style>
 
 <script>
@@ -206,12 +207,15 @@ const tags = tagLabels(projectTags[project.slug], lang);
   // MOCKUP (journey): once the set has slid in as wireframes, each card fills in, top to bottom
   if (journey()) {
     const all = [...document.querySelectorAll<HTMLElement>('.card')];
-    all.forEach((c) => c.classList.add('is-wire'));
+    // Once per visit: coming back to the home page, the projects are simply there
+    let seen = false;
+    try { seen = sessionStorage.getItem('home:built') === '1'; sessionStorage.setItem('home:built', '1'); } catch { /* private mode */ }
+    if (!seen) all.forEach((c) => c.classList.add('is-wire'));
     // The wireframe draws itself first (21 Dec): each card's image box traces round, its cross
     // follows, and the text bars grow out from the left, card after card
     const draw = () => all.forEach((c, i) => {
       if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-      const d = i * 120, E = 'cubic-bezier(0.4, 0, 0.2, 1)';
+      const d = i * 60, E = 'cubic-bezier(0.4, 0, 0.2, 1)';
       // Lines are redrawn at the box's real size in pixels so the dash lengths are exact (Safari
       // measured the stretched 100x100 version wrongly, leaving the box half drawn)
       const box = c.querySelector<HTMLElement>('.card__wire-img');
@@ -228,13 +232,13 @@ const tags = tagLabels(projectTags[project.slug], lang);
           el.style.strokeDasharray = `${len} ${len}`;
           el.animate([{ strokeDashoffset: len }, { strokeDashoffset: 0 }], { duration: dur, delay, easing: E, fill: 'backwards' });
         };
-        trace(r, 2 * (w + h), 520, d);
-        ls.forEach((l) => trace(l, Math.hypot(w, h), 420, d + 300));
+        trace(r, 2 * (w + h), 340, d);
+        ls.forEach((l) => trace(l, Math.hypot(w, h), 280, d + 160));
       }
-      c.querySelectorAll('.cw-title, .cw-sub, .cw-tags span').forEach((b, k) => b.animate([{ transform: 'scaleX(0)' }, { transform: 'none' }], { duration: 340, delay: d + 120 + k * 80, easing: E, fill: 'backwards' }));
-      c.querySelector('.cw-arrow')?.animate([{ transform: 'scale(0)' }, { transform: 'none' }], { duration: 320, delay: d + 420, easing: 'cubic-bezier(0.2, 0, 0, 1)', fill: 'backwards' });
+      c.querySelectorAll('.cw-title, .cw-sub, .cw-tags span').forEach((b, k) => b.animate([{ transform: 'scaleX(0)' }, { transform: 'none' }], { duration: 240, delay: d + 60 + k * 40, easing: E, fill: 'backwards' }));
+      c.querySelector('.cw-arrow')?.animate([{ transform: 'scale(0)' }, { transform: 'none' }], { duration: 220, delay: d + 240, easing: 'cubic-bezier(0.2, 0, 0, 1)', fill: 'backwards' });
     });
-    const fill = () => { draw(); all.forEach((c, i) => window.setTimeout(() => c.classList.remove('is-wire'), 1300 + i * 260)); };
+    const fill = () => { if (seen) return; draw(); all.forEach((c, i) => window.setTimeout(() => c.classList.remove('is-wire'), 620 + i * 130)); };
     const first = all[0];
     if (!first || !document.documentElement.classList.contains('motion') || first.classList.contains('m-in')) fill();
     else {
