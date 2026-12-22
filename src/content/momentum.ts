@@ -9,12 +9,13 @@ const study: CaseStudy = {
   role: 'Web & Brand Designer',
   year: '2026',
   live: 'https://momentumplus.co.nz/',
-  description: 'Brand system and web design for Momentum+. Worked with Hannah, for founder Troy.',
+  description: 'Brand and web design for Momentum+, co-designed with Hannah for founder Troy. I led the web design.',
   hero: img('01-hero', 'Momentum+ website on a laptop and a phone, next to the Momentum+ plus mark'),
   heroBg: '#252727',
   seoDescription: 'Case study: brand identity, wordmark, icon and website design for Momentum+, a design-led furniture platform in New Zealand.',
   roleText: [
     'Momentum+ came to me with its concept already developed. Troy, an architect by trade, had found a gap in the market for high-quality, materials-based, design-led furniture. Pieces without the price or exclusivity that usually comes with "bespoke." I didn\'t originate the problem. What I did was the translation, turning words like "architectural restraint" and "emotionally calm" into decisions you could point at.',
+    'Hannah and I co-designed the brand and the website, drafting ideas together and refining each other\'s work. I led the web design and made the final call on what we took to Troy.',
   ],
   chapters: [
     { name: 'The Brief', nameZh: '需求' },

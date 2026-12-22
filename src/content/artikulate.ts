@@ -8,7 +8,7 @@ const study: CaseStudy = {
   label: 'Brand Identity & App Design',
   role: 'App Designer',
   year: '2023',
-  description: 'This was my capstone graduation project, and we were given a lot of freedom of choice. I wanted to tackle a personal challenge that was close to my own goals: relearning Mandarin. I grew up speaking Cantonese at home, and the Mandarin I learned at Chinese school had faded.',
+  description: 'Popular language apps teach you words, but rarely how to use them in a real conversation or whether you\'re saying them right. ARtikulate is an app concept for adult learners, using AR for real-life context and AI for pronunciation feedback. It came from my own problem: I grew up speaking Cantonese at home, and the Mandarin I learned at Chinese school had faded.',
   hero: img('01-hero', 'Three ARtikulate app screens on phones, next to the ARtikulate speech bubble logo'),
   heroBg: '#6796EB',
   heroWhiteText: true,
@@ -16,7 +16,6 @@ const study: CaseStudy = {
   seoDescription: 'Case study: ARtikulate, a capstone language-learning app concept using AR and AI, from research and personas to testing and high fidelity screens.',
   roleText: [
     'This was a solo capstone project, so I handled the research, brand identity and app design myself.',
-    'Growing up in a Chinese household, I spoke to my parents in Cantonese but rarely used Mandarin. My parents came to the same realisation and put me through Chinese language school. That\'s where I started learning more advanced words, and my literacy and reading gradually improved. But as life got busier, those skills slowly declined.',
   ],
   chapters: [
     { name: 'Discover', nameZh: '发现' },
@@ -38,7 +37,7 @@ const study: CaseStudy = {
           type: 'media', side: 'left',
           img: img('02-discover', 'Black and white photo of someone writing in a notebook next to an open textbook'),
           heading: 'Where It Started',
-          text: ['I tried following traditional learning methods to relearn, but always struggled to retain anything long term. What the books taught was rarely contextual. Generalised, lacking depth. On top of that, the test format meant stress, or learning because I had to rather than because I wanted to.'],
+          text: ['I tried following traditional learning methods to relearn Mandarin, but always struggled to retain anything long term. What the books taught was rarely contextual. Generalised, lacking depth. On top of that, the test format meant stress, or learning because I had to rather than because I wanted to.'],
         },
         { type: 'h2', text: 'What the Category Was Already Doing' },
         {
@@ -128,7 +127,7 @@ const study: CaseStudy = {
           img: img('12-wireframing', 'Low fidelity grey wireframes of the main app screens'),
           heading: 'Low Fidelity',
           text: ['I focused on the key pages and on the shapes information sits in. Simple, clean, straightforward navigation, strong affordance.',
-            'Testing found two things. The first was volume: "an overwhelming amount of information for such a mobile phone format." The second was sizing, and almost every tester agreed. I hadn\'t noticed because I\'d been designing zoomed in on a desktop.',
+            'I tested with six people each round. This one found two things. The first was volume: "an overwhelming amount of information for such a mobile phone format." The second was sizing, and almost every tester agreed. I hadn\'t noticed because I\'d been designing zoomed in on a desktop.',
             'One piece of feedback confirmed the premise directly: the AR conversation feature was more effective at teaching another language because it doesn\'t just teach grammar and sentence structures.'],
         },
         { type: 'h2', text: 'Colour, and Why Blue' },
@@ -204,7 +203,7 @@ const study: CaseStudy = {
           type: 'criteria',
           items: [
             { text: 'High fidelity testing was there to validate the use case of AR and AI in education. I believed they had real-world uses but wasn\'t sure that was the consensus.' },
-            { text: 'Three tasks: create an account, complete the AI and AR tasks, study using traditional teaching. Seven questions covering first impressions, progress tracking, navigation, the AR feature specifically, the personalised AI, and whether they\'d recommend it.' },
+            { text: 'Six people, three tasks: create an account, complete the AI and AR tasks, study using traditional teaching. Seven questions covering first impressions, progress tracking, navigation, the AR feature specifically, the personalised AI, and whether they\'d recommend it.' },
             { text: 'Most users found the experience enjoyable. One said that if the application existed, it would be a strong competitor against others.' },
           ],
         },
@@ -264,7 +263,7 @@ const study: CaseStudy = {
           img: img('38-where-it-landed', 'ARtikulate shown on two monitors at the graduation exhibition'),
           heading: 'Academic Result',
           text: [
-            'Graded and presented. B+, with the feedback that the solution slightly missed the mark.',
+            'Graded, and shown at the graduation exhibition. B+, with the feedback that the solution slightly missed the mark.',
             'I agree with that, and Bezel is most of the reason. What the testing did establish is that the use case holds. What it couldn\'t establish is whether my execution of it works, because nobody got to use it properly.',
             'The solution has real-world potential but would rely on a more accurate and effective AI with more data behind it than existed in 2023.',
           ],

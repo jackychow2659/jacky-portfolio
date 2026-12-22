@@ -5,8 +5,8 @@
 EN: Discover
 ZH: 发现
 
-EN: I tried following traditional learning methods to relearn, but always struggled to retain anything long term. What the books taught was rarely contextual. Generalised, lacking depth. On top of that, the test format meant stress, or learning because I had to rather than because I wanted to.
-ZH: 我试过用传统的学习方法重新学，但总是很难长期记住。课本教的东西很少结合情境，泛泛而谈，缺少深度。再加上考试的形式意味着压力，学习是因为不得不学，而不是因为想学。
+EN: I tried following traditional learning methods to relearn Mandarin, but always struggled to retain anything long term. What the books taught was rarely contextual. Generalised, lacking depth. On top of that, the test format meant stress, or learning because I had to rather than because I wanted to.
+ZH: 我试过用传统的学习方法重新学普通话，但总是很难长期记住。课本教的东西很少结合情境，泛泛而谈，缺少深度。再加上考试的形式意味着压力，学习是因为不得不学，而不是因为想学。
 
 EN: Where It Started
 ZH: 起点
@@ -134,8 +134,8 @@ ZH: 线框图
 EN: I focused on the key pages and on the shapes information sits in. Simple, clean, straightforward navigation, strong affordance.
 ZH: 我把重点放在关键页面和信息呈现的形式上。简单、干净、导航直接，可操作性强。
 
-EN: Testing found two things. The first was volume: "an overwhelming amount of information for such a mobile phone format." The second was sizing, and almost every tester agreed. I hadn't noticed because I'd been designing zoomed in on a desktop.
-ZH: 测试发现了两件事。第一是信息量：“对手机这种形式来说，信息量太大了。”第二是尺寸，几乎每位测试者都这么认为。我之前没注意到，是因为我一直在电脑上放大着设计。
+EN: I tested with six people each round. This one found two things. The first was volume: "an overwhelming amount of information for such a mobile phone format." The second was sizing, and almost every tester agreed. I hadn't noticed because I'd been designing zoomed in on a desktop.
+ZH: 每一轮我都找了六个人测试。这一轮发现了两件事。第一是信息量：“对手机这种形式来说，信息量太大了。”第二是尺寸，几乎每位测试者都这么认为。我之前没注意到，是因为我一直在电脑上放大着设计。
 
 EN: One piece of feedback confirmed the premise directly: the AR conversation feature was more effective at teaching another language because it doesn't just teach grammar and sentence structures.
 ZH: 有一条反馈直接证实了这个前提：AR 对话功能在教另一门语言时更有效，因为它教的不只是语法和句子结构。
@@ -263,8 +263,8 @@ ZH: 测试者操作原型的手部特写
 EN: High fidelity testing was there to validate the use case of AR and AI in education. I believed they had real-world uses but wasn't sure that was the consensus.
 ZH: 高保真测试是为了验证 AR 和 AI 在教育中的使用场景。我相信它们有实际用途，但不确定大家是否也这样认为。
 
-EN: Three tasks: create an account, complete the AI and AR tasks, study using traditional teaching. Seven questions covering first impressions, progress tracking, navigation, the AR feature specifically, the personalised AI, and whether they'd recommend it.
-ZH: 三个任务：创建账号、完成 AI 和 AR 任务、用传统方式学习。七个问题，涵盖第一印象、进度追踪、导航、AR 功能本身、个性化 AI，以及他们会不会推荐给别人。
+EN: Six people, three tasks: create an account, complete the AI and AR tasks, study using traditional teaching. Seven questions covering first impressions, progress tracking, navigation, the AR feature specifically, the personalised AI, and whether they'd recommend it.
+ZH: 六个人，三个任务：创建账号、完成 AI 和 AR 任务、用传统方式学习。七个问题，涵盖第一印象、进度追踪、导航、AR 功能本身、个性化 AI，以及他们会不会推荐给别人。
 
 EN: Most users found the experience enjoyable. One said that if the application existed, it would be a strong competitor against others.
 ZH: 大多数用户觉得体验很愉快。有一位说，如果这个应用真的存在，会是其他 App 的有力竞争对手。
@@ -329,8 +329,8 @@ ZH: 在 Bezel 中搭建的 AR 场景，有一个 3D 人物和中文答案选项
 EN: Where It Landed
 ZH: 最终结果
 
-EN: Graded and presented. B+, with the feedback that the solution slightly missed the mark.
-ZH: 已评分并展示。成绩 B+，反馈是解决方案稍微没达到目标。
+EN: Graded, and shown at the graduation exhibition. B+, with the feedback that the solution slightly missed the mark.
+ZH: 已评分，并在毕业展上展出。成绩 B+，反馈是解决方案稍微没达到目标。
 
 EN: I agree with that, and Bezel is most of the reason. What the testing did establish is that the use case holds. What it couldn't establish is whether my execution of it works, because nobody got to use it properly.
 ZH: 我同意这个评价，而 Bezel 是主要原因。测试确实证明了这个使用场景是成立的；它没能证明的，是我的执行是否有效，因为没有人真正用上它。
