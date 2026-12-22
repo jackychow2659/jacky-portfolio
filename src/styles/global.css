@@ -186,7 +186,8 @@ a, button, [role='slider'] { -webkit-tap-highlight-color: transparent; }
 @media (hover: hover) {
   .ow__row img:hover, .cs img:hover { outline-color: var(--fig); transition-duration: var(--mi-in); }
 }
-.ow__row img:active, .cs img:active { opacity: 0.85; }
+/* Mouse only: on touch it also fired on every swipe, turning white images grey */
+@media (hover: hover) and (pointer: fine) { .ow__row img:active, .cs img:active { opacity: 0.85; } }
 
 .visually-hidden {
   position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
