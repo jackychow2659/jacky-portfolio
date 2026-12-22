@@ -529,13 +529,13 @@ const imgStyle = (img: Img) => [img.bg ? `background:${img.bg}` : '', img.fit ? 
     // Where the rail is on screen right now, so it can be caught mid-glide
     const shownX = () => (rail ? -new DOMMatrixReadOnly(getComputedStyle(rail).transform).m41 : 0);
     const still = window.matchMedia('(prefers-reduced-motion: reduce)');
-    let recoil = 0;
-    const setX = (v: number, animate: boolean, ease = 'transform 420ms cubic-bezier(0.2, 0, 0, 1)') => {
+    let spring: Animation | null = null;
+    const setX = (v: number, animate: boolean) => {
       if (!rail) return;
-      clearTimeout(recoil);
+      spring?.cancel(); spring = null;
       x = v;
       // settles straight onto the image, no overshoot
-      rail.style.transition = animate ? ease : 'none';
+      rail.style.transition = animate ? 'transform 420ms cubic-bezier(0.2, 0, 0, 1)' : 'none';
       rail.style.transform = `translate3d(${-v}px, 0, 0)`;
     };
     const mark = () => buttons.forEach((b, i) => b.setAttribute('aria-current', String(i === index)));
@@ -545,18 +545,29 @@ const imgStyle = (img: Img) => [img.bg ? `background:${img.bg}` : '', img.fit ? 
       mark();
     };
 
-    // Let go past an end: a flick carries on a little first, then the band pulls it back
+    // Let go past an end: one spring, starting at the finger's own speed, that swings a little past
+    // the resting place before it settles. Worked out in full up front and played as a single
+    // animation, so there's no seam between carrying on and coming back.
+    const BOUNCE = 0.55, PACE = 15;   // damping (1 = no bounce) and speed (radians a second)
     const snapBack = (speed: number) => {
-      const end = stops()[index], dir = Math.sign(shownX() - end) || 1;
-      const back = () => setX(end, true, 'transform 520ms cubic-bezier(0.22, 1, 0.36, 1)');
-      const carry = still.matches ? 0 : Math.min(40, speed * 30);
-      if (carry < 4) { back(); return; }
-      setX(shownX() + dir * carry, true, 'transform 130ms cubic-bezier(0, 0, 0.3, 1)');
-      recoil = window.setTimeout(back, 130);
+      const end = stops()[index], from = shownX() - end;
+      setX(end, false);
+      if (!rail || still.matches) return;
+      const wd = PACE * Math.sqrt(1 - BOUNCE * BOUNCE), k = (speed + BOUNCE * PACE * from) / wd;
+      const frames: Keyframe[] = [];
+      let t = 0;
+      for (; t < 1.2; t += 1 / 60) {
+        const d = Math.exp(-BOUNCE * PACE * t);
+        frames.push({ transform: `translate3d(${-(end + d * (from * Math.cos(wd * t) + k * Math.sin(wd * t)))}px, 0, 0)` });
+        if (d * Math.hypot(from, k) < 0.3) break;
+      }
+      frames.push({ transform: `translate3d(${-end}px, 0, 0)` });
+      spring = rail.animate(frames, { duration: t * 1000, easing: 'linear' });
     };
 
     // Dragging: horizontal moves the rail, vertical is left to the page
     let startX = 0, startY = 0, startT = 0, base = 0, decided = false, dragging = false;
+    let trail: { t: number; x: number }[] = [];   // where the rail has just been, for its speed on release
     const down = (e: PointerEvent) => {
       if (!rail || (e.pointerType === 'mouse' && e.button !== 0)) return;
       startX = e.clientX; startY = e.clientY; startT = performance.now(); base = x; decided = false; dragging = false;
@@ -567,10 +578,12 @@ const imgStyle = (img: Img) => [img.bg ? `background:${img.bg}` : '', img.fit ? 
       if (!decided && (Math.abs(dx) > 6 || Math.abs(dy) > 6)) {
         decided = true;
         dragging = Math.abs(dx) > Math.abs(dy);
-        if (dragging) { base = unband(shownX()); track.setPointerCapture(e.pointerId); }
+        if (dragging) { trail = []; base = unband(shownX()); track.setPointerCapture(e.pointerId); }
       }
       if (!dragging) return;
       setX(band(base - dx), false);
+      const now = performance.now();
+      trail = [...trail.filter((p) => now - p.t < 80), { t: now, x }];
     };
     const up = (e: PointerEvent) => {
       if (!rail || !startT) return;
@@ -581,7 +594,13 @@ const imgStyle = (img: Img) => [img.bg ? `background:${img.bg}` : '', img.fit ? 
       const w = slides[0].getBoundingClientRect().width;
       const fling = dx / dt;   // px per ms
       const at = shownX();
-      if (at < 0 || at > maxX()) { index = at < 0 ? 0 : slides.length - 1; mark(); snapBack(Math.abs(fling)); return; }
+      if (at < 0 || at > maxX()) { index = at < 0 ? 0 : slides.length - 1; mark();
+        // px a second over the last moments; none if the finger had stopped, and capped so a hard flick stays on screen
+        const last = trail[trail.length - 1], first = trail[0];
+        const v = last && performance.now() - last.t < 60 && last.t > first.t ? ((last.x - first.x) / (last.t - first.t)) * 1000 : 0;
+        snapBack(Math.max(-1100, Math.min(1100, v)));
+        return;
+      }
       if (dx < -w * 0.2 || fling < -0.3) go(index + 1);
       else if (dx > w * 0.2 || fling > 0.3) go(index - 1);
       else go(index);
