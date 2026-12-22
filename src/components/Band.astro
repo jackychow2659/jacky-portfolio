@@ -54,7 +54,9 @@ const tags = tagLabels(projectTags[project.slug], lang);
     inset: 0;
     z-index: 1;
     pointer-events: none;
-    background: linear-gradient(90deg, rgba(0, 0, 0, 0.35) 0, rgba(0, 0, 0, 0.35) max(38%, calc((100% - var(--content)) / 2 + 520px)), transparent max(72%, calc((100% - var(--content)) / 2 + 860px)));
+    --from: max(38%, calc((100% - var(--content)) / 2 + 520px));
+    --to: max(72%, calc((100% - var(--content)) / 2 + 860px));
+    background: var(--fade);
   }
   .band__inner {
     position: relative;

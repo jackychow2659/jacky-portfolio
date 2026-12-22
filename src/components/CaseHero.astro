@@ -84,11 +84,11 @@ const rest = m ? m[2] : '';
     position: absolute;
     inset: 0;
     pointer-events: none;
-    --s: rgba(0, 0, 0, var(--hero-shade));
+    --a: calc(var(--hero-shade) / 0.7 * 100%);
     --x: max(var(--gutter), calc((100% - var(--content)) / 2));   /* where the text column starts */
-    --h: rgba(0, 0, 0, calc(var(--hero-shade) * 0.45));
     /* full strength under the text, then a long, gentle fade into the band */
-    background: linear-gradient(90deg, var(--s) 0, var(--s) calc(var(--x) + 480px), var(--h) calc(var(--x) + 720px), transparent calc(var(--x) + 1080px));
+    --from: calc(var(--x) + 480px); --to: calc(var(--x) + 1080px);
+    background: var(--fade);
   }
   .hero__inner {
     position: relative;
@@ -133,7 +133,7 @@ const rest = m ? m[2] : '';
     .hero { min-height: 0; padding-top: 32px; padding-bottom: 32px; }
     .hero__img { object-position: 70% center; opacity: 0.3; filter: blur(2px); transform: scale(1.03); }
     /* Phones: the text covers the whole band, so the shade does too (at least the usual 15%) */
-    .hero::after { background: rgba(0, 0, 0, var(--hero-shade-m)); }
+    .hero::after { background: color-mix(in srgb, var(--tint) calc(var(--hero-shade-m) / 0.7 * 100%), transparent); }
     .hero__inner { z-index: 1; }
     /* Hierarchy: title and label, then description, then the live-site button.
        Role and year are dropped here because the My role table repeats them. */

@@ -105,7 +105,8 @@ const tags = tagLabels(projectTags[project.slug], lang);
     inset: 0;
     z-index: 1;
     pointer-events: none;
-    background: linear-gradient(90deg, rgba(0, 0, 0, 0.35) 0, rgba(0, 0, 0, 0.35) 38%, rgba(0, 0, 0, 0.12) 56%, transparent 72%);
+    --from: 38%; --to: 72%;
+    background: var(--fade);
   }
   .card__arrow { display: none; }
   @media (max-width: 700px) {
@@ -142,20 +143,15 @@ const tags = tagLabels(projectTags[project.slug], lang);
        straight out from its middle into the header (pt-flag.js works this out from the same) */
     .card__img { object-position: 50% 50%; }
     /* the title and tags run further across on a phone, so the shade does too */
-    .card::after { background: linear-gradient(90deg, rgba(0, 0, 0, 0.35) 0, rgba(0, 0, 0, 0.35) 58%, rgba(0, 0, 0, 0.12) 76%, transparent 90%); }
+    .card::after { --from: 58%; --to: 90%; }
     .card::before {
       content: '';
       position: absolute;
       inset: 0;
       z-index: 1;
-      /* Eased fade: starts earlier and tapers off gradually */
-      background: linear-gradient(90deg,
-        var(--band-bg) 15%,
-        color-mix(in srgb, var(--band-bg) 85%, transparent) 30%,
-        color-mix(in srgb, var(--band-bg) 60%, transparent) 48%,
-        color-mix(in srgb, var(--band-bg) 32%, transparent) 66%,
-        color-mix(in srgb, var(--band-bg) 10%, transparent) 82%,
-        transparent 95%);
+      /* The card's colour easing off into the picture */
+      --tint: var(--band-bg); --a: 100%; --from: 15%; --to: 95%;
+      background: var(--fade);
     }
     /* Discipline tags replace the coloured label */
     .card__label { display: none; }

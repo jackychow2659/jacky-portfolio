@@ -143,7 +143,7 @@ body { overflow-x: clip; }
      back on a spring with a little give. Browsers without linear() get the plain ease */
   --spring: cubic-bezier(0.2, 0, 0, 1);
   --mi-spring: 480ms;
-  --fig: #18a0fb;   /* Figma's selection blue, the same as Jacky's cursor */
+  --fig: #0d99ff;   /* Figma's selection blue, the same as Jacky's cursor */
 }
 @supports (transition-timing-function: linear(0, 1)) {
   :root { --spring: linear(0, 0.06, 0.22 8%, 0.6 18%, 0.86 28%, 0.98 38%, 1.03 48%, 1.04 56%, 1.02 70%, 1 85%, 1); }
@@ -314,6 +314,7 @@ html { scroll-padding-top: 96px; }
 html.grain {
   --grad-top: #181818;
   --grad-bottom: #101010;
+  --page-fade: linear-gradient(to top right, var(--grad-bottom) 15.0%, color-mix(in srgb, var(--grad-top) 5.4%, var(--grad-bottom)) 27.8%, color-mix(in srgb, var(--grad-top) 20.6%, var(--grad-bottom)) 40.5%, color-mix(in srgb, var(--grad-top) 42.2%, var(--grad-bottom)) 53.2%, color-mix(in srgb, var(--grad-top) 65.5%, var(--grad-bottom)) 66.0%, color-mix(in srgb, var(--grad-top) 85.4%, var(--grad-bottom)) 78.8%, color-mix(in srgb, var(--grad-top) 97.6%, var(--grad-bottom)) 91.5%, var(--grad-top) 100.0%);   /* eased, same curve as the shades */
 }
 html.grain body::before {
   content: '';
@@ -321,14 +322,14 @@ html.grain body::before {
   inset: 0;
   z-index: -1;
   pointer-events: none;
-  background: linear-gradient(to top right, var(--grad-bottom) 15%, var(--grad-top) 100%);
+  background: var(--page-fade);
 }
 /* Paper grain on every page: the intro's paper tooth in light flecks, over the same gradient.
    One fixed layer, so it costs nothing while scrolling. */
 html.paper body::before {
   background:
     url('/paper-dark.png') repeat 0 0 / 128px 128px,
-    linear-gradient(to top right, var(--grad-bottom) 15%, var(--grad-top) 100%);
+    var(--page-fade);
 }
 /* MOCKUP (journey): a clean surface that covers the paper grain in the last chapter */
 .clean-surface {
@@ -336,10 +337,31 @@ html.paper body::before {
   inset: 0;
   z-index: -1;
   pointer-events: none;
-  background: linear-gradient(180deg, var(--grad-top) 0%, var(--grad-bottom) 85%);
+  background: linear-gradient(0deg, var(--grad-bottom) 15.0%, color-mix(in srgb, var(--grad-top) 5.4%, var(--grad-bottom)) 27.8%, color-mix(in srgb, var(--grad-top) 20.6%, var(--grad-bottom)) 40.5%, color-mix(in srgb, var(--grad-top) 42.2%, var(--grad-bottom)) 53.2%, color-mix(in srgb, var(--grad-top) 65.5%, var(--grad-bottom)) 66.0%, color-mix(in srgb, var(--grad-top) 85.4%, var(--grad-bottom)) 78.8%, color-mix(in srgb, var(--grad-top) 97.6%, var(--grad-bottom)) 91.5%, var(--grad-top) 100.0%);
   opacity: 0;
   transition: opacity 900ms var(--ease);
 }
 html.is-clean .clean-surface { opacity: 1; }
 html.spot body::after { transition: opacity 900ms var(--ease); }
 html.is-clean.spot body::after { opacity: 0; }
+
+/* Eased fades (22 Dec): every shade fades out on the same curve (a sine ease in and out) instead of
+   a straight line, so no edge shows where it starts or stops. Set --from and --to (where it fades)
+   and --a (how strong it starts).
+   The tint is a deep shade of the project's own colour rather than black, so shaded areas keep its
+   hue. At 30% colour, --a is the old black strength / 0.7, which lands on exactly the same darkness
+   over the flat colour: text contrast is unchanged there and better over the light parts of pictures. */
+.card::before, .card::after, .band::before, .hero::after {
+  --tint: color-mix(in srgb, var(--own) 30%, #000);
+  --a: 50%;
+  --fade: linear-gradient(90deg, color-mix(in srgb, var(--tint) calc(var(--a) * 1.000), transparent) var(--from),
+    color-mix(in srgb, var(--tint) calc(var(--a) * 0.946), transparent) calc(var(--from) + (var(--to) - var(--from)) * 0.15),
+    color-mix(in srgb, var(--tint) calc(var(--a) * 0.794), transparent) calc(var(--from) + (var(--to) - var(--from)) * 0.3),
+    color-mix(in srgb, var(--tint) calc(var(--a) * 0.578), transparent) calc(var(--from) + (var(--to) - var(--from)) * 0.45),
+    color-mix(in srgb, var(--tint) calc(var(--a) * 0.345), transparent) calc(var(--from) + (var(--to) - var(--from)) * 0.6),
+    color-mix(in srgb, var(--tint) calc(var(--a) * 0.146), transparent) calc(var(--from) + (var(--to) - var(--from)) * 0.75),
+    color-mix(in srgb, var(--tint) calc(var(--a) * 0.024), transparent) calc(var(--from) + (var(--to) - var(--from)) * 0.9),
+    transparent var(--to));
+}
+.card, .band { --own: var(--band-bg); }
+.hero { --own: var(--hero-bg); }

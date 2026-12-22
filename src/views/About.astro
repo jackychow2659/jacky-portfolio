@@ -216,4 +216,6 @@ import CopyButton from '../components/CopyButton.astro';
     .row--contact .contact-side { grid-column: 2; }
     .row--contact .contact-side .contact-link { grid-column: auto; }
   }
+  /* The smallest phones (320px): the profile addresses stay on one line */
+  @media (max-width: 359px) { .row--contact .contact-link { font-size: 13px; white-space: nowrap; } }
 </style>

@@ -6,11 +6,13 @@ interface Props { cs: CaseStudy; lang?: 'en' | 'zh' }
 const { cs, lang = 'en' } = Astro.props;
 // Same heading ids as CaseBlocks
 const slugify = (t: string, i = 0) => t.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '') || `section-${i + 1}`;
+// Room the longest chapter name needs on one line (Chinese characters count double)
+const longest = Math.max(0, ...(cs.chapters ?? []).map((c) => [...(lang === 'zh' ? c.nameZh : c.name)].reduce((n, ch) => n + (ch > '\u2e80' ? 2 : 1), 0)));
 const href = (i: number) => `#${slugify(cs.sections[i]?.title ?? '', i)}`;
 ---
 {cs.chapters && (
   <nav class="pf-band" aria-label={lang === 'zh' ? '章节' : 'Chapters'}>
-    <ol class="pf__list" style={`--n: ${cs.chapters.length}`}>
+    <ol class:list={['pf__list', { 'is-long': longest > 20 }]} style={`--n: ${cs.chapters.length}; --w: ${longest * 7.5 + 57}px`}>
       {cs.chapters.map((c, i) => (
         <li class="pf__item fig-target">
           <a class="pf__link fig-link" href={href(i)}>
@@ -32,8 +34,11 @@ const href = (i: number) => `#${slugify(cs.sections[i]?.title ?? '', i)}`;
     padding: 0;
     list-style: none;
     display: grid;
-    grid-template-columns: repeat(var(--n), 1fr);
-    gap: 16px;
+    /* up to --c to a row, fewer where the longest name wouldn't fit on one line */
+    --c: var(--n);
+    --g: 16px;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, max(var(--w), (100% - var(--g) * (var(--c) - 1)) / var(--c) - 0.1px)), 1fr));
+    gap: var(--g);
   }
   .pf__item { margin: 0; }
   .pf__link {
@@ -51,11 +56,12 @@ const href = (i: number) => `#${slugify(cs.sections[i]?.title ?? '', i)}`;
   }
   .pf__num { color: var(--muted); font-weight: 400; font-variant-numeric: tabular-nums; }
   /* Names at the h3 weight: firmer than body copy, still under the bold section titles */
-  .pf__name { font-weight: 600; }
+  .pf__name { font-weight: 600; white-space: nowrap; }
+  @media (max-width: 1160px) { .pf__list.is-long { --c: 2; } }
   @media (max-width: 900px) {
     .pf-band { padding-top: 40px; }
-    /* Phones: two to a row, all of them visible */
-    .pf__list { grid-template-columns: 1fr 1fr; gap: 12px; }
+    /* Phones: two to a row, or one where the names are long; all of them visible */
+    .pf__list { --c: 2; --g: 12px; }
     .pf__link { padding: 12px 14px; font-size: 15px; line-height: 20px; }
   }
 </style>
