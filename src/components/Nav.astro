@@ -18,6 +18,9 @@ const switchHref = alternate ? otherLangPath(path, lang) : (lang === 'zh' ? '/' 
       <Seal class="nav__seal" />
       <span class="nav__name-text">Jacky Chow</span>
     </a>
+    {/* Desktop: the two pages sit in the bar; phones keep them in the menu */}
+    <a class:list={['nav__tool', 'nav__page', { 'is-active': active === 'projects' }]} href={`${b}/projects`} aria-current={active === 'projects' ? 'page' : undefined}><span>{t.projects}</span></a>
+    <a class:list={['nav__tool', 'nav__page', { 'is-active': active === 'about' }]} href={`${b}/about`} aria-current={active === 'about' ? 'page' : undefined}><span>{t.about}</span></a>
     <a class="nav__tool nav__lang" href={switchHref} hreflang={lang === 'zh' ? 'en' : 'zh-Hans'} aria-label={lang === 'zh' ? 'English' : '中文（简体）'}>
       {/* The language you'd switch to comes first: 文A on English pages, A文 on Chinese ones */}
       {lang === 'zh'
@@ -260,7 +263,16 @@ const switchHref = alternate ? otherLangPath(path, lang) : (lang === 'zh' ? '/' 
   @media (max-width: 900px) { .nav.is-top { padding: 6px 12px; } }
   @media (min-width: 901px) { .nav.is-top { width: 100%; padding: 8px calc((100% - min(var(--content), 100% - var(--gutter) * 2)) / 2); } }
   .nav.is-top :is(.nav__name, .nav__tool) { background-color: transparent; border-color: transparent; -webkit-backdrop-filter: none; backdrop-filter: none; }
+  /* ...but hover and press still fill, or the dark text would sit on the dark bar */
+  @media (hover: hover) { .nav.is-top .nav__tool:hover { background-color: var(--text); } }
+  .nav.is-top .nav__tool:active { background-color: #bdbdbd; }
   .nav.is-top .nav__menu { left: 12px; right: 12px; margin-top: 0; }
   @media (min-width: 901px) { .nav.is-top .nav__menu { left: calc((100% - min(var(--content), 100% - var(--gutter) * 2)) / 2); right: calc((100% - min(var(--content), 100% - var(--gutter) * 2)) / 2); } }
   @media (prefers-reduced-motion: reduce) { .nav__menu, .nav__item, .nav__burger span { transition-duration: 1ms !important; transition-delay: 0s !important; } }
+  .nav .nav__page { display: none; }
+  @media (min-width: 901px) {
+    .nav .nav__page { display: flex; width: auto; padding: 0 20px; font-family: var(--font-heading); font-size: 16px; line-height: 22px; font-weight: 600; letter-spacing: -0.01em; }
+    .nav__page.is-active span { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 6px; }
+    .nav .nav__burger, .nav .nav__menu { display: none; }
+  }
 </style>
