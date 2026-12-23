@@ -73,10 +73,10 @@ const { items, lang = 'en' } = Astro.props;
     .show__thumb:focus-visible { outline: 2px solid #fff; outline-offset: -2px; }
 
     /* One project at a time: its name, category and button on one line, its pictures across the page */
-    :global(.show + .other__rows > .ow) { display: none; }
-    :global(.show + .other__rows > .ow.is-on), :global(.show + .other__rows:not(:has(> .is-on)) > .ow:first-child) { display: block; }
-    :global(.show + .other__rows > .ow) { margin-right: 0 !important; background: none !important; box-shadow: none !important; }
-    :global(.show + .other__rows > .ow > .ow__label) { flex-direction: row; align-items: center; gap: 24px; padding: 24px 0 !important; }
-    :global(.show + .other__rows > .ow > .ow__label .ow__btn) { margin-left: auto; }
+    :global(.show ~ .other__rows > .ow) { display: none; }
+    :global(.show ~ .other__rows > .ow.is-on), :global(.show ~ .other__rows:not(:has(> .is-on)) > .ow:first-child) { display: block; }
+    :global(.show ~ .other__rows > .ow) { margin-right: 0 !important; background: none !important; box-shadow: none !important; }
+    :global(.show ~ .other__rows > .ow > .ow__label) { flex-direction: row; align-items: center; gap: 24px; padding: 24px 0 !important; }
+    :global(.show ~ .other__rows > .ow > .ow__label .ow__btn) { margin-left: auto; }
   }
 </style>
