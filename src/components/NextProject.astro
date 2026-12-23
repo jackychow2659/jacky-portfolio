@@ -1,5 +1,6 @@
 ---
-// The end of a case study: the next project, as the same band My Projects uses, so a visitor who
+// The end of a case study: the next project, as a slim version of the My Projects band with
+// "Next project" on the picture, so a visitor who
 // has read this far always has somewhere to go. Order follows the home page, and loops.
 import Band from './Band.astro';
 import { projects } from '../data/site';
@@ -9,15 +10,8 @@ const { slug, lang = 'en' } = Astro.props;
 const i = projects.findIndex((p) => p.slug === slug);
 const next = projects[(i + 1) % projects.length];
 const project = lang === 'zh' ? { ...next, title: zh(`project.${next.slug}.title`), label: zh(`project.${next.slug}.label`), alt: zh(`project.${next.slug}.alt`) } : next;
+const label = lang === 'zh' ? '下一个项目' : 'Next project';
 ---
-<section class="next" aria-labelledby="next-project">
-  <div class="next__head"><h2 id="next-project" class="h2">{lang === 'zh' ? '下一个项目' : 'Next project'}</h2></div>
-  <div class="next__band"><Band project={project} lang={lang} kicker={lang === 'zh' ? '下一个项目' : 'Next project'} /></div>
+<section class="next" aria-label={label}>
+  <div class="next__band"><Band project={project} lang={lang} kicker={label} /></div>
 </section>
-
-<style>
-  .next { background: var(--surface); }
-  .next__head { max-width: calc(var(--content) + var(--gutter) * 2); margin: 0 auto; padding: 48px var(--gutter) 24px; }
-  /* Phones (23 Dec): one slim band, with "Next project" on the picture instead of a block above it */
-  @media (max-width: 900px) { .next__head { display: none; } }
-</style>

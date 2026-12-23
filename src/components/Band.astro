@@ -4,7 +4,7 @@ import BtnArrow from './BtnArrow.astro';
 import type { Project } from '../data/site';
 import { type Lang, base, zh } from '../i18n';
 import { projectTags, tagLabels } from '../data/tags';
-interface Props { project: Project; lang?: Lang; open?: boolean; /** Phones: small line above the title, which also makes the band slim (Next project). */ kicker?: string }
+interface Props { project: Project; lang?: Lang; open?: boolean; /** Small line above the title, which also makes the band slim (Next project). */ kicker?: string }
 const { project, lang = 'en', open = false, kicker } = Astro.props;
 const href = `${base(lang)}/${project.slug}`;
 const view = lang === 'zh' ? zh('projects.view_full') : 'View Full Project';
@@ -83,7 +83,6 @@ const tags = tagLabels(projectTags[project.slug], lang);
   .band:has(.band__link:active) .btn { background: #bdbdbd; border-color: #bdbdbd; color: var(--bg); scale: 0.96; transition-duration: var(--mi-press); }
   /* Figma selection only where the whole band is the link (phones) */
   .band__sel { display: none; }
-  .band__kicker { display: none; }
   .band__text { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; }
 
   @media (max-width: 900px) {
@@ -105,20 +104,6 @@ const tags = tagLabels(projectTags[project.slug], lang);
     .band__tags { display: flex; margin-top: 4px; }
     .band__link { display: block; position: absolute; inset: 0; z-index: 2; }
     .band__sel { display: block; }
-    /* Next project: one slim band with its label on the picture, no tags, and the home card's arrow */
-    .band--next { min-height: 144px; padding-top: 32px; padding-bottom: 32px; }
-    .band--next .band__inner { gap: 4px; padding-right: 48px; }
-    .band--next .band__kicker { display: block; margin: 0; color: #fff; }
-    .band--next .band__text { display: none; }
-    .band--next .band__title { border-bottom: 0; }
-    .band--next .band__inner::after {
-      content: ''; position: absolute; right: 0; top: 50%; width: 32px; height: 32px; margin-top: -16px;
-      border-radius: 50%; background: rgba(0, 0, 0, 0.5);
-    }
-    .band--next .band__inner::before {
-      content: ''; position: absolute; z-index: 1; right: 14px; top: 50%; width: 8px; height: 8px; margin-top: -4px;
-      border: solid #fff; border-width: 2px 2px 0 0; transform: rotate(45deg);
-    }
     .band__link:focus-visible { outline: 2px solid #fff; outline-offset: -4px; }
   }
   /* Phones: the picture sits where the home page card's does (its middle is the card's middle,
@@ -146,9 +131,6 @@ const tags = tagLabels(projectTags[project.slug], lang);
     .band.is-down::after, .band.is-pressed::after { box-shadow: inset 0 0 0 100vmax color-mix(in srgb, color-mix(in srgb, var(--band-bg) var(--press-k, 45%), #000) var(--press-a, 60%), transparent); transition-duration: 160ms; }
     .band[data-slug='campus-culture'] { --press-a: 35%; --press-k: 60%; }
     .band.is-down .band__img, .band.is-pressed .band__img { scale: 1; transition-duration: 160ms; }
-    /* Next project's arrow turns white when pressed, like the home cards' */
-    .band--next.is-down .band__inner::after, .band--next.is-pressed .band__inner::after { background: var(--text); }
-    .band--next.is-down .band__inner::before, .band--next.is-pressed .band__inner::before { border-color: var(--bg); translate: 2px 0; }
   }
   /* Desktop (21 Dec): the band isn't a link there, its button is; pressing the button darkens the
      band in a deeper shade of its own colour and eases the picture in, like the tiles on phones */
@@ -158,5 +140,35 @@ const tags = tagLabels(projectTags[project.slug], lang);
     .band:has(.band__link:active)::before { box-shadow: inset 0 0 0 100vmax color-mix(in srgb, color-mix(in srgb, var(--band-bg) var(--press-k, 45%), #000) var(--press-a, 60%), transparent); transition-duration: 160ms; }
     .band:has(.band__link:active) .band__img { scale: 1; transition-duration: 160ms; }
     .band[data-slug='campus-culture'] { --press-a: 35%; --press-k: 60%; }
+  }
+
+  /* Next project: one slim band with its label on the picture, no tags or button, and the home
+     card's arrow, which turns white on hover and press */
+  .band--next { height: 200px; min-height: 0; padding-top: 32px; padding-bottom: 32px; }
+  .band--next .band__inner { gap: 4px; }
+  .band--next .band__title { position: relative; }   /* the arrow follows the title, clear of the logo on the right */
+  .band--next .band__kicker { margin: 0; color: #fff; }
+  .band--next .band__text { display: none; }
+  .band--next .band__title { border-bottom: 0; }
+  .band--next .band__title::after {
+    content: ''; position: absolute; left: calc(100% + 24px); top: 50%; width: 48px; height: 48px; margin-top: -24px;
+    border-radius: 50%; background: rgba(0, 0, 0, 0.5);
+  }
+  .band--next .band__title::before {
+    content: ''; position: absolute; z-index: 1; left: calc(100% + 42px); top: 50%; width: 10px; height: 10px; margin-top: -5px;
+    border: solid #fff; border-width: 2px 2px 0 0; rotate: 45deg; transition: translate var(--mi-spring) var(--spring);
+  }
+  @media (hover: hover) {
+    .band--next:has(.band__link:hover) .band__title::after { background: var(--text); }
+    .band--next:has(.band__link:hover) .band__title::before { border-color: var(--bg); translate: 2px 0; }
+  }
+  .band--next:has(.band__link:focus-visible) .band__title::after, .band--next.is-down .band__title::after, .band--next.is-pressed .band__title::after { background: var(--text); }
+  .band--next:has(.band__link:focus-visible) .band__title::before, .band--next.is-down .band__title::before, .band--next.is-pressed .band__title::before { border-color: var(--bg); translate: 2px 0; }
+  @media (max-width: 900px) {
+    .band--next { height: 144px; }
+    .band--next .band__inner { padding-right: 48px; }
+    .band--next .band__title { position: static; }   /* on phones it sits at the right edge, like the home cards */
+    .band--next .band__title::after { left: auto; right: 0; width: 32px; height: 32px; margin-top: -16px; }
+    .band--next .band__title::before { left: auto; right: 14px; width: 8px; height: 8px; margin-top: -4px; }
   }
 </style>

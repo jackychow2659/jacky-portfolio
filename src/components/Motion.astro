@@ -714,7 +714,7 @@
                 try { it.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 450, delay: st, easing: EASE, fill: 'backwards', pseudoElement: '::before' }); } catch { /* older browsers */ }
                 const title = it.querySelector<HTMLElement>('.band__title');
                 const bg = getComputedStyle(it).getPropertyValue('--band-bg').trim();
-                if (title) drawLine(title, st + 260, bg ? `color-mix(in srgb, ${bg} 55%, #fff)` : undefined);
+                if (title && !it.matches('.band--next')) drawLine(title, st + 260, bg ? `color-mix(in srgb, ${bg} 55%, #fff)` : undefined);
               });
               later(() => { set.style.overflow = ''; }, SEG + (items.length - 1) * 110 + 520);
               return;
@@ -743,7 +743,7 @@
             try { it.animate([{ transform: `translateX(${W}px)` }, { transform: 'none' }], { ...T, pseudoElement: '::before' }); } catch { /* older browsers */ }
             const title = it.querySelector<HTMLElement>('.band__title');
             const bg = getComputedStyle(it).getPropertyValue('--band-bg').trim();
-            if (title) drawLine(title, d + 300, bg ? `color-mix(in srgb, ${bg} 55%, #fff)` : undefined);
+            if (title && !it.matches('.band--next')) drawLine(title, d + 300, bg ? `color-mix(in srgb, ${bg} 55%, #fff)` : undefined);
             it.querySelector('.card__arrow')?.animate(
               [{ opacity: 0, transform: 'translateY(-50%) scale(0.5)' }, { opacity: 1, transform: 'translateY(-50%) scale(1)' }],
               { duration: 450, delay: d + 300, easing: EASE, fill: 'backwards' });
