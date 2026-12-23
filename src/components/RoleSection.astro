@@ -8,7 +8,7 @@ const heading = lang === 'zh' ? zh('cs.my_role') : 'My role';
 <section class="role" aria-labelledby="my-role">
   <div class="role__inner">
     <h2 id="my-role" class="h1 underlined">{heading}</h2>
-    <div class="role__row">
+    <div class:list={["role__row", { "role__row--table-first": cs.roleTableFirst }]}>
       <div class="role__text">
         {cs.roleText.map((t) => <p class="caption muted">{t}</p>)}
       </div>
@@ -46,5 +46,6 @@ const heading = lang === 'zh' ? zh('cs.my_role') : 'My role';
     .role__row { flex-direction: column; gap: 32px; }
     .role__text, .role__table { max-width: none; width: 100%; margin: 0; }
     .role__tr { align-items: flex-start; }
+    .role__row--table-first .role__table { order: -1; }
   }
 </style>

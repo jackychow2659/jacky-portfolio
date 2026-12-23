@@ -302,23 +302,8 @@ ZH: 在 Framer 中排好的产品页和产品目录概念
 EN: Outcome and Findings
 ZH: 结果与发现
 
-EN: Outcomes
-ZH: 结果
-
-EN: The five words became a working rubric for the site: minimalism, sharpness, image-focused, restrained. Minimalism and restraint pull in the same direction, so in practice they act as one rule. By extension, these formed the molecules. We designed systematically. Everything follows these rules and constraints.
-ZH: 这五个词成为了网站的实用评估标准：极简、锐利、以图片为中心、克制。极简和克制方向一致，所以实际上算作一条规则。进一步来说，这些构成了分子。我们以系统的方式设计，所有东西都遵循这些规则和限制。
-
-EN: Layout put the landing page first. A four-section divided layout was the most on-brand and most effective answer, and it let us introduce the + as an animation forming the divisions. The responsive layout was built across four distinct breakpoints. Leading with a collapsing layout rather than restacking kept the intent and the style guide intact at every size.
-ZH: 版式上首页优先。四分区的布局是最符合品牌、也最有效的答案，还让我们可以把 + 号做成形成分区的动画。响应式布局按四个不同的断点搭建。以折叠而不是重新堆叠的方式处理布局，让设计意图和风格指南在每个尺寸下都保持完整。
-
-EN: Findings
-ZH: 发现
-
-EN: Cards fill their space, use sharp angles, and use negative space to isolate the object. Minimal by design, so the product stays the focus. Type is used sparingly, to guide the eye through the experience. Copy gives context and detail. The product and the imagery lead.
-ZH: 卡片填满自己的空间，使用锐利的角度，并用负空间把物件单独呈现出来。刻意保持极简，让产品始终是焦点。文字用得很克制，只用来引导视线。文案提供背景和细节，由产品和图片来主导。
-
-EN: The interesting challenge was where concepts clashed. Restraint wants stillness, tactile wants response. Minimalism wants flatness, the mark is extruded. Balancing those is what produced what we have.
-ZH: 有意思的挑战在于概念之间的冲突。克制要求静止，触感要求回应；极简要求扁平，标志却是立体的。在这些之间找到平衡，才有了现在的样子。
+EN: The five words became a working rubric for the site, but they didn't always agree. Restraint wants stillness, tactile wants response. A minimal layout wants flatness, while the mark is extruded. Balancing those is what produced what we have.
+ZH: 这五个词成为了网站的实用评估标准，但它们之间并不总是一致。克制要求静止，触感要求回应；极简的布局要求扁平，标志却是立体的。在这些之间找到平衡，才有了现在的样子。
 
 EN: High Fidelity Prototypes
 ZH: 高保真原型

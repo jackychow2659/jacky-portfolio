@@ -24,6 +24,7 @@ const study: CaseStudy = {
     { name: 'Website', nameZh: '网站' },
     { name: 'Outcome', nameZh: '成果' },
   ],
+  roleTableFirst: true,
   roleTable: [
     ['Role', 'Web & Brand Designer'],
     ['Responsibilities', 'Brand Identity, Wordmark, Icon, Design System, Web Design'],
@@ -250,19 +251,7 @@ const study: CaseStudy = {
     {
       title: 'Outcome and Findings',
       blocks: [
-        {
-          type: 'cols',
-          cols: [
-            { label: 'Outcomes', text: [
-              'The five words became a working rubric for the site: minimalism, sharpness, image-focused, restrained. Minimalism and restraint pull in the same direction, so in practice they act as one rule. By extension, these formed the molecules. We designed systematically. Everything follows these rules and constraints.',
-              'Layout put the landing page first. A four-section divided layout was the most on-brand and most effective answer, and it let us introduce the + as an animation forming the divisions. The responsive layout was built across four distinct breakpoints. Leading with a collapsing layout rather than restacking kept the intent and the style guide intact at every size.',
-            ] },
-            { label: 'Findings', text: [
-              'Cards fill their space, use sharp angles, and use negative space to isolate the object. Minimal by design, so the product stays the focus. Type is used sparingly, to guide the eye through the experience. Copy gives context and detail. The product and the imagery lead.',
-              'The interesting challenge was where concepts clashed. Restraint wants stillness, tactile wants response. Minimalism wants flatness, the mark is extruded. Balancing those is what produced what we have.',
-            ] },
-          ],
-        },
+        { type: 'p', text: ['The five words became a working rubric for the site, but they didn\'t always agree. Restraint wants stillness, tactile wants response. A minimal layout wants flatness, while the mark is extruded. Balancing those is what produced what we have.'] },
         { type: 'h2', text: 'High Fidelity Prototypes' },
         {
           type: 'media', side: 'left',
