@@ -3,11 +3,13 @@
 import Base from '../layouts/Base.astro';
 import Band from '../components/Band.astro';
 import OtherWorkRow from '../components/OtherWorkRow.astro';
+import Slideshow from '../components/Slideshow.astro';
 import { projects, otherWork } from '../data/site';
 import { type Lang, zh } from '../i18n';
 import { localizeProject, localizeOtherWork } from '../i18n/content';
 interface Props { lang?: Lang }
 const { lang = 'en' } = Astro.props;
+const small = otherWork.map((item) => localizeOtherWork(item, lang));
 const t = lang === 'zh'
   ? { title: zh('projects.title'), desc: zh('projects.meta_description'), other: zh('projects.other_work') }
   : { title: 'My Projects', desc: 'Case studies by Jacky Chow: Momentum+, Campus Culture, ARtikulate and this portfolio website, plus other graphic and branding work.', other: 'More Projects' };
@@ -25,8 +27,9 @@ const t = lang === 'zh'
 
   <section class="wrap other" aria-labelledby="other-work">
     <h2 id="other-work" class="h1 underlined">{t.other}</h2>
+    <Slideshow items={small} lang={lang} />
     <div class="other__rows">
-      {otherWork.map((item) => <OtherWorkRow item={localizeOtherWork(item, lang)} lang={lang} />)}
+      {small.map((item) => <OtherWorkRow item={item} lang={lang} />)}
     </div>
   </section>
 </Base>

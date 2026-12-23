@@ -224,15 +224,15 @@ const study: CaseStudyBody = {
         {
           type: 'images',
           imgs: [
-            img('31-loading-animation', 'Loading animation frames'),
+            img('31-loading-animation', 'Loading animation frames: a blue ring turning on a white screen'),
             img('32-returning-user', 'Returning user screens with a welcome back message'),
           ],
         },
         {
           type: 'images',
           imgs: [
-            img('33-ar-onboarding', 'AR onboarding screens'),
-            img('34-onboarding', 'Onboarding screens'),
+            img('33-ar-onboarding', 'AR onboarding screens: turning on AR, scanning the room, then setting up voice recognition'),
+            img('34-onboarding', 'Sixteen onboarding screens, from choosing a language and goals to creating an account'),
           ],
         },
         { type: 'more', count: 1 },

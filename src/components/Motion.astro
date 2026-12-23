@@ -34,6 +34,7 @@
   html.motion .band:not(.m-in),
   html.motion #other-work:not(.m-in),
   html.motion .ow:not(.m-in),
+  html.motion .show:not(.m-in),
   html.motion .about__section > .underlined:not(.m-in),
   html.motion .intro__img:not(.m-in),
   html.motion .intro__text:not(.m-in),
@@ -674,7 +675,7 @@
       skip: () => { showNow(t); t.classList.add('m-lined'); },
       run: (d) => { lastHeading = performance.now(); fadeIn(t, d, 400, 6); drawLine(t, d + 150, colour?.()); },
     });
-    const PARTS = '.landing__hero > *, .landing__heading, .card, .projects-head .underlined, .band, #other-work, .ow, .about__section > .underlined, .intro__img, .intro__text, .row';
+    const PARTS = '.landing__hero > *, .landing__heading, .card, .projects-head .underlined, .band, #other-work, .show, .ow, .about__section > .underlined, .intro__img, .intro__text, .row';
     document.querySelectorAll<HTMLElement>(PARTS).forEach((e) => {
       if (e.matches('.landing__heading, .projects-head .underlined, #other-work, .about__section > .underlined')) { titleBeat(e); return; }
       // Landing cards and My Projects bands: the whole set cuts in together, left to right,

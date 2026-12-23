@@ -290,17 +290,17 @@ ZH: 高保真页面
 EN: High fidelity home screen and dashboard screens
 ZH: 高保真首页和仪表盘页面
 
-EN: Loading animation frames
-ZH: 加载动画帧
+EN: Loading animation frames: a blue ring turning on a white screen
+ZH: 加载动画的各帧：白色屏幕上转动的蓝色圆环
 
 EN: Returning user screens with a welcome back message
 ZH: 回访用户页面，带有欢迎回来的信息
 
-EN: AR onboarding screens
-ZH: AR 新手引导页面
+EN: AR onboarding screens: turning on AR, scanning the room, then setting up voice recognition
+ZH: AR 引导界面：开启 AR、扫描房间，然后设置语音识别
 
-EN: Onboarding screens
-ZH: 新手引导页面
+EN: Sixteen onboarding screens, from choosing a language and goals to creating an account
+ZH: 十六个引导界面，从选择语言和目标到创建账号
 
 EN: AI study task and word matching workflow screens
 ZH: AI 学习任务和词语配对流程页面

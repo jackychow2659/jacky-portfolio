@@ -1,0 +1,89 @@
+---
+// Desktop: More Projects as a slideshow. A picture from each small project sits in a row, and the
+// one picked opens as a grid underneath. The projects are the same rows phones show
+// (OtherWorkRow), so without scripts, and on phones, they're simply all there.
+import type { OtherWork } from '../data/site';
+import type { Lang } from '../i18n';
+interface Props { items: OtherWork[]; lang?: Lang }
+const { items, lang = 'en' } = Astro.props;
+---
+<div class="show" role="group" aria-label={lang === 'zh' ? '选择项目' : 'Choose a project'}>
+  {items.map((p, i) => {
+    const pic = p.rows[0][0];
+    return (
+      <button type="button" class="show__thumb" aria-current={i === 0 ? 'true' : undefined}>
+        <span class="show__pic"><img src={pic.phone ?? pic.src} alt="" width={pic.w} height={pic.h} loading="lazy" decoding="async" /></span>
+        <span class="show__name caption">{p.title}</span>
+      </button>
+    );
+  })}
+</div>
+
+<script>
+  const strip = document.querySelector<HTMLElement>('.show');
+  const thumbs = [...(strip?.querySelectorAll<HTMLButtonElement>('.show__thumb') ?? [])];
+  const panels = [...document.querySelectorAll<HTMLElement>('.other__rows > .ow')];
+  const still = matchMedia('(prefers-reduced-motion: reduce)');
+  // Fetch a project's pictures as soon as its thumbnail is pointed at, so they're there on the click
+  const load = (i: number) => panels[i]?.querySelectorAll('img').forEach((img) => { img.loading = 'eager'; });
+  const pick = (i: number) => {
+    if (thumbs[i].getAttribute('aria-current') === 'true') return;
+    load(i);
+    thumbs.forEach((t, k) => (k === i ? t.setAttribute('aria-current', 'true') : t.removeAttribute('aria-current')));
+    panels.forEach((p, k) => p.classList.toggle('is-on', k === i));
+    if (still.matches) return;
+    // The new project's pictures come up in place, one just after another
+    panels[i].querySelectorAll('.ow__label, .ow__row img').forEach((el, k) => {
+      el.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 260, delay: k * 50, easing: 'ease-out', fill: 'backwards' });
+    });
+  };
+  if (panels.length) panels[0].classList.add('is-on');
+  thumbs.forEach((t, i) => {
+    t.addEventListener('click', () => pick(i));
+    t.addEventListener('pointerenter', () => load(i));
+    t.addEventListener('focus', () => load(i));
+    t.addEventListener('keydown', (e) => {
+      const step = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
+      if (!step) return;
+      e.preventDefault();
+      const n = (i + step + thumbs.length) % thumbs.length;
+      thumbs[n].focus();
+      pick(n);
+    });
+  });
+</script>
+
+<style>
+  .show { display: none; }
+  @media (min-width: 901px) and (scripting: enabled) {
+    .show { display: flex; gap: 8px; margin-top: 8px; overflow-x: auto; scrollbar-width: none; }
+    .show__thumb {
+      flex: 1 1 0;
+      min-width: 150px;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      padding: 0;
+      border: 0;
+      background: none;
+      color: var(--muted);
+      text-align: left;
+      cursor: pointer;
+    }
+    .show__pic { width: 100%; aspect-ratio: 16 / 9; overflow: hidden; background: var(--surface); }
+    .show__pic img { width: 100%; height: 100%; object-fit: cover; opacity: 0.4; transition: opacity var(--mi-in) var(--ease); }
+    .show__name { max-width: 100%; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; margin-top: 8px; padding-bottom: 4px; border-bottom: 1px solid transparent; transition: color var(--mi-in) var(--ease); }
+    .show__thumb:hover img { opacity: 0.8; }
+    .show__thumb:hover .show__name { color: var(--text); }
+    .show__thumb[aria-current] img { opacity: 1; }
+    .show__thumb[aria-current] .show__name { color: var(--text); border-bottom-color: var(--text); }   /* like the current page in the nav */
+    .show__thumb:focus-visible { outline: 2px solid #fff; outline-offset: -2px; }
+
+    /* One project at a time: its name, category and button on one line, its pictures across the page */
+    :global(.other__rows > .ow) { display: none; }
+    :global(.other__rows > .ow.is-on), :global(.other__rows:not(:has(> .is-on)) > .ow:first-child) { display: block; }
+    :global(.other__rows > .ow) { margin-right: 0 !important; background: none !important; box-shadow: none !important; }
+    :global(.other__rows > .ow > .ow__label) { flex-direction: row; align-items: center; gap: 24px; padding: 24px 0 !important; }
+    :global(.other__rows > .ow > .ow__label .ow__btn) { margin-left: auto; }
+  }
+</style>
