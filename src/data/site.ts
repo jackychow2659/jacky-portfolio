@@ -78,6 +78,8 @@ export interface OtherWork {
   link?: string;
   /** Rows of images, left to right. */
   rows: OtherWorkImage[][];
+  /** Its picture in the desktop slideshow. */
+  thumb: OtherWorkImage;
   zh: { title: string; category: string };
 }
 
@@ -85,6 +87,8 @@ interface MoreEntry {
   title: string; titleZh?: string; show?: boolean; category: string; categoryZh?: string; tags: string[]; link?: string;
   /** Blank puts every picture in one row. */
   perRow?: number | null;
+  /** Which picture is the thumbnail, counting from 1; blank is the first. */
+  thumb?: number | null;
   /** crop: width over height, to trim a picture; blank shows all of it. */
   images: { image: string; alt: string; altZh?: string; crop?: number | null }[];
 }
@@ -97,5 +101,5 @@ export const otherWork: OtherWork[] = (more as MoreEntry[]).filter((p) => p.show
   const per = p.perRow || all.length;
   const rows: OtherWorkImage[][] = [];
   for (let i = 0; i < all.length; i += per) rows.push(all.slice(i, i + per));
-  return { title: p.title, category: p.category, tags: p.tags as Tag[], link: p.link || undefined, rows, zh: { title: p.titleZh || p.title, category: p.categoryZh || p.category } };
+  return { title: p.title, category: p.category, tags: p.tags as Tag[], link: p.link || undefined, rows, thumb: all[(p.thumb || 1) - 1] ?? all[0], zh: { title: p.titleZh || p.title, category: p.categoryZh || p.category } };
 });

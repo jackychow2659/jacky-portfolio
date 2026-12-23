@@ -44,7 +44,8 @@
         "crop": 1.0501
       }
     ],
-    "perRow": 3
+    "perRow": 3,
+    "thumb": 5
   },
   {
     "title": "Noritake Poster",
@@ -75,7 +76,8 @@
         "altZh": "一个人物读书的线条插画",
         "crop": 0.969
       }
-    ]
+    ],
+    "thumb": 3
   },
   {
     "title": "PB Tech Redesign",
@@ -103,7 +105,8 @@
         "alt": "PB Tech compared with four other tech retailers, beside before and after versions of its promotion, category and product cards",
         "altZh": "PB Tech 与其他四家科技零售商的对比，旁边是促销卡片、分类卡片和产品卡片的前后对比"
       }
-    ]
+    ],
+    "thumb": 2
   },
   {
     "title": "RMIT Artist Alley",
@@ -130,7 +133,8 @@
         "alt": "Artist Alley website on a laptop, with artist profiles laid over their artwork",
         "altZh": "笔记本电脑上的 Artist Alley 网站，艺术家介绍叠在其作品之上"
       }
-    ]
+    ],
+    "thumb": 3
   },
   {
     "title": "Type Specimen",
@@ -167,7 +171,8 @@
         "altZh": "介绍该字体创作者的 Newsreader 字体样本跨页",
         "crop": 0.9662
       }
-    ]
+    ],
+    "thumb": 1
   },
   {
     "title": "Eatful",
@@ -198,6 +203,7 @@
         "altZh": "Eatful 网站页头，写着 A Modern Twist on Classics",
         "crop": 1.3823
       }
-    ]
+    ],
+    "thumb": 2
   }
 ]

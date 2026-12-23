@@ -9,11 +9,10 @@ const { items, lang = 'en' } = Astro.props;
 ---
 <div class="show" role="group" aria-label={lang === 'zh' ? '选择项目' : 'Choose a project'}>
   {items.map((p, i) => {
-    const pic = p.rows[0][0];
+    const pic = p.thumb;
     return (
-      <button type="button" class="show__thumb" aria-current={i === 0 ? 'true' : undefined}>
-        <span class="show__pic"><img src={pic.phone ?? pic.src} alt="" width={pic.w} height={pic.h} loading="lazy" decoding="async" /></span>
-        <span class="show__name caption">{p.title}</span>
+      <button type="button" class="show__thumb" aria-label={p.title} aria-current={i === 0 ? 'true' : undefined}>
+        <img src={pic.phone ?? pic.src} alt="" width={pic.w} height={pic.h} loading="lazy" decoding="async" />
       </button>
     );
   })}
@@ -60,30 +59,24 @@ const { items, lang = 'en' } = Astro.props;
     .show__thumb {
       flex: 1 1 0;
       min-width: 150px;
-      display: flex;
-      flex-direction: column;
-      align-items: flex-start;
-      padding: 0;
+      padding: 0 0 10px;
       border: 0;
       background: none;
-      color: var(--muted);
-      text-align: left;
       cursor: pointer;
+      position: relative;
     }
-    .show__pic { width: 100%; aspect-ratio: 16 / 9; overflow: hidden; background: var(--surface); }
-    .show__pic img { width: 100%; height: 100%; object-fit: cover; opacity: 0.4; transition: opacity var(--mi-in) var(--ease); }
-    .show__name { max-width: 100%; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; margin-top: 8px; padding-bottom: 4px; border-bottom: 1px solid transparent; transition: color var(--mi-in) var(--ease); }
-    .show__thumb:hover img { opacity: 0.8; }
-    .show__thumb:hover .show__name { color: var(--text); }
-    .show__thumb[aria-current] img { opacity: 1; }
-    .show__thumb[aria-current] .show__name { color: var(--text); border-bottom-color: var(--text); }   /* like the current page in the nav */
+    .show__thumb img { display: block; width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: cover; opacity: 0.5; transition: opacity var(--mi-in) var(--ease); }
+    .show__thumb:hover img, .show__thumb[aria-current] img { opacity: 1; }
+    /* The open project: a white line under its picture, like the current page in the nav */
+    .show__thumb::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 2px; background: var(--text); transform: scaleX(0); transform-origin: left; transition: transform 260ms var(--ease); }
+    .show__thumb[aria-current]::after { transform: none; }
     .show__thumb:focus-visible { outline: 2px solid #fff; outline-offset: -2px; }
 
     /* One project at a time: its name, category and button on one line, its pictures across the page */
-    :global(.other__rows > .ow) { display: none; }
-    :global(.other__rows > .ow.is-on), :global(.other__rows:not(:has(> .is-on)) > .ow:first-child) { display: block; }
-    :global(.other__rows > .ow) { margin-right: 0 !important; background: none !important; box-shadow: none !important; }
-    :global(.other__rows > .ow > .ow__label) { flex-direction: row; align-items: center; gap: 24px; padding: 24px 0 !important; }
-    :global(.other__rows > .ow > .ow__label .ow__btn) { margin-left: auto; }
+    :global(.show + .other__rows > .ow) { display: none; }
+    :global(.show + .other__rows > .ow.is-on), :global(.show + .other__rows:not(:has(> .is-on)) > .ow:first-child) { display: block; }
+    :global(.show + .other__rows > .ow) { margin-right: 0 !important; background: none !important; box-shadow: none !important; }
+    :global(.show + .other__rows > .ow > .ow__label) { flex-direction: row; align-items: center; gap: 24px; padding: 24px 0 !important; }
+    :global(.show + .other__rows > .ow > .ow__label .ow__btn) { margin-left: auto; }
   }
 </style>
