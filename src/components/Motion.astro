@@ -257,7 +257,8 @@
       later(() => {
         if (who) r.animate([{ borderColor: WHO[who].colour }, { borderColor: 'transparent' }], { duration: 400, fill: 'forwards' });
         box.classList.add('m-drawn');
-        [...box.children].forEach((c, k) => fadeUp(c, k * 80, 380, 6, EASE));
+        const quick = dur < 300;   // boxes without cursors: the text follows straight away
+        [...box.children].forEach((c, k) => fadeUp(c, k * (quick ? 40 : 80), quick ? 220 : 380, 6, EASE));
         later(() => r.remove(), 450);
       }, delay + dur - 40);
     };
@@ -512,7 +513,7 @@
           // MOCKUP (journey): in the last chapter the tools step away, so boxes simply appear
           const plain = root.classList.contains('journey') && g.closest('.cs__section') === lastSection;
           if (plain) bs.forEach((b, i) => { b.classList.add('m-drawn'); [...b.children].forEach((c) => fadeUp(c, i * 100, 450, 8, EASE)); });
-          else bs.forEach((b, i) => drawBox(b, 120 + i * 140));
+          else bs.forEach((b, i) => drawBox(b, i * 60, undefined, 'tl', 260));   // text readable within about 0.6s
         },
       });
     });
@@ -550,8 +551,8 @@
       return a;
     };
     // Paragraphs come up word by word (after bymonolog.com): faint to full, one word after
-    // another, the whole paragraph within about 1.5s. The words are plain inline spans and links
-    // and bold stay in place, so nothing re-wraps. Screen readers get the sentence whole:
+    // another, the whole paragraph within 0.6s so a skimmer never waits for it (was 1.9s).
+    // The words are plain inline spans and links and bold stay in place, so nothing re-wraps. Screen readers get the sentence whole:
     // text split into inline spans reads as one run, and the spans go once it has played.
     const segmenter = 'Segmenter' in Intl ? new Intl.Segmenter('zh', { granularity: 'word' }) : null;
     const wordParts = (t: string) => {
@@ -576,9 +577,9 @@
         const { words, undo } = cut[i];
         // If the split moved a line break after all, put the text back and use the plain entrance
         if (Math.abs(after[i] - before[i]) > 1) { undo(); focusIn(p, delay); return; }
-        const per = Math.min(40, 1400 / Math.max(words.length, 1));
-        words.forEach((w, k) => w.animate([{ opacity: 0.12 }, { opacity: 1 }], { duration: 500, delay: delay + k * per, easing: EASE, fill: 'backwards' }));
-        later(undo, delay + words.length * per + 540);
+        const per = Math.min(12, 350 / Math.max(words.length, 1));
+        words.forEach((w, k) => w.animate([{ opacity: 0.12 }, { opacity: 1 }], { duration: 250, delay: delay + k * per, easing: EASE, fill: 'backwards' }));
+        later(undo, delay + words.length * per + 290);
       });
     };
     const splitWords = (p: HTMLElement) => {
@@ -600,17 +601,20 @@
       });
       return { words, undo: () => undo.forEach((u) => u()) };
     };
+    // Text starts once its top is 90% of the way down the screen (images and cursor moments: 70%),
+    // so the lower part of the screen isn't left blank while someone scrolls
+    const TEXT = 0.9;
     const textIn = (e: HTMLElement) => {
       e.classList.add('m-in');
       // a block that starts right after a section title waits a beat, so the title leads
-      const lead = performance.now() - lastHeading < 300 ? 180 : 0;
+      const lead = performance.now() - lastHeading < 300 ? 80 : 0;
       const self = (sel: string) => (e.matches(sel) ? [e] : []);
       const heads = [...self('h2, h3, h4'), ...e.querySelectorAll<HTMLElement>('h2, h3, h4')];
       const body = [...self('p, li, blockquote'), ...[...e.querySelectorAll<HTMLElement>('p, li')].filter((p) => !p.parentElement?.closest('li'))];
       if (!heads.length && !body.length) { fadeUp(e, lead, 450, 10); return; }
       heads.forEach((h) => fadeUp(h, lead, 400, 8));
-      const start = lead + (heads.length ? 140 : 0);
-      wordsIn(body.map((p, i) => ({ p, delay: start + Math.min(i, 4) * 220 })));
+      const start = lead + (heads.length ? 60 : 0);
+      wordsIn(body.map((p, i) => ({ p, delay: start + Math.min(i, 4) * 80 })));
     };
     // Images get their own, more visible entrance: they fade in slightly smaller and expand
     // to fill their space. It waits for the image to load, so it never fades in an empty box and then pops.
@@ -648,7 +652,7 @@
         const side = e.querySelector<HTMLElement>('.cs__media-text');
         if (side) {
           side.classList.add('m-side');
-          beats.push({ el: side, skip: () => showNow(side), run: () => textIn(side) });
+          beats.push({ el: side, hit: TEXT, skip: () => showNow(side), run: () => textIn(side) });
         }
         beats.push({ el: e, skip: () => showNow(e), run: () => {
           // the block (captions, dots) fades as usual; each visible image gets the image entrance
@@ -656,7 +660,7 @@
           imgs.forEach((img) => revealImage(img, 80));   // images in a group arrive together
         } });
       } else {
-        beats.push({ el: e, skip: () => showNow(e), run: () => textIn(e) });
+        beats.push({ el: e, hit: TEXT, skip: () => showNow(e), run: () => textIn(e) });
       }
     });
     // ---------- Landing, My Projects and About ----------
