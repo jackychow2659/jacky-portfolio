@@ -12,7 +12,7 @@ const { items, lang = 'en' } = Astro.props;
     const pic = p.thumb;
     return (
       <button type="button" class="show__thumb" aria-label={p.title} aria-current={i === 0 ? 'true' : undefined}>
-        <img src={pic.phone ?? pic.src} alt="" width={pic.w} height={pic.h} loading="lazy" decoding="async" />
+        <img src={pic.small ?? pic.phone ?? pic.src} alt="" width={pic.w} height={pic.h} loading="lazy" decoding="async" />
       </button>
     );
   })}

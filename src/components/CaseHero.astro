@@ -3,6 +3,7 @@ import BtnArrow from './BtnArrow.astro';
 import type { CaseStudy } from '../data/types';
 import { type Lang, zh } from '../i18n';
 import { tagLabels } from '../data/tags';
+import { existsSync } from 'node:fs';
 interface Props { cs: CaseStudy; lang?: Lang }
 const { cs, lang = 'en' } = Astro.props;
 const tags = tagLabels(cs.tags, lang);
@@ -13,9 +14,15 @@ const t = lang === 'zh'
 const m = /^(.+?[.!?。！？])\s*(.+)$/s.exec(cs.description);
 const lead = m ? m[1] : cs.description;
 const rest = m ? m[2] : '';
+// Phones show the header picture faint and blurred, so a half-width copy looks the same (scripts/phone-images.mjs)
+const small = cs.hero.src.replace(/-hero\.webp$/, '-hero-m.webp');
+const heroPhone = small !== cs.hero.src && existsSync(`public${small}`) ? small : undefined;
 ---
 <header class="hero" style={`--hero-bg: ${cs.heroBg}; --hero-muted: ${cs.heroWhiteText ? 'var(--text)' : 'var(--muted)'}; --hero-shade: ${cs.heroShade ?? 0}; --hero-shade-m: ${Math.max(0.15, cs.heroShade ?? 0)}`}>
-  <img class="hero__img" src={cs.hero.src} alt={cs.hero.alt} width="1658" height="431" fetchpriority="high" />
+  <picture>
+    {heroPhone && <source media="(max-width: 900px)" srcset={heroPhone} width="1658" height="431" />}
+    <img class="hero__img" src={cs.hero.src} alt={cs.hero.alt} width="1658" height="431" fetchpriority="high" />
+  </picture>
   <div class="hero__inner">
     <h1 class="h1 underlined">{cs.title}</h1>
     <p class="h2 hero__muted hero__label">{cs.label}</p>

@@ -19,6 +19,10 @@ async function walk(dir) {
   }
 }
 await walk(path.join(ROOT, 'images'));
+// Case study headers: phones show them faint and blurred behind the text, so half the width is plenty
+for (const e of await readdir(path.join(ROOT, 'images'), { recursive: true })) {
+  if (e.endsWith('-hero.webp')) await sharp(path.join(ROOT, 'images', e)).resize({ width: 1658 }).webp({ quality: 80, effort: 6, smartSubsample: true }).toFile(path.join(ROOT, 'images', e.replace('.webp', '-m.webp')));
+}
 await writeFile('src/data/phone-images.json', JSON.stringify(Object.fromEntries(Object.entries(list).sort()), null, 2) + '\n');
 let a = 0, b = 0;
 for (const s of Object.keys(list)) { a += (await stat(ROOT + s)).size; b += (await stat(ROOT + s.replace('.webp', '-m.webp'))).size; }

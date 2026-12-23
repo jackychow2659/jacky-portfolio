@@ -17,7 +17,7 @@ import more from './cms/more-projects.json';
 import images from './cms/images.generated.json';   // made by scripts/cms-images.mjs
 import type { Tag } from './tags';
 
-export interface Picture { src: string; w: number; h: number; phone?: string }
+export interface Picture { src: string; w: number; h: number; phone?: string; /** Thumbnail size, for the slideshow. */ small?: string }
 const picture = (src: string): Picture => (images as Record<string, Picture>)[src];
 
 export interface Project {
@@ -37,6 +37,8 @@ export interface Project {
   cardImage: string;
   phoneImage: string;
   bandImage: string;
+  /** Half width, for phones, where the band's picture is faint and small. */
+  bandImagePhone?: string;
   zh: { title: string; label: string; description: string; alt: string };
 }
 
@@ -61,6 +63,7 @@ export const allProjects: Project[] = (featured as FeaturedEntry[]).map((p) => (
   cardImage: picture(p.cardImage).src,
   phoneImage: picture(p.phoneImage).src,
   bandImage: picture(p.bandImage).src,
+  bandImagePhone: picture(p.bandImage).phone,
   zh: { title: p.titleZh || p.title, label: p.labelZh || p.label, description: p.descriptionZh || p.description, alt: p.altZh || p.alt },
 }));
 {

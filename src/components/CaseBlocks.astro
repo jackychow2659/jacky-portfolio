@@ -125,7 +125,7 @@ const imgStyle = (img: Img) => [img.bg ? `background:${img.bg}` : '', img.fit ? 
           case 'video':
             return (
               <div class="cs__loop">
-                <video class="cs__wide cs__video" src={b.clip.src} poster={b.clip.poster} aria-label={b.clip.label}
+                <video class="cs__wide cs__video" src={b.clip.src} data-poster={b.clip.poster} aria-label={b.clip.label}
                   width={b.clip.width} height={b.clip.height} muted loop playsinline preload="none"></video>
                 <button type="button" class="cs__pause" hidden data-play={lang === 'zh' ? '播放动画' : 'Play clip'} data-pause={lang === 'zh' ? '暂停动画' : 'Pause clip'}><svg viewBox="0 0 16 16" aria-hidden="true"><path class="cs__pause-on" d="M5.5 3.5v9M10.5 3.5v9" /><path class="cs__pause-off" d="M5 3l7.5 5L5 13z" /></svg></button>
               </div>
@@ -136,7 +136,7 @@ const imgStyle = (img: Img) => [img.bg ? `background:${img.bg}` : '', img.fit ? 
                 {b.clips.map((c) => (
                   <figure class="cs__clip">
                     <div class="cs__loop">
-                      <video class="cs__video" src={c.src} poster={c.poster} aria-label={c.label}
+                      <video class="cs__video" src={c.src} data-poster={c.poster} aria-label={c.label}
                         width={c.width} height={c.height} muted loop playsinline preload="none"></video>
                       <button type="button" class="cs__pause" hidden data-play={lang === 'zh' ? '播放动画' : 'Play clip'} data-pause={lang === 'zh' ? '暂停动画' : 'Pause clip'}><svg viewBox="0 0 16 16" aria-hidden="true"><path class="cs__pause-on" d="M5.5 3.5v9M10.5 3.5v9" /><path class="cs__pause-off" d="M5 3l7.5 5L5 13z" /></svg></button>
                     </div>
@@ -479,6 +479,15 @@ const imgStyle = (img: Img) => [img.bg ? `background:${img.bg}` : '', img.fit ? 
   // instead). Each has a pause button, and one the visitor has paused stays paused
   {
     const vids = [...document.querySelectorAll<HTMLVideoElement>('.cs__video')];
+    // Each clip's still picture loads a screen or so before it's reached (a poster attribute loads with
+    // the page, however far down it is)
+    const near = new IntersectionObserver((entries) => entries.forEach((e) => {
+      if (!e.isIntersecting) return;
+      const v = e.target as HTMLVideoElement;
+      near.unobserve(v);
+      if (v.dataset.poster) v.poster = v.dataset.poster;
+    }), { rootMargin: '150% 0px' });
+    vids.forEach((v) => near.observe(v));
     const still = window.matchMedia('(prefers-reduced-motion: reduce)');
     const io = new IntersectionObserver((entries) => entries.forEach((e) => {
       const v = e.target as HTMLVideoElement;

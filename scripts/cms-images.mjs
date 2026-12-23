@@ -17,6 +17,9 @@ export async function cmsImages() {
   const list = new Map();   // path: [widest it is shown at, whose it is]
   for (const p of more) for (const i of p.images ?? []) list.set(i.image, [1600, p.title]);
   for (const p of featured) for (const k of ['cardImage', 'phoneImage', 'bandImage']) list.set(p[k], [3468, p.title]);
+  // The wide band pictures also get a half-width phone copy, and each slideshow thumbnail a small one
+  const bands = new Set(featured.map((p) => p.bandImage));
+  const thumbs = new Set(more.map((p) => (p.images?.[(p.thumb || 1) - 1] ?? p.images?.[0])?.image));
   const done = {};
   await mkdir(OUT, { recursive: true });
   for (const [src, [max, owner]] of list) {
@@ -27,14 +30,15 @@ export async function cmsImages() {
     const turned = (meta.orientation ?? 1) >= 5;   // phone photos stored sideways
     const [w, h] = turned ? [meta.height, meta.width] : [meta.width, meta.height];
     const ready = meta.format === 'webp' && w <= Math.max(max, 2000) && (max > 1600 || w <= 1200 || (await exists(file.replace(/\.webp$/, '-m.webp'))));
-    if (ready) { done[src] = { src, w, h }; continue; }
     const name = `${path.parse(file).name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'image'}-${createHash('sha1').update(buf).digest('hex').slice(0, 8)}`;
     const size = async (width, tail) => {
       const to = `${OUT}/${name}${tail}.webp`;
       if (!(await exists(to))) await sharp(buf).rotate().resize({ width, withoutEnlargement: true }).webp({ quality: 82, effort: 5, smartSubsample: true }).toFile(to);
       return to.slice('public'.length);
     };
-    done[src] = { src: await size(max, ''), w: Math.min(w, max), h: Math.round(h * Math.min(1, max / w)), ...(max <= 1600 && w > 1200 ? { phone: await size(1080, '-m') } : {}) };
+    const extra = { ...(bands.has(src) && w > 1734 ? { phone: await size(1734, '-m') } : {}), ...(thumbs.has(src) && w > 520 ? { small: await size(520, '-s') } : {}) };
+    if (ready) { done[src] = { src, w, h, ...extra }; continue; }
+    done[src] = { src: await size(max, ''), w: Math.min(w, max), h: Math.round(h * Math.min(1, max / w)), ...(max <= 1600 && w > 1200 ? { phone: await size(1080, '-m') } : {}), ...extra };
   }
   await writeFile('src/data/cms/images.generated.json', JSON.stringify(done, null, 2) + '\n');
 }

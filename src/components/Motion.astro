@@ -708,7 +708,7 @@
         if (claimed.has(set)) return;
         claimed.add(set);
         const items = [...set.children].filter((c): c is HTMLElement => c.matches('.card, .band'));
-        items.forEach((it) => { const img = it.querySelector<HTMLImageElement>('.card__img, .band__img'); if (img) { img.loading = 'eager'; imageBlocks.push({ el: it, imgs: [img] }); } });
+        items.forEach((it) => { const img = it.querySelector<HTMLImageElement>('.card__img, .band__img'); if (img) { if (!it.matches('.band--next')) img.loading = 'eager'; imageBlocks.push({ el: it, imgs: [img] }); } });   // Next project is at the far end of the page: it loads on the way down
         // Phones (21 Dec): the set starts as soon as its top is on screen and waits at most 0.15s
         // for its pictures, so the bands and cards land quickly on a fast scroll
         const phone = vw() <= 900;
@@ -807,9 +807,23 @@
       beats.push({ el: e, stagger: true, hit: HIT, skip: () => showNow(e), run: (d) => { fadeIn(e, d + 100, 450, 8); } });
     });
 
-    // Start loading images a screen ahead of the hit area, so they're usually ready in time
+    // Start loading images a screen ahead of the hit area, so they're usually ready in time. Only what
+    // can be seen (23 Dec): hidden pictures (folded parts, projects not picked in the slideshow) measure
+    // as if they were at the top of the page, so all of them used to load at once, and a swipe strip
+    // loaded every picture in it. A strip now loads what's showing and the one after, and the rest when
+    // it's first touched or tabbed into
+    const fetchNow = (i: HTMLImageElement) => { if (i.loading === 'lazy') i.loading = 'eager'; };
+    imageBlocks.forEach((b) => {
+      if (b.imgs.length < 2) return;
+      const all = () => b.imgs.forEach((i) => { if (i.offsetParent) fetchNow(i); });
+      b.el.addEventListener('pointerdown', all, { passive: true });
+      b.el.addEventListener('focusin', all);
+    });
     const preload = () => imageBlocks.forEach((b) => {
-      if (b.el.getBoundingClientRect().top < window.innerHeight * 2) b.imgs.forEach((i) => { if (i.loading === 'lazy') i.loading = 'eager'; });
+      if (!b.imgs.some((i) => i.loading === 'lazy')) return;
+      const r = b.el.getBoundingClientRect();
+      if (!r.width || r.top >= window.innerHeight * 2) return;
+      b.imgs.forEach((i) => { const ir = i.getBoundingClientRect(); if (ir.width && ir.left < window.innerWidth * 1.5) fetchNow(i); });
     });
 
     // ---------- hero ----------

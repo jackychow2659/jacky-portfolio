@@ -14,7 +14,10 @@ const tags = tagLabels(project.tags, lang);
 <section class:list={["band", "fig-target", { "is-open": open, "band--next": kicker }]} data-slug={project.slug} style={`--band-bg: ${project.bandColour}; --label: ${project.landingLabel}; --band-cx: var(--band-cx-${project.slug})`}>
   <a class="band__link fig-link" data-astro-prefetch="viewport" href={href} aria-label={`${view}: ${project.title}`}></a>
   <span class="fig-sel band__sel" aria-hidden="true"></span>
-  <img class="band__img" src={img} alt={project.alt} width="1734" height="294" loading="lazy" decoding="async" />
+  <picture>
+    {project.bandImagePhone && <source media="(max-width: 900px)" srcset={project.bandImagePhone} width="1734" height="294" />}
+    <img class="band__img" src={img} alt={project.alt} width="1734" height="294" loading="lazy" decoding="async" />
+  </picture>
   <span class="band__press" aria-hidden="true"></span>
   <div class="band__inner">
     {kicker && <p class="caption band__kicker" aria-hidden="true">{kicker}</p>}
