@@ -49,7 +49,7 @@ const panes = [
       a { margin-left: auto; color: #fff; padding: 10px 0; white-space: nowrap; }
       .pane { flex: 1; min-height: 0; overflow: hidden; border: 1px solid #575757; }
       iframe { display: block; border: 0; width: 1440px; transform-origin: 0 0; }
-      @media (max-width: 900px) { main { grid-template-columns: 1fr; } p { display: none; } }
+      @media (max-width: 900px) { main { grid-template-columns: 1fr; height: auto; } p { display: none; } .pane { flex: none; aspect-ratio: 1440 / 1100; } }
     </style>
   </body>
 </html>
