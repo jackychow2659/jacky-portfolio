@@ -91,7 +91,7 @@ body { overflow-x: clip; }
   .btn:hover { background: var(--text); color: var(--bg); transition-duration: var(--mi-in); }
 }
 .btn:focus-visible { background: var(--text); color: var(--bg); }
-.btn:active { background: #bdbdbd; border-color: #bdbdbd; color: var(--bg); scale: 0.96; transition-duration: var(--mi-press); }
+.btn:active { background: #bdbdbd; border-color: #bdbdbd; color: var(--bg); scale: 0.94; transition-duration: var(--mi-press); }
 .btn--large { width: 173px; height: 44px; }
 /* The one filled button: the home page's Get in touch. It dims on hover, since the others fill white */
 .btn--primary { background: var(--text); color: var(--bg); }
@@ -108,7 +108,7 @@ body { overflow-x: clip; }
 .btn__ar > svg {
   position: absolute; inset: 0; width: 100%; height: 100%;
   fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: square;
-  transition: transform 320ms var(--ease);
+  transition: transform var(--mi-spring) var(--spring);
 }
 .btn__ar > svg + svg { transform: translateX(-120%); }
 @media (hover: hover) {
@@ -120,7 +120,7 @@ body { overflow-x: clip; }
 /* The same for link icons (footer and About: LinkedIn and Behance out, CV and portfolio down) */
 .ico-shift { position: relative; display: inline-block; flex: none; width: 0.8em; height: 0.8em; overflow: hidden; }
 .contact-link .ico-shift { width: 0.85em; height: 0.85em; }
-.ico-shift > svg { position: absolute; inset: 0; width: 100%; height: 100%; fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: square; transition: transform 320ms var(--ease); }
+.ico-shift > svg { position: absolute; inset: 0; width: 100%; height: 100%; fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: square; transition: transform var(--mi-spring) var(--spring); }
 .ico-shift--out > svg + svg { transform: translate(-120%, 120%); }
 .ico-shift--down > svg + svg { transform: translateY(-120%); }
 @media (hover: hover) {
@@ -137,20 +137,22 @@ body { overflow-x: clip; }
 
 /* ---------- Micro interactions ----------
    Hover fades in over 150ms and out over 200ms, a press shows in 80ms, all on the site's easing.
-   Nothing moves, scales or bounces. Hover only on devices with a mouse, so it never sticks after a tap. */
+   Hover itself never moves or scales anything. Hover only on devices with a mouse, so it never sticks after a tap. */
 :root {
   --ease: cubic-bezier(0.2, 0, 0, 1);
   --mi-in: 150ms;
   --mi-out: 200ms;
   --mi-press: 80ms;
-  /* Spring release (21 Dec, after Apple's): pressed things go in quickly (--mi-press) and come
-     back on a spring with a little give. Browsers without linear() get the plain ease */
+  /* Spring (21 Dec, after Apple's; firmer 23 Dec, when it passed its mark by under half a pixel and
+     couldn't be seen): objects have give, text and full-width slides don't. Pressed things go in
+     quickly (--mi-press) and come back past their place once, by about 9%. Script animations use
+     the same spring from scripts/spring.ts. Browsers without linear() get the plain ease */
   --spring: cubic-bezier(0.2, 0, 0, 1);
-  --mi-spring: 480ms;
+  --mi-spring: 520ms;
   --fig: #0d99ff;   /* Figma's selection blue, the same as Jacky's cursor */
 }
 @supports (transition-timing-function: linear(0, 1)) {
-  :root { --spring: linear(0, 0.06, 0.22 8%, 0.6 18%, 0.86 28%, 0.98 38%, 1.03 48%, 1.04 56%, 1.02 70%, 1 85%, 1); }
+  :root { --spring: linear(0, 0.073, 0.242, 0.447, 0.645, 0.814, 0.941, 1.026, 1.074, 1.093, 1.092, 1.079, 1.061, 1.041, 1.024, 1.01, 1.001, 0.995, 0.992, 0.991, 1); }
 }
 /* Our own press states replace the browser's grey tap flash on phones */
 a, button, [role='slider'] { -webkit-tap-highlight-color: transparent; }

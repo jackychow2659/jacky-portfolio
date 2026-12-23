@@ -75,6 +75,7 @@
 </style>
 
 <script>
+  import { springTo } from '../scripts/spring';
   const root = document.documentElement;
   if (root.classList.contains('motion')) {
     root.classList.add('motion-ready');
@@ -133,7 +134,8 @@
     // ---------- tools ----------
     const EASE = 'cubic-bezier(0.2, 0, 0, 1)';
     const DRAG = 'cubic-bezier(0.4, 0, 0.2, 1)';
-    // No overshoot anywhere: things that get placed stop exactly where they belong
+    // Objects (tags, pictures, arrows) land on a spring, springTo; text, frames, lines and full-width
+    // slides stop exactly where they belong
     const WHO = { jacky: { name: 'Jacky', colour: '#0D99FF' }, hannah: { name: 'Hannah', colour: '#9747FF' }, claude: { name: 'Claude', colour: '#D97757' } };
     type Who = keyof typeof WHO;
     type Box = { x: number; y: number; w: number; h: number };
@@ -625,9 +627,10 @@
       // Carousel images off to the side aren't animated: they're simply there when you swipe
       if (img.getBoundingClientRect().left >= window.innerWidth - 8) return;
       // Starts slightly smaller and expands to fill its space
+      // and a touch past it: each side travels 5% of the width, and no more than 4px too far
       const play = (wait: number) => img.animate(
         [{ opacity: 0, transform: 'scale(0.9)' }, { opacity: 1, offset: 0.45 }, { opacity: 1, transform: 'scale(1)' }],
-        { duration: 600, delay: wait, easing: EASE, fill: 'backwards' });
+        { ...springTo(img.offsetWidth * 0.05), delay: wait, fill: 'backwards' });
       // Decoded first (off the main thread), so the entrance doesn't stall on its first frame.
       // Held hidden while it decodes: shown as it was, About's portrait flashed up at full strength,
       // vanished and then faded in
@@ -747,7 +750,7 @@
             if (title && !it.matches('.band--next')) drawLine(title, d + 300, bg ? `color-mix(in srgb, ${bg} 55%, #fff)` : undefined);
             it.querySelector('.card__arrow')?.animate(
               [{ opacity: 0, transform: 'translateY(-50%) scale(0.5)' }, { opacity: 1, transform: 'translateY(-50%) scale(1)' }],
-              { duration: 450, delay: d + 300, easing: EASE, fill: 'backwards' });
+              { ...springTo(16), delay: d + 300, fill: 'backwards' });
           }); }); },
         });
         return;
@@ -853,11 +856,12 @@
         // One continuous drag: the tags, the partner's selection and cursor share the same path,
         // timing and easing
         const M0 = Math.round(250 * SP), MD = Math.round(600 * SP), dx = vw() - rg.x + 10, dy = 14;
+        // Lands on a spring, about 8px past its place and back, settled before the guides show
+        const land = springTo(dx, 8, 360);
         const grab = { x: rg.x + rg.w * 0.55, y: rg.y + rg.h * 0.6 };
         showNow(heroTags);
-        // One move that lands on the tags' place: no stopping a few px short and snapping in after
         const move: Keyframe[] = [
-          { transform: `translate(${dx}px, ${dy}px)`, easing: DRAG },
+          { transform: `translate(${dx}px, ${dy}px)`, easing: land.easing },
           { transform: 'translate(0, 0)' }];
         // Layout grid and guides while the tags are placed: faint columns across the hero, then
         // a red alignment guide on the title's left edge and the spacing between title and tags
@@ -868,13 +872,13 @@
         if (cols === 12) grid.style.columnGap = '24px';
         grid.innerHTML = '<span></span>'.repeat(cols);
         Object.assign(grid.style, { left: `${rt.x}px`, top: `${heroBox.y}px`, width: `${vw() - rt.x * 2}px`, height: `${heroBox.h}px` });
-        grid.animate([{ opacity: 0 }, { opacity: 1, offset: 0.2 }, { opacity: 1, offset: 0.8 }, { opacity: 0 }], { duration: MD + Math.round(700 * SP), delay: Math.max(0, M0 - 150), fill: 'forwards' });
+        grid.animate([{ opacity: 0 }, { opacity: 1, offset: 0.2 }, { opacity: 1, offset: 0.8 }, { opacity: 0 }], { duration: land.duration + Math.round(700 * SP), delay: Math.max(0, M0 - 150), fill: 'forwards' });
         const guide = make('m-guide'), space = make('m-guide'), num = make('m-guide-num');
         // Guides only appear once the tags have landed, so they confirm the alignment rather
         // than showing while the tags are still moving. They're measured from the page as
         // it is at that moment (not at the start), so a late font or layout change can't put
         // them out of line with where the title and tags actually sit.
-        const landed = M0 + MD;
+        const landed = M0 + land.duration;
         later(() => {
           const t = abs(heroTitle), g = abs(heroTags);
           Object.assign(guide.style, { left: `${t.x}px`, top: `${t.y - 10}px`, width: '1px', height: `${g.y + g.h - t.y + 20}px` });
@@ -886,10 +890,9 @@
           Object.assign(num.style, { left: `${sx + 5}px`, top: `${t.y + t.h + Math.max(gap, 0) / 2 - 8}px` });
           [guide, space, num].forEach((el) => el.animate([{ opacity: 0 }, { opacity: 1, offset: 0.08 }, { opacity: 1, offset: 0.75 }, { opacity: 0 }], { duration: Math.round(700 * SP), fill: 'forwards' }));
         }, landed);
-        later(() => { [grid, guide, space, num].forEach((g) => g.remove()); }, M0 + MD + Math.round(750 * SP));
-        heroTags.animate(move, { duration: MD, delay: M0, fill: 'backwards' });
+        later(() => { [grid, guide, space, num].forEach((g) => g.remove()); }, landed + Math.round(750 * SP));
+        heroTags.animate(move, { duration: land.duration, delay: M0, fill: 'backwards' });
         heroTags.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 150, delay: M0, fill: 'backwards' });
-        // no bounce after landing, so the tags stay exactly on the guides
         // The partner's selection box sits inside the tags themselves, so it travels and lands
         // with them exactly, whatever the layout does
         const sg = document.createElement('span');
@@ -901,10 +904,11 @@
         if (tagsWasStatic) heroTags.style.position = 'relative';
         heroTags.appendChild(sg);
         sg.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 120, delay: M0, fill: 'both' });
-        later(() => { sg.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 200, fill: 'forwards' }); later(() => { sg.remove(); if (tagsWasStatic) heroTags.style.position = ''; }, 250); }, M0 + MD + 200);
+        later(() => { sg.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 200, fill: 'forwards' }); later(() => { sg.remove(); if (tagsWasStatic) heroTags.style.position = ''; }, 250); }, landed + 200);
         const H = cursor(P);
-        track(H, [{ t: 0, x: vw() + 30, y: grab.y + dy + 10, o: 0 }, { t: M0, x: grab.x + dx, y: grab.y + dy }, { t: M0 + MD, x: grab.x, y: grab.y, e: DRAG }, { t: M0 + MD + 200, x: grab.x, y: grab.y }, { t: M0 + MD + 450, x: grab.x + 20, y: grab.y + 20, o: 0 }]);
-        // the rest of the hero (toggle, button) follows as soon as the title and tags are in
+        track(H, [{ t: 0, x: vw() + 30, y: grab.y + dy + 10, o: 0 }, { t: M0, x: grab.x + dx, y: grab.y + dy }, { t: landed, x: grab.x, y: grab.y, e: land.easing }, { t: landed + 200, x: grab.x, y: grab.y }, { t: landed + 450, x: grab.x + 20, y: grab.y + 20, o: 0 }]);
+        // the rest of the hero (toggle, button) follows as soon as the title and tags are in; it
+        // doesn't wait for the spring to settle
         const rest = Math.max(typed, M0 + MD) + 50;
         heroParts.filter((e) => e !== heroTitle && e !== heroTags).forEach((e, i) => fadeIn(e, rest + i * 80, 400, 6, EASE));
       } else if (hero && heroTitle && slug === 'artikulate') {

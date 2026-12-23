@@ -184,6 +184,7 @@ const tags = tagLabels(project.tags, lang);
     /* the picture rests at 103% and presses back to 100%, so it shrinks without its edges ever
        coming away from the tile's (at 97% a strip of the tile's colour showed round it) */
     .card__img { scale: 1.03; transition: scale var(--mi-spring) var(--spring); }
+    @media (max-width: 700px) { .card__img { scale: 1.05; } }   /* a smaller tile, so it travels a little further to be felt */
     /* Circle and arrow change colour in the same frame, with no fade: Safari can freeze the page the
        moment the next one starts loading, and a fade caught halfway left a white arrow on white */
     .card__arrow { transition: scale var(--mi-spring) var(--spring); }
@@ -196,7 +197,7 @@ const tags = tagLabels(project.tags, lang);
     .card::after { inset: -1px; transition: box-shadow var(--mi-spring) var(--ease); }
     .card.is-down::after, .card.is-pressed::after { box-shadow: inset 0 0 0 100vmax color-mix(in srgb, color-mix(in srgb, var(--band-bg) var(--press-k, 45%), #000) var(--press-a, 60%), transparent); transition-duration: 160ms; }
     .card[data-slug='campus-culture'] { --press-a: 35%; --press-k: 60%; }
-    .card.is-down .card__arrow, .card.is-pressed .card__arrow { background: var(--text); scale: 0.92; }
+    .card.is-down .card__arrow, .card.is-pressed .card__arrow { background: var(--text); scale: 0.84; }
     .card.is-down .card__arrow::before, .card.is-pressed .card__arrow::before { border-color: var(--bg); translate: 2px 0; }
   }
   @media (max-width: 700px) { .card__title { font-size: 26px; } }
@@ -204,6 +205,7 @@ const tags = tagLabels(project.tags, lang);
 
 <script>
   import { journey } from '../scripts/journey';
+  import { springTo } from '../scripts/spring';
   // MOCKUP (journey): once the set has slid in as wireframes, each card fills in, top to bottom
   if (journey()) {
     const all = [...document.querySelectorAll<HTMLElement>('.card')];
@@ -236,7 +238,7 @@ const tags = tagLabels(project.tags, lang);
         ls.forEach((l) => trace(l, Math.hypot(w, h), 280, d + 160));
       }
       c.querySelectorAll('.cw-title, .cw-sub, .cw-tags span').forEach((b, k) => b.animate([{ transform: 'scaleX(0)' }, { transform: 'none' }], { duration: 240, delay: d + 60 + k * 40, easing: E, fill: 'backwards' }));
-      c.querySelector('.cw-arrow')?.animate([{ transform: 'scale(0)' }, { transform: 'none' }], { duration: 220, delay: d + 240, easing: 'cubic-bezier(0.2, 0, 0, 1)', fill: 'backwards' });
+      c.querySelector('.cw-arrow')?.animate([{ transform: 'scale(0)' }, { transform: 'none' }], { ...springTo(32), delay: d + 240, fill: 'backwards' });
     });
     const fill = () => { if (seen) return; draw(); all.forEach((c, i) => window.setTimeout(() => c.classList.remove('is-wire'), 620 + i * 130)); };
     const first = all[0];

@@ -219,7 +219,7 @@ const switchHref = alternate ? otherLangPath(path, lang) : (lang === 'zh' ? '/' 
   .nav__tool:active { background-color: #bdbdbd; color: var(--bg); transition-duration: var(--mi-press); }
   .nav__tool:focus-visible, .nav__name:focus-visible, .nav__item:focus-visible { outline: 2px solid var(--text); outline-offset: -3px; }
   /* Menu button: two lines that turn into a cross */
-  .nav__burger span { position: absolute; width: 18px; height: 1.5px; background: currentColor; transition: transform 250ms cubic-bezier(0.2, 0, 0, 1); }
+  .nav__burger span { position: absolute; width: 18px; height: 1.5px; background: currentColor; transition: transform var(--mi-spring) var(--spring); }
   .nav__burger { position: relative; }
   .nav__burger span:first-child { transform: translateY(-3.5px); }
   .nav__burger span:last-child { transform: translateY(3.5px); }
@@ -249,10 +249,11 @@ const switchHref = alternate ? otherLangPath(path, lang) : (lang === 'zh' ? '/' 
   @media (hover: hover) { .nav__item:hover { color: var(--text); background-color: rgba(255, 255, 255, 0.04); transition-duration: var(--mi-in); } }
   .nav__item:active { color: var(--text); background-color: rgba(255, 255, 255, 0.08); }
   /* the rows come in just after the panel opens */
-  .nav__item { opacity: 0; transform: translateY(-6px); transition: opacity 200ms var(--ease), transform 250ms var(--ease), color var(--mi-out) var(--ease), background-color var(--mi-out) var(--ease); }
+  .nav__item { opacity: 0; transform: translateY(-12px); transition: opacity 200ms var(--ease), transform 250ms var(--ease), color var(--mi-out) var(--ease), background-color var(--mi-out) var(--ease); }
   .nav__item-text { display: inline-block; transition: scale var(--mi-spring) var(--spring); }
   .nav__item:active .nav__item-text { scale: 0.97; transition-duration: var(--mi-press); }
-  .nav.is-open .nav__item { opacity: 1; transform: none; }
+  /* in on the spring; closing keeps the plain ease above */
+  .nav.is-open .nav__item { opacity: 1; transform: none; transition: opacity 200ms var(--ease), transform var(--mi-spring) var(--spring), color var(--mi-out) var(--ease), background-color var(--mi-out) var(--ease); }
   .nav.is-open .nav__item:nth-child(1) { transition-delay: 60ms, 60ms, 0s, 0s; }
   .nav.is-open .nav__item:nth-child(2) { transition-delay: 110ms, 110ms, 0s, 0s; }
   @media (min-width: 901px) { .nav__item { font-size: 32px; padding: 22px 24px; } .nav__name { padding: 0 16px; } }

@@ -80,7 +80,7 @@ const tags = tagLabels(project.tags, lang);
     .band:has(.band__link:hover) .btn :global(.btn__ar > svg + svg) { transform: none; }
   }
   .band:has(.band__link:focus-visible) .btn { background: var(--text); color: var(--bg); }
-  .band:has(.band__link:active) .btn { background: #bdbdbd; border-color: #bdbdbd; color: var(--bg); scale: 0.96; transition-duration: var(--mi-press); }
+  .band:has(.band__link:active) .btn { background: #bdbdbd; border-color: #bdbdbd; color: var(--bg); scale: 0.94; transition-duration: var(--mi-press); }
   /* Figma selection only where the whole band is the link (phones) */
   .band__sel { display: none; }
   .band__text { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; }
@@ -126,8 +126,8 @@ const tags = tagLabels(project.tags, lang);
      springs back on release */
   @media (hover: none) {
     .band::after { inset: -1px; transition: box-shadow var(--mi-spring) var(--ease); }   /* past the edges: see LandingCard.astro */
-    /* rests at 103% and presses back to 100%: it shrinks without its edges coming away */
-    .band__img { scale: 1.03; transition: scale var(--mi-spring) var(--spring); }
+    /* rests at 105% and presses back to 100%: it shrinks without its edges coming away */
+    .band__img { scale: 1.05; transition: scale var(--mi-spring) var(--spring); }
     .band.is-down::after, .band.is-pressed::after { box-shadow: inset 0 0 0 100vmax color-mix(in srgb, color-mix(in srgb, var(--band-bg) var(--press-k, 45%), #000) var(--press-a, 60%), transparent); transition-duration: 160ms; }
     .band[data-slug='campus-culture'] { --press-a: 35%; --press-k: 60%; }
     .band.is-down .band__img, .band.is-pressed .band__img { scale: 1; transition-duration: 160ms; }

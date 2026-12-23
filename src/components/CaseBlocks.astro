@@ -339,7 +339,7 @@ const imgStyle = (img: Img) => [img.bg ? `background:${img.bg}` : '', img.fit ? 
       border-right: 2px solid currentColor;
       border-bottom: 2px solid currentColor;
       transform: translateY(-3px) rotate(45deg);
-      transition: transform 0.2s ease;
+      transition: transform var(--mi-spring) var(--spring);
       flex-shrink: 0;
     }
     .cs__box--acc.is-open .cs__box-title::after { transform: translateY(2px) rotate(-135deg); }

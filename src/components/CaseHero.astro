@@ -143,6 +143,7 @@ const rest = m ? m[2] : '';
     .hero__meta { order: 1; width: 100%; margin-top: 8px; }
     .hero__meta > span { display: none; }
     .hero__meta:not(:has(.btn)) { display: none; }
+    .hero__meta .btn:active { scale: 0.96; }   /* as wide as the page, so it needs less than the small buttons */
     .hero__meta .btn { width: 100%; min-height: 44px; justify-content: center; text-align: center; padding: 8px 16px; }
     /* Frosted button: strong blur plus a light tint so the blur reads */
     .hero__meta .btn {
