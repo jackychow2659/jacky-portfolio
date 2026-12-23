@@ -15,6 +15,7 @@ const tags = tagLabels(project.tags, lang);
     <source media="(max-width: 700px)" srcset={imgPhone} width="620" height="171" />
     <img class="card__img" src={img} alt="" width="626" height="171" loading={eager ? 'eager' : 'lazy'} decoding="async" />
   </picture>
+  <span class="card__press" aria-hidden="true"></span>
   <span class="card__text">
     <span class="card__title">{project.title}</span>
     <span class="card__label">{project.label}</span>
@@ -194,8 +195,11 @@ const tags = tagLabels(project.tags, lang);
        teal stays a little brighter (white text still 7.3:1 there, 7.0:1 at rest) */
     /* 1px past every edge (the card clips it): while the picture eases back in, Safari draws it on
        its own layer, which can round to a pixel the shade doesn't reach and leave a light sliver */
-    .card::after { inset: -1px; transition: box-shadow var(--mi-spring) var(--ease); }
-    .card.is-down::after, .card.is-pressed::after { box-shadow: inset 0 0 0 100vmax color-mix(in srgb, color-mix(in srgb, var(--band-bg) var(--press-k, 45%), #000) var(--press-a, 60%), transparent); transition-duration: 160ms; }
+    /* Its own layer, faded in and out: as a shadow it repainted the whole card every frame */
+    .card__press { position: absolute; inset: -1px; z-index: 2; pointer-events: none; opacity: 0; transition: opacity 480ms var(--ease);
+      background: color-mix(in srgb, color-mix(in srgb, var(--band-bg) var(--press-k, 45%), #000) var(--press-a, 60%), transparent); }
+    .card::after { inset: -1px; }
+    .card.is-down .card__press, .card.is-pressed .card__press { opacity: 1; transition-duration: 160ms; }
     .card[data-slug='campus-culture'] { --press-a: 35%; --press-k: 60%; }
     .card.is-down .card__arrow, .card.is-pressed .card__arrow { background: var(--text); scale: 0.84; }
     .card.is-down .card__arrow::before, .card.is-pressed .card__arrow::before { border-color: var(--bg); translate: 2px 0; }
@@ -205,7 +209,7 @@ const tags = tagLabels(project.tags, lang);
 
 <script>
   import { journey } from '../scripts/journey';
-  import { springTo } from '../scripts/spring';
+  import { spring } from '../scripts/spring';
   // MOCKUP (journey): once the set has slid in as wireframes, each card fills in, top to bottom
   if (journey()) {
     const all = [...document.querySelectorAll<HTMLElement>('.card')];
@@ -238,7 +242,8 @@ const tags = tagLabels(project.tags, lang);
         ls.forEach((l) => trace(l, Math.hypot(w, h), 280, d + 160));
       }
       c.querySelectorAll('.cw-title, .cw-sub, .cw-tags span').forEach((b, k) => b.animate([{ transform: 'scaleX(0)' }, { transform: 'none' }], { duration: 240, delay: d + 60 + k * 40, easing: E, fill: 'backwards' }));
-      c.querySelector('.cw-arrow')?.animate([{ transform: 'scale(0)' }, { transform: 'none' }], { ...springTo(32), delay: d + 240, fill: 'backwards' });
+      const pop = spring(32);
+      c.querySelector('.cw-arrow')?.animate(pop.at.map((p) => ({ transform: `scale(${p})` })), { duration: pop.duration, delay: d + 240, fill: 'backwards' });
     });
     const fill = () => { if (seen) return; draw(); all.forEach((c, i) => window.setTimeout(() => c.classList.remove('is-wire'), 620 + i * 130)); };
     const first = all[0];

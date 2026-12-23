@@ -146,13 +146,11 @@ body { overflow-x: clip; }
   /* Spring (21 Dec, after Apple's; firmer 23 Dec, when it passed its mark by under half a pixel and
      couldn't be seen): objects have give, text and full-width slides don't. Pressed things go in
      quickly (--mi-press) and come back past their place once, by about 9%. Script animations use
-     the same spring from scripts/spring.ts. Browsers without linear() get the plain ease */
-  --spring: cubic-bezier(0.2, 0, 0, 1);
-  --mi-spring: 520ms;
+     the same spring from scripts/spring.ts. A bezier fitted to that spring, not linear(...):
+     Safari only lets its graphics chip run beziers, and linear() dropped frames */
+  --spring: cubic-bezier(0.336, 0.412, 0.167, 1.39);
+  --mi-spring: 400ms;
   --fig: #0d99ff;   /* Figma's selection blue, the same as Jacky's cursor */
-}
-@supports (transition-timing-function: linear(0, 1)) {
-  :root { --spring: linear(0, 0.073, 0.242, 0.447, 0.645, 0.814, 0.941, 1.026, 1.074, 1.093, 1.092, 1.079, 1.061, 1.041, 1.024, 1.01, 1.001, 0.995, 0.992, 0.991, 1); }
 }
 /* Our own press states replace the browser's grey tap flash on phones */
 a, button, [role='slider'] { -webkit-tap-highlight-color: transparent; }

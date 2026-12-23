@@ -75,7 +75,7 @@
 </style>
 
 <script>
-  import { springTo } from '../scripts/spring';
+  import { spring } from '../scripts/spring';
   const root = document.documentElement;
   if (root.classList.contains('motion')) {
     root.classList.add('motion-ready');
@@ -134,7 +134,7 @@
     // ---------- tools ----------
     const EASE = 'cubic-bezier(0.2, 0, 0, 1)';
     const DRAG = 'cubic-bezier(0.4, 0, 0.2, 1)';
-    // Objects (tags, pictures, arrows) land on a spring, springTo; text, frames, lines and full-width
+    // Objects (tags, pictures, arrows) land on a spring; text, frames, lines and full-width
     // slides stop exactly where they belong
     const WHO = { jacky: { name: 'Jacky', colour: '#0D99FF' }, hannah: { name: 'Hannah', colour: '#9747FF' }, claude: { name: 'Claude', colour: '#D97757' } };
     type Who = keyof typeof WHO;
@@ -169,12 +169,18 @@
       return c;
     };
     const toText = (c: HTMLElement) => { const label = c.querySelector('span')?.outerHTML ?? ''; c.innerHTML = IBEAM + label; c.classList.add('is-text'); };
-    type Pt = { t: number; x: number; y: number; o?: number; e?: string };
+    type Pt = { t: number; x: number; y: number; o?: number; e?: string; s?: number[] };
     // Moves a cursor through timed points (cursor tip lands on x, y). Removes it at the end.
     const track = (c: HTMLElement, pts: Pt[]) => {
       const T = pts[pts.length - 1].t;
-      // A point's `e` is the easing used to travel into it, so cursors move in step with what they drag
-      c.animate(pts.map((p, i) => ({ transform: `translate(${p.x - 2}px, ${p.y - 1}px)`, opacity: p.o ?? 1, offset: p.t / T, easing: pts[i + 1]?.e || EASE })), { duration: T, fill: 'forwards' });
+      // A point's `e` is the easing used to travel into it (`s`: the steps of a spring), so cursors
+      // move in step with what they drag
+      const kf = (x: number, y: number, t: number, o: number, easing: string): Keyframe => ({ transform: `translate(${x - 2}px, ${y - 1}px)`, opacity: o, offset: t / T, easing });
+      c.animate(pts.flatMap((p, i) => {
+        const n = pts[i + 1], s = n?.s;
+        if (!s) return [kf(p.x, p.y, p.t, p.o ?? 1, n?.e || EASE)];
+        return s.slice(0, -1).map((q, k) => kf(p.x + (n.x - p.x) * q, p.y + (n.y - p.y) * q, p.t + ((n.t - p.t) * k) / (s.length - 1), p.o ?? 1, 'linear'));
+      }), { duration: T, fill: 'forwards' });
       // Flip the name tag near the right edge; timers rather than animation frames (see the checker note).
       // It flips once the cursor is on screen near the edge and heading for it, and flips back once it
       // has left the edge: going by where it was alone, a cursor coming in from the right flicked its
@@ -577,32 +583,44 @@
       const after = rest.map(({ p }) => p.offsetHeight);
       plain.forEach(({ p, delay }) => focusIn(p, delay));
       rest.forEach(({ p, delay }, i) => {
-        const { words, undo } = cut[i];
+        const { words, count, undo } = cut[i];
         // If the split moved a line break after all, put the text back and use the plain entrance
         if (Math.abs(after[i] - before[i]) > 1) { undo(); focusIn(p, delay); return; }
-        const per = Math.min(12, 350 / Math.max(words.length, 1));
-        words.forEach((w, k) => w.animate([{ opacity: 0.12 }, { opacity: 1 }], { duration: 250, delay: delay + k * per, easing: EASE, fill: 'backwards' }));
-        later(undo, delay + words.length * per + 290);
+        const per = Math.min(12, 350 / Math.max(count, 1));
+        words.forEach(({ sp, k }) => sp.animate([{ opacity: 0.12 }, { opacity: 1 }], { duration: 250, delay: delay + k * per, easing: EASE, fill: 'backwards' }));
+        later(undo, delay + count * per + 290);
       });
     };
     const splitWords = (p: HTMLElement) => {
       const walker = document.createTreeWalker(p, NodeFilter.SHOW_TEXT);
       const texts: Text[] = [];
       for (let n = walker.nextNode() as Text | null; n; n = walker.nextNode() as Text | null) texts.push(n);
-      const words: HTMLElement[] = [];
-      const undo = texts.map((n) => {
-        const nodes = wordParts(n.data).map((w) => {
-          if (/^\s+$/.test(w)) return document.createTextNode(w);
-          const sp = document.createElement('span');
-          sp.textContent = w;
-          words.push(sp);
-          return sp;
+      // Words that would start within the same frame share one span (23 Dec): in a long paragraph
+      // they start 5ms or so apart and a frame is 16ms, so it looks the same with a third of the pieces
+      const cut = texts.map((n) => wordParts(n.data));
+      const count = cut.flat().filter((w) => !/^\s+$/.test(w)).length;
+      const group = Math.max(1, Math.round(16 / Math.min(12, 350 / Math.max(count, 1))));
+      const words: { sp: HTMLElement; k: number }[] = [];   // k: which word it starts at
+      let k = 0;
+      const undo = texts.map((n, ti) => {
+        const nodes: Node[] = [];
+        let sp: HTMLElement | null = null, held = 0, gap = '';
+        cut[ti].forEach((w) => {
+          if (/^\s+$/.test(w)) { gap += w; return; }
+          if (!sp || held >= group) {
+            if (gap) nodes.push(document.createTextNode(gap));
+            sp = document.createElement('span'); held = 0;
+            words.push({ sp, k }); nodes.push(sp);
+            sp.textContent = w;
+          } else sp.textContent += gap + w;
+          gap = ''; held++; k++;
         });
+        if (gap) nodes.push(document.createTextNode(gap));
         if (!nodes.length) return () => {};
         n.replaceWith(...nodes);
-        return () => { nodes[0].before(n); nodes.forEach((x) => x.remove()); };
+        return () => { (nodes[0] as ChildNode).before(n); nodes.forEach((x) => (x as ChildNode).remove()); };
       });
-      return { words, undo: () => undo.forEach((u) => u()) };
+      return { words, count, undo: () => undo.forEach((u) => u()) };
     };
     // Text starts once its top is 90% of the way down the screen (images and cursor moments: 70%),
     // so the lower part of the screen isn't left blank while someone scrolls
@@ -628,9 +646,11 @@
       if (img.getBoundingClientRect().left >= window.innerWidth - 8) return;
       // Starts slightly smaller and expands to fill its space
       // and a touch past it: each side travels 5% of the width, and no more than 4px too far
-      const play = (wait: number) => img.animate(
-        [{ opacity: 0, transform: 'scale(0.9)' }, { opacity: 1, offset: 0.45 }, { opacity: 1, transform: 'scale(1)' }],
-        { ...springTo(img.offsetWidth * 0.05), delay: wait, fill: 'backwards' });
+      const play = (wait: number) => {
+        const { at, duration } = spring(img.offsetWidth * 0.05);
+        img.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 110, delay: wait, easing: 'ease-out', fill: 'backwards' });
+        img.animate(at.map((p) => ({ transform: `scale(${0.9 + 0.1 * p})` })), { duration, delay: wait, fill: 'backwards' });
+      };
       // Decoded first (off the main thread), so the entrance doesn't stall on its first frame.
       // Held hidden while it decodes: shown as it was, About's portrait flashed up at full strength,
       // vanished and then faded in
@@ -748,9 +768,9 @@
             const title = it.querySelector<HTMLElement>('.band__title');
             const bg = getComputedStyle(it).getPropertyValue('--band-bg').trim();
             if (title && !it.matches('.band--next')) drawLine(title, d + 300, bg ? `color-mix(in srgb, ${bg} 55%, #fff)` : undefined);
-            it.querySelector('.card__arrow')?.animate(
-              [{ opacity: 0, transform: 'translateY(-50%) scale(0.5)' }, { opacity: 1, transform: 'translateY(-50%) scale(1)' }],
-              { ...springTo(16), delay: d + 300, fill: 'backwards' });
+            const arrow = it.querySelector('.card__arrow'), pop = spring(16);
+            arrow?.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 160, delay: d + 300, easing: 'ease-out', fill: 'backwards' });
+            arrow?.animate(pop.at.map((p) => ({ transform: `translateY(-50%) scale(${0.5 + 0.5 * p})` })), { duration: pop.duration, delay: d + 300, fill: 'backwards' });
           }); }); },
         });
         return;
@@ -837,7 +857,7 @@
           const right = rightOf(at), L = right + 1, W = right - rt.x + 6;
           caret.style.left = `${L}px`;
           box.style.width = `${W}px`;
-          caret.animate([{ left: `${lastL}px` }, { left: `${L}px` }], { duration: per, easing: 'linear' });
+          caret.animate([{ transform: `translateX(${lastL - L}px)` }, { transform: 'translateX(0)' }], { duration: per, easing: 'linear' });
           box.animate([{ width: `${lastW}px` }, { width: `${W}px` }], { duration: per, easing: 'linear' });
           lastL = L; lastW = W;
         };
@@ -857,12 +877,10 @@
         // timing and easing
         const M0 = Math.round(250 * SP), MD = Math.round(600 * SP), dx = vw() - rg.x + 10, dy = 14;
         // Lands on a spring, about 8px past its place and back, settled before the guides show
-        const land = springTo(dx, 8, 360);
+        const land = spring(dx, 8, 360);
         const grab = { x: rg.x + rg.w * 0.55, y: rg.y + rg.h * 0.6 };
         showNow(heroTags);
-        const move: Keyframe[] = [
-          { transform: `translate(${dx}px, ${dy}px)`, easing: land.easing },
-          { transform: 'translate(0, 0)' }];
+        const move: Keyframe[] = land.at.map((p) => ({ transform: `translate(${dx * (1 - p)}px, ${dy * (1 - p)}px)` }));
         // Layout grid and guides while the tags are placed: faint columns across the hero, then
         // a red alignment guide on the title's left edge and the spacing between title and tags
         const heroBox = abs(hero);
@@ -906,7 +924,7 @@
         sg.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 120, delay: M0, fill: 'both' });
         later(() => { sg.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 200, fill: 'forwards' }); later(() => { sg.remove(); if (tagsWasStatic) heroTags.style.position = ''; }, 250); }, landed + 200);
         const H = cursor(P);
-        track(H, [{ t: 0, x: vw() + 30, y: grab.y + dy + 10, o: 0 }, { t: M0, x: grab.x + dx, y: grab.y + dy }, { t: landed, x: grab.x, y: grab.y, e: land.easing }, { t: landed + 200, x: grab.x, y: grab.y }, { t: landed + 450, x: grab.x + 20, y: grab.y + 20, o: 0 }]);
+        track(H, [{ t: 0, x: vw() + 30, y: grab.y + dy + 10, o: 0 }, { t: M0, x: grab.x + dx, y: grab.y + dy }, { t: landed, x: grab.x, y: grab.y, s: land.at }, { t: landed + 200, x: grab.x, y: grab.y }, { t: landed + 450, x: grab.x + 20, y: grab.y + 20, o: 0 }]);
         // the rest of the hero (toggle, button) follows as soon as the title and tags are in; it
         // doesn't wait for the spring to settle
         const rest = Math.max(typed, M0 + MD) + 50;
