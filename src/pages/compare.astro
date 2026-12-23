@@ -1,0 +1,55 @@
+---
+// PREVIEW ONLY: the live More Projects next to the slideshow, both working, at desktop size
+const panes = [
+  { name: 'Live now', note: 'Every project stacked', src: '/projects-now' },
+  { name: 'Concept', note: 'Slideshow, thumbnails only', src: '/projects' },
+];
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" /><meta name="robots" content="noindex" />
+    <title>More Projects: live and concept</title>
+  </head>
+  <body>
+    <main>
+      {panes.map((p) => (
+        <section>
+          <header><h1>{p.name}</h1><p>{p.note}</p><a href={`${p.src}#other-work`} target="_blank">Open full size</a></header>
+          <div class="pane"><iframe src={p.src} title={p.name} width="1440"></iframe></div>
+        </section>
+      ))}
+    </main>
+    <script>
+      // Each page is laid out 1440px wide, as on a laptop, then scaled down to fit its half
+      const fit = () => document.querySelectorAll<HTMLElement>('.pane').forEach((p) => {
+        const f = p.querySelector('iframe')!, k = p.clientWidth / 1440;
+        f.style.height = `${p.clientHeight / k}px`;
+        f.style.transform = `scale(${k})`;
+      });
+      fit();
+      addEventListener('resize', fit);
+      document.querySelectorAll<HTMLIFrameElement>('iframe').forEach((f) => {
+        const go = () => setTimeout(() => {
+          const w = f.contentWindow!, h = w.document.querySelector('#other-work');
+          if (h) w.scrollTo({ top: h.getBoundingClientRect().top + w.scrollY - 110, behavior: 'instant' });
+        }, 600);
+        f.addEventListener('load', go);
+        if (f.contentDocument?.readyState === 'complete' && f.contentDocument.querySelector('#other-work')) go();
+      });
+    </script>
+    <style is:global>
+      * { box-sizing: border-box; margin: 0; }
+      body { background: #101010; color: #fff; font: 16px/24px 'Nunito Sans', system-ui, sans-serif; }
+      main { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; height: 100vh; height: 100dvh; padding: 16px; }
+      section { display: flex; flex-direction: column; gap: 12px; min-width: 0; min-height: 0; }
+      header { display: flex; align-items: baseline; gap: 12px; }
+      h1 { font-size: 20px; }
+      p { color: #999; }
+      a { margin-left: auto; color: #fff; padding: 10px 0; white-space: nowrap; }
+      .pane { flex: 1; min-height: 0; overflow: hidden; border: 1px solid #575757; }
+      iframe { display: block; border: 0; width: 1440px; transform-origin: 0 0; }
+      @media (max-width: 900px) { main { grid-template-columns: 1fr; } p { display: none; } }
+    </style>
+  </body>
+</html>

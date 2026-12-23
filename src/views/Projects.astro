@@ -7,8 +7,8 @@ import Slideshow from '../components/Slideshow.astro';
 import { projects, otherWork } from '../data/site';
 import { type Lang, zh } from '../i18n';
 import { localizeProject, localizeOtherWork } from '../i18n/content';
-interface Props { lang?: Lang }
-const { lang = 'en' } = Astro.props;
+interface Props { lang?: Lang; /** PREVIEW ONLY: the rows that are live now */ rows?: boolean }
+const { lang = 'en', rows = false } = Astro.props;
 const small = otherWork.map((item) => localizeOtherWork(item, lang));
 const t = lang === 'zh'
   ? { title: zh('projects.title'), desc: zh('projects.meta_description'), other: zh('projects.other_work') }
@@ -27,7 +27,7 @@ const t = lang === 'zh'
 
   <section class="wrap other" aria-labelledby="other-work">
     <h2 id="other-work" class="h1 underlined">{t.other}</h2>
-    <Slideshow items={small} lang={lang} />
+    {!rows && <Slideshow items={small} lang={lang} />}
     <div class="other__rows">
       {small.map((item) => <OtherWorkRow item={item} lang={lang} />)}
     </div>
