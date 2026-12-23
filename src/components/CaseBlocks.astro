@@ -124,16 +124,22 @@ const imgStyle = (img: Img) => [img.bg ? `background:${img.bg}` : '', img.fit ? 
             return <div class="cs__spacer" aria-hidden="true"></div>;
           case 'video':
             return (
-              <video class="cs__wide cs__video" src={b.clip.src} poster={b.clip.poster} aria-label={b.clip.label}
-                width={b.clip.width} height={b.clip.height} muted loop playsinline preload="none"></video>
+              <div class="cs__loop">
+                <video class="cs__wide cs__video" src={b.clip.src} poster={b.clip.poster} aria-label={b.clip.label}
+                  width={b.clip.width} height={b.clip.height} muted loop playsinline preload="none"></video>
+                <button type="button" class="cs__pause" hidden data-play={lang === 'zh' ? '播放动画' : 'Play clip'} data-pause={lang === 'zh' ? '暂停动画' : 'Pause clip'}><svg viewBox="0 0 16 16" aria-hidden="true"><path class="cs__pause-on" d="M5.5 3.5v9M10.5 3.5v9" /><path class="cs__pause-off" d="M5 3l7.5 5L5 13z" /></svg></button>
+              </div>
             );
           case 'videos':
             return (
               <div class="cs__videos">
                 {b.clips.map((c) => (
                   <figure class="cs__clip">
-                    <video class="cs__video" src={c.src} poster={c.poster} aria-label={c.label}
-                      width={c.width} height={c.height} muted loop playsinline preload="none"></video>
+                    <div class="cs__loop">
+                      <video class="cs__video" src={c.src} poster={c.poster} aria-label={c.label}
+                        width={c.width} height={c.height} muted loop playsinline preload="none"></video>
+                      <button type="button" class="cs__pause" hidden data-play={lang === 'zh' ? '播放动画' : 'Play clip'} data-pause={lang === 'zh' ? '暂停动画' : 'Pause clip'}><svg viewBox="0 0 16 16" aria-hidden="true"><path class="cs__pause-on" d="M5.5 3.5v9M10.5 3.5v9" /><path class="cs__pause-off" d="M5 3l7.5 5L5 13z" /></svg></button>
+                    </div>
                     {c.caption && <figcaption class="caption muted">{c.caption}</figcaption>}
                   </figure>
                 ))}
@@ -190,6 +196,21 @@ const imgStyle = (img: Img) => [img.bg ? `background:${img.bg}` : '', img.fit ? 
   .cs__callout p { max-width: var(--readable); }
   /* Screen-recorded loops: same frames as images, captions under each in a row */
   .cs__video { display: block; width: 100%; height: auto; background: #101010; }
+  /* Pause and play, on the corner of each clip */
+  .cs__loop { position: relative; }
+  .cs__pause {
+    position: absolute; left: 8px; bottom: 8px; width: 44px; height: 44px; padding: 0;
+    display: flex; align-items: center; justify-content: center;
+    border: 1px solid var(--stroke); background: rgba(30, 30, 30, 0.85); color: var(--text); cursor: pointer;
+    transition: border-color var(--mi-out) var(--ease);
+  }
+  .cs__pause[hidden] { display: none; }
+  .cs__pause svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: square; stroke-linejoin: miter; }
+  .cs__pause-off, .cs__pause.is-paused .cs__pause-on { display: none; }
+  .cs__pause.is-paused .cs__pause-off { display: inline; }
+  @media (hover: hover) { .cs__pause:hover { border-color: var(--text); transition-duration: var(--mi-in); } }
+  .cs__pause:active { opacity: 0.7; }
+  .cs__pause:focus-visible { outline: 2px solid var(--text); outline-offset: 2px; }
   .cs__videos { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; }
   .cs__clip { margin: 0; display: flex; flex-direction: column; gap: 12px; }
   .cs__clip .cs__video { aspect-ratio: 3 / 2; object-fit: cover; }
@@ -454,16 +475,36 @@ const imgStyle = (img: Img) => [img.bg ? `background:${img.bg}` : '', img.fit ? 
     window.addEventListener('resize', () => { if (window.innerWidth !== w) { w = window.innerWidth; refit(); } });
   }
 
-  // Loops play only while on screen, and not at all with reduced motion (the first frame shows instead)
+  // Loops play only while on screen, and not by themselves with reduced motion (the first frame shows
+  // instead). Each has a pause button, and one the visitor has paused stays paused
   {
     const vids = [...document.querySelectorAll<HTMLVideoElement>('.cs__video')];
     const still = window.matchMedia('(prefers-reduced-motion: reduce)');
     const io = new IntersectionObserver((entries) => entries.forEach((e) => {
       const v = e.target as HTMLVideoElement;
-      if (e.isIntersecting && !still.matches) v.play().catch(() => {}); else v.pause();
+      const wants = v.dataset.wants ? v.dataset.wants === 'play' : !still.matches;   // the visitor's choice first
+      if (e.isIntersecting && wants) v.play().catch(() => {}); else v.pause();
     }), { threshold: 0.35 });
-    vids.forEach((v) => { v.muted = true; io.observe(v); });
-    still.addEventListener('change', () => vids.forEach((v) => { if (still.matches) v.pause(); }));
+    vids.forEach((v) => {
+      v.muted = true;
+      const btn = v.parentElement!.querySelector<HTMLButtonElement>('.cs__pause')!;
+      const show = () => {
+        const paused = v.dataset.wants ? v.dataset.wants === 'pause' : still.matches;
+        btn.classList.toggle('is-paused', paused);
+        btn.setAttribute('aria-label', `${paused ? btn.dataset.play : btn.dataset.pause}: ${v.getAttribute('aria-label')}`);
+      };
+      btn.hidden = false;
+      show();
+      still.addEventListener('change', show);
+      btn.addEventListener('click', () => {
+        const play = btn.classList.contains('is-paused');
+        v.dataset.wants = play ? 'play' : 'pause';
+        if (play) v.play().catch(() => {}); else v.pause();
+        show();
+      });
+      io.observe(v);
+    });
+    still.addEventListener('change', () => vids.forEach((v) => { if (still.matches && v.dataset.wants !== 'play') v.pause(); }));
   }
 
   // Viewer: the rail switches the large image, which fades in over the last one
