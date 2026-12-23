@@ -3,13 +3,13 @@ import BtnArrow from './BtnArrow.astro';
 // Full-width project band on the Projects page.
 import type { Project } from '../data/site';
 import { type Lang, base, zh } from '../i18n';
-import { projectTags, tagLabels } from '../data/tags';
+import { tagLabels } from '../data/tags';
 interface Props { project: Project; lang?: Lang; open?: boolean; /** Small line above the title, which also makes the band slim (Next project). */ kicker?: string }
 const { project, lang = 'en', open = false, kicker } = Astro.props;
 const href = `${base(lang)}/${project.slug}`;
 const view = lang === 'zh' ? zh('projects.view_full') : 'View Full Project';
-const img = `/images/shared/shared-band-${project.slug}-wide.webp`;
-const tags = tagLabels(projectTags[project.slug], lang);
+const img = project.bandImage;
+const tags = tagLabels(project.tags, lang);
 ---
 <section class:list={["band", "fig-target", { "is-open": open, "band--next": kicker }]} data-slug={project.slug} style={`--band-bg: ${project.bandColour}; --label: ${project.landingLabel}; --band-cx: var(--band-cx-${project.slug})`}>
   <a class="band__link fig-link" data-astro-prefetch="viewport" href={href} aria-label={`${view}: ${project.title}`}></a>

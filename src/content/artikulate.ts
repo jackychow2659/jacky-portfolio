@@ -1,14 +1,10 @@
-import type { CaseStudy, Img } from '../data/types';
+import type { CaseStudyBody, Img } from '../data/types';
 
 const img = (name: string, alt: string, extra: Partial<Img> = {}): Img => ({ src: `/images/artikulate/artikulate-${name}.webp`, alt, ...extra });
 
-const study: CaseStudy = {
+const study: CaseStudyBody = {
   slug: 'artikulate',
-  title: 'ARtikulate',
-  label: 'Brand Identity & App Design',
   role: 'App Designer',
-  year: '2023',
-  description: 'Popular language apps teach you words, but rarely how to use them in a real conversation or whether you\'re saying them right. ARtikulate is an app concept for adult learners, using AR for real-life context and AI for pronunciation feedback. It came from my own problem: I grew up speaking Cantonese at home, and the Mandarin I learned at Chinese school had faded.',
   hero: img('01-hero', 'Three ARtikulate app screens on phones, next to the ARtikulate speech bubble logo'),
   heroBg: '#6796EB',
   heroWhiteText: true,

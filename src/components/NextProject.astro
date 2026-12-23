@@ -4,12 +4,13 @@
 // has read this far always has somewhere to go. Order follows the home page, and loops.
 import Band from './Band.astro';
 import { projects } from '../data/site';
-import { type Lang, zh } from '../i18n';
+import type { Lang } from '../i18n';
+import { localizeProject } from '../i18n/content';
 interface Props { slug: string; lang?: Lang }
 const { slug, lang = 'en' } = Astro.props;
 const i = projects.findIndex((p) => p.slug === slug);
 const next = projects[(i + 1) % projects.length];
-const project = lang === 'zh' ? { ...next, title: zh(`project.${next.slug}.title`), label: zh(`project.${next.slug}.label`), alt: zh(`project.${next.slug}.alt`) } : next;
+const project = localizeProject(next, lang);
 const label = lang === 'zh' ? '下一个项目' : 'Next project';
 ---
 <section class="next" aria-label={label}>

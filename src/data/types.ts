@@ -57,6 +57,7 @@ export interface CaseStudy {
   slug: string;
   title: string;
   label: string;
+  tags: import('./tags').Tag[];
   role: string;
   year: string;
   live?: string;
@@ -76,3 +77,6 @@ export interface CaseStudy {
   sections: Section[];
   seoDescription: string;
 }
+
+/** What a file in src/content holds: everything but the header, which is in the CMS. */
+export type CaseStudyBody = Omit<CaseStudy, 'title' | 'label' | 'tags' | 'year' | 'live' | 'description'>;

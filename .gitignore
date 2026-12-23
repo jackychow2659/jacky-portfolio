@@ -3,3 +3,6 @@ dist/
 .astro/
 .vercel/
 .DS_Store
+# made by scripts/cms-images.mjs on every build
+public/images/_cms/
+src/data/cms/images.generated.json

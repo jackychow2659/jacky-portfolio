@@ -1,14 +1,10 @@
-import type { CaseStudy, Img } from '../data/types';
+import type { CaseStudyBody, Img } from '../data/types';
 
 const img = (name: string, alt: string, extra: Partial<Img> = {}): Img => ({ src: `/images/personal-website/personal-website-${name}.webp`, alt, ...extra });
 
-const study: CaseStudy = {
+const study: CaseStudyBody = {
   slug: 'personal-website',
-  title: 'Personal Website',
-  label: 'Web',
   role: 'Web Designer',
-  year: '2026',
-  description: 'A graphic designer\'s move into UI, shown through the build of this site: the audit, the type fix, the system behind it and where it still falls short.',
   hero: img('01-hero', 'This portfolio website shown on two laptops'),
   heroBg: '#2F2F2F',
   seoDescription: 'Case study: auditing and rebuilding this portfolio in Figma with variables, auto layout, a type scale and a spacing system.',

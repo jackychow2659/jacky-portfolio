@@ -11,24 +11,6 @@ const ORDER: Tag[] = ['branding', 'web', 'app', 'graphic'];
 
 const EN: Record<Tag, string> = { branding: 'Branding', web: 'Web', app: 'App', graphic: 'Graphic' };
 
-/** Case studies, keyed by slug. */
-export const projectTags: Record<string, Tag[]> = {
-  momentum: ['branding', 'web'],
-  'campus-culture': ['web', 'graphic'],
-  artikulate: ['branding', 'app'],
-  'personal-website': ['web'],
-};
-
-/** Other Work, keyed by id. */
-export const otherWorkTags: Record<string, Tag[]> = {
-  easywell: ['graphic'],
-  noritake: ['graphic'],
-  pbtech: ['web'],
-  rmit: ['web'],
-  'type-specimen': ['graphic'],
-  eatful: ['branding'],
-};
-
 export function tagLabels(tags: Tag[] | undefined, lang: Lang = 'en'): string[] {
   if (!tags) return [];
   return ORDER.filter((t) => tags.includes(t)).map((t) => (lang === 'zh' ? zh(`tag.${t}`) : EN[t]));

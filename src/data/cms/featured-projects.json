@@ -1,0 +1,91 @@
+[
+  {
+    "page": "momentum",
+    "show": true,
+    "title": "Momentum+",
+    "titleZh": "Momentum+",
+    "label": "Branding & Web",
+    "labelZh": "品牌与网页",
+    "tags": [
+      "branding",
+      "web"
+    ],
+    "year": "2026",
+    "live": "https://momentumplus.co.nz/",
+    "description": "Brand and web design for Momentum+, co-designed with Hannah for founder Troy. I led the web design.",
+    "descriptionZh": "与 Hannah 共同为创始人 Troy 完成 Momentum+ 的品牌与网页设计。网页设计由我主导。",
+    "alt": "Momentum+ website shown on a laptop and a phone, next to the Momentum+ plus mark",
+    "altZh": "Momentum+ 网站展示在笔记本电脑和手机上，旁边是 Momentum+ 的加号标志",
+    "bandColour": "#252727",
+    "labelColour": "#999999",
+    "cardImage": "/images/shared/shared-band-momentum.webp",
+    "phoneImage": "/images/shared/shared-band-momentum-phone.webp",
+    "bandImage": "/images/shared/shared-band-momentum-wide.webp"
+  },
+  {
+    "page": "campus-culture",
+    "show": true,
+    "title": "Campus Culture",
+    "titleZh": "Campus Culture",
+    "label": "Web & Graphics",
+    "labelZh": "网页与平面",
+    "tags": [
+      "web",
+      "graphic"
+    ],
+    "year": "2026",
+    "live": "https://www.campusculture.co.nz/",
+    "description": "Campus Culture is a student-focused app startup targeting NZ and Australian campuses, helping students network and engage with university life.",
+    "descriptionZh": "Campus Culture 是一家面向新西兰和澳大利亚高校的学生应用初创公司，帮助学生建立人脉、融入大学生活。",
+    "alt": "Campus Culture website on a laptop, next to the Campus Culture logo",
+    "altZh": "笔记本电脑上的 Campus Culture 网站，旁边是 Campus Culture 的标志",
+    "bandColour": "#089996",
+    "labelColour": "#3BFBF7",
+    "cardImage": "/images/shared/shared-band-campus-culture.webp",
+    "phoneImage": "/images/shared/shared-band-campus-culture-phone.webp",
+    "bandImage": "/images/shared/shared-band-campus-culture-wide.webp"
+  },
+  {
+    "page": "artikulate",
+    "show": true,
+    "title": "ARtikulate",
+    "titleZh": "ARtikulate",
+    "label": "Brand Identity & App Design",
+    "labelZh": "品牌形象与应用设计",
+    "tags": [
+      "branding",
+      "app"
+    ],
+    "year": "2023",
+    "description": "Popular language apps teach you words, but rarely how to use them in a real conversation or whether you're saying them right. ARtikulate is an app concept for adult learners, using AR for real-life context and AI for pronunciation feedback. It came from my own problem: I grew up speaking Cantonese at home, and the Mandarin I learned at Chinese school had faded.",
+    "descriptionZh": "热门的语言学习 App 会教你单词，却很少教你怎么在真实对话中使用，也很少告诉你发音对不对。ARtikulate 是一款为成年学习者设计的 App 概念，用 AR 提供真实生活情境，用 AI 提供发音反馈。它源于我自己的问题：我从小在家说粤语，在中文学校学过的普通话也慢慢生疏了。",
+    "alt": "Three ARtikulate app screens on phones, next to the ARtikulate speech bubble logo",
+    "altZh": "手机上的三个 ARtikulate 应用界面，旁边是 ARtikulate 的对话气泡标志",
+    "bandColour": "#6796EB",
+    "labelColour": "#DCE7FB",
+    "cardImage": "/images/shared/shared-band-artikulate.webp",
+    "phoneImage": "/images/shared/shared-band-artikulate-phone.webp",
+    "bandImage": "/images/shared/shared-band-artikulate-wide.webp"
+  },
+  {
+    "page": "personal-website",
+    "show": true,
+    "title": "Personal Website",
+    "titleZh": "个人网站",
+    "label": "Web",
+    "labelZh": "网页",
+    "tags": [
+      "web"
+    ],
+    "year": "2026",
+    "description": "A graphic designer's move into UI, shown through the build of this site: the audit, the type fix, the system behind it and where it still falls short.",
+    "descriptionZh": "一名平面设计师向 UI 设计的转型，通过这个网站的搭建过程呈现：审查、字体层级的修正、背后的系统，以及仍有不足的地方。",
+    "alt": "This portfolio website shown on two laptops",
+    "altZh": "这个作品集网站展示在两台笔记本电脑上",
+    "bandColour": "#2F2F2F",
+    "labelColour": "#DDDDDD",
+    "cardImage": "/images/shared/shared-band-personal-website.webp",
+    "phoneImage": "/images/shared/shared-band-personal-website-phone.webp",
+    "bandImage": "/images/shared/shared-band-personal-website-wide.webp"
+  }
+]

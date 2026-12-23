@@ -8,7 +8,8 @@ import CaseBlocks from '../../components/CaseBlocks.astro';
 import NextProject from '../../components/NextProject.astro';
 import BackToTop from '../../components/BackToTop.astro';
 import { zhSections } from '../../i18n/cs';
-import type { CaseStudy } from '../../data/types';
+import type { CaseStudy, CaseStudyBody } from '../../data/types';
+import { withProject } from '../../data/case-study';
 import { zh, zhParas } from '../../i18n';
 import momentum from '../../content/momentum';
 import campusCulture from '../../content/campus-culture';
@@ -19,17 +20,13 @@ export function getStaticPaths() {
   return [momentum, campusCulture, artikulate, personalWebsite].map((cs) => ({ params: { slug: cs.slug }, props: { cs } }));
 }
 
-interface Props { cs: CaseStudy }
+interface Props { cs: CaseStudyBody }
 const { cs: en } = Astro.props;
 const k = (field: string) => `cs.${en.slug}.${field}`;
 
 const cs: CaseStudy = {
-  ...en,
-  title: zh(`project.${en.slug}.title`),
-  label: zh(`project.${en.slug}.label`),
+  ...withProject(en, 'zh'),
   role: zh(k('role')),
-  description: zh(k('description')),
-  hero: { ...en.hero, alt: zh(`project.${en.slug}.alt`) },
   roleText: zhParas(k('role_text')),
   roleTable: [
     [zh('cs.table.role'), zh(k('role'))],

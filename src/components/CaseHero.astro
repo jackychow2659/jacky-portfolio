@@ -2,10 +2,10 @@
 import BtnArrow from './BtnArrow.astro';
 import type { CaseStudy } from '../data/types';
 import { type Lang, zh } from '../i18n';
-import { projectTags, tagLabels } from '../data/tags';
+import { tagLabels } from '../data/tags';
 interface Props { cs: CaseStudy; lang?: Lang }
 const { cs, lang = 'en' } = Astro.props;
-const tags = tagLabels(projectTags[cs.slug], lang);
+const tags = tagLabels(cs.tags, lang);
 const t = lang === 'zh'
   ? { viewLive: zh('cs.view_live'), more: '展开全文', less: '收起' }
   : { viewLive: 'View Live Site', more: 'Read more', less: 'Show less' };

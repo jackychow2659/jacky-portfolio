@@ -6,9 +6,10 @@ import CaseBlocks from '../components/CaseBlocks.astro';
 import ProjectFrames from '../components/ProjectFrames.astro';
 import NextProject from '../components/NextProject.astro';
 import BackToTop from '../components/BackToTop.astro';
-import type { CaseStudy } from '../data/types';
-interface Props { cs: CaseStudy }
-const { cs } = Astro.props;
+import type { CaseStudyBody } from '../data/types';
+import { withProject } from '../data/case-study';
+interface Props { cs: CaseStudyBody }
+const cs = withProject(Astro.props.cs);
 ---
 <Base title={cs.title} active="projects" description={cs.seoDescription} motion>
   <CaseHero cs={cs} />

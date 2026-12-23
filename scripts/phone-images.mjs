@@ -6,7 +6,7 @@ import { readdir, readFile, writeFile, stat, unlink } from 'node:fs/promises';
 import path from 'node:path';
 import sharp from 'sharp';
 const ROOT = 'public', W = 1080, list = {};
-const skip = /shared-band|-hero\.webp|\/proto\/|-m\.webp$/;   // header and band art is cropped, not shown whole
+const skip = /_cms\/|shared-band|-hero\.webp|\/proto\/|-m\.webp$/;   // header and band art is cropped, not shown whole
 async function walk(dir) {
   for (const e of await readdir(dir, { withFileTypes: true })) {
     const p = path.join(dir, e.name);

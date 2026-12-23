@@ -1,0 +1,141 @@
+# The CMS for jackychowdesign.com: open app.pagescms.org and sign in with GitHub.
+# Saving there commits to this repo, and Vercel puts it live a minute or two later.
+media:
+  - name: more
+    label: More Projects pictures
+    input: public/images/other-work
+    output: /images/other-work
+    extensions: [webp, png, jpg, jpeg]
+    rename: safe
+    maxsize: 15MB
+  - name: featured
+    label: Featured Projects pictures
+    input: public/images/shared
+    output: /images/shared
+    extensions: [webp, png, jpg, jpeg]
+    rename: safe
+    maxsize: 15MB
+
+content:
+  - name: featured-projects
+    label: Featured Projects
+    type: file
+    path: src/data/cms/featured-projects.json
+    list:
+      collapsible:
+        collapsed: true
+        summary: '{index}. {title}'
+    fields:
+      - name: page
+        label: Case study
+        description: The page this project opens. A new case study page has to be built before it can be picked here.
+        type: select
+        required: true
+        options:
+          values:
+            - { value: momentum, label: Momentum+ }
+            - { value: campus-culture, label: Campus Culture }
+            - { value: artikulate, label: ARtikulate }
+            - { value: personal-website, label: Personal Website }
+      - name: show
+        label: Show on the site
+        description: Switch off to hide a project. Don't delete one, its page needs this entry.
+        type: boolean
+        default: true
+      - { name: title, label: Title, type: string, required: true }
+      - { name: titleZh, label: Title (Chinese), type: string, description: Leave empty to show the English. }
+      - { name: label, label: Label, type: string, required: true, description: 'The line under the title on desktop, like Branding & Web.' }
+      - { name: labelZh, label: Label (Chinese), type: string }
+      - name: tags
+        label: Tags
+        description: Shown on phones.
+        type: select
+        options:
+          multiple: true
+          values:
+            - { value: branding, label: Branding }
+            - { value: web, label: Web }
+            - { value: app, label: App }
+            - { value: graphic, label: Graphic }
+      - { name: year, label: Year, type: string, required: true }
+      - name: live
+        label: Live site link
+        description: Adds the View Live Site button. Leave empty for none.
+        type: string
+        pattern: { regex: '^https://.+$', message: Start with https:// }
+      - { name: description, label: Description, type: text, required: true, description: The intro at the top of the case study. Phones show the first sentence. }
+      - { name: descriptionZh, label: Description (Chinese), type: text }
+      - { name: alt, label: Picture description, type: string, required: true, description: 'What the picture shows, for screen readers.' }
+      - { name: altZh, label: Picture description (Chinese), type: string }
+      - name: bandColour
+        label: Project colour
+        description: 'Like #252727.'
+        type: string
+        required: true
+        pattern: { regex: '^#[0-9A-Fa-f]{6}$', message: 'Use a six-digit colour like #252727' }
+      - name: labelColour
+        label: Label colour
+        description: The label's colour on the home page card (desktop).
+        type: string
+        required: true
+        pattern: { regex: '^#[0-9A-Fa-f]{6}$', message: 'Use a six-digit colour like #252727' }
+      - { name: cardImage, label: Home card picture (desktop), type: image, required: true, options: { media: featured } }
+      - { name: phoneImage, label: Home card picture (phones), type: image, required: true, description: 'Mockups in the middle, no logo.', options: { media: featured } }
+      - { name: bandImage, label: My Projects band picture, type: image, required: true, description: Also used by the Next project band., options: { media: featured } }
+
+  - name: more-projects
+    label: More Projects
+    type: file
+    path: src/data/cms/more-projects.json
+    list:
+      collapsible:
+        collapsed: true
+        summary: '{index}. {title}'
+    fields:
+      - { name: title, label: Title, type: string, required: true }
+      - { name: titleZh, label: Title (Chinese), type: string, description: Leave empty to show the English. }
+      - name: show
+        label: Show on the site
+        type: boolean
+        default: true
+      - { name: category, label: Category, type: string, required: true, description: 'The line under the title on desktop, like Graphics.' }
+      - { name: categoryZh, label: Category (Chinese), type: string }
+      - name: tags
+        label: Tags
+        description: Shown on phones.
+        type: select
+        options:
+          multiple: true
+          values:
+            - { value: branding, label: Branding }
+            - { value: web, label: Web }
+            - { value: app, label: App }
+            - { value: graphic, label: Graphic }
+      - name: link
+        label: Link
+        description: A Behance link gets a View on Behance button, anything else View Live Site. Leave empty for no button.
+        type: string
+        pattern: { regex: '^https://.+$', message: Start with https:// }
+      - name: images
+        label: Pictures
+        description: Left to right. The row lays itself out from their shapes. PNG and JPG are fine, they're converted.
+        type: object
+        required: true
+        list:
+          min: 1
+          max: 12
+          collapsible:
+            collapsed: true
+            summary: '{index}. {alt}'
+        fields:
+          - { name: image, label: Picture, type: image, required: true, options: { media: more } }
+          - { name: alt, label: Description, type: string, required: true, description: 'What the picture shows, for screen readers.' }
+          - { name: altZh, label: Description (Chinese), type: string }
+          - { name: crop, label: Crop, type: number, description: 'Width divided by height, to trim a picture (1 is square). Leave empty to show all of it.', options: { min: 0.3, max: 4 } }
+      - { name: perRow, label: Pictures per row, type: number, description: Leave empty for one row., options: { min: 1, max: 6 } }
+
+settings:
+  commit:
+    templates:
+      update: 'CMS: update {path}'
+      create: 'CMS: add {path}'

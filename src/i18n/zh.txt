@@ -34,44 +34,6 @@ Jacky Chow 的作品集。他是一名常驻奥克兰的设计师，涉及网页
 [landing.featured]
 精选项目
 
-# ===== Project names, labels and image descriptions =====
-
-[project.momentum.title]
-Momentum+
-
-[project.momentum.label]
-品牌与网页
-
-[project.momentum.alt]
-Momentum+ 网站展示在笔记本电脑和手机上，旁边是 Momentum+ 的加号标志
-
-[project.campus-culture.title]
-Campus Culture
-
-[project.campus-culture.label]
-网页与平面
-
-[project.campus-culture.alt]
-笔记本电脑上的 Campus Culture 网站，旁边是 Campus Culture 的标志
-
-[project.artikulate.title]
-ARtikulate
-
-[project.artikulate.label]
-品牌形象与应用设计
-
-[project.artikulate.alt]
-手机上的三个 ARtikulate 应用界面，旁边是 ARtikulate 的对话气泡标志
-
-[project.personal-website.title]
-个人网站
-
-[project.personal-website.label]
-网页
-
-[project.personal-website.alt]
-这个作品集网站展示在两台笔记本电脑上
-
 # ===== My Projects page =====
 
 [projects.meta_description]
@@ -85,45 +47,6 @@ Jacky Chow 的案例研究：Momentum+、Campus Culture、ARtikulate 和这个�
 
 [projects.other_work]
 更多项目
-
-[other.easywell.title]
-Easy Well Life
-
-[other.easywell.category]
-平面设计
-
-[other.easywell.button]
-查看线上网站
-
-[other.noritake.title]
-Noritake 海报
-
-[other.noritake.category]
-海报
-
-[other.pbtech.title]
-PB Tech 网站重新设计
-
-[other.pbtech.category]
-网页设计
-
-[other.rmit.title]
-RMIT Artist Alley
-
-[other.rmit.category]
-网页设计
-
-[other.type-specimen.title]
-字体样本
-
-[other.type-specimen.category]
-平面设计
-
-[other.eatful.title]
-Eatful
-
-[other.eatful.category]
-品牌设计
 
 [other.behance_button]
 在 Behance 上查看
@@ -224,9 +147,6 @@ IT 技术员兼内部设计师
 [cs.momentum.role]
 网页与品牌设计师
 
-[cs.momentum.description]
-与 Hannah 共同为创始人 Troy 完成 Momentum+ 的品牌与网页设计。网页设计由我主导。
-
 [cs.momentum.meta_description]
 案例研究：为新西兰设计导向的家具平台 Momentum+ 打造品牌形象、文字标志、图标与网站设计。
 
@@ -246,9 +166,6 @@ Momentum+ 来找我时，概念已经成形。Troy 是一名建筑师，他发�
 [cs.campus-culture.role]
 网页设计主管兼平面设计师
 
-[cs.campus-culture.description]
-Campus Culture 是一家面向新西兰和澳大利亚高校的学生应用初创公司，帮助学生建立人脉、融入大学生活。
-
 [cs.campus-culture.meta_description]
 案例研究：为面向新西兰和澳大利亚高校的学生应用初创公司 Campus Culture 打造品牌形象、设计规范与网站设计。
 
@@ -265,9 +182,6 @@ Campus Culture 是一家面向新西兰和澳大利亚高校的学生应用初�
 
 [cs.artikulate.role]
 应用设计师
-
-[cs.artikulate.description]
-热门的语言学习 App 会教你单词，却很少教你怎么在真实对话中使用，也很少告诉你发音对不对。ARtikulate 是一款为成年学习者设计的 App 概念，用 AR 提供真实生活情境，用 AI 提供发音反馈。它源于我自己的问题：我从小在家说粤语，在中文学校学过的普通话也慢慢生疏了。
 
 [cs.artikulate.meta_description]
 案例研究：ARtikulate，一款结合 AR 与 AI 的语言学习应用概念，涵盖从调研、用户画像到测试与高保真界面的全过程。
@@ -286,9 +200,6 @@ Campus Culture 是一家面向新西兰和澳大利亚高校的学生应用初�
 [cs.personal-website.role]
 网页设计师
 
-[cs.personal-website.description]
-一名平面设计师向 UI 设计的转型，通过这个网站的搭建过程呈现：审查、字体层级的修正、背后的系统，以及仍有不足的地方。
-
 [cs.personal-website.meta_description]
 案例研究：在 Figma 中用变量、自动布局、字号体系和间距系统，审查并重建这个作品集网站。
 
@@ -300,74 +211,6 @@ Campus Culture 是一家面向新西兰和澳大利亚高校的学生应用初�
 
 [cs.personal-website.timeline]
 2026 年 7 月至今
-
-# ===== Other Work image descriptions (in order, left to right, top row first) =====
-
-[other.easywell.alt.1]
-Easy Well Life 蜂胶与麦卢卡蜂蜜润喉糖的社交媒体帖子
-
-[other.easywell.alt.2]
-Voice of Angel 润喉糖包装袋，放在绿叶之间拍摄
-
-[other.easywell.alt.3]
-橙色产品图，润喉糖包装袋位于六边形中
-
-[other.easywell.alt.4]
-润喉糖宣传图印在从笔记本电脑中伸出的弯曲纸张样机上
-
-[other.easywell.alt.5]
-一只手拿着 Voice of Angel 包装袋，背景是画有蜜蜂插画的灰墙
-
-[other.easywell.alt.6]
-韩文版润喉糖宣传图，印在弯曲的印刷样机上
-
-[other.noritake.alt.1]
-以漫画分格讲述 Noritake 从 1970 年代到 2020 年的职业生涯
-
-[other.noritake.alt.2]
-黑色线条插画风格的 Noritake 生平时间线海报
-
-[other.noritake.alt.3]
-一个人物读书的线条插画
-
-[other.pbtech.alt.1]
-笔记本电脑上的 PB Tech 首页重新设计，Apple Watch 横幅下方是最新促销卡片
-
-[other.pbtech.alt.2]
-重新设计的显卡分类页面，以长长的滚动印刷样机从笔记本电脑中延伸出来
-
-[other.pbtech.alt.3]
-PB Tech 与其他四家科技零售商的对比，旁边是促销卡片、分类卡片和产品卡片的前后对比
-
-[other.rmit.alt.1]
-Artist Alley 网站页面，包括独立艺术家介绍、Our Artist 列表和活动信息
-
-[other.rmit.alt.2]
-笔记本电脑上显示的 GMAS x MAAA Artist Alley 网站页头
-
-[other.rmit.alt.3]
-笔记本电脑上的 Artist Alley 网站，艺术家介绍叠在其作品之上
-
-[other.type-specimen.alt.1]
-黑色的 Newsreader 字体样本册封面
-
-[other.type-specimen.alt.2]
-Newsreader 字体样本翻开在目录页
-
-[other.type-specimen.alt.3]
-展示字母结构的 Newsreader 字体样本跨页
-
-[other.type-specimen.alt.4]
-介绍该字体创作者的 Newsreader 字体样本跨页
-
-[other.eatful.alt.1]
-印在深色纸张上的 Eatful 菜单
-
-[other.eatful.alt.2]
-散落的黑红配色 Eatful 名片
-
-[other.eatful.alt.3]
-Eatful 网站页头，写着 A Modern Twist on Classics
 
 # ===== My Projects page: jump links (mobile) =====
 

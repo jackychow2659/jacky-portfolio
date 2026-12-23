@@ -1,15 +1,10 @@
-import type { CaseStudy, Img } from '../data/types';
+import type { CaseStudyBody, Img } from '../data/types';
 
 const img = (name: string, alt: string, extra: Partial<Img> = {}): Img => ({ src: `/images/campus-culture/campus-culture-${name}.webp`, alt, ...extra });
 
-const study: CaseStudy = {
+const study: CaseStudyBody = {
   slug: 'campus-culture',
-  title: 'Campus Culture',
-  label: 'Web & Graphics',
   role: 'Web Design Lead & Graphic Designer',
-  year: '2026',
-  live: 'https://www.campusculture.co.nz/',
-  description: 'Campus Culture is a student-focused app startup targeting NZ and Australian campuses, helping students network and engage with university life.',
   hero: img('01-hero', 'Campus Culture website on a laptop, next to the Campus Culture logo'),
   heroBg: '#58D4D1',
   heroWhiteText: true,

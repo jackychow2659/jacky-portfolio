@@ -1,15 +1,10 @@
-import type { CaseStudy, Img } from '../data/types';
+import type { CaseStudyBody, Img } from '../data/types';
 
 const img = (name: string, alt: string, extra: Partial<Img> = {}): Img => ({ src: `/images/momentum/momentum-${name}.webp`, alt, ...extra });
 
-const study: CaseStudy = {
+const study: CaseStudyBody = {
   slug: 'momentum',
-  title: 'Momentum+',
-  label: 'Branding & Web',
   role: 'Web & Brand Designer',
-  year: '2026',
-  live: 'https://momentumplus.co.nz/',
-  description: 'Brand and web design for Momentum+, co-designed with Hannah for founder Troy. I led the web design.',
   hero: img('01-hero', 'Momentum+ website on a laptop and a phone, next to the Momentum+ plus mark'),
   heroBg: '#252727',
   seoDescription: 'Case study: brand identity, wordmark, icon and website design for Momentum+, a design-led furniture platform in New Zealand.',
