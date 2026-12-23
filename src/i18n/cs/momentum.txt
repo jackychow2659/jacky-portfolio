@@ -203,20 +203,8 @@ ZH: 它们分散了对图片的注意力，在我们最希望用户关注的地�
 EN: Visual Identity / Website
 ZH: 视觉识别 / 网站
 
-EN: Where It Started
-ZH: 起点
-
-EN: Troy wanted the site minimal. Product page, designer's journal. He wanted the focus on why we stand out rather than boring the user with fluff. The catalogue and about pages became essential for establishing the brand and what we do.
-ZH: Troy 希望网站保持极简：产品页、设计师日志。他希望重点放在我们为什么与众不同，而不是用空洞的内容让用户觉得无聊。产品目录和关于页面成为建立品牌、说明我们在做什么的关键。
-
-EN: Our Brief
-ZH: 我们的简报
-
 EN: Designing Without Copy
 ZH: 在没有文案的情况下设计
-
-EN: The product and the brand were being developed alongside the website, so we had no copy to work with. Only an identity. Everything needed to be modular. Interchangeable sections had to flow, and sizing, responsiveness and accommodation all had to be thought about actively while designing. Only the journal and product page had any basic copy. The rest we designed.
-ZH: 产品和品牌是和网站同时开发的，所以我们手上没有文案，只有一套视觉识别。所有东西都必须模块化。可替换的区块要衔接自然，尺寸、响应式和适配都要在设计过程中主动考虑。只有日志和产品页有一些基本文案，其余部分都是我们设计出来的。
 
 EN: Same Rule, Different Media
 ZH: 同样的规则，不同的媒介
@@ -233,32 +221,17 @@ ZH: 同一个页面的二十五个版本
 EN: Twenty-five versions of the landing page testing wordmark size and copy position
 ZH: 测试文字标志大小和文案位置的二十五个首页版本
 
-EN: The second and fourth iterations tested colour at full page scale rather than as swatches. A red version, a green version, a blue version. Hannah and I liked the green. Troy liked the blue. Neither matched the direction. The blue created a sense of calm and order but lacked contrast once content sat inside it. The green suggested a connection to nature but got lost when content was applied.
-ZH: 第二轮和第四轮迭代在整页尺度上测试颜色，而不只是色块。红色版、绿色版、蓝色版。Hannah 和我喜欢绿色，Troy 喜欢蓝色，但都不符合方向。蓝色带来平静和秩序感，但放进内容后对比度不够；绿色让人联想到自然，但加上内容后就被淹没了。
-
-EN: The notes on that sheet list what we were deciding: finish one complete concept, work out colour, decide what pages belong on the home page, and find out which parts of each version Troy responded to rather than which version he preferred.
-ZH: 那张页面上的笔记列出了我们当时要决定的事：完成一个完整的概念，确定颜色，决定首页上放哪些页面，以及弄清楚 Troy 回应的是每个版本中的哪些部分，而不是他更喜欢哪个版本。
-
 EN: Testing Colour as a Whole Page
 ZH: 在整页上测试颜色
 
 EN: The landing page tested in green, blue and red
 ZH: 首页的绿色、蓝色和红色测试版本
 
-EN: That's what sent us back to fundamentals. What is Momentum+ about? The object, the concept, the materials. We sampled hex codes directly from the materials Troy was working with: concrete, machined steel and aluminium. The greys, whites and blacks the site runs on came out of that.
-ZH: 这让我们回到了基本问题：Momentum+ 到底是什么？物件、概念、材料。我们直接从 Troy 使用的材料中提取色值：混凝土、机加工钢材和铝。网站使用的灰、白、黑就是这样来的。
-
 EN: Back to the Materials
 ZH: 回到材料本身
 
 EN: Four versions of the four-section landing page in greys, whites and blacks
 ZH: 四个版本的四分区首页，用灰、白、黑三色
-
-EN: The same process led us to texture and gradients, derived from machined steel and its surface. Troy connected it back to one of the five words: tactile. The intent was to create a sense that the site isn't a screen but an experience. Sharp angles carry the same reference, the machined edge.
-ZH: 同样的过程也让我们找到了质感和渐变，它们来自机加工钢材及其表面。Troy 把它和五个词中的一个联系起来：触感。目的是让人觉得网站不是一块屏幕，而是一种体验。锐利的角度也指向同一个参照：机加工的边缘。
-
-EN: Two side tables in brushed aluminium and frosted glass, the materials the palette was sampled from
-ZH: 两张拉丝铝和磨砂玻璃边桌，配色就是从这些材料中提取的
 
 EN: The four-section landing was the strongest concept early on, and it held. It also scored best against the five words, restrained above all. The + forming the divisions came out of the layout rather than being the reason for it. We kept working on that design, and the mark appeared in the negative space between the quadrants.
 ZH: 四分区首页很早就是最强的概念，而且一直站得住。它在五个词的检验中也得分最高，尤其是克制。+ 号形成分区，是从版式中自然产生的，而不是做这个版式的理由。我们继续深化这个设计，标志就出现在四个区块之间的负空间里。
@@ -269,35 +242,11 @@ ZH: 四个分区
 EN: Laptop showing the four-section Momentum+ landing page
 ZH: 笔记本电脑上显示四分区的 Momentum+ 首页
 
-EN: This was the hardest page. How much freedom does each contributor get? What sizes can their imagery be? Is it a blog we write or a journal they write? Does it become a virtual museum?
-ZH: 这是最难的一页。每位投稿者能有多少自由？他们的图片可以是什么尺寸？这是我们写的博客，还是他们写的日志？它会不会变成一个虚拟博物馆？
-
-EN: We resolved it as contributor entries rather than articles. Portrait, name, discipline, short description, expandable. Images scale by aspect ratio inside a fixed system, which gave enough variation without opening the layout up. Momentum+ produces the content from the artist's work rather than contributors publishing themselves.
-ZH: 我们最后把它定为投稿者条目，而不是文章。肖像、名字、领域、简短介绍，可以展开。图片在固定的系统里按比例缩放，既有足够的变化，又不会让版式失控。内容由 Momentum+ 根据艺术家的作品制作，而不是投稿者自己发布。
-
 EN: The Designer's Journal
 ZH: 设计师日志
 
 EN: Laptop on stone steps showing the Designer's Journal page
 ZH: 放在石阶上的笔记本电脑，显示设计师日志页面
-
-EN: The approach is collapsible columns, which works because each page carries a limited amount of information to begin with. The behaviour is now settled across all four breakpoints.
-ZH: 做法是可折叠的栏位，这之所以可行，是因为每个页面本身承载的信息就不多。现在四个断点下的表现都已经确定。
-
-EN: Breakpoints
-ZH: 断点
-
-EN: Product catalogue wireframes at four breakpoints, from desktop to mobile
-ZH: 四个断点下的产品目录线框图，从桌面到手机
-
-EN: The design survived the build. Figma to Framer carried the layers across directly. I also taught Hannah auto layout during this phase, which is what kept it from being much slower.
-ZH: 设计在搭建过程中保留了下来。从 Figma 到 Framer，图层可以直接搬过去。这个阶段我还教了 Hannah 自动布局，这也是进度没有慢很多的原因。
-
-EN: Building It
-ZH: 搭建
-
-EN: Product page and product catalogue concepts laid out in Framer
-ZH: 在 Framer 中排好的产品页和产品目录概念
 
 EN: Outcome and Findings
 ZH: 结果与发现
@@ -352,3 +301,15 @@ ZH: 这个定位是一步步摸索出来的，不是一开始就定好的。下�
 
 EN: See the low fidelity sketches
 ZH: 查看低保真草图
+
+EN: Troy wanted the site minimal, with the focus on why we stand out. The product and the brand were being developed alongside the website, so we had no copy to work with. Only an identity. Everything needed to be modular, with interchangeable sections that flow at any size.
+ZH: Troy 希望网站保持极简，把重点放在我们为什么与众不同。产品和品牌是和网站同时开发的，所以我们没有文案可用，只有一个品牌形象。所有东西都需要模块化，各个区块可以互换，在任何尺寸下都能顺畅衔接。
+
+EN: We tested colour at full page scale rather than as swatches. Hannah and I liked the green. Troy liked the blue. Neither matched the direction. The blue created a sense of calm and order but lacked contrast once content sat inside it. The green suggested a connection to nature but got lost when content was applied.
+ZH: 我们用整页来测试颜色，而不是看色块。Hannah 和我喜欢绿色，Troy 喜欢蓝色，但两者都不符合方向。蓝色带来平静和秩序感，但放进内容后对比度不够。绿色让人联想到自然，但加上内容后就被淹没了。
+
+EN: That's what sent us back to fundamentals: the object, the concept, the materials. We sampled hex codes directly from the materials Troy was working with: concrete, machined steel and aluminium. The greys, whites and blacks the site runs on came out of that. So did the texture and the sharp angles, which reference the machined edge.
+ZH: 这让我们回到了根本：物件、概念、材料。我们直接从 Troy 使用的材料中提取色值：混凝土、机加工钢材和铝材。网站使用的灰、白、黑就来自这里，质感和锐利的角度也是，它们呼应的是机加工的边缘。
+
+EN: This was the hardest page. How much freedom does each contributor get? Is it a blog we write or a journal they write? We resolved it as contributor entries rather than articles. Images scale by aspect ratio inside a fixed system, which gave enough variation without opening the layout up.
+ZH: 这是最难的一页。每位撰稿人有多少自由？这是我们写的博客，还是他们写的日志？最后我们把它做成撰稿人条目，而不是文章。图片在固定的系统里按宽高比缩放，既有足够的变化，又不会让版式失控。

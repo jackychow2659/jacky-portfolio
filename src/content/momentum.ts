@@ -15,7 +15,7 @@ const study: CaseStudy = {
   seoDescription: 'Case study: brand identity, wordmark, icon and website design for Momentum+, a design-led furniture platform in New Zealand.',
   roleText: [
     'Momentum+ came to me with its concept already developed. Troy, an architect by trade, had found a gap in the market for high-quality, materials-based, design-led furniture. Pieces without the price or exclusivity that usually comes with "bespoke." I didn\'t originate the problem. What I did was the translation, turning words like "architectural restraint" and "emotionally calm" into decisions you could point at.',
-    'Hannah and I co-designed the brand and the website, drafting ideas together and refining each other\'s work. I led the web design and made the final call on what we took to Troy.',
+    'Hannah and I co-designed the brand and the website, drafting ideas together and refining each other\'s work. I led the web design and made the final call on what we took to Troy. I also taught Hannah auto layout during the build, which is what kept it from being much slower.',
   ],
   chapters: [
     { name: 'The Brief', nameZh: '需求' },
@@ -184,14 +184,12 @@ const study: CaseStudy = {
     {
       title: 'Visual Identity / Website',
       blocks: [
-        { type: 'h2', text: 'Where It Started' },
-        { type: 'p', label: 'Our Brief', text: ['Troy wanted the site minimal. Product page, designer\'s journal. He wanted the focus on why we stand out rather than boring the user with fluff. The catalogue and about pages became essential for establishing the brand and what we do.'] },
         { type: 'h2', text: 'Designing Without Copy' },
         {
           type: 'media', side: 'left',
           img: img('22-designing-without-copy', 'Grey wireframes of modular page sections'),
           heading: 'Same Rule, Different Media',
-          text: ['The product and the brand were being developed alongside the website, so we had no copy to work with. Only an identity. Everything needed to be modular. Interchangeable sections had to flow, and sizing, responsiveness and accommodation all had to be thought about actively while designing. Only the journal and product page had any basic copy. The rest we designed.'],
+          text: ['Troy wanted the site minimal, with the focus on why we stand out. The product and the brand were being developed alongside the website, so we had no copy to work with. Only an identity. Everything needed to be modular, with interchangeable sections that flow at any size.'],
         },
         {
           type: 'media', side: 'right',
@@ -203,21 +201,13 @@ const study: CaseStudy = {
           type: 'media', side: 'left',
           img: img('24-colour-whole-page', 'The landing page tested in green, blue and red'),
           heading: 'Testing Colour as a Whole Page',
-          text: [
-            'The second and fourth iterations tested colour at full page scale rather than as swatches. A red version, a green version, a blue version. Hannah and I liked the green. Troy liked the blue. Neither matched the direction. The blue created a sense of calm and order but lacked contrast once content sat inside it. The green suggested a connection to nature but got lost when content was applied.',
-            'The notes on that sheet list what we were deciding: finish one complete concept, work out colour, decide what pages belong on the home page, and find out which parts of each version Troy responded to rather than which version he preferred.',
-          ],
+          text: ['We tested colour at full page scale rather than as swatches. Hannah and I liked the green. Troy liked the blue. Neither matched the direction. The blue created a sense of calm and order but lacked contrast once content sat inside it. The green suggested a connection to nature but got lost when content was applied.'],
         },
         {
           type: 'media', side: 'right',
           img: img('25-back-to-materials', 'Four versions of the four-section landing page in greys, whites and blacks'),
           heading: 'Back to the Materials',
-          text: ['That\'s what sent us back to fundamentals. What is Momentum+ about? The object, the concept, the materials. We sampled hex codes directly from the materials Troy was working with: concrete, machined steel and aluminium. The greys, whites and blacks the site runs on came out of that.'],
-        },
-        {
-          type: 'media', side: 'right',
-          img: img('21-furniture', 'Two side tables in brushed aluminium and frosted glass, the materials the palette was sampled from'),
-          text: ['The same process led us to texture and gradients, derived from machined steel and its surface. Troy connected it back to one of the five words: tactile. The intent was to create a sense that the site isn\'t a screen but an experience. Sharp angles carry the same reference, the machined edge.'],
+          text: ['That\'s what sent us back to fundamentals: the object, the concept, the materials. We sampled hex codes directly from the materials Troy was working with: concrete, machined steel and aluminium. The greys, whites and blacks the site runs on came out of that. So did the texture and the sharp angles, which reference the machined edge.'],
         },
         {
           type: 'media', side: 'left',
@@ -229,22 +219,7 @@ const study: CaseStudy = {
           type: 'media', side: 'right',
           img: img('27-designers-journal', 'Laptop on stone steps showing the Designer\'s Journal page'),
           heading: 'The Designer\'s Journal',
-          text: [
-            'This was the hardest page. How much freedom does each contributor get? What sizes can their imagery be? Is it a blog we write or a journal they write? Does it become a virtual museum?',
-            'We resolved it as contributor entries rather than articles. Portrait, name, discipline, short description, expandable. Images scale by aspect ratio inside a fixed system, which gave enough variation without opening the layout up. Momentum+ produces the content from the artist\'s work rather than contributors publishing themselves.',
-          ],
-        },
-        {
-          type: 'media', side: 'left',
-          img: img('28-breakpoints', 'Product catalogue wireframes at four breakpoints, from desktop to mobile'),
-          heading: 'Breakpoints',
-          text: ['The approach is collapsible columns, which works because each page carries a limited amount of information to begin with. The behaviour is now settled across all four breakpoints.'],
-        },
-        {
-          type: 'media', side: 'right',
-          img: img('29-building-it', 'Product page and product catalogue concepts laid out in Framer'),
-          heading: 'Building It',
-          text: ['The design survived the build. Figma to Framer carried the layers across directly. I also taught Hannah auto layout during this phase, which is what kept it from being much slower.'],
+          text: ['This was the hardest page. How much freedom does each contributor get? Is it a blog we write or a journal they write? We resolved it as contributor entries rather than articles. Images scale by aspect ratio inside a fixed system, which gave enough variation without opening the layout up.'],
         },
       ],
     },
