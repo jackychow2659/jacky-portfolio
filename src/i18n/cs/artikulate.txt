@@ -320,9 +320,6 @@ ZH: 当时它还在测试阶段，有一些奇怪的错误，其中一个比其�
 EN: That's the biggest upset of the project, and it's why the solution slightly missed the mark. Test users couldn't experience the thing I was asking them to evaluate.
 ZH: 这是整个项目最大的遗憾，也是解决方案稍微没达到目标的原因。测试用户没办法体验我请他们评估的那个东西。
 
-EN: Bezel Implementation
-ZH: Bezel 的实现
-
 EN: AR scene built in Bezel with a 3D figure and Chinese answer options
 ZH: 在 Bezel 中搭建的 AR 场景，有一个 3D 人物和中文答案选项
 

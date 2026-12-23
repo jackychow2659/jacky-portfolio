@@ -251,7 +251,6 @@ const study: CaseStudy = {
         {
           type: 'media', side: 'left',
           img: img('37-bezel', 'AR scene built in Bezel with a 3D figure and Chinese answer options'),
-          heading: 'Bezel Implementation',
           text: [
             'I tried to build a working AR prototype. Bezel was recommended to me, and it looked perfect: AR functionality inside a Figma-like environment, with Figma integration.',
             'It was in beta at the time. Strange bugs, and one that mattered more than the rest: it couldn\'t be interactive in AR mode. So the part of the concept everything else depended on had to be presented as flat mockups.',

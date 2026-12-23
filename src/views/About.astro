@@ -44,8 +44,8 @@ const ICONS: Record<string, string> = {
 };
 
 const t = isZh
-  ? { metaTitle: zh('about.meta_title'), desc: zh('about.meta_description'), title: zh('about.title'), alt: zh('about.portrait_alt'), who: zh('about.who'), intro: zh('about.intro'), exp: zh('about.experience'), edu: zh('about.education'), contacts: zh('about.contacts') }
-  : { metaTitle: 'About Me', desc: 'About Jacky Chow: an Interaction Design graduate in Auckland, working across web design, brand and graphic design.', title: 'A bit about myself', alt: 'Jacky Chow from behind, wearing a black hoodie with a grey hood', who: 'Who am I?', intro: "I started out doing graphic design for fun, making art for friends and for my own hobbies. Over time I noticed something: the more I designed, the more I found myself drawn to structure. I started appreciating systems and organisation as much as the visuals themselves. That's what made the pivot to web design feel natural. It let me bring creativity and systematic thinking together, instead of choosing between them.", exp: 'My Experience', edu: 'My Education', contacts: 'Contact Me' };
+  ? { metaTitle: zh('about.meta_title'), desc: zh('about.meta_description'), title: zh('about.title'), alt: zh('about.portrait_alt'), intro: zh('about.intro'), exp: zh('about.experience'), edu: zh('about.education'), contacts: zh('about.contacts') }
+  : { metaTitle: 'About Me', desc: 'About Jacky Chow: an Interaction Design graduate in Auckland, working across web design, brand and graphic design.', title: 'A bit about myself', alt: 'Jacky Chow from behind, wearing a black hoodie with a grey hood', intro: "I started out doing graphic design for fun, making art for friends and for my own hobbies. Over time I noticed something: the more I designed, the more I found myself drawn to structure. I started appreciating systems and organisation as much as the visuals themselves. That's what made the pivot to web design feel natural. It let me bring creativity and systematic thinking together, instead of choosing between them.", exp: 'My Experience', edu: 'My Education', contacts: 'Contact Me' };
 import CopyButton from '../components/CopyButton.astro';
 ---
 <Base title={t.metaTitle} active="about" description={t.desc} lang={lang} motion>
@@ -55,7 +55,6 @@ import CopyButton from '../components/CopyButton.astro';
       <div class="intro">
         <img class="intro__img" src="/images/about/about-portrait.webp" {...srcset('/images/about/about-portrait.webp')} fetchpriority="high" alt={t.alt} width="638" height="425" />
         <div class="intro__text">
-          <h2 class="h3">{t.who}</h2>
           <p class="body-muted">{t.intro}</p>
         </div>
       </div>
@@ -199,7 +198,7 @@ import CopyButton from '../components/CopyButton.astro';
     /* Experience and education: title, company and dates, a line each */
     .row:not(.row--contact) { display: block; }
     .row:not(.row--contact) .row__main { display: contents; }
-    .row .h2 { grid-column: 1 / -1; font-size: 16px; line-height: 22px; text-wrap: pretty; }
+    .row .h2 { grid-column: 1 / -1; font-size: 16px; line-height: 22px; text-wrap: balance; }
     .row:not(.row--contact) .h2 { margin-bottom: 2px; }
     .row .caption { font-size: 16px; line-height: 22px; min-width: 0; }
     .row:not(.row--contact) .caption,

@@ -17,7 +17,7 @@ import CopyButton from './CopyButton.astro';
     <ul class="ft-hy__frames">
       {items.map((l) => (
         <li class="ft-hy__item" data-id={l.id}>
-          <span class="ft-hy__label" aria-hidden="true">{l.label}</span>
+          {l.value !== l.label && <span class="ft-hy__label" aria-hidden="true">{l.label}</span>}
           {l.id === 'email' ? (
             <div class="ft-hy__frame ft-hy__frame--email fig-target">
               <a class="ft-hy__mail" href={l.href}>{l.value}</a>
@@ -56,7 +56,8 @@ import CopyButton from './CopyButton.astro';
       #1e1e1e;
     border-top: 1px solid #2c2c2c;
   }
-  .ft-hy__item { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; }
+  /* LinkedIn and Behance have no label (the button already says it), so items line up at the bottom */
+  .ft-hy__item { display: flex; flex-direction: column; align-items: flex-start; align-self: flex-end; gap: 6px; }
   /* Figma's frame name: small, grey, above the frame's top-left corner; blue once it's selected */
   .ft-hy__label {
     font-family: var(--font-heading);
@@ -157,7 +158,7 @@ import CopyButton from './CopyButton.astro';
     .ft-hy { padding: 48px 0 24px; }
     /* Email and CV across the column, LinkedIn and Behance side by side between them */
     .ft-hy__frames { display: grid; grid-template-columns: 1fr 1fr; gap: 32px 16px; }
-    .ft-hy__item { align-items: stretch; }
+    .ft-hy__item { align-items: stretch; align-self: auto; }
     .ft-hy__item:is([data-id='email'], [data-id='cv']) { grid-column: 1 / -1; }
     .ft-hy__frame { min-height: 48px; padding: 0 16px; font-size: 16px; }
     .ft-hy__copy { margin-top: 48px; }

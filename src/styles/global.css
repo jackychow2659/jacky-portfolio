@@ -245,10 +245,8 @@ html[lang^='zh'] {
 }
 html[lang^='zh'] * { letter-spacing: normal; }
 
-/* Mobile: headings that wrap split into even lines instead of leaving one word hanging */
-@media (max-width: 900px) {
-  h1, h2, h3, h4, .h1, .h2, .h3 { text-wrap: balance; }
-}
+/* Headings that wrap split into even lines instead of leaving one word hanging */
+h1, h2, h3, h4, .h1, .h2, .h3 { text-wrap: balance; }
 
 /* Carousel dots (case study image groups and Other Work strips, mobile only) */
 .cs__dots { display: none; }

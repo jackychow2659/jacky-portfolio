@@ -152,8 +152,8 @@ ZH: M+ 标志按同样的标准测试，却得出了不同的结论。居中对�
 EN: Same Rule, Different Answer
 ZH: 同样的规则，不同的答案
 
-EN: The Icon
-ZH: 图标
+EN: The Final Icon
+ZH: 最终图标
 
 EN: Final M+ icon in black on a white background
 ZH: 最终的 M+ 图标，白底黑色

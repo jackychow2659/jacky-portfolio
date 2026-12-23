@@ -142,7 +142,7 @@ const study: CaseStudy = {
           ],
         },
         { type: 'p', label: 'Same Rule, Different Answer', text: ['The M+ mark ran through the same criteria and came out somewhere else. Middle alignment, which worked for the wordmark, read as "M, plus" once the word was gone. Top right resolved it.'] },
-        { type: 'h2', text: 'The Icon' },
+        { type: 'h2', text: 'The Final Icon' },
         {
           type: 'images',
           imgs: [
