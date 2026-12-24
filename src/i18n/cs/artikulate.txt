@@ -53,29 +53,11 @@ ZH: 我们要解决什么？
 EN: Whether AR Actually Helps
 ZH: AR 是否真的有帮助
 
-EN: At the time, augmented reality was popular as a way to integrate connectivity, but no language-learning app was combining it with AI. I researched the topic and found the existing work limited, which meant conducting my own.
-ZH: 当时增强现实作为一种连接方式很流行，但没有一个语言学习 App 把它和 AI 结合起来。我研究了这个话题，发现现有的研究很有限，这意味着要自己做研究。
-
-EN: Parmaxi and Demetriou's 2020 study found that 23.9% of AR programmes studied supported vocabulary acquisition, 12.7% reading, 9.9% speaking and 8.5% writing. That validated including it.
-ZH: Parmaxi 和 Demetriou 在 2020 年的研究发现，在所研究的 AR 项目中，23.9% 支持词汇习得，12.7% 支持阅读，9.9% 支持口语，8.5% 支持写作。这证明了加入 AR 是有依据的。
-
 EN: How Effective Is Augmented Reality?
 ZH: 增强现实有多有效？
 
-EN: Two charts of first-time language learners who stay or quit, by days since last session and by sessions per week
-ZH: 两张图表：初次学习语言的人留下或放弃的情况，分别按距离上次学习的天数和每周学习次数统计
-
-EN: Artificial intelligence was the other half, and what it offered was personalisation. Personalised pacing, real-time pronunciation feedback, conversation practice available whenever the user wants it. Existing apps ran AI in the background for analytics rather than putting it in front of the user.
-ZH: 人工智能是另一半，它提供的是个性化。个性化的学习节奏、实时的发音反馈、用户想练就能练的对话练习。现有的 App 把 AI 放在后台做数据分析，而不是放到用户面前。
-
-EN: How Do We Deal With Personalisation?
-ZH: 我们怎么处理个性化？
-
 EN: Three app screens showing how the AI would give speaking and reading feedback
 ZH: 三个 App 页面，展示 AI 如何给出口语和阅读反馈
-
-EN: I surveyed 25 people on whether they'd use an app with an AI function. Not to gauge enthusiasm, but to check whether it would turn people away. AR and AI are still new enough that trust is a real barrier.
-ZH: 我调查了 25 个人，问他们会不会使用带 AI 功能的 App。目的不是衡量热情，而是看它会不会把人劝退。AR 和 AI 还足够新，信任是一个真实的障碍。
 
 EN: 68% very likely, 20% maybe, 12% unlikely. Low enough resistance to build on.
 ZH: 68% 非常可能使用，20% 也许，12% 不太可能。阻力低到足以在此基础上搭建。
@@ -92,32 +74,14 @@ ZH: 定义
 EN: Two Users, Two Objections (Personas)
 ZH: 两位用户，两种顾虑（用户画像）
 
-EN: Jerry Thorne, 23, is an Auckland university student who wants a second language on his CV. He found traditional methods boring and without real-world application, and found existing apps too gamified and colourful. A kid's app. He'd be embarrassed to use one in public.
-ZH: Jerry Thorne，23 岁，奥克兰的大学生，想在简历上加一门第二语言。他觉得传统方法无聊，没有实际用途，又觉得现有的 App 太游戏化、太花哨，像儿童 App。在公共场合用会觉得尴尬。
-
 EN: Jerry Thorne
 ZH: Jerry Thorne
-
-EN: Illustration of Jerry, a bald man with glasses and a beard in a blue blazer
-ZH: Jerry 的插画：一位光头、戴眼镜、留胡子、穿蓝色西装外套的男士
-
-EN: Jane Cooper works in AI development and wants to see the technology she builds used properly rather than hidden in the background. She's learning Chinese ahead of a move. She's strongly introverted and only wants to speak a second language once she's confident in it.
-ZH: Jane Cooper 从事 AI 开发，希望看到她做的技术被好好使用，而不是藏在后台。她准备搬家，正在学中文。她非常内向，只有在有把握之后才愿意开口说第二语言。
 
 EN: Jane Cooper
 ZH: Jane Cooper
 
-EN: Illustration of Jane, a woman with dark hair in a pink top
-ZH: Jane 的插画：一位深色头发、穿粉色上衣的女士
-
 EN: Mapping the Flow Before Designing Anything
 ZH: 在设计之前先梳理流程
-
-EN: Following the Double Diamond, the step after discovering the problem is defining what the solution needs to do. That meant user flows first.
-ZH: 按照双钻模型，发现问题之后的下一步，是定义解决方案需要做到什么。这意味着先做用户流程。
-
-EN: Building them forced me to work out what was actually worth focusing on, and where AR and AI earned their place rather than being added because they were interesting. Whether users would care about those features at all shaped the flow more than anything else.
-ZH: 梳理流程迫使我弄清楚什么才真正值得关注，以及 AR 和 AI 在哪里真正有存在的理由，而不是因为有趣才加进去。用户到底会不会在乎这些功能，比任何其他因素都更影响流程。
 
 EN: Double Diamond
 ZH: 双钻模型
@@ -130,9 +94,6 @@ ZH: 开发
 
 EN: Wireframing
 ZH: 线框图
-
-EN: I focused on the key pages and on the shapes information sits in. Simple, clean, straightforward navigation, strong affordance.
-ZH: 我把重点放在关键页面和信息呈现的形式上。简单、干净、导航直接，可操作性强。
 
 EN: I tested with six people each round. This one found two things. The first was volume: "an overwhelming amount of information for such a mobile phone format." The second was sizing, and almost every tester agreed. I hadn't noticed because I'd been designing zoomed in on a desktop.
 ZH: 每一轮我都找了六个人测试。这一轮发现了两件事。第一是信息量：“对手机这种形式来说，信息量太大了。”第二是尺寸，几乎每位测试者都这么认为。我之前没注意到，是因为我一直在电脑上放大着设计。
@@ -149,9 +110,6 @@ ZH: 主要 App 页面的灰色低保真线框图
 EN: Colour, and Why Blue
 ZH: 颜色，以及为什么是蓝色
 
-EN: Blue for tranquillity, concentration and focus, which matters in an education context, and for trust and reliability, which matters more than usual here. AR and AI carry a trust problem. The interface needed to work against that rather than add to it. White for clarity and to keep AR overlays crisp and legible. A lighter blue as accent and for type.
-ZH: 蓝色代表宁静、专注和集中，这在教育场景里很重要；也代表信任和可靠，而这在这里比平时更重要。AR 和 AI 本身有信任问题，界面要化解它，而不是加重它。白色带来清晰感，让 AR 叠加层保持清楚易读。较浅的蓝色用作强调色和文字颜色。
-
 EN: At mid fidelity I set a 60/30/10 colour rule.
 ZH: 在中保真阶段，我定了一条 60/30/10 的配色规则。
 
@@ -160,15 +118,6 @@ ZH: 蓝白配色的中保真 App 页面
 
 EN: The Illustration Change
 ZH: 插画的更换
-
-EN: Early feedback was that the icons didn't blend with the illustrations. I'd been using Humaaans by Pablo Stanley. I swapped the whole set to shigureni. I'm a designer, not an illustrator, and given the project's time constraints, producing my own illustrations for every iteration wouldn't have been realistic.
-ZH: 早期的反馈是图标和插画不搭。我之前用的是 Pablo Stanley 的 Humaaans，后来把整套换成了 shigureni。我是设计师，不是插画师，加上项目时间有限，每次迭代都自己画插画并不现实。
-
-EN: I showed both versions in testing. Users agreed the new set felt more playful, more engaging, more interesting. It changed the overall design approach, not just the illustrations.
-ZH: 我在测试中展示了两个版本。用户都认为新的那套更活泼、更吸引人、更有意思。它改变的是整体的设计方向，而不只是插画。
-
-EN: The same round found the homepage over-reliant on white with minimal contrast, and too many unnecessary pages. User chatting was buried so deep testers didn't know it existed until I pointed it out. The completion screen carried too much to process for finishing one task.
-ZH: 同一轮测试还发现，首页过度依赖白色，对比度很低，而且有太多不必要的页面。用户聊天功能藏得太深，测试者直到我指出来才知道它的存在。完成页面信息太多，只是完成一个任务却要消化这么多内容。
 
 EN: Mid Fidelity
 ZH: 中保真
@@ -206,29 +155,11 @@ ZH: 新手引导
 EN: Strip of onboarding screens from language selection to the first lesson
 ZH: 从选择语言到第一节课的新手引导页面
 
-EN: This was my first attempt at creating an entire onboarding setup with this approach. I wanted it to create a sense of connection and a personal touch, which is why there are quite a few steps. Across a few rounds of A/B testing, a small group of testers agreed it was a bit too long.
-ZH: 这是我第一次用这种方式做一整套新手引导。我希望它能带来一种连接感和个人化的感觉，所以步骤比较多。经过几轮 A/B 测试，一小组测试者都认为它有点太长了。
-
-EN: A Learning Experience
-ZH: 一次学习经历
-
-EN: Account setup screens ending on a success screen
-ZH: 账号设置页面，最后是一个成功页面
-
 EN: AR / AI Setup
 ZH: AR / AI 设置
 
 EN: Strip of AR and AI setup screens, including scanning the room
 ZH: AR 和 AI 设置页面，包括扫描房间
-
-EN: Part of it was built in Bezel, and at the time there was no way to open QR codes or create any kind of external link interaction in Figma prototyping, so I simulated what the onboarding would look like visually.
-ZH: 其中一部分是在 Bezel 里做的，而当时在 Figma 原型中没有办法打开二维码或做任何外部链接的交互，所以我在视觉上模拟了新手引导的样子。
-
-EN: Only in Concept
-ZH: 仅停留在概念
-
-EN: Voice recognition setup screens with a microphone and a success tick
-ZH: 带麦克风和成功勾号的语音识别设置页面
 
 EN: AR / AI Tasks
 ZH: AR / AI 任务
@@ -260,17 +191,8 @@ ZH: 测试者在笔记本电脑前拿着手机
 EN: Close-up of a tester's hands on the prototype
 ZH: 测试者操作原型的手部特写
 
-EN: High fidelity testing was there to validate the use case of AR and AI in education. I believed they had real-world uses but wasn't sure that was the consensus.
-ZH: 高保真测试是为了验证 AR 和 AI 在教育中的使用场景。我相信它们有实际用途，但不确定大家是否也这样认为。
-
-EN: Six people, three tasks: create an account, complete the AI and AR tasks, study using traditional teaching. Seven questions covering first impressions, progress tracking, navigation, the AR feature specifically, the personalised AI, and whether they'd recommend it.
-ZH: 六个人，三个任务：创建账号、完成 AI 和 AR 任务、用传统方式学习。七个问题，涵盖第一印象、进度追踪、导航、AR 功能本身、个性化 AI，以及他们会不会推荐给别人。
-
 EN: Most users found the experience enjoyable. One said that if the application existed, it would be a strong competitor against others.
 ZH: 大多数用户觉得体验很愉快。有一位说，如果这个应用真的存在，会是其他 App 的有力竞争对手。
-
-EN: The most common feedback was still too much information. It came up at low, mid and high fidelity. Either I kept under-fixing it, or the concept wants to hold more than a phone screen comfortably can. Three rounds of the same finding is a signal about the design, not the testers.
-ZH: 最常见的反馈仍然是信息太多，在低保真、中保真和高保真时都出现过。要么是我每次都没有改到位，要么是这个概念想承载的内容超出了一块手机屏幕能舒服容纳的量。同一个发现出现三轮，说明的是设计的问题，而不是测试者的问题。
 
 EN: The Same Problem, Three Times
 ZH: 同一个问题，出现了三次
@@ -290,35 +212,8 @@ ZH: 高保真页面
 EN: High fidelity home screen and dashboard screens
 ZH: 高保真首页和仪表盘页面
 
-EN: Loading animation frames: a blue ring turning on a white screen
-ZH: 加载动画的各帧：白色屏幕上转动的蓝色圆环
-
-EN: Returning user screens with a welcome back message
-ZH: 回访用户页面，带有欢迎回来的信息
-
-EN: AR onboarding screens: turning on AR, scanning the room, then setting up voice recognition
-ZH: AR 引导界面：开启 AR、扫描房间，然后设置语音识别
-
-EN: Sixteen onboarding screens, from choosing a language and goals to creating an account
-ZH: 十六个引导界面，从选择语言和目标到创建账号
-
-EN: AI study task and word matching workflow screens
-ZH: AI 学习任务和词语配对流程页面
-
-EN: AR user concept, AI user flow, pair matching and writing workflow screens
-ZH: AR 用户概念、AI 用户流程、成对匹配和书写流程页面
-
 EN: Bezel
 ZH: Bezel
-
-EN: I tried to build a working AR prototype. Bezel was recommended to me, and it looked perfect: AR functionality inside a Figma-like environment, with Figma integration.
-ZH: 我试着做一个能真正运行的 AR 原型。有人推荐了 Bezel，它看起来很完美：在类似 Figma 的环境里实现 AR 功能，还能和 Figma 打通。
-
-EN: It was in beta at the time. Strange bugs, and one that mattered more than the rest: it couldn't be interactive in AR mode. So the part of the concept everything else depended on had to be presented as flat mockups.
-ZH: 当时它还在测试阶段，有一些奇怪的错误，其中一个比其他的都重要：在 AR 模式下无法交互。所以整个概念最依赖的那一部分，只能用平面模型来呈现。
-
-EN: That's the biggest upset of the project, and it's why the solution slightly missed the mark. Test users couldn't experience the thing I was asking them to evaluate.
-ZH: 这是整个项目最大的遗憾，也是解决方案稍微没达到目标的原因。测试用户没办法体验我请他们评估的那个东西。
 
 EN: AR scene built in Bezel with a 3D figure and Chinese answer options
 ZH: 在 Bezel 中搭建的 AR 场景，有一个 3D 人物和中文答案选项
@@ -326,14 +221,8 @@ ZH: 在 Bezel 中搭建的 AR 场景，有一个 3D 人物和中文答案选项
 EN: Where It Landed
 ZH: 最终结果
 
-EN: Graded, and shown at the graduation exhibition. B+, with the feedback that the solution slightly missed the mark.
-ZH: 已评分，并在毕业展上展出。成绩 B+，反馈是解决方案稍微没达到目标。
-
 EN: I agree with that, and Bezel is most of the reason. What the testing did establish is that the use case holds. What it couldn't establish is whether my execution of it works, because nobody got to use it properly.
 ZH: 我同意这个评价，而 Bezel 是主要原因。测试确实证明了这个使用场景是成立的；它没能证明的，是我的执行是否有效，因为没有人真正用上它。
-
-EN: The solution has real-world potential but would rely on a more accurate and effective AI with more data behind it than existed in 2023.
-ZH: 这个解决方案有实际应用的潜力，但需要一个比 2023 年时更准确、更有效、背后有更多数据支撑的 AI。
 
 EN: Academic Result
 ZH: 学业成绩
@@ -347,14 +236,8 @@ ZH: 高保真效果图
 EN: Two floating phones showing a writing task and the home screen
 ZH: 两部悬浮的手机，显示书写任务和首页
 
-EN: Three phones showing ARtikulate screens on a grey background
-ZH: 三部手机在灰色背景上显示 ARtikulate 页面
-
 EN: Three ARtikulate posters on a wall in sunlight
 ZH: 阳光下墙上的三张 ARtikulate 海报
-
-EN: Language selection and home screens on large tilted phones
-ZH: 倾斜的大尺寸手机上显示语言选择和首页
 
 EN: What I'd Do Differently
 ZH: 如果重来，我会怎么做
@@ -373,3 +256,48 @@ ZH: 下面可以亲自体验引导流程。它走的是粤语路径，也就是�
 
 EN: See the three app reviews
 ZH: 查看三款 App 的分析
+
+EN: At the time, no language-learning app was combining AR with AI. Parmaxi and Demetriou's 2020 study found that 23.9% of AR programmes studied supported vocabulary acquisition, 12.7% reading, 9.9% speaking and 8.5% writing. AR was already being used to teach vocabulary and reading, which was enough to test it.
+ZH: 当时没有一个语言学习 App 把 AR 和 AI 结合起来。Parmaxi 和 Demetriou 在 2020 年的研究发现，在所研究的 AR 项目中，23.9% 支持词汇习得，12.7% 支持阅读，9.9% 支持口语，8.5% 支持写作。AR 已经被用来教词汇和阅读，这足以让我去测试它。
+
+EN: AI was the other half: personalised pacing, real-time pronunciation feedback and conversation practice, put in front of the user instead of running in the background for analytics.
+ZH: AI 是另一半：个性化的学习节奏、实时的发音反馈和对话练习，直接放到用户面前，而不是在后台做数据分析。
+
+EN: I surveyed 25 people on whether they'd use an app with an AI function. Not to gauge enthusiasm, but to check whether it would turn people away. 68% very likely, 20% maybe, 12% unlikely. Low enough resistance to build on.
+ZH: 我调查了 25 个人，问他们会不会使用带 AI 功能的 App。目的不是衡量热情，而是看它会不会把人劝退。68% 非常可能使用，20% 也许，12% 不太可能。阻力低到足以在此基础上搭建。
+
+EN: Jerry, 23, is an Auckland university student who wants a second language on his CV. He found existing apps too gamified and colourful. A kid's app. He'd be embarrassed to use one in public.
+ZH: Jerry，23 岁，奥克兰的大学生，想在简历上加一门第二语言。他觉得现有的 App 太游戏化、太花哨，像儿童 App。在公共场合用会觉得尴尬。
+
+EN: Jane works in AI development and is learning Chinese ahead of a move. She wants to see AI used properly rather than hidden in the background. She's strongly introverted and only wants to speak once she's confident.
+ZH: Jane 从事 AI 开发，准备搬家，正在学中文。她希望看到 AI 被好好使用，而不是藏在后台。她非常内向，只有在有把握之后才愿意开口。
+
+EN: In the Double Diamond, defining what the solution needs to do comes before designing it, so user flows came first. Building them forced me to work out where AR and AI earned their place rather than being added because they were interesting. Whether users would care about those features at all shaped the flow more than anything else.
+ZH: 按照双钻模型，先定义解决方案需要做到什么，再开始设计，所以我先做了用户流程。梳理流程迫使我弄清楚 AR 和 AI 在哪里真正有存在的理由，而不是因为有趣才加进去。用户到底会不会在乎这些功能，比任何其他因素都更影响流程。
+
+EN: Blue for focus, which matters in an education context, and for trust, which matters more than usual here. AR and AI carry a trust problem, and the interface needed to work against that rather than add to it. White keeps AR overlays crisp and legible. A lighter blue is the accent.
+ZH: 蓝色代表专注，这在教育场景里很重要；也代表信任，而这在这里比平时更重要。AR 和 AI 本身有信任问题，界面要化解它，而不是加重它。白色让 AR 叠加层保持清楚易读。较浅的蓝色用作强调色。
+
+EN: Early feedback was that the icons didn't blend with the illustrations, so I swapped the whole set from Humaaans by Pablo Stanley to shigureni. I showed both versions in testing, and users agreed the new set felt more playful and more engaging.
+ZH: 早期的反馈是图标和插画不搭，所以我把整套插画从 Pablo Stanley 的 Humaaans 换成了 shigureni。我在测试中展示了两个版本，用户都认为新的那套更活泼、更吸引人。
+
+EN: The same round found the homepage over-reliant on white, and too many unnecessary pages. User chatting was buried so deep testers didn't know it existed until I pointed it out.
+ZH: 同一轮测试还发现，首页过度依赖白色，而且有太多不必要的页面。用户聊天功能藏得太深，测试者直到我指出来才知道它的存在。
+
+EN: Six people, three tasks: create an account, complete the AI and AR tasks, study using traditional teaching. Seven questions, to check whether other people saw a real use for AR and AI in education too.
+ZH: 六个人，三个任务：创建账号、完成 AI 和 AR 任务、用传统方式学习。七个问题，用来确认其他人是否也认为 AR 和 AI 在教育中真的有用。
+
+EN: The most common feedback was still too much information. It came up at low, mid and high fidelity, and testers found the onboarding a bit too long as well. Either I kept under-fixing it, or the concept wants to hold more than a phone screen comfortably can. Three rounds of the same finding is a signal about the design, not the testers.
+ZH: 最常见的反馈仍然是信息太多，在低保真、中保真和高保真时都出现过，测试者也觉得新手引导有点太长。要么是我每次都没有改到位，要么是这个概念想承载的内容超出了一块手机屏幕能舒服容纳的量。同一个发现出现三轮，说明的是设计的问题，而不是测试者的问题。
+
+EN: I tried to build a working AR prototype. Bezel looked perfect: AR functionality inside a Figma-like environment, with Figma integration. But it was in beta, and it couldn't be interactive in AR mode. So the part of the concept everything else depended on had to be presented as flat mockups.
+ZH: 我试着做一个能真正运行的 AR 原型。Bezel 看起来很完美：在类似 Figma 的环境里实现 AR 功能，还能和 Figma 打通。但它当时还在测试阶段，而且在 AR 模式下无法交互。所以整个概念最依赖的那一部分，只能用平面模型来呈现。
+
+EN: That's the biggest upset of the project. Test users couldn't experience the thing I was asking them to evaluate.
+ZH: 这是整个项目最大的遗憾。测试用户没办法体验我请他们评估的那个东西。
+
+EN: Shown at the graduation exhibition and graded B+, with the feedback that the solution slightly missed the mark.
+ZH: 在毕业展上展出，成绩 B+，反馈是解决方案稍微没达到目标。
+
+EN: It would also rely on a more accurate AI with more data behind it than existed in 2023.
+ZH: 它还需要一个比 2023 年时更准确、背后有更多数据支撑的 AI。
