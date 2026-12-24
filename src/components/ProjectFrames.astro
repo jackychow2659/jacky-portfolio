@@ -57,9 +57,12 @@ const href = (i: number) => `#${slugify(cs.sections[i]?.title ?? '', i)}`;
   .pf__num { color: var(--muted); font-weight: 400; font-variant-numeric: tabular-nums; }
   /* Names at the h3 weight: firmer than body copy, still under the bold section titles */
   .pf__name { font-weight: 600; white-space: nowrap; }
+  /* After the finished pictures, whose section already leaves 48px */
+  :global(.cs) ~ .pf-band { padding-top: 0; }
   @media (max-width: 1160px) { .pf__list.is-long { --c: 2; } }
   @media (max-width: 900px) {
     .pf-band { padding-top: 40px; }
+    :global(.cs) ~ .pf-band { padding-top: 0; }
     /* Phones: two to a row, or one where the names are long; all of them visible */
     .pf__list { --c: 2; --g: 12px; }
     .pf__link { padding: 11px 12px; font-size: 16px; line-height: 22px; gap: 6px; }

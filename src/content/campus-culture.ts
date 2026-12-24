@@ -19,9 +19,14 @@ const study: CaseStudyBody = {
   ],
   roleTable: [
     ['Role', 'Web Design Lead & Graphic Designer'],
+    ['Team', 'Ethan (founder) and a second designer'],
     ['Responsibilities', 'Brand Identity, Design System, Website Wireframing'],
     ['Outcome', 'Live in beta, with a brand spec sheet'],
     ['Timeline', '2026 - Present'],
+  ],
+  finished: [
+    img('17-hifi-2', 'Close-up of a laptop showing the Campus Culture landing page'),
+    img('10-mocked-up-3', 'Phone showing a Campus Culture post on a teal background'),
   ],
   sections: [
     {
@@ -64,12 +69,6 @@ const study: CaseStudyBody = {
           imgs: [
             img('08-mocked-up-1', 'Campus Culture posts shown on a phone and floating panels'),
             img('09-mocked-up-2', 'Three Campus Culture Instagram posts side by side'),
-          ],
-        },
-        {
-          type: 'images',
-          imgs: [
-            img('10-mocked-up-3', 'Phone showing a Campus Culture post on a teal background'),
             img('11-mocked-up-4', 'Phones showing Campus Culture study tips posts'),
           ],
         },
@@ -121,12 +120,6 @@ const study: CaseStudyBody = {
           type: 'images',
           imgs: [
             img('16-hifi-1', 'Laptop on a dark desk showing the Campus Culture website'),
-            img('17-hifi-2', 'Close-up of a laptop showing the Campus Culture landing page'),
-          ],
-        },
-        {
-          type: 'images',
-          imgs: [
             img('18-hifi-3', 'Laptop on a white desk showing a Campus Culture page'),
             img('19-hifi-4', 'Campus Culture page printed on a curved sheet over a dark block'),
           ],

@@ -238,3 +238,18 @@ Momentum+ 来找我时，概念已经成形。Troy 是一名建筑师，他发�
 
 [cs.personal-website.outcome]
 已上线，运行在自己的设计系统上
+
+[cs.table.team]
+团队
+
+[cs.momentum.team]
+Hannah（共同设计师）、Troy（创始人）
+
+[cs.campus-culture.team]
+Ethan（创始人）和另一位设计师
+
+[cs.artikulate.team]
+独立完成
+
+[cs.personal-website.team]
+独立完成，用 Claude Code 搭建

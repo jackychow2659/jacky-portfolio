@@ -21,9 +21,14 @@ const study: CaseStudyBody = {
   ],
   roleTable: [
     ['Role', 'App Designer'],
+    ['Team', 'Solo'],
     ['Responsibilities', 'Brand Identity & App Design'],
     ['Outcome', 'Graded B+. Testing supported the use case'],
     ['Timeline', '2023'],
+  ],
+  finished: [
+    img('39-mockup-1', 'Two floating phones showing a writing task and the home screen'),
+    img('41-mockup-3', 'Three ARtikulate posters on a wall in sunlight'),
   ],
   sections: [
     {
@@ -209,16 +214,8 @@ const study: CaseStudyBody = {
           heading: 'Academic Result',
           text: [
             'Shown at the graduation exhibition and graded B+, with the feedback that the solution slightly missed the mark.',
-            'I agree with that, and Bezel is most of the reason. What the testing did establish is that the use case holds. What it couldn\'t establish is whether my execution of it works, because nobody got to use it properly.',
+            'I agree with that, and Bezel is most of the reason. What the testing did establish is that people could see a use for it. What it couldn\'t establish is whether my execution of it works, because nobody got to use it properly.',
             'It would also rely on a more accurate AI with more data behind it than existed in 2023.',
-          ],
-        },
-        { type: 'h2', text: 'High Fidelity Mockups' },
-        {
-          type: 'images',
-          imgs: [
-            img('39-mockup-1', 'Two floating phones showing a writing task and the home screen'),
-            img('41-mockup-3', 'Three ARtikulate posters on a wall in sunlight'),
           ],
         },
         { type: 'h2', text: 'What I\'d Do Differently' },

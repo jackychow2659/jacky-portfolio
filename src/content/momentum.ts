@@ -22,9 +22,14 @@ const study: CaseStudyBody = {
   roleTableFirst: true,
   roleTable: [
     ['Role', 'Web & Brand Designer'],
+    ['Team', 'Hannah (co-designer), Troy (founder)'],
     ['Responsibilities', 'Brand Identity, Wordmark, Icon, Design System, Web Design'],
     ['Outcome', 'Live, with the first round of pages built'],
     ['Timeline', '2026 - Present'],
+  ],
+  finished: [
+    img('32-hifi-2', 'Hands holding a tablet showing the product catalogue'),
+    img('33-hifi-3', 'Floating laptop against concrete showing the Designer\'s Journal'),
   ],
   sections: [
     {
@@ -234,13 +239,6 @@ const study: CaseStudyBody = {
           imgs: [
             img('31-hifi-1', 'Laptop in a dark room showing the Momentum+ about page with a large M'),
             img('34-hifi-4', 'Laptop on a dark desk showing a product page'),
-          ],
-        },
-        {
-          type: 'images',
-          imgs: [
-            img('33-hifi-3', 'Floating laptop against concrete showing the Designer\'s Journal'),
-            img('32-hifi-2', 'Hands holding a tablet showing the product catalogue'),
           ],
         },
         {

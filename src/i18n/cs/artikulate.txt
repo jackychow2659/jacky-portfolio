@@ -221,17 +221,14 @@ ZH: 在 Bezel 中搭建的 AR 场景，有一个 3D 人物和中文答案选项
 EN: Where It Landed
 ZH: 最终结果
 
-EN: I agree with that, and Bezel is most of the reason. What the testing did establish is that the use case holds. What it couldn't establish is whether my execution of it works, because nobody got to use it properly.
-ZH: 我同意这个评价，而 Bezel 是主要原因。测试确实证明了这个使用场景是成立的；它没能证明的，是我的执行是否有效，因为没有人真正用上它。
+EN: I agree with that, and Bezel is most of the reason. What the testing did establish is that people could see a use for it. What it couldn't establish is whether my execution of it works, because nobody got to use it properly.
+ZH: 我同意这个评价，而 Bezel 是主要原因。测试确实证明了人们能看到它的用处；它没能证明的，是我的执行是否有效，因为没有人真正用上它。
 
 EN: Academic Result
 ZH: 学业成绩
 
 EN: ARtikulate shown on two monitors at the graduation exhibition
 ZH: 毕业展上用两台显示器展示的 ARtikulate
-
-EN: High Fidelity Mockups
-ZH: 高保真效果图
 
 EN: Two floating phones showing a writing task and the home screen
 ZH: 两部悬浮的手机，显示书写任务和首页

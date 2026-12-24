@@ -74,6 +74,8 @@ export interface CaseStudy {
   roleTableFirst?: boolean;
   /** Chapter index under the summary: short names that jump to each chapter, in section order. */
   chapters?: { name: string; nameZh: string }[];
+  /** Finished work shown straight after My role, before the story of how it got there. */
+  finished?: Img[];
   sections: Section[];
   seoDescription: string;
 }
