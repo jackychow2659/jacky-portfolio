@@ -91,11 +91,10 @@ const tags = tagLabels(project.tags, lang);
 
   @media (max-width: 900px) {
     .band { height: auto; min-height: 240px; padding-top: 40px; padding-bottom: 40px; }
-    .band__img { object-position: 70% center; opacity: 0.3; filter: blur(0.5px); transform: scale(1.01); }
-    /* Darken the whole band ~15% so the overlapping text reads */
-    .band::after { content: ''; position: absolute; inset: 0; background: rgba(0, 0, 0, 0.15); pointer-events: none; }
-    /* the text runs across the whole band on a phone: an even shade (about 32% with the one above) */
-    .band::before { background: rgba(0, 0, 0, 0.2); }
+    .band__img { object-position: 70% center; opacity: 0.85; transform: scale(1.01); }
+    /* The picture is bright on the right and shaded in the band's own colour behind the text, like the
+       home page cards (24 Dec: it was 30% all over, and More Projects below outshone it) */
+    .band::before { --a: 90%; --from: 48%; --to: 96%; }
     .band__inner { z-index: 1; }
     /* Mobile: accent-coloured subheading, as on the Landing cards */
     .band__label { color: var(--label); font-weight: 400; font-size: 21px; line-height: 29px; }
@@ -128,14 +127,11 @@ const tags = tagLabels(project.tags, lang);
   .band__press { position: absolute; inset: -1px; z-index: 1; pointer-events: none; opacity: 0; transition: opacity 480ms var(--ease);
     --deep: color-mix(in srgb, var(--band-bg) var(--press-k, 45%), #000);
     background: color-mix(in srgb, var(--deep) var(--press-a, 60%), transparent); }
-  /* on phones it lies over the band's even 20% shade, so it's that much deeper itself */
-  @media (max-width: 900px) { .band__press { background: color-mix(in srgb, color-mix(in srgb, var(--deep) 80%, #000) var(--press-a, 60%), transparent); } }
   /* Phones: the band presses in under the finger, and stays in (.is-pressed, PageTransitions.astro)
      until the page changes (21 Dec), like the home page cards: no gap opens, the band darkens
      evenly in a deeper shade of its own colour (no inner shadow: it read as a vignette), the picture shrinks a touch, and it all
      springs back on release */
   @media (hover: none) {
-    .band::after { inset: -1px; }   /* past the edges: see LandingCard.astro */
     /* rests at 105% and presses back to 100%: it shrinks without its edges coming away */
     .band__img { scale: 1.05; transition: scale var(--mi-spring) var(--spring); }
     .band.is-down .band__press, .band.is-pressed .band__press { opacity: 1; transition-duration: 160ms; }

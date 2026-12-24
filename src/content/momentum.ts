@@ -22,9 +22,9 @@ const study: CaseStudyBody = {
   roleTableFirst: true,
   roleTable: [
     ['Role', 'Web & Brand Designer'],
+    ['Outcome', 'Live, with the first round of pages built'],
     ['Team', 'Hannah (co-designer), Troy (founder)'],
     ['Responsibilities', 'Brand Identity, Wordmark, Icon, Design System, Web Design'],
-    ['Outcome', 'Live, with the first round of pages built'],
     ['Timeline', '2026 - Present'],
   ],
   finished: [

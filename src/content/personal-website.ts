@@ -19,9 +19,9 @@ const study: CaseStudyBody = {
   ],
   roleTable: [
     ['Role', 'Web Designer'],
+    ['Outcome', 'Live, running on its own design system'],
     ['Team', 'Solo, built with Claude Code'],
     ['Responsibilities', 'Design System, Type Scale & Spacing, Figma Components, Case Study Template, Copy Structuring, User Testing'],
-    ['Outcome', 'Live, running on its own design system'],
     ['Timeline', 'July 2026 - Present'],
   ],
   sections: [

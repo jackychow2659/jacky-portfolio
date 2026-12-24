@@ -6,8 +6,8 @@ interface Props { active: 'projects' | 'about' | null; lang?: Lang; alternate?: 
 const { active, lang = 'en', alternate = true } = Astro.props;
 const b = base(lang);
 const t = lang === 'zh'
-  ? { projects: zh('nav.projects'), about: zh('nav.about'), home: zh('nav.home_label'), menu: '菜单', main: '主导航' }
-  : { projects: 'My Projects', about: 'About Me', home: 'Jacky Chow, home', menu: 'Menu', main: 'Main' };
+  ? { projects: zh('nav.projects'), about: zh('nav.about'), contact: '联系我', home: zh('nav.home_label'), menu: '菜单', main: '主导航' }
+  : { projects: 'My Projects', about: 'About Me', contact: 'Contact', home: 'Jacky Chow, home', menu: 'Menu', main: 'Main' };
 // Language switch: same page in the other language, or that language's home page
 const path = Astro.url.pathname;
 const switchHref = alternate ? otherLangPath(path, lang) : (lang === 'zh' ? '/' : '/zh');
@@ -21,6 +21,8 @@ const switchHref = alternate ? otherLangPath(path, lang) : (lang === 'zh' ? '/' 
     {/* Desktop: the two pages sit in the bar; phones keep them in the menu */}
     <a class:list={['nav__tool', 'nav__page', { 'is-active': active === 'projects' }]} href={`${b}/projects`} aria-current={active === 'projects' ? 'page' : undefined}><span>{t.projects}</span></a>
     <a class:list={['nav__tool', 'nav__page', { 'is-active': active === 'about' }]} href={`${b}/about`} aria-current={active === 'about' ? 'page' : undefined}><span>{t.about}</span></a>
+    {/* Down to the footer of whichever page you're on: a case study's is up to 16 screens away */}
+    <a class="nav__tool nav__page" href="#contact"><span>{t.contact}</span></a>
     <a class="nav__tool nav__lang" href={switchHref} hreflang={lang === 'zh' ? 'en' : 'zh-Hans'} aria-label={lang === 'zh' ? 'English' : '中文（简体）'}>
       {/* The language you'd switch to comes first: 文A on English pages, A文 on Chinese ones */}
       {lang === 'zh'
@@ -34,6 +36,7 @@ const switchHref = alternate ? otherLangPath(path, lang) : (lang === 'zh' ? '/' 
   <nav id="nav-menu" class="nav__menu" aria-label={t.main}>
     <a href={`${b}/projects`} class:list={['nav__item', { 'is-active': active === 'projects' }]} aria-current={active === 'projects' ? 'page' : undefined}><span class="nav__item-text">{t.projects}</span><BtnArrow /></a>
     <a href={`${b}/about`} class:list={['nav__item', { 'is-active': active === 'about' }]} aria-current={active === 'about' ? 'page' : undefined}><span class="nav__item-text">{t.about}</span><BtnArrow /></a>
+    <a href="#contact" class="nav__item"><span class="nav__item-text">{t.contact}</span><BtnArrow /></a>
   </nav>
 </header>
 
@@ -57,6 +60,8 @@ const switchHref = alternate ? otherLangPath(path, lang) : (lang === 'zh' ? '/' 
     document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && nav.classList.contains('is-open')) { setOpen(false); burger.focus(); } });
     document.addEventListener('pointerdown', (e) => { if (nav.classList.contains('is-open') && !nav.contains(e.target as Node)) setOpen(false); });
     window.addEventListener('pageshow', () => setOpen(false));
+    // Contact stays on the page, so nothing else would close the menu
+    nav.querySelector('.nav__item[href="#contact"]')?.addEventListener('click', () => setOpen(false));
   }
 
   // Language switch: 文 and A circle round each other into the order the next page shows, so the
@@ -256,6 +261,7 @@ const switchHref = alternate ? otherLangPath(path, lang) : (lang === 'zh' ? '/' 
   .nav.is-open .nav__item { opacity: 1; transform: none; transition: opacity 200ms var(--ease), transform var(--mi-spring) var(--spring), color var(--mi-out) var(--ease), background-color var(--mi-out) var(--ease); }
   .nav.is-open .nav__item:nth-child(1) { transition-delay: 60ms, 60ms, 0s, 0s; }
   .nav.is-open .nav__item:nth-child(2) { transition-delay: 110ms, 110ms, 0s, 0s; }
+  .nav.is-open .nav__item:nth-child(3) { transition-delay: 160ms, 160ms, 0s, 0s; }
   @media (min-width: 901px) { .nav__item { font-size: 32px; padding: 22px 24px; } .nav__name { padding: 0 16px; } }
 
   /* At the top: one bar, attached and full width; the blocks lose their own fill and outlines

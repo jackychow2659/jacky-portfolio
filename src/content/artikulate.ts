@@ -21,9 +21,9 @@ const study: CaseStudyBody = {
   ],
   roleTable: [
     ['Role', 'App Designer'],
+    ['Outcome', 'Graded B+. Testing supported the use case'],
     ['Team', 'Solo'],
     ['Responsibilities', 'Brand Identity & App Design'],
-    ['Outcome', 'Graded B+. Testing supported the use case'],
     ['Timeline', '2023'],
   ],
   finished: [

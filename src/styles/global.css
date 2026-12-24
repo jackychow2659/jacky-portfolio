@@ -93,10 +93,6 @@ body { overflow-x: clip; }
 .btn:focus-visible { background: var(--text); color: var(--bg); }
 .btn:active { background: #bdbdbd; border-color: #bdbdbd; color: var(--bg); scale: 0.94; transition-duration: var(--mi-press); }
 .btn--large { width: 173px; height: 44px; }
-/* The one filled button: the home page's Get in touch. It dims on hover, since the others fill white */
-.btn--primary { background: var(--text); color: var(--bg); }
-@media (hover: hover) { .btn--primary:hover { background: #dcdcdc; border-color: #dcdcdc; } }
-.btn--primary:active { background: #bdbdbd; border-color: #bdbdbd; }
 .btn--small { border-width: 1px; padding: 2px 6px; min-height: 25px; }
 
 /* Arrow Shift (21 Dec, BtnArrow.astro): on hover, focus or a tap the arrow slides out to the right
