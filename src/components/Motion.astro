@@ -709,7 +709,9 @@
           side.classList.add('m-side');
           beats.push({ el: side, hit: TEXT, skip: () => showNow(side), run: () => textIn(side) });
         }
-        beats.push({ el: e, skip: () => showNow(e), run: () => {
+        // Phones: a picture starts as soon as the text does. At 70% a reader who stopped just before one was
+        // left with an empty lower screen
+        beats.push({ el: e, hit: vw() <= 900 ? TEXT : undefined, skip: () => showNow(e), run: () => {
           // the block (captions, dots) fades as usual; each visible image gets the image entrance
           fadeIn(e, 0, 450, 10);
           imgs.forEach((img) => revealImage(img, 80));   // images in a group arrive together

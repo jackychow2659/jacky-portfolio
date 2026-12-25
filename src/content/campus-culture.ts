@@ -40,7 +40,7 @@ const study: CaseStudyBody = {
         },
         {
           type: 'media', side: 'right',
-          img: img('03-directing-before-after', 'A post before the spec sheet next to a post after it'),
+          img: img('03-directing-before-after', 'White post with a plain Blob before the spec sheet, next to a teal post with orange shapes after it'),
           heading: 'Directing Without a Document',
           text: ['I was also directing a second designer, briefing her work and reviewing it, without anything shared between us to point to. I led the visual identity while also working on the website, so my own output naturally stayed consistent with itself. Hers had no reason to match mine without something we both worked from. It was not a skill gap. It was a coordination gap.'],
         },
@@ -57,7 +57,7 @@ const study: CaseStudyBody = {
         {
           type: 'images',
           imgs: [
-            img('06-consistent-before', 'Before the spec: my post next to two posts by the second designer'),
+            img('06-consistent-before', 'Before the spec: three posts in different styles, labelled Before, Mine and Second Designer'),
             img('07-consistent-after', 'After the spec: my post next to a post by the second designer'),
           ],
           captions: ['Before', 'After'],
@@ -69,7 +69,7 @@ const study: CaseStudyBody = {
           imgs: [
             img('08-mocked-up-1', 'Campus Culture posts shown on a phone and floating panels'),
             img('09-mocked-up-2', 'Three Campus Culture Instagram posts side by side'),
-            img('11-mocked-up-4', 'Phones showing Campus Culture study tips posts'),
+            img('11-mocked-up-4', 'Phones showing a Campus Culture post titled 3 Uni Survival Tips'),
           ],
         },
         {
@@ -95,7 +95,7 @@ const study: CaseStudyBody = {
         },
         {
           type: 'media', side: 'right',
-          img: img('13-written-script', 'Original website design next to the updated design'),
+          img: img('13-written-script', 'Original Campus Culture homepage next to the updated one, which adds a fuller menu and a beta banner with Blob'),
           heading: 'Built From a Written Script',
           text: ['Working from Ethan\'s specs meant more than executing someone else\'s plan. I had to catch structural problems he could not see, like the duplicate buttons and the overwhelming information density, while also building toward a different strategy than the one his specs assumed. He had written a text-only funnel to the app. I believed the website needed to be a destination in its own right. Making that case meant translating his intent into something buildable, without simply overriding it.'],
         },
@@ -103,7 +103,7 @@ const study: CaseStudyBody = {
         {
           type: 'images',
           imgs: [
-            img('14-format-original', 'Original Campus Culture design system with colours, typography, spacing, icons and cards'),
+            img('14-format-original', 'Original Campus Culture design system with colours, typography, spacing, icons, components and cards'),
             img('15-format-redesign', 'Redesigned Campus Culture design system with colours, typography, components, icons and states'),
           ],
           captions: ['Before', 'After'],
@@ -120,8 +120,8 @@ const study: CaseStudyBody = {
           type: 'images',
           imgs: [
             img('16-hifi-1', 'Laptop on a dark desk showing the Campus Culture website'),
-            img('18-hifi-3', 'Laptop on a white desk showing a Campus Culture page'),
-            img('19-hifi-4', 'Campus Culture page printed on a curved sheet over a dark block'),
+            img('18-hifi-3', 'Laptop on a white desk showing the Campus Culture careers page'),
+            img('19-hifi-4', 'Campus Culture careers page on a long curved sheet running from a laptop over a dark block'),
           ],
         },
         {

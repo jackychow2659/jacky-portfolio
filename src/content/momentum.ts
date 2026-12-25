@@ -7,6 +7,7 @@ const study: CaseStudyBody = {
   role: 'Web & Brand Designer',
   hero: img('01-hero', 'Momentum+ website on a laptop and a phone, next to the Momentum+ plus mark'),
   heroBg: '#252727',
+  behance: 'https://www.behance.net/gallery/259920897/Momentum-Brand-Identity-Website',
   seoDescription: 'Case study: brand identity, wordmark, icon and website design for Momentum+, a design-led furniture platform in New Zealand.',
   roleText: [
     'Momentum+ came to me with its concept already developed. Troy, an architect by trade, had found a gap in the market for high-quality, materials-based, design-led furniture. Pieces without the price or exclusivity that usually comes with "bespoke." I didn\'t originate the problem. What I did was the translation, turning words like "architectural restraint" and "emotionally calm" into decisions you could point at.',
@@ -168,7 +169,7 @@ const study: CaseStudyBody = {
         {
           type: 'images',
           imgs: [
-            img('19-blue-colour-grid', 'Grid of the M+ icon in blues, browns and greens'),
+            img('19-blue-colour-grid', 'Grid of the M+ icon in blues, browns, dark red and greens'),
             img('20-blue-wordmark-tests', 'Momentum+ wordmark and icon tested in black, white and several blues'),
           ],
         },
@@ -205,7 +206,7 @@ const study: CaseStudyBody = {
         },
         {
           type: 'media', side: 'right',
-          img: img('25-back-to-materials', 'Four versions of the four-section landing page in greys, whites and blacks'),
+          img: img('25-back-to-materials', 'Four versions of the four-section landing page: three in greys, whites and blacks, one with colour photos'),
           heading: 'Back to the Materials',
           text: ['That\'s what sent us back to fundamentals: the object, the concept, the materials. We sampled hex codes directly from the materials Troy was working with: concrete, machined steel and aluminium. The greys, whites and blacks the site runs on came out of that. So did the texture and the sharp angles, which reference the machined edge.'],
         },

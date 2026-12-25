@@ -76,6 +76,8 @@ export interface CaseStudy {
   chapters?: { name: string; nameZh: string }[];
   /** Finished work shown straight after My role, before the story of how it got there. */
   finished?: Img[];
+  /** The project's Behance post: a second button in the header. */
+  behance?: string;
   sections: Section[];
   seoDescription: string;
 }

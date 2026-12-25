@@ -24,6 +24,11 @@ const study: CaseStudyBody = {
     ['Responsibilities', 'Design System, Type Scale & Spacing, Figma Components, Case Study Template, Copy Structuring, User Testing'],
     ['Timeline', 'July 2026 - Present'],
   ],
+  // The site itself, both ways: a visitor only ever sees one of the two
+  finished: [
+    img('16-desktop', 'The My Projects page on desktop, with full-width project bands'),
+    img('17-phones', 'Three phone screens: the home page, the Momentum+ case study and the open menu'),
+  ],
   sections: [
     {
       title: 'No System, No Speed',
@@ -113,7 +118,7 @@ const study: CaseStudyBody = {
         },
         {
           type: 'media', side: 'right',
-          img: img('12-ai-used-wrong', 'My written instructions to Claude on how to work with me'),
+          img: img('12-ai-used-wrong', 'List of rules for how Claude works with me: give critical feedback, argue out gaps, leave design decisions to me'),
           heading: 'Where My AI Rules Went Wrong',
           text: [
             'I used Claude throughout the spec phase, but my first approach was wrong. With little prompting experience, I gave it a hard rule: never comment on the design, only flag negatives, and rate everything against my own rubric. The rubric centred on hierarchy, which largely dictated spacing, and on systematic design, meaning existing components were used unless a new one was clearly warranted. It turned out to be too rigid. Anything that didn\'t match exactly got flagged, so at times I was designing to satisfy the rubric instead of designing the way I wanted.',
@@ -128,7 +133,7 @@ const study: CaseStudyBody = {
         },
         {
           type: 'media', side: 'right',
-          img: img('13-original-concept', 'Original concept pages built from clean media boxes with very little type'),
+          img: img('13-original-concept', 'First draft page of empty image boxes, next to the revised Momentum+ page with real text and logo sketches'),
           heading: 'The Original Concept, Revised and Improved',
           text: ['The original design used very little type. The idea was clean, distinct media boxes, and the weights suited that style. As the project developed, it became clear that case studies and written discussion of the work would be the norm, so the type system had to carry far more than I first planned for.'],
         },
@@ -140,7 +145,7 @@ const study: CaseStudyBody = {
         { type: 'h2', text: 'How It\'s Looking' },
         {
           type: 'media', side: 'left',
-          img: img('15-how-its-looking', 'The rebuilt Momentum+ case study page next to the full page'),
+          img: img('15-how-its-looking', 'The first draft of the Momentum+ case study page next to the rebuilt page'),
           heading: 'Fixing Inconsistencies & Review',
           text: [
             'The old site had seven text sizes and vertical padding that jumped between four values. The new one runs on five type sizes and a spacing scale built on a base of 8. The most visible result is the scaling of type and spacing, and the hierarchy is noticeable as soon as you land on the site.',
@@ -157,7 +162,7 @@ const study: CaseStudyBody = {
         },
         { type: 'h2', text: 'Motion' },
         { type: 'p', text: ['I wanted the site finished before adding motion, but I couldn\'t predict what motion it needed until I saw it move, so I started designing motion before the site was done. The idea stayed the same: projects first, motion second. What changed was realising the website is one of my case studies too, and on this case study, the motion is part of the project.', 'The motion speaks Figma\'s language, but it wasn\'t all made in Figma. I mocked ideas up there, then gave Claude examples of how I wanted them to move and directed it from there. The site borrows that language: cursors with name tags, selection boxes, frames drawn corner to corner, text typed in line by line. The cursors are me; Hannah, who I designed Momentum+ with; and Claude in orange. Hannah\'s cursor draws the frame, and mine drops the image in. Figma\'s checkerboard for an empty frame holds the space until the image lands.'] },
-        { type: 'video', clip: { src: '/videos/personal-website/motion-hero.mp4', poster: '/videos/personal-website/motion-hero.webp', label: 'The Momentum+ title typing in and its tags landing', width: 1200, height: 508 } },
+        { type: 'video', clip: { src: '/videos/personal-website/motion-hero.mp4', poster: '/videos/personal-website/motion-hero.webp', label: 'The Momentum+ title typing in and its tags landing', width: 1800, height: 762 } },
         { type: 'p', text: ['One rule: objects have give, text doesn\'t. Anything you read, and anything as wide as the screen, eases in on the same two curves and stops where it belongs. Tags, images and arrows behave more like objects, so they land on a spring, and the further one travels, the less it bounces. Anything you press springs too: a pressed card or band darkens in a deeper shade of its own colour as its picture eases in, then springs back on release, after Apple\'s touch feedback. On desktop, cards and images also borrow Figma\'s blue hover outline. Consistency won over anything that only looked good on its own. With reduced motion turned on, nothing moves: each part simply fades in.', 'The home page opens with my seal, 周 (Chow), stamped onto a sheet that slides away as the page drops in. The paper grain started with an earlier pencil sketch of the seal and now runs across the whole site. On ARtikulate, the onboarding prototype rebuilds my Figma Smart Animate from a screen recording, so people can tap through it instead of reading about it.'] },
         { type: 'videos', clips: [
           { src: '/videos/personal-website/motion-frame.mp4', poster: '/videos/personal-website/motion-frame.webp', label: "Hannah's cursor draws a frame over Figma's checkerboard, then Jacky's cursor drops the image in", caption: 'Hannah draws the frame, I drop the image in', width: 1200, height: 800 },

@@ -8,8 +8,8 @@ interface Props { cs: CaseStudy; lang?: Lang }
 const { cs, lang = 'en' } = Astro.props;
 const tags = tagLabels(cs.tags, lang);
 const t = lang === 'zh'
-  ? { viewLive: zh('cs.view_live'), more: '展开全文', less: '收起' }
-  : { viewLive: 'View Live Site', more: 'Read more', less: 'Show less' };
+  ? { viewLive: zh('cs.view_live'), behance: zh('other.behance_button'), more: '展开全文', less: '收起' }
+  : { viewLive: 'View Live Site', behance: 'View on Behance', more: 'Read more', less: 'Show less' };
 // Phones show the description's first sentence; the rest opens with Read more
 const m = /^(.+?[.!?。！？])\s*(.+)$/s.exec(cs.description);
 const lead = m ? m[1] : cs.description;
@@ -31,15 +31,15 @@ const heroPhone = small !== cs.hero.src && existsSync(`public${small}`) ? small 
       <span>{cs.role}</span>
       <span class="hero__sep" aria-hidden="true"></span>
       <span>{cs.year}</span>
-      {cs.live && (
-        <>
-          <span class="hero__sep" aria-hidden="true"></span>
-          <a class="btn btn--small" href={cs.live} target="_blank" rel="noopener">{t.viewLive}<BtnArrow /></a>
-        </>
-      )}
     </p>
     <p id="hero-desc" class="caption hero__muted hero__desc"><span class="hero__lead">{lead}</span>{rest && <span class="hero__rest"> {rest}</span>}</p>
     {rest && <button class="hero__more caption" type="button" aria-expanded="false" aria-controls="hero-desc" data-more={t.more} data-less={t.less}>{t.more}</button>}
+    {(cs.live || cs.behance) && (
+      <p class="hero__actions">
+        {cs.live && <a class="btn hero__live" href={cs.live} target="_blank" rel="noopener">{t.viewLive}<BtnArrow /></a>}
+        {cs.behance && <a class="btn" href={cs.behance} target="_blank" rel="noopener">{t.behance}<BtnArrow /></a>}
+      </p>
+    )}
   </div>
 </header>
 
@@ -119,7 +119,10 @@ const heroPhone = small !== cs.hero.src && existsSync(`public${small}`) ? small 
   @media (min-width: 360px) { .hero h1 { white-space: nowrap; } }
   .hero__meta { display: flex; align-items: center; gap: 5px; }
   .hero__sep { width: 1px; height: 16px; background: var(--text); }
-  .hero__meta .btn { font-size: 16px; }
+  /* The way out to the real thing: its own row, and filled where there's a live site (26 Dec: it was a
+     25px outline inside the line above, and the attention check gave it next to nothing) */
+  .hero__actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 16px; }
+  .hero__actions .btn { min-height: 44px; padding: 8px 18px; }
   .hero__desc { max-width: 484px; }
   .hero__muted { color: var(--hero-muted); }
   .hero__more { display: none; }
@@ -129,6 +132,9 @@ const heroPhone = small !== cs.hero.src && existsSync(`public${small}`) ? small 
   @media (min-width: 901px) {
     .hero__img { object-fit: contain; object-position: right bottom; }
     .hero__desc { max-width: 420px; }   /* keeps the description clear of the mockups */
+    .hero__live { background: var(--text); border-color: var(--text); color: var(--bg); }
+    .hero__live:hover { background: transparent; color: var(--text); }
+    .hero__live:active { background: #bdbdbd; border-color: #bdbdbd; color: var(--bg); }
   }
   /* Narrower desktops: the image shrinks into the right-hand side so the mockups (which start
      about a third of the way into each image) stay clear of the 500px text column */
@@ -149,13 +155,17 @@ const heroPhone = small !== cs.hero.src && existsSync(`public${small}`) ? small 
     .hero__desc { margin-top: 8px; }   /* 8 gap + 8 = 16 between groups */
     /* White on every project: the picture runs behind the text here, and grey dropped to 2.5:1 over its light parts */
     .hero__desc { color: var(--text); }
-    .hero__meta { order: 1; width: 100%; margin-top: 8px; }
-    .hero__meta > span { display: none; }
-    .hero__meta:not(:has(.btn)) { display: none; }
-    .hero__meta .btn:active { scale: 0.96; }   /* as wide as the page, so it needs less than the small buttons */
-    .hero__meta .btn { width: 100%; min-height: 44px; justify-content: center; text-align: center; padding: 8px 16px; }
-    /* Frosted button: strong blur plus a light tint so the blur reads */
-    .hero__meta .btn {
+    .hero__meta { display: none; }
+    .hero__actions { width: 100%; gap: 8px; margin-top: 8px; }
+    .hero__actions .btn:active { scale: 0.96; }   /* as wide as the page, so it needs less than the small buttons */
+    /* side by side where both fit on one line each, stacked on the narrowest phones */
+    .hero__actions .btn {
+      flex: 1 1 158px;
+      gap: 6px;
+      padding: 8px 6px;
+      text-align: center;
+      white-space: nowrap;
+      /* Frosted: strong blur plus a light tint so the blur reads */
       -webkit-backdrop-filter: blur(12px);
       backdrop-filter: blur(12px);
       background: rgba(255, 255, 255, 0.12);
@@ -192,8 +202,8 @@ const heroPhone = small !== cs.hero.src && existsSync(`public${small}`) ? small 
     }
     .hero.is-open .hero__more::after { transform: translateY(2px) rotate(-135deg); }
     .hero:not(.is-open) .hero__rest { display: none; }
-    .hero__meta .btn:hover,
-    .hero__meta .btn:focus-visible { background: var(--text); color: var(--bg); }
+    .hero__actions .btn:hover,
+    .hero__actions .btn:focus-visible { background: var(--text); color: var(--bg); }
   }
   /* Phones: the picture sits where the home page card's does (its middle is the card's middle,
      worked out from the width in pt-flag.js), so a tapped card zooms straight out from the centre.

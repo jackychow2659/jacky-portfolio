@@ -164,7 +164,7 @@ const screens: (Omit<ProtoScreen, 'blob'> & Partial<Pick<ProtoScreen, 'blob'>>)[
     guide: 'Tap anywhere to continue.', guideZh: '点击任意位置继续。', tapAnywhere: 'when', hotspots: [],
   },
   {
-    id: 'when', src: src('when'), alt: 'When would you like to start learning, set to 12:00 AM', altZh: '你想什么时候开始学习，设为上午 12:00',
+    id: 'when', src: src('when'), alt: 'When would you like to start learning, set to 12:00 AM', altZh: '你想什么时候开始学习，设为凌晨 12:00',
     guide: 'Drag the slider to pick a time, then tap Continue.', guideZh: '拖动滑块选择时间，然后点击继续。',
     hotspots: [back([18, 20, 44, 44]), hs([27, 704, 335, 51], 'Continue', '继续', 'hobbies')],
   },

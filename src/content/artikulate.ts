@@ -27,7 +27,7 @@ const study: CaseStudyBody = {
     ['Timeline', '2023'],
   ],
   finished: [
-    img('39-mockup-1', 'Two floating phones showing a writing task and the home screen'),
+    img('39-mockup-1', 'Three floating phones showing language selection, a character writing task and the home screen'),
     img('41-mockup-3', 'Three ARtikulate posters on a wall in sunlight'),
   ],
   sections: [
@@ -36,7 +36,7 @@ const study: CaseStudyBody = {
       blocks: [
         {
           type: 'media', side: 'left',
-          img: img('02-discover', 'Black and white photo of someone writing in a notebook next to an open textbook'),
+          img: img('02-discover', 'Blue-tinted photo of someone writing in a notebook next to an open book'),
           heading: 'Where It Started',
           text: ['I tried following traditional learning methods to relearn Mandarin, but always struggled to retain anything long term. What the books taught was rarely contextual. Generalised, lacking depth. On top of that, the test format meant stress, or learning because I had to rather than because I wanted to.'],
         },
@@ -77,7 +77,7 @@ const study: CaseStudyBody = {
         },
         {
           type: 'media', side: 'right',
-          img: img('08-survey-chart', 'Donut chart of 25 survey answers: 68% very likely, 20% maybe, 12% unlikely'),
+          img: img('08-survey-chart', 'Donut chart: would 25 people use an app with AI? 68% very likely, 20% maybe, 12% unlikely'),
           heading: 'Testing for Resistance',
           text: [
             'I surveyed 25 people on whether they\'d use an app with an AI function. Not to gauge enthusiasm, but to check whether it would turn people away. 68% very likely, 20% maybe, 12% unlikely. Low enough resistance to build on.',
@@ -99,7 +99,7 @@ const study: CaseStudyBody = {
         { type: 'h2', text: 'Mapping the Flow Before Designing Anything' },
         {
           type: 'media', side: 'left',
-          img: img('11-user-flow', 'User flow diagram from language selection through AR setup, tasks and progress'),
+          img: img('11-user-flow', 'User flow diagram from registration and language selection, through AR setup and lessons, to module completion'),
           heading: 'Double Diamond',
           text: [
             'In the Double Diamond, defining what the solution needs to do comes before designing it, so user flows came first. Building them forced me to work out where AR and AI earned their place rather than being added because they were interesting. Whether users would care about those features at all shaped the flow more than anything else.',
@@ -140,7 +140,7 @@ const study: CaseStudyBody = {
           type: 'viewer',
           imgs: [
             img('15-design-system-1', 'Type scale using Nunito and Inter'),
-            img('16-design-system-2', 'Primary and secondary buttons and icons in their states'),
+            img('16-design-system-2', 'Primary, secondary and media buttons in their different states'),
             img('17-design-system-3', 'Input fields in normal, focus, error and disabled states'),
             img('18-design-system-4', 'Colour palette with blues, whites, shadows and a gradient'),
             img('19-design-system-5', 'Icon sizes and the essential icon set'),
@@ -149,7 +149,7 @@ const study: CaseStudyBody = {
         },
         { type: 'h2', text: 'Four Flows at High Fidelity' },
         { type: 'label', text: 'Onboarding' },
-        { type: 'wide', img: img('21-flow-onboarding', 'Strip of onboarding screens from language selection to the first lesson', { width: 2600, height: 663 }) },
+        { type: 'wide', img: img('21-flow-onboarding', 'Strip of onboarding screens from choosing a language to picking a time to start learning', { width: 2600, height: 663 }) },
         { type: 'p', text: ['Try the onboarding yourself below. It follows the Cantonese path, the language I grew up speaking at home.'] },
         { type: 'prototype' },
         { type: 'label', text: 'AR / AI Setup' },
@@ -157,7 +157,7 @@ const study: CaseStudyBody = {
         { type: 'label', text: 'AR / AI Tasks' },
         { type: 'wide', img: img('25-flow-ar-ai-tasks', 'Strip of AR and AI task screens with right and wrong answers', { width: 2600, height: 663 }) },
         { type: 'label', text: 'Traditional Learning Tasks' },
-        { type: 'wide', img: img('26-flow-traditional-tasks', 'Strip of word matching, pair matching and character writing tasks', { width: 2600, height: 663 }) },
+        { type: 'wide', img: img('26-flow-traditional-tasks', 'Strip of three tasks: picking the right character, matching pinyin to characters and writing 你 stroke by stroke', { width: 2600, height: 663 }) },
         {
           type: 'cols',
           cols: [
@@ -194,7 +194,7 @@ const study: CaseStudyBody = {
         { type: 'h2', text: 'What Got Built' },
         {
           type: 'media', side: 'left',
-          img: img('30-what-got-built', 'High fidelity home screen and dashboard screens'),
+          img: img('30-what-got-built', 'High fidelity app screens: home, side menu, profile settings, help, friends list and chat'),
           heading: 'High-Fi Screens',
           text: ['Language selection by region. A dashboard showing progress, identified weak points, and entry into AR conversation, with writing and speaking scored as percentages. Modules organised by HSK level. AR role-play scenes with responses chosen in the scene.'],
         },

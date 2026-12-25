@@ -57,6 +57,17 @@ const external = item.link?.startsWith('http') ?? false;
       return b;
     });
     card.appendChild(dots);
+    // Where the strip scrolls (phones), the keyboard can reach it and the arrow keys move it
+    const title = card.querySelector('.ow__title')?.textContent?.trim() ?? '';
+    const reach = () => {
+      const scrolls = track.scrollWidth > track.clientWidth + 4;
+      if (!scrolls) { ['tabindex', 'role', 'aria-label'].forEach((a) => track.removeAttribute(a)); return; }
+      track.tabIndex = 0;
+      track.setAttribute('role', 'group');
+      track.setAttribute('aria-label', zh ? `${title} 图片` : `${title} pictures`);
+    };
+    reach();
+    window.addEventListener('resize', reach);
     const update = () => {
       const pad = parseFloat(getComputedStyle(track).paddingLeft) || 0;
       const left = track.scrollLeft;
@@ -70,7 +81,7 @@ const external = item.link?.startsWith('http') ?? false;
       buttons.forEach((b, i) => b.setAttribute('aria-current', String(i === active)));
     };
     track.addEventListener('scroll', () => requestAnimationFrame(update), { passive: true });
-    slides.forEach((img) => { if (!img.complete) img.addEventListener('load', update, { once: true }); });
+    slides.forEach((img) => { if (!img.complete) img.addEventListener('load', () => { update(); reach(); }, { once: true }); });
     update();
   });
 </script>
@@ -142,6 +153,7 @@ const external = item.link?.startsWith('http') ?? false;
       scrollbar-width: none;
     }
     .ow__media::-webkit-scrollbar { display: none; }
+    .ow__media:focus-visible { outline: 2px solid #fff; outline-offset: -4px; }
     .ow__row { display: contents; }
     .ow__row img {
       flex: 0 0 auto !important;
@@ -163,7 +175,7 @@ const external = item.link?.startsWith('http') ?? false;
       -webkit-backdrop-filter: blur(8px);
       backdrop-filter: blur(8px);
     }
-    .ow :global(.ow__dots .cs__dot) { width: 18px; height: 24px; }
+    .ow :global(.ow__dots .cs__dot) { width: 24px; height: 24px; }
     .ow :global(.ow__dots .cs__dot::before) { width: 6px; height: 6px; background: rgba(255, 255, 255, 0.45); }
     .ow :global(.ow__dots .cs__dot[aria-current='true']::before) { background: #fff; }
   }

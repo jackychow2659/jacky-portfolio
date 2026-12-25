@@ -116,8 +116,8 @@ ZH: 我改变了合作方式。当 Claude 指出某个问题时，我可以说�
 EN: Where My AI Rules Went Wrong
 ZH: 我的 AI 规则哪里出了错
 
-EN: My written instructions to Claude on how to work with me
-ZH: 我写给 Claude 的关于如何与我合作的说明
+EN: List of rules for how Claude works with me: give critical feedback, argue out gaps, leave design decisions to me
+ZH: Claude 与我合作的规则清单：提供批判性反馈，指出推理中的漏洞，设计决定由我来做
 
 EN: Claude also worked as a visibility check. I'd send screenshots of the section I was working on, and it would apply general WCAG rules and tell me where text was hard to read. I also ran colour pairs through the WebAIM contrast checker from that first round of feedback.
 ZH: Claude 也充当了可见度检查的角色。我会把正在做的区块截图发给它，它会套用通用的 WCAG 规则，告诉我哪里的文字难以阅读。我也会把配色组合放进第一轮反馈时推荐的 WebAIM 对比度检查器里检查。
@@ -131,8 +131,8 @@ ZH: 最初的设计用的文字非常少，想法是干净、分明的媒体框�
 EN: The Original Concept, Revised and Improved
 ZH: 最初的概念，修改和完善
 
-EN: Original concept pages built from clean media boxes with very little type
-ZH: 最初的概念页面，由干净的媒体框组成，文字很少
+EN: First draft page of empty image boxes, next to the revised Momentum+ page with real text and logo sketches
+ZH: 由空白图片框组成的第一版页面，旁边是修改后的 Momentum+ 页面，有正式文字和标志草图
 
 EN: What Changed & Where We Are Now
 ZH: 有哪些改变，以及现在的进展
@@ -149,8 +149,8 @@ ZH: 审阅过我第一版的人都喜欢新版本，无论是视觉上还是功�
 EN: Fixing Inconsistencies & Review
 ZH: 修正不一致之处并审阅
 
-EN: The rebuilt Momentum+ case study page next to the full page
-ZH: 重建后的 Momentum+ 案例研究页面，旁边是完整页面
+EN: The first draft of the Momentum+ case study page next to the rebuilt page
+ZH: Momentum+ 案例研究页面的第一版，旁边是重建后的页面
 
 EN: Key Takeaways
 ZH: 主要收获
@@ -220,3 +220,9 @@ ZH: 动效
 
 EN: See AI checks and first concept
 ZH: 查看 AI 检查和最初的概念
+
+EN: The My Projects page on desktop, with full-width project bands
+ZH: 电脑上的“我的作品”页面，项目横幅占满整个宽度
+
+EN: Three phone screens: the home page, the Momentum+ case study and the open menu
+ZH: 三个手机画面：首页、Momentum+ 案例和打开的菜单

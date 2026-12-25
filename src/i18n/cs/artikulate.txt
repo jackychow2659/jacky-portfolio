@@ -11,8 +11,8 @@ ZH: 我试过用传统的学习方法重新学普通话，但总是很难长期�
 EN: Where It Started
 ZH: 起点
 
-EN: Black and white photo of someone writing in a notebook next to an open textbook
-ZH: 黑白照片：有人在一本打开的课本旁边写笔记
+EN: Blue-tinted photo of someone writing in a notebook next to an open book
+ZH: 蓝色调照片：有人在一本打开的书旁边写笔记
 
 EN: What the Category Was Already Doing
 ZH: 这个领域已经在做什么
@@ -65,8 +65,8 @@ ZH: 68% 非常可能使用，20% 也许，12% 不太可能。阻力低到足以�
 EN: Testing for Resistance
 ZH: 测试阻力
 
-EN: Donut chart of 25 survey answers: 68% very likely, 20% maybe, 12% unlikely
-ZH: 25 份调查回答的环形图：68% 非常可能使用，20% 也许，12% 不太可能
+EN: Donut chart: would 25 people use an app with AI? 68% very likely, 20% maybe, 12% unlikely
+ZH: 环形图：25 人是否会使用带 AI 功能的 App？68% 非常可能，20% 也许，12% 不太可能
 
 EN: Define
 ZH: 定义
@@ -86,8 +86,8 @@ ZH: 在设计之前先梳理流程
 EN: Double Diamond
 ZH: 双钻模型
 
-EN: User flow diagram from language selection through AR setup, tasks and progress
-ZH: 用户流程图：从选择语言，到 AR 设置、任务和学习进度
+EN: User flow diagram from registration and language selection, through AR setup and lessons, to module completion
+ZH: 用户流程图：从注册和选择语言，经过 AR 设置和课程学习，到完成模块
 
 EN: Develop
 ZH: 开发
@@ -131,8 +131,8 @@ ZH: 设计系统
 EN: Type scale using Nunito and Inter
 ZH: 使用 Nunito 和 Inter 的字号层级
 
-EN: Primary and secondary buttons and icons in their states
-ZH: 主要和次要按钮及图标的各种状态
+EN: Primary, secondary and media buttons in their different states
+ZH: 主要、次要和媒体按钮的各种状态
 
 EN: Input fields in normal, focus, error and disabled states
 ZH: 输入框的正常、聚焦、错误和禁用状态
@@ -152,8 +152,8 @@ ZH: 高保真下的四个流程
 EN: Onboarding
 ZH: 新手引导
 
-EN: Strip of onboarding screens from language selection to the first lesson
-ZH: 从选择语言到第一节课的新手引导页面
+EN: Strip of onboarding screens from choosing a language to picking a time to start learning
+ZH: 从选择语言到设定开始学习时间的新手引导页面
 
 EN: AR / AI Setup
 ZH: AR / AI 设置
@@ -170,8 +170,8 @@ ZH: AR 和 AI 任务页面，包含答对和答错的情况
 EN: Traditional Learning Tasks
 ZH: 传统学习任务
 
-EN: Strip of word matching, pair matching and character writing tasks
-ZH: 词语配对、成对匹配和汉字书写任务页面
+EN: Strip of three tasks: picking the right character, matching pinyin to characters and writing 你 stroke by stroke
+ZH: 三种任务的页面：选出正确的汉字、拼音与汉字配对、逐笔书写“你”字
 
 EN: Setup asks the user to stabilise and scan their surroundings, then set up voice recognition for AI conversation practice. It can be turned off entirely if someone only wants the fundamentals.
 ZH: 设置会让用户保持手机稳定并扫描周围环境，然后为 AI 对话练习设置语音识别。如果有人只想学基础，可以完全关闭这些功能。
@@ -209,8 +209,8 @@ ZH: 按地区选择语言。一个仪表盘，显示学习进度、找出的薄�
 EN: High-Fi Screens
 ZH: 高保真页面
 
-EN: High fidelity home screen and dashboard screens
-ZH: 高保真首页和仪表盘页面
+EN: High fidelity app screens: home, side menu, profile settings, help, friends list and chat
+ZH: 高保真 App 页面：首页、侧边菜单、个人设置、帮助、好友列表和聊天
 
 EN: Bezel
 ZH: Bezel
@@ -230,8 +230,8 @@ ZH: 学业成绩
 EN: ARtikulate shown on two monitors at the graduation exhibition
 ZH: 毕业展上用两台显示器展示的 ARtikulate
 
-EN: Two floating phones showing a writing task and the home screen
-ZH: 两部悬浮的手机，显示书写任务和首页
+EN: Three floating phones showing language selection, a character writing task and the home screen
+ZH: 三部悬浮的手机，显示语言选择、汉字书写任务和首页
 
 EN: Three ARtikulate posters on a wall in sunlight
 ZH: 阳光下墙上的三张 ARtikulate 海报

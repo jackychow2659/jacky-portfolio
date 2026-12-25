@@ -185,8 +185,8 @@ ZH: 标志规范页，展示留白区域、构造网格、最小间距和错误�
 EN: Why Blue Stopped Working
 ZH: 为什么蓝色不再适用
 
-EN: Grid of the M+ icon in blues, browns and greens
-ZH: 不同蓝色、棕色和绿色的 M+ 图标网格
+EN: Grid of the M+ icon in blues, browns, dark red and greens
+ZH: 不同蓝色、棕色、深红色和绿色的 M+ 图标网格
 
 EN: Momentum+ wordmark and icon tested in black, white and several blues
 ZH: Momentum+ 文字标志和图标在黑、白和几种蓝色下的测试
@@ -230,8 +230,8 @@ ZH: 首页的绿色、蓝色和红色测试版本
 EN: Back to the Materials
 ZH: 回到材料本身
 
-EN: Four versions of the four-section landing page in greys, whites and blacks
-ZH: 四个版本的四分区首页，用灰、白、黑三色
+EN: Four versions of the four-section landing page: three in greys, whites and blacks, one with colour photos
+ZH: 四个版本的四分区首页：三个用灰、白、黑三色，一个用了彩色照片
 
 EN: The four-section landing was the strongest concept early on, and it held. It also scored best against the five words, restrained above all. The + forming the divisions came out of the layout rather than being the reason for it. We kept working on that design, and the mark appeared in the negative space between the quadrants.
 ZH: 四分区首页很早就是最强的概念，而且一直站得住。它在五个词的检验中也得分最高，尤其是克制。+ 号形成分区，是从版式中自然产生的，而不是做这个版式的理由。我们继续深化这个设计，标志就出现在四个区块之间的负空间里。
@@ -267,7 +267,7 @@ EN: Laptop on a wooden stool showing the Momentum+ landing page
 ZH: 放在木凳上的笔记本电脑，显示 Momentum+ 首页
 
 EN: Laptop in a dark room showing the Momentum+ about page with a large M
-ZH: 暗室里的笔记本电脑，显示带有大 M 的 Momentum+ 关于页面
+ZH: 昏暗房间里的笔记本电脑，显示带有大 M 的 Momentum+ 关于页面
 
 EN: Laptop on a dark desk showing a product page
 ZH: 深色桌面上的笔记本电脑，显示一个产品页面

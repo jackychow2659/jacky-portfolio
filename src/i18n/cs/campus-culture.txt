@@ -20,8 +20,8 @@ ZH: 我同时还在指导另一位设计师，给她布置任务、审核她的�
 EN: Directing Without a Document
 ZH: 在没有文档的情况下做指导
 
-EN: A post before the spec sheet next to a post after it
-ZH: 规范表之前的一篇帖子，旁边是规范表之后的一篇
+EN: White post with a plain Blob before the spec sheet, next to a teal post with orange shapes after it
+ZH: 规范表之前的白底 Blob 帖子，旁边是规范表之后带橙色图形的青绿色帖子
 
 EN: Instagram post style guide with type usage, colours, logo and Blob usage
 ZH: Instagram 帖子风格指南，包含字体用法、颜色、标志和 Blob 的用法
@@ -38,8 +38,8 @@ ZH: 我重做了规范表，让它和我们要走的方向一致。按用途标�
 EN: Consistent, Not Uniform
 ZH: 一致，而不是千篇一律
 
-EN: Before the spec: my post next to two posts by the second designer
-ZH: 规范表之前：我的帖子，旁边是另一位设计师的两篇帖子
+EN: Before the spec: three posts in different styles, labelled Before, Mine and Second Designer
+ZH: 规范表之前：三篇风格各异的帖子，分别标注 Before（之前）、Mine（我的）和 Second Designer（另一位设计师）
 
 EN: After the spec: my post next to a post by the second designer
 ZH: 规范表之后：我的帖子，旁边是另一位设计师的一篇帖子
@@ -65,8 +65,8 @@ ZH: 三篇 Campus Culture Instagram 帖子并排展示
 EN: Phone showing a Campus Culture post on a teal background
 ZH: 手机上显示一篇青绿色背景的 Campus Culture 帖子
 
-EN: Phones showing Campus Culture study tips posts
-ZH: 手机上显示 Campus Culture 学习技巧帖子
+EN: Phones showing a Campus Culture post titled 3 Uni Survival Tips
+ZH: 手机上显示 Campus Culture 的“3 Uni Survival Tips”（大学生存技巧）帖子
 
 EN: Where the Brand Stands
 ZH: 品牌现状
@@ -107,14 +107,14 @@ ZH: 按照 Ethan 的需求工作，不只是执行别人的计划。我要发现
 EN: Built From a Written Script
 ZH: 根据文字脚本搭建
 
-EN: Original website design next to the updated design
-ZH: 原网站设计，旁边是更新后的设计
+EN: Original Campus Culture homepage next to the updated one, which adds a fuller menu and a beta banner with Blob
+ZH: 原来的 Campus Culture 首页，旁边是更新后的首页，增加了更完整的导航栏和带 Blob 的测试版横幅
 
 EN: Changing Format, Not Formula
 ZH: 换的是形式，不是公式
 
-EN: Original Campus Culture design system with colours, typography, spacing, icons and cards
-ZH: 原来的 Campus Culture 设计系统，包含颜色、字体、间距、图标和卡片
+EN: Original Campus Culture design system with colours, typography, spacing, icons, components and cards
+ZH: 原来的 Campus Culture 设计系统，包含颜色、字体、间距、图标、组件和卡片
 
 EN: Redesigned Campus Culture design system with colours, typography, components, icons and states
 ZH: 重新设计的 Campus Culture 设计系统，包含颜色、字体、组件、图标和状态
@@ -134,11 +134,11 @@ ZH: 深色桌面上的笔记本电脑，显示 Campus Culture 网站
 EN: Close-up of a laptop showing the Campus Culture landing page
 ZH: 笔记本电脑特写，显示 Campus Culture 首页
 
-EN: Laptop on a white desk showing a Campus Culture page
-ZH: 白色桌面上的笔记本电脑，显示一个 Campus Culture 页面
+EN: Laptop on a white desk showing the Campus Culture careers page
+ZH: 白色桌面上的笔记本电脑，显示 Campus Culture 招聘页面
 
-EN: Campus Culture page printed on a curved sheet over a dark block
-ZH: Campus Culture 页面打印在一张弧形纸上，放在一块深色方块上
+EN: Campus Culture careers page on a long curved sheet running from a laptop over a dark block
+ZH: Campus Culture 招聘页面印在一张长长的弧形纸上，从笔记本电脑延伸到一块深色方块上
 
 EN: Where the Website Stands
 ZH: 网站现状
