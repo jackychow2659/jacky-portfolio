@@ -178,6 +178,7 @@ const study: CaseStudyBody = {
             { title: 'What Comes Next', text: 'Next, I want to add more case studies and extend my brand through cards and a fuller identity.' },
           ],
         },
+        { type: 'callout', title: 'The Takeaway', text: ['Build the system before the website. When one heading size turned out wrong late on, changing a single variable fixed it on every page.'] },
       ],
     },
   ],

@@ -2,8 +2,8 @@
 # src/content/artikulate.ts; the ZH line under it is what the Chinese page shows. Edit ZH lines freely.
 # If an EN line no longer matches the English page, the build stops and names it.
 
-EN: Discover
-ZH: 发现
+EN: What Nobody Was Solving
+ZH: 没有人在解决的问题
 
 EN: I tried following traditional learning methods to relearn Mandarin, but always struggled to retain anything long term. What the books taught was rarely contextual. Generalised, lacking depth. On top of that, the test format meant stress, or learning because I had to rather than because I wanted to.
 ZH: 我试过用传统的学习方法重新学普通话，但总是很难长期记住。课本教的东西很少结合情境，泛泛而谈，缺少深度。再加上考试的形式意味着压力，学习是因为不得不学，而不是因为想学。
@@ -68,8 +68,8 @@ ZH: 测试阻力
 EN: Donut chart: would 25 people use an app with AI? 68% very likely, 20% maybe, 12% unlikely
 ZH: 环形图：25 人是否会使用带 AI 功能的 App？68% 非常可能，20% 也许，12% 不太可能
 
-EN: Define
-ZH: 定义
+EN: Where AR Earns Its Place
+ZH: AR 真正有用的地方
 
 EN: Two Users, Two Objections (Personas)
 ZH: 两位用户，两种顾虑（用户画像）
@@ -89,8 +89,8 @@ ZH: 双钻模型
 EN: User flow diagram from registration and language selection, through AR setup and lessons, to module completion
 ZH: 用户流程图：从注册和选择语言，经过 AR 设置和课程学习，到完成模块
 
-EN: Develop
-ZH: 开发
+EN: Three Rounds, One Finding
+ZH: 三轮测试，同一个发现
 
 EN: Wireframing
 ZH: 线框图
@@ -197,8 +197,8 @@ ZH: 大多数用户觉得体验很愉快。有一位说，如果这个应用真�
 EN: The Same Problem, Three Times
 ZH: 同一个问题，出现了三次
 
-EN: Deliver
-ZH: 交付
+EN: What I Couldn't Test
+ZH: 我没能测试的部分
 
 EN: What Got Built
 ZH: 最后做出了什么
@@ -298,3 +298,9 @@ ZH: 在毕业展上展出，成绩 B+，反馈是解决方案稍微没达到目�
 
 EN: It would also rely on a more accurate AI with more data behind it than existed in 2023.
 ZH: 它还需要一个比 2023 年时更准确、背后有更多数据支撑的 AI。
+
+EN: The Takeaway
+ZH: 一句话总结
+
+EN: Three rounds of testing found the same problem, too much information. When testers keep saying the same thing, the design has to change, so next time I'd cut first and test one working AR scene.
+ZH: 三轮测试发现了同一个问题：信息太多。当测试者一直说同样的话，该改的就是设计。所以下一次我会先做减法，再测试一个真正能用的 AR 场景。

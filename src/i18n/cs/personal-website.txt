@@ -226,3 +226,9 @@ ZH: 电脑上的“我的作品”页面，项目横幅占满整个宽度
 
 EN: Three phone screens: the home page, the Momentum+ case study and the open menu
 ZH: 三个手机画面：首页、Momentum+ 案例和打开的菜单
+
+EN: The Takeaway
+ZH: 一句话总结
+
+EN: Build the system before the website. When one heading size turned out wrong late on, changing a single variable fixed it on every page.
+ZH: 先建系统，再做网站。后期发现有一个标题字号不对时，只改了一个变量，每一页就都修好了。

@@ -14,10 +14,10 @@ const study: CaseStudyBody = {
     'This was a solo capstone project, so I handled the research, brand identity and app design myself.',
   ],
   chapters: [
-    { name: 'Discover', nameZh: '发现' },
-    { name: 'Define', nameZh: '定义' },
-    { name: 'Develop', nameZh: '开发' },
-    { name: 'Deliver', nameZh: '交付' },
+    { name: 'What Nobody Was Solving', nameZh: '没有人在解决的问题' },
+    { name: 'Where AR Earns Its Place', nameZh: 'AR 真正有用的地方' },
+    { name: 'Three Rounds, One Finding', nameZh: '三轮测试，同一个发现' },
+    { name: 'What I Couldn\'t Test', nameZh: '我没能测试的部分' },
   ],
   roleTable: [
     ['Role', 'App Designer'],
@@ -32,7 +32,7 @@ const study: CaseStudyBody = {
   ],
   sections: [
     {
-      title: 'Discover',
+      title: 'What Nobody Was Solving',
       blocks: [
         {
           type: 'media', side: 'left',
@@ -86,7 +86,7 @@ const study: CaseStudyBody = {
       ],
     },
     {
-      title: 'Define',
+      title: 'Where AR Earns Its Place',
       blocks: [
         { type: 'h2', text: 'Two Users, Two Objections (Personas)' },
         {
@@ -108,7 +108,7 @@ const study: CaseStudyBody = {
       ],
     },
     {
-      title: 'Develop',
+      title: 'Three Rounds, One Finding',
       blocks: [
         { type: 'h2', text: 'Wireframing' },
         {
@@ -189,7 +189,7 @@ const study: CaseStudyBody = {
       ],
     },
     {
-      title: 'Deliver',
+      title: 'What I Couldn\'t Test',
       blocks: [
         { type: 'h2', text: 'What Got Built' },
         {
@@ -227,6 +227,7 @@ const study: CaseStudyBody = {
             'If I picked this up again, I wouldn\'t build more screens. I\'d build one working AR scene and find out whether context in AR does what I claimed it does.',
           ],
         },
+        { type: 'callout', title: 'The Takeaway', text: ['Three rounds of testing found the same problem, too much information. When testers keep saying the same thing, the design has to change, so next time I\'d cut first and test one working AR scene.'] },
       ],
     },
   ],

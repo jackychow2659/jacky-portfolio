@@ -71,9 +71,6 @@ ZH: 手机上显示 Campus Culture 的“3 Uni Survival Tips”（大学生存�
 EN: Where the Brand Stands
 ZH: 品牌现状
 
-EN: Technical
-ZH: 技术
-
 EN: The spec sheet exists now, but the work ahead is applying it actively, not just having it on file. Consistency has to be built through use, not assumed from documentation alone.
 ZH: 规范表现在已经有了，但接下来的工作是主动去应用它，而不只是把它存档。一致性要靠使用来建立，不能只靠文档来假定。
 
@@ -82,9 +79,6 @@ ZH: 下一步
 
 EN: New Blobs will be created using the established formula, building on the current library rather than starting fresh each time, so the character grows more accurate and controlled as it expands.
 ZH: 新的 Blob 会按照既定的公式来创作，在现有角色库的基础上扩展，而不是每次从头开始，这样角色在扩充的同时会越来越准确、越来越可控。
-
-EN: Reflection
-ZH: 反思
 
 EN: The real lesson wasn't designing Blob or the palette. It was learning how to build a spec sheet that a non-designer, like Ethan, could actually use, not just one that made sense to another designer.
 ZH: 真正的收获不是设计 Blob 或配色，而是学会如何做一份非设计师（比如 Ethan）也真的能用的规范表，而不只是另一位设计师看得懂的规范表。
@@ -151,3 +145,21 @@ ZH: 下一步是结束测试版、正式上线，然后进行真正的测试，�
 
 EN: The real lesson was that a written spec is a starting point, not a ceiling. Ethan's specs told me what he wanted, but the work was in finding what the site actually needed and making that case in a way he could agree with.
 ZH: 真正的收获是，一份文字需求是起点，而不是上限。Ethan 的需求告诉了我他想要什么，但真正的工作在于找出网站实际需要什么，并用他能认同的方式提出来。
+
+EN: Applied, Not Just Filed
+ZH: 用起来，而不只是存档
+
+EN: A Spec Non-Designers Can Use
+ZH: 非设计师也能用的规范
+
+EN: Live, Tested Internally
+ZH: 已上线，内部测试过
+
+EN: A Spec Is a Starting Point
+ZH: 规范只是起点
+
+EN: The Takeaway
+ZH: 一句话总结
+
+EN: A spec only works when the people around you can use it too. The sheet got two designers' work reading as one brand, and making a clear case for the website got Ethan to rewrite the script around it.
+ZH: 规范只有在身边的人也能用的时候才有效。规范表让两位设计师的作品看起来属于同一个品牌，而把网站的理由讲清楚之后，Ethan 也据此重写了网站脚本。

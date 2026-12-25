@@ -281,20 +281,11 @@ ZH: 双手拿着平板电脑，显示产品目录
 EN: What I Learnt
 ZH: 我学到了什么
 
-EN: Technical
-ZH: 技术
-
 EN: Material-to-interface translation. Sampling colour and texture from physical materials rather than choosing a palette.
 ZH: 从材料到界面的转换。从实体材料中提取颜色和质感，而不是凭空选一套配色。
 
-EN: Problem Solved
-ZH: 解决的问题
-
 EN: A brand that frames other designers' work without flattening it, solved through restraint in palette and type weight rather than visual invention.
 ZH: 一个能衬托其他设计师作品、又不会压过它们的品牌，靠的是配色和字重上的克制，而不是视觉上的花样。
-
-EN: Reflection
-ZH: 反思
 
 EN: The position was arrived at, not set. Next time it gets stated upfront and applied deliberately.
 ZH: 这个定位是一步步摸索出来的，不是一开始就定好的。下次要在一开始就把它说清楚，并有意识地去执行。
@@ -313,3 +304,18 @@ ZH: 这让我们回到了根本：物件、概念、材料。我们直接从 Tro
 
 EN: This was the hardest page. How much freedom does each contributor get? Is it a blog we write or a journal they write? We resolved it as contributor entries rather than articles. Images scale by aspect ratio inside a fixed system, which gave enough variation without opening the layout up.
 ZH: 这是最难的一页。每位撰稿人有多少自由？这是我们写的博客，还是他们写的日志？最后我们把它做成撰稿人条目，而不是文章。图片在固定的系统里按宽高比缩放，既有足够的变化，又不会让版式失控。
+
+EN: Sample From the Material
+ZH: 从材料中取样
+
+EN: Restraint Over Invention
+ZH: 克制胜过创造
+
+EN: Set the Position First
+ZH: 先确立定位
+
+EN: The Takeaway
+ZH: 一句话总结
+
+EN: A brand that frames other people's work has to hold back. Restraint in colour and type weight did more for Momentum+ than a new shape would have.
+ZH: 一个承载别人作品的品牌必须懂得收敛。对 Momentum+ 来说，配色和字重上的克制，比再造一个新图形更有用。
