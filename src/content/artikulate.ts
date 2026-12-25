@@ -227,7 +227,7 @@ const study: CaseStudyBody = {
             'If I picked this up again, I wouldn\'t build more screens. I\'d build one working AR scene and find out whether context in AR does what I claimed it does.',
           ],
         },
-        { type: 'callout', title: 'The Takeaway', text: ['Three rounds of testing found the same problem, too much information. When testers keep saying the same thing, the design has to change, so next time I\'d cut first and test one working AR scene.'] },
+        { type: 'callout', title: 'The Takeaway', text: ['Three rounds of testing found the same problem, too much information. When testers keep saying the same thing, it\'s the design that has to change, so next time I\'d cut before I add.'] },
       ],
     },
   ],

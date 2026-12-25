@@ -302,5 +302,5 @@ ZH: 它还需要一个比 2023 年时更准确、背后有更多数据支撑的 
 EN: The Takeaway
 ZH: 一句话总结
 
-EN: Three rounds of testing found the same problem, too much information. When testers keep saying the same thing, the design has to change, so next time I'd cut first and test one working AR scene.
-ZH: 三轮测试发现了同一个问题：信息太多。当测试者一直说同样的话，该改的就是设计。所以下一次我会先做减法，再测试一个真正能用的 AR 场景。
+EN: Three rounds of testing found the same problem, too much information. When testers keep saying the same thing, it's the design that has to change, so next time I'd cut before I add.
+ZH: 三轮测试发现了同一个问题：信息太多。当测试者一直说同样的话，该改的就是设计。所以下一次我会先做减法，再考虑增加。
