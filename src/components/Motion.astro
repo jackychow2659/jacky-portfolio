@@ -215,6 +215,35 @@
       Object.assign(s.style, { left: `${b.x - pad}px`, top: `${b.y - pad}px`, width: `${b.w + pad * 2}px`, height: `${b.h + pad * 2}px` });
       return s;
     };
+    // A selection box that grows along one side as text is typed into it. Its four 1px edges are moved
+    // and stretched with transform, as one long glide: a width or height that changed letter by letter
+    // was laid out again each time, on a timer, and read as a low frame rate.
+    // `to` is its size along that side at each point of the way (offset 0 to 1)
+    const growBox = (b: Box, who: Who, side: 'x' | 'y') => {
+      const el = make('m-sel', who);
+      Object.assign(el.style, { left: `${b.x}px`, top: `${b.y}px`, width: `${b.w}px`, height: `${b.h}px`, border: '0' });
+      const edge = (st: Partial<CSSStyleDeclaration>) => {
+        const d = document.createElement('div');
+        Object.assign(d.style, { position: 'absolute', background: WHO[who].colour, ...st });
+        el.appendChild(d);
+        return d;
+      };
+      const x = side === 'x', full = x ? b.w : b.h;
+      edge(x ? { left: '0', top: '0', bottom: '0', width: '1px' } : { left: '0', top: '0', right: '0', height: '1px' });   // where it starts: stays put
+      const end = edge(x ? { left: '0', top: '0', bottom: '0', width: '1px' } : { left: '0', top: '0', right: '0', height: '1px' });
+      const rails = [0, 1].map((k) => edge(x ? { left: '0', right: '0', height: '1px', [k ? 'bottom' : 'top']: '0', transformOrigin: '0 50%' } : { top: '0', bottom: '0', width: '1px', [k ? 'right' : 'left']: '0', transformOrigin: '50% 0' }));
+      const frames = (to: { size: number; offset: number }[]): Keyframe[][] => [
+        to.map((p) => ({ transform: `translate${x ? 'X' : 'Y'}(${p.size - 1}px)`, offset: p.offset })),
+        to.map((p) => ({ transform: `scale${x ? 'X' : 'Y'}(${p.size / full})`, offset: p.offset })),
+      ];
+      let anims: Animation[] = [];
+      return {
+        el,
+        play: (to: { size: number; offset: number }[], t: KeyframeAnimationOptions) => { const [m, g] = frames(to); anims = [end.animate(m, t), ...rails.map((r) => r.animate(g, t))]; },
+        // same timing, new sizes (the font landed mid-way)
+        redo: (to: { size: number; offset: number }[]) => { const [m, g] = frames(to); anims.forEach((a, i) => (a.effect as KeyframeEffect).setKeyframes(i ? g : m)); },
+      };
+    };
     const flash = (el: HTMLElement, delay: number, dur: number) =>
       el.animate([{ opacity: 0 }, { opacity: 1, offset: 0.15 }, { opacity: 1, offset: 0.75 }, { opacity: 0 }], { duration: dur, delay, fill: 'forwards' });
 
@@ -401,24 +430,26 @@
           const lineH = parseFloat(getComputedStyle(colsP[0]).lineHeight) || 20;
           const place = (p: HTMLElement, who: Who, at: number) => {
             const b = abs(p);
-            const { spans, restore } = split(p, 'word');
+            const { words, count, undo: restore } = splitWords(p);   // words that start in the same frame share a piece
             // Quick: each paragraph types in within about 0.6s whatever its length
-            const LEAD = 220, per = Math.min(8, 600 / Math.max(1, spans.length)), dur = spans.length * per;
+            const LEAD = 220, per = Math.min(8, 600 / Math.max(1, count)), dur = count * per;
             const caret = make('m-caret', who);
             Object.assign(caret.style, { left: `${b.x}px`, top: `${b.y + 2}px`, height: `${lineH - 4}px` });
             caret.animate([{ opacity: 0 }, { opacity: 1 }, { opacity: 0 }, { opacity: 1 }, { opacity: 0 }], { duration: 260, delay: at, fill: 'forwards' });
-            spans.forEach((w, k) => w.animate([{ opacity: 0, transform: 'translateY(3px)' }, { opacity: 1, transform: 'none' }], { duration: 200, delay: at + LEAD + k * per, easing: EASE, fill: 'backwards' }));
-            // auto-height text box: drops a line each time the words wrap
+            // auto-height text box: glides down a line each time the words wrap
             const steps: { h: number; t: number }[] = [];
             let last = -1;
-            spans.forEach((w, k) => { const r = w.getBoundingClientRect(); const bottom = r.top + scrollY + r.height - b.y; if (bottom > last + 2) { steps.push({ h: bottom, t: k * per }); last = bottom; } });
-            const kf: Keyframe[] = [];
-            steps.forEach((st, j) => { const off = dur ? st.t / dur : 0; if (j > 0) kf.push({ height: `${steps[j - 1].h + 4}px`, offset: Math.max(0, off - 0.001) }); kf.push({ height: `${st.h + 4}px`, offset: off }); });
-            kf.push({ height: `${b.h + 4}px`, offset: 1 });
-            const box = make('m-sel', who);
-            Object.assign(box.style, { left: `${b.x - 2}px`, top: `${b.y - 2}px`, width: `${b.w + 4}px` });
+            words.forEach(({ sp, k }) => { const r = sp.getBoundingClientRect(); const bottom = r.top + scrollY + r.height - b.y; if (bottom > last + 2) { steps.push({ h: bottom, t: k * per }); last = bottom; } });
+            words.forEach(({ sp, k }) => sp.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 200, delay: at + LEAD + k * per, easing: EASE, fill: 'backwards' }));
+            const GLIDE = 90, D = Math.max(dur, 1) + GLIDE, sizes: { size: number; offset: number }[] = [];
+            steps.forEach((st, j) => {
+              if (j > 0) sizes.push({ size: steps[j - 1].h + 4, offset: st.t / D });
+              sizes.push({ size: st.h + 4, offset: j ? Math.min(st.t + GLIDE, steps[j + 1]?.t ?? D) / D : 0 });
+            });
+            sizes.push({ size: b.h + 4, offset: 1 });
+            const grow = growBox({ x: b.x - 2, y: b.y - 2, w: b.w + 4, h: b.h + 4 }, who, 'y'), box = grow.el;
             box.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 80, delay: at + LEAD - 20, fill: 'forwards' });
-            box.animate(kf, { duration: Math.max(dur, 1), delay: at + LEAD, easing: 'linear', fill: 'both' });
+            grow.play(sizes, { duration: D, delay: at + LEAD, fill: 'both' });
             const end = at + LEAD + dur;
             later(() => { box.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 200, fill: 'forwards' }); }, end + 200);
             later(() => { box.remove(); caret.remove(); restore(); }, end + 450);
@@ -850,35 +881,27 @@
         heroTitle.style.height = `${heroTitle.getBoundingClientRect().height}px`;
         showNow(heroTitle);
         const { spans, restore } = split(heroTitle, 'char');
-        spans.forEach((s) => (s.style.opacity = '0'));
-        // Each letter's edge is measured as it's typed, not up front: if the web font lands mid-way
-        // (it can take longer than the 0.8s the motion waits), the line reflows and an up-front
-        // measurement left the caret and box up to 20px inside the text
         const rightOf = (k: number) => spans[k].getBoundingClientRect().right + scrollX;
         // Quicker pace (was about 1.5s before the rest of the hero appeared): cursor in by 0.3s,
         // typing from 0.4s at 35ms a letter, tags dragged in over 0.6s from 0.25s
         const T0 = Math.round(400 * SP), per = Math.round(35 * SP);
         const caret = make('m-caret', 'jacky');
         Object.assign(caret.style, { left: `${rt.x}px`, top: `${rt.y + 6}px`, height: `${rt.h - 12}px` });
-        const box = make('m-sel', 'jacky');
-        Object.assign(box.style, { left: `${rt.x - 3}px`, top: `${rt.y + 2}px`, height: `${rt.h - 4}px`, width: '6px' });
+        const typing = spans.length * per, typed = T0 + typing;
+        // Where the text ends after each letter, gliding from one to the next
+        const ends = () => [rt.x, ...spans.map((_, k) => rightOf(k))].map((r, k) => ({ size: r - rt.x + 6, offset: k / spans.length }));
+        const first = ends();
+        const grow = growBox({ x: rt.x - 3, y: rt.y + 2, w: first[first.length - 1].size, h: rt.h - 4 }, 'jacky', 'x'), box = grow.el;
+        const carets = (to: { size: number; offset: number }[]): Keyframe[] => to.map((p) => ({ transform: `translateX(${p.size - 5}px)`, offset: p.offset }));
+        const way = { duration: typing, delay: T0, fill: 'both' as FillMode };
         box.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 60, delay: T0 - 80, fill: 'forwards' });
         caret.animate([{ opacity: 0 }, { opacity: 1 }, { opacity: 0 }, { opacity: 1 }], { duration: 300, delay: T0 - 300, fill: 'forwards' });
-        let at = -1;   // the last letter typed
-        let lastL = rt.x, lastW = 6;
-        const sync = () => {
-          if (at < 0) return;
-          const right = rightOf(at), L = right + 1, W = right - rt.x + 6;
-          caret.style.left = `${L}px`;
-          box.style.width = `${W}px`;
-          caret.animate([{ transform: `translateX(${lastL - L}px)` }, { transform: 'translateX(0)' }], { duration: per, easing: 'linear' });
-          box.animate([{ width: `${lastW}px` }, { width: `${W}px` }], { duration: per, easing: 'linear' });
-          lastL = L; lastW = W;
-        };
-        // and again if the font lands after the last letter, so the caret and box don't stay behind
+        grow.play(first, way);
+        const glideCaret = caret.animate(carets(first), way);
+        spans.forEach((s, k) => s.animate([{ opacity: 0 }, { opacity: 1 }], { duration: per * 2, delay: T0 + k * per, fill: 'both' }));
+        // Measured again if the web font lands mid-way (it can take longer than the 0.8s the motion waits)
+        const sync = () => { if (!spans[0]?.isConnected) return; const to = ends(); grow.redo(to); (glideCaret.effect as KeyframeEffect).setKeyframes(carets(to)); };
         document.fonts.addEventListener('loadingdone', sync);
-        spans.forEach((s, k) => later(() => { s.style.opacity = '1'; s.animate([{ opacity: 0 }, { opacity: 1 }], { duration: per * 2 }); at = k; sync(); }, T0 + k * per));
-        const typed = T0 + spans.length * per;
         later(() => { document.fonts.removeEventListener('loadingdone', sync); caret.remove(); box.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 200, fill: 'forwards' }); }, typed + 200);
         later(() => { box.remove(); restore(); heroTitle.style.height = ''; }, typed + 450);
         heroLine(typed + 460);
@@ -974,7 +997,6 @@
         const rt = abs(heroTitle);
         showNow(heroTitle);
         const { spans, restore } = split(heroTitle, 'char');
-        spans.forEach((sp) => (sp.style.opacity = '0'));
         // measured as each letter is typed (see the cursor hero above: the font can land mid-way),
         // and from the restored title's own text while the caret blinks after it
         const rightOf = (k: number) => {
@@ -988,21 +1010,16 @@
         const caret = make('m-caret');
         Object.assign(caret.style, { left: `${rt.x}px`, top: `${rt.y + 6}px`, height: `${rt.h - 12}px`, background: '#fff' });
         caret.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 120, fill: 'forwards' });
-        let at = -1, lastX = 0;
-        const sync = () => {
-          if (at < 0) return;
-          const X = rightOf(at) + 1 - rt.x;
-          caret.style.transform = `translateX(${X}px)`;
-          caret.animate([{ transform: `translateX(${lastX}px)` }, { transform: `translateX(${X}px)` }], { duration: per, easing: 'linear', composite: 'replace' });
-          lastX = X;
-        };
+        const typing = spans.length * per, typed = T0 + typing;
+        const ends = (): Keyframe[] => [rt.x - 1, ...spans.map((_, k) => rightOf(k))].map((r, k) => ({ transform: `translateX(${r + 1 - rt.x}px)`, offset: k / spans.length }));
+        const glideCaret = caret.animate(ends(), { duration: typing, delay: T0, fill: 'both' });
+        spans.forEach((sp, k) => sp.animate([{ opacity: 0 }, { opacity: 1 }], { duration: per * 2, delay: T0 + k * per, fill: 'both' }));
+        const sync = () => (glideCaret.effect as KeyframeEffect).setKeyframes(ends());
         document.fonts.addEventListener('loadingdone', sync);
-        spans.forEach((sp, k) => later(() => { sp.style.opacity = '1'; sp.animate([{ opacity: 0 }, { opacity: 1 }], { duration: per * 2 }); at = k; sync(); }, T0 + k * per));
-        const typed = T0 + spans.length * per;
         later(() => document.fonts.removeEventListener('loadingdone', sync), typed + 950);
         // caret blinks twice once the title is done, then goes
         caret.animate([{ opacity: 1 }, { opacity: 0 }, { opacity: 1 }, { opacity: 0 }, { opacity: 1 }, { opacity: 0 }], { duration: 900, delay: typed, fill: 'forwards' });
-        later(() => restore(), typed + 20);
+        later(() => restore(), typed + per + 20);   // once the last letter has faded in
         later(() => caret.remove(), typed + 950);
         heroLine(typed + 40);
         heroParts.filter((e) => e !== heroTitle).forEach((e, i) => fadeIn(e, typed + 50 + i * 80, 400, 6));

@@ -340,8 +340,6 @@ html.paper body::before {
   transition: opacity 900ms var(--ease);
 }
 html.is-clean .clean-surface { opacity: 1; }
-html.spot body::after { transition: opacity 900ms var(--ease); }
-html.is-clean.spot body::after { opacity: 0; }
 
 /* Eased fades (22 Dec): every shade fades out on the same curve (a sine ease in and out) instead of
    a straight line, so no edge shows where it starts or stops. Set --from and --to (where it fades)

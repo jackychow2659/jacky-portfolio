@@ -349,6 +349,7 @@ const imgStyle = (img: Img) => [img.bg ? `background:${img.bg}` : '', img.fit ? 
 </style>
 
 <script>
+  import { glide } from '../scripts/glide';
   // Mobile accordion: titled boxes in a criteria group collapse, first one open.
   {
     const mq = window.matchMedia('(max-width: 900px)');
@@ -387,30 +388,32 @@ const imgStyle = (img: Img) => [img.bg ? `background:${img.bg}` : '', img.fit ? 
       const easing = to > from ? 'cubic-bezier(0.2, 0, 0, 1)' : 'ease-out';
       return el.animate(kf, { duration: to > from ? ms + 60 : ms, easing, fill: 'forwards' }).finished.then(() => {}, () => {});
     };
-    const close = async (box: HTMLElement) => {
-      box.querySelector('.cs__box-title')?.setAttribute('aria-expanded', 'false');
-      const text = box.querySelector('.cs__box-text');
-      await fade(text, 1, 0, 110);
-      box.classList.remove('is-open');
-      text?.getAnimations().forEach((a) => a.cancel());
-    };
-    const open = async (box: HTMLElement) => {
-      box.querySelector('.cs__box-title')?.setAttribute('aria-expanded', 'true');
-      box.classList.add('is-open');
-      await fade(box.querySelector('.cs__box-text'), 0, 1, 160);
-    };
+    const text = (box: HTMLElement) => box.querySelector('.cs__box-text');
+    const mark = (box: HTMLElement, open: boolean) => box.querySelector('.cs__box-title')?.setAttribute('aria-expanded', String(open));
     const toggle = async (title: HTMLElement) => {
       const box = title.closest<HTMLElement>('.cs__box--acc');
       if (!box) return;
-      if (box.classList.contains('is-open')) { await close(box); return; }
-      const others = [...(box.parentElement?.querySelectorAll<HTMLElement>('.cs__box--acc.is-open') ?? [])].filter((o) => o !== box);
-      // The tapped title stays under the finger: when an open box above it closes, the page
-      // scrolls by the same amount (it used to jump up by the closed text's height, about 56px)
-      const before = title.getBoundingClientRect().top;
-      await Promise.all(others.map(close));
-      const moved = title.getBoundingClientRect().top - before;
-      if (Math.abs(moved) > 1) window.scrollBy(0, moved);
-      await open(box);
+      const opening = !box.classList.contains('is-open');
+      const closing = opening ? [...(box.parentElement?.querySelectorAll<HTMLElement>('.cs__box--acc.is-open') ?? [])] : [box];
+      closing.forEach((o) => mark(o, false));
+      if (opening) mark(box, true);
+      await Promise.all(closing.map((o) => fade(text(o), 1, 0, 90)));
+      if (box.classList.contains('is-open') === opening) return;   // tapped twice: already done
+      // One change, then everything glides to its new place (it used to jump there, then the page
+      // jumped again as the next box opened)
+      glide(box, () => {
+        const before = title.getBoundingClientRect().top;
+        // whatever is open by now, in case another title was tapped in the meantime
+        const shut = opening ? [...(box.parentElement?.querySelectorAll<HTMLElement>('.cs__box--acc.is-open') ?? [])] : [box];
+        shut.forEach((o) => { mark(o, false); o.classList.remove('is-open'); text(o)?.getAnimations().forEach((a) => a.cancel()); });
+        if (opening) box.classList.add('is-open');
+        mark(box, opening);
+        // The tapped title stays under the finger: when an open box above it closes, the page
+        // scrolls by the same amount (it used to jump up by the closed text's height, about 56px)
+        const moved = title.getBoundingClientRect().top - before;
+        if (Math.abs(moved) > 1) window.scrollBy({ top: moved, behavior: 'instant' });
+      });
+      if (opening) fade(text(box), 0, 1, 200);
     };
     document.addEventListener('click', (e) => {
       const t = (e.target as HTMLElement).closest<HTMLElement>('.cs__box--acc .cs__box-title');
@@ -447,6 +450,7 @@ const imgStyle = (img: Img) => [img.bg ? `background:${img.bg}` : '', img.fit ? 
         const lines = texts.map((t) => Math.round(t!.getBoundingClientRect().height / lh));
         const target = [...lines].sort((a, b) => b - a)[1];
         texts.forEach((t, i) => {
+          const b = boxes[i];
           // Cut it one line short so the text plus the Read more line matches the others
           if (lines[i] - target < 2) return;
           t!.classList.add('is-clamped');
@@ -459,8 +463,11 @@ const imgStyle = (img: Img) => [img.bg ? `background:${img.bg}` : '', img.fit ? 
           btn.setAttribute('aria-expanded', 'false');
           btn.setAttribute('aria-controls', t!.id);
           btn.addEventListener('click', () => {
-            const open = t!.classList.toggle('is-clamped') === false;
-            btn.textContent = label(open);
+            const open = t!.classList.contains('is-clamped');
+            glide(b, () => {
+              t!.classList.toggle('is-clamped', !open);
+              btn.textContent = label(open);
+            });
             btn.setAttribute('aria-expanded', String(open));
           });
           t!.after(btn);

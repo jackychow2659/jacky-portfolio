@@ -44,24 +44,26 @@ const heroPhone = small !== cs.hero.src && existsSync(`public${small}`) ? small 
 </header>
 
 <script>
+  import { glide } from '../scripts/glide';
   // Phones: Read more shows the rest of the description, fading in; Show less fades it out first
   const still = window.matchMedia('(prefers-reduced-motion: reduce)');
   document.querySelectorAll<HTMLButtonElement>('.hero__more').forEach((btn) => {
     btn.addEventListener('click', () => {
       const hero = btn.closest('.hero')!;
       const rest = hero.querySelector<HTMLElement>('.hero__rest');
+      const set = (on: boolean) => glide(rest?.parentElement ?? btn, () => hero.classList.toggle('is-open', on));   // the page below glides along
       const open = btn.getAttribute('aria-expanded') !== 'true';   // from the button, so a tap mid-fade turns it straight back
       btn.setAttribute('aria-expanded', String(open));
       btn.textContent = (open ? btn.dataset.less : btn.dataset.more) ?? '';
       rest?.getAnimations().forEach((a) => a.cancel());
       if (open) {
-        hero.classList.add('is-open');
+        set(true);
         rest?.animate([{ opacity: 0 }, { opacity: 1 }], { duration: still.matches ? 150 : 220, easing: 'cubic-bezier(0.2, 0, 0, 1)' });
         return;
       }
       if (!rest) { hero.classList.remove('is-open'); return; }
       rest.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 110, easing: 'ease-out', fill: 'forwards' }).finished.then((a) => {
-        if (btn.getAttribute('aria-expanded') === 'false') hero.classList.remove('is-open');
+        if (btn.getAttribute('aria-expanded') === 'false') set(false);
         a.cancel();
       }, () => {});
     });
