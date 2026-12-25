@@ -127,70 +127,33 @@ const switchHref = alternate ? otherLangPath(path, lang) : (lang === 'zh' ? '/' 
 </script>
 
 <style>
-  /* Floating, frosted nav that stays on screen while scrolling */
-  .nav {
-    position: sticky;
-    top: 16px;
-    z-index: 40;
-    width: min(var(--content), calc(100% - var(--gutter) * 2));
-    margin: 16px auto 0;
-    padding: 14px 24px;
-    background: rgba(30, 30, 30, 0.72);
-    -webkit-backdrop-filter: blur(14px);
-    backdrop-filter: blur(14px);
-    border: 1px solid rgba(255, 255, 255, 0.12);
-  }
-  /* Desktop: same as phones. At the top of the page the nav runs edge to edge, attached to the
-     top, and shrinks to the floating panel once you scroll. Same total height either way
-     (16 margin + 14 + 14 padding floating, 22 + 22 attached), and the contents stay exactly
-     where they are: the inner row is held to the floating panel's inner width. */
-  @media (min-width: 901px) {
-    .nav {
-      /* the site's EASE (Motion.astro), 250ms on desktop and phones alike */
-      transition: top 250ms cubic-bezier(0.2, 0, 0, 1), margin 250ms cubic-bezier(0.2, 0, 0, 1), padding 250ms cubic-bezier(0.2, 0, 0, 1), width 250ms cubic-bezier(0.2, 0, 0, 1), border-color 250ms cubic-bezier(0.2, 0, 0, 1);
-    }
-    /* Side margins as numbers, not auto, so they animate with the width instead of snapping
-       (auto can't animate, which made the bar jump to the left edge before spreading out) */
-    .nav { margin: 16px calc((100% - min(var(--content), 100% - var(--gutter) * 2)) / 2) 0; }
-    .nav .nav__inner { max-width: calc(var(--content) - 50px); }   /* floating panel minus its padding and border */
-    .nav.is-top {
-      top: 0;
-      width: 100%;
-      margin: 0;
-      padding: 22px calc(var(--gutter) + 24px);
-      border-color: transparent transparent rgba(255, 255, 255, 0.12);
-    }
-  }
-  @media (max-width: 900px) {
-    .nav {
-      /* side padding puts the JC mark and the language switch on the page's 24px column
-         (12 margin + 1 border + 11 padding), so they line up with the content below */
-      top: 12px; width: auto; margin: 12px 12px 0; padding: 12px calc(var(--gutter) - 13px);
-      transition: top 250ms cubic-bezier(0.2, 0, 0, 1), margin 250ms cubic-bezier(0.2, 0, 0, 1), padding 250ms cubic-bezier(0.2, 0, 0, 1), border-color 250ms cubic-bezier(0.2, 0, 0, 1);
-    }
-    /* At the top of the page the nav sits attached to the top edge, full width, and floats
-       once you scroll. Same total height either way (12 margin + 12 + 12 padding when floating,
-       18 + 18 padding when attached), so nothing on the page jumps when it detaches, and the
-       contents sit centred in the bar. */
-    .nav.is-top {
-      top: 0;
-      margin: 0;
-      padding: 18px calc(var(--gutter) - 1px);   /* contents stay on the column when it detaches */
-      border-color: transparent transparent rgba(255, 255, 255, 0.12);
-    }
-  }
   /* ---------- Nav (21 Dec): joined blocks, after Displace Agency's ----------
      Seal and name, then square tool boxes (language, menu), each its own frosted block
      joined edge to edge at single 1px seams. At the top of the page it's one combined bar,
-     attached and full width, and splits as you scroll; same height either way. The pages live
-     in the menu, so more tools or pages can be added without crowding the bar */
-  .nav { background: none; -webkit-backdrop-filter: none; backdrop-filter: none; border-color: transparent; padding: 0; }
+     attached and full width, and splits as you scroll. The pages live in the menu, so more
+     tools or pages can be added without crowding the bar.
+     Smoothness (26 Dec): the nav's own box never changes size. Letting go of the top is the row
+     sliding down (transform) while the full-width bar behind it (::before) fades (opacity), so
+     the page isn't laid out again on every frame just as scrolling starts. */
   .nav {
-    transition: top 250ms cubic-bezier(0.2, 0, 0, 1), margin 250ms cubic-bezier(0.2, 0, 0, 1), padding 250ms cubic-bezier(0.2, 0, 0, 1), width 250ms cubic-bezier(0.2, 0, 0, 1), background-color 250ms cubic-bezier(0.2, 0, 0, 1), border-color 250ms cubic-bezier(0.2, 0, 0, 1);
+    --drop: 6px;            /* how far the blocks slide down when they let go of the top */
+    --side: 12px;           /* page edge to the blocks */
+    position: sticky; top: 0; z-index: 40;
+    padding: var(--drop) var(--side); border: 1px solid transparent;
+    pointer-events: none;   /* the empty strip around the floating blocks lets taps through */
   }
-  @media (max-width: 900px) { .nav { top: 12px; width: auto; margin: 12px 12px 0; } }
-  @media (min-width: 901px) { .nav { top: 16px; width: min(var(--content), calc(100% - var(--gutter) * 2)); margin: 16px calc((100% - min(var(--content), 100% - var(--gutter) * 2)) / 2) 0; } }
-  .nav__inner, .nav .nav__inner { display: flex; align-items: stretch; gap: 0; max-width: none; margin: 0; flex-wrap: nowrap; }
+  .nav > * { pointer-events: auto; }
+  @media (min-width: 901px) { .nav { --drop: 8px; --side: calc((100% - min(var(--content), 100% - var(--gutter) * 2)) / 2); } }
+  .nav::before {
+    content: ''; position: absolute; inset: -1px; z-index: -1; opacity: 0;
+    background: rgba(30, 30, 30, 0.72); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+    transition: opacity 250ms cubic-bezier(0.2, 0, 0, 1);
+  }
+  .nav.is-top::before { opacity: 1; }
+  .nav__inner { transform: translateY(var(--drop)); transition: transform 250ms cubic-bezier(0.2, 0, 0, 1); }
+  .nav.is-top .nav__inner { transform: none; }
+  .nav__inner { display: flex; align-items: stretch; }
   .nav__name, .nav__tool, .nav__menu {
     background: rgba(30, 30, 30, 0.72); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px);
     border: 1px solid rgba(255, 255, 255, 0.12);
@@ -233,7 +196,7 @@ const switchHref = alternate ? otherLangPath(path, lang) : (lang === 'zh' ? '/' 
 
   /* The menu: a block joined under the bar, as wide as it, the two pages as large rows */
   .nav__menu {
-    position: absolute; left: 0; right: 0; top: 100%; margin-top: -1px;
+    position: absolute; left: var(--side); right: var(--side); top: 100%; margin-top: -1px;
     display: flex; flex-direction: column;
     visibility: hidden; clip-path: inset(0 0 100% 0);
     /* fully solid (21 Dec): inside the frosted bar at the top of the page its own blur can't reach
@@ -266,16 +229,12 @@ const switchHref = alternate ? otherLangPath(path, lang) : (lang === 'zh' ? '/' 
 
   /* At the top: one bar, attached and full width; the blocks lose their own fill and outlines
      (the open menu keeps its own, under the bar) */
-  .nav.is-top { top: 0; margin: 0; background: rgba(30, 30, 30, 0.72); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); border-color: transparent transparent rgba(255, 255, 255, 0.12); }
-  @media (max-width: 900px) { .nav.is-top { padding: 6px 12px; } }
-  @media (min-width: 901px) { .nav.is-top { width: 100%; padding: 8px calc((100% - min(var(--content), 100% - var(--gutter) * 2)) / 2); } }
   .nav.is-top :is(.nav__name, .nav__tool) { background-color: transparent; border-color: transparent; -webkit-backdrop-filter: none; backdrop-filter: none; }
   /* ...but hover and press still fill, or the dark text would sit on the dark bar */
   @media (hover: hover) { .nav.is-top .nav__tool:hover { background-color: var(--text); } }
   .nav.is-top .nav__tool:active { background-color: #bdbdbd; }
-  .nav.is-top .nav__menu { left: 12px; right: 12px; margin-top: 0; }
-  @media (min-width: 901px) { .nav.is-top .nav__menu { left: calc((100% - min(var(--content), 100% - var(--gutter) * 2)) / 2); right: calc((100% - min(var(--content), 100% - var(--gutter) * 2)) / 2); } }
-  @media (prefers-reduced-motion: reduce) { .nav__menu, .nav__item, .nav__burger span { transition-duration: 1ms !important; transition-delay: 0s !important; } }
+  .nav.is-top .nav__menu { margin-top: 0; }
+  @media (prefers-reduced-motion: reduce) { .nav::before, .nav__inner, .nav__menu, .nav__item, .nav__burger span { transition-duration: 1ms !important; transition-delay: 0s !important; } }
   .nav .nav__page { display: none; }
   @media (min-width: 901px) {
     .nav .nav__page { display: flex; width: auto; padding: 0 20px; font-family: var(--font-heading); font-size: 16px; line-height: 22px; font-weight: 600; letter-spacing: -0.01em; }
