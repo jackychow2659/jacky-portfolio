@@ -55,6 +55,12 @@
       el.style.viewTransitionClass = cls;
       undo.push(function () { el.style.viewTransitionName = ''; el.style.viewTransitionClass = ''; });
     };
+    var css = function (t) {
+      var s = document.createElement('style');
+      s.textContent = t;
+      document.head.appendChild(s);
+      undo.push(function () { s.remove(); });
+    };
     // Swaps an element's contents for `made`, to be put back later
     var refill = function (el, made) {
       var kept = document.createDocumentFragment();
@@ -101,7 +107,7 @@
     var wordsOf = function (el) {
       var cs = getComputedStyle(el), flex = /flex|grid/.test(cs.display);
       var boxed = parseFloat(cs.borderBottomWidth) > 0 || parseFloat(cs.borderTopWidth) > 0 || cs.backgroundColor !== 'rgba(0, 0, 0, 0)';
-      if (!boxed && !(flex && el.children.length)) return el;
+      if (el.matches('.tag') || (!boxed && !(flex && el.children.length))) return el;   // (a tag's outline fits its word, so it changes with it)
       var w = document.createElement('span');
       if (flex) {
         var t = [].find.call(el.childNodes, function (c) { return c.nodeType === 3 && c.data.trim(); });
@@ -158,33 +164,44 @@
       });
       return took;
     };
-    var structure = function () { return document.querySelectorAll('main *:not(br):not(span), footer *:not(br):not(span)'); };
+    // (leaving out what the scripts add once a page is running, so both pages count the same)
+    var EXTRA = 'br, span, script, button, .cs__dots, .cs__dots *, .proto__layer, .proto__img';
+    var structure = function () { return [].filter.call(document.querySelectorAll('main *, footer *'), function (el) { return !el.matches(EXTRA); }); };
 
-    // Names the words and pictures on screen. `was`: the lines the other page left behind
-    var label = function (side, was) {
-      if (still() || n === 3) return [];   // style 3 changes the whole page under the wave
+    // Names the words and pictures on screen. `prev`: what the other page left behind
+    var label = function (side, prev) {
+      if (still() || n === 3) return { words: [], boxes: {} };   // style 3 changes the whole page under the wave
       // measured before anything is touched
       var blocks = solids(), all = structure(), idx = new Map();
       all.forEach(function (el, i) { idx.set(el, i); });
-      var items = [];
+      var items = [], boxes = {}, was = prev && prev.words;
+      var boxId = function (el) { var b = blocks.find(function (o) { return o.contains(el); }); return b && idx.has(b) ? 'ls-b' + idx.get(b) : ''; };
+      blocks.forEach(function (el) { if (idx.has(el)) boxes['ls-b' + idx.get(el)] = Math.round(el.getBoundingClientRect().top); });
+      // how far a picture, card or button has moved between the two pages: the words in it ride along
+      var shift = function (id) { return prev && id in boxes && id in prev.boxes ? boxes[id] - prev.boxes[id] : 0; };
       texts().forEach(function (el) {
         var w = wordsOf(el);
         ((n === 2 && linesOf(w)) || [w]).forEach(function (x) { items.push(x); });
       });
       var out = items.map(function (el, i) {
         var r = el.getBoundingClientRect();
-        return { el: el, id: 'ls-' + side + i, s: el.textContent.trim(), x: Math.round(r.left), y: Math.round(r.top) };
+        return { el: el, id: 'ls-' + side + i, s: el.textContent.trim(), x: Math.round(r.left), y: Math.round(r.top), b: boxId(el) };
       });
+      var ride = [];
       out.forEach(function (o) {
         // Words that are the same in both languages, in the same place ("Momentum+"), don't change at all
-        var twin = was && was.find(function (p) { return p.s === o.s && Math.abs(p.x - o.x) < 2 && Math.abs(p.y - o.y) < 2; });
+        var twin = was && was.find(function (p) { return p.s === o.s && Math.abs(p.x - o.x) < 2 && Math.abs(p.y + shift(o.b) - o.y) < 3; });
         o.same = !!twin;
+        if (twin) twin.same = true;
+        else if (Math.abs(shift(o.b)) > 1) ride.push('::view-transition-group(' + o.id + '){--ls-from:' + -shift(o.b) + 'px}');
         name(o.el, twin ? twin.id : o.id, twin ? 'ls-same' : 'ls-' + side);
       });
       blocks.forEach(function (el) { if (idx.has(el)) name(el, 'ls-b' + idx.get(el), el.matches('.btn') ? 'ls-glide' : 'ls-pic'); });
       // a button's arrow slides along as its label gets shorter or longer
       document.querySelectorAll('main .btn').forEach(function (b, i) { var ar = b.querySelector('.btn__ar'); if (ar && blocks.indexOf(b) >= 0) name(ar, 'ls-a' + i, 'ls-glide'); });
-      return out;
+      if (was) was.forEach(function (p) { if (!p.same && Math.abs(shift(p.b)) > 1) ride.push('::view-transition-group(' + p.id + '){--ls-to:' + shift(p.b) + 'px}'); });
+      if (ride.length) css(ride.join(''));
+      return { words: out, boxes: boxes };
     };
 
     // ---------- leaving ----------
@@ -205,7 +222,7 @@
     };
     var hand = null;
     var leave = function (was) {
-      hand = { to: norm(new URL(link().href).pathname), t: Date.now(), hot: hand ? hand.hot : false, xy: hand && hand.xy, at: place(), was: was || [] };
+      hand = { to: norm(new URL(link().href).pathname), t: Date.now(), hot: hand ? hand.hot : false, xy: hand && hand.xy, at: place(), was: was };
       try { sessionStorage.setItem(GO, JSON.stringify(hand)); } catch (e) {}
     };
     var plain = function (e) { return e.button === 0 && !e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey; };
@@ -235,7 +252,8 @@
       if (!hand || !e.viewTransition) return;
       var l = link();
       if (!still()) name(l, 'ls-btn', 'ls-btn');
-      leave(label('o').map(function (o) { return { id: o.id, s: o.s, x: o.x, y: o.y }; }));
+      var l2 = label('o');
+      leave({ words: l2.words.map(function (o) { return { id: o.id, s: o.s, x: o.x, y: o.y, b: o.b }; }), boxes: l2.boxes });
     });
     addEventListener('pageshow', function (e) { if (e.persisted) back(); });
     // The other page is already fetched on hover (Astro's prefetch); its Chinese font files are too, so
@@ -285,12 +303,6 @@
         var r = i.getBoundingClientRect();
         if (r.bottom > 0 && r.top < innerHeight) { i.loading = 'eager'; i.decoding = 'sync'; }
       });
-    };
-    var css = function (t) {
-      var s = document.createElement('style');
-      s.textContent = t;
-      document.head.appendChild(s);
-      undo.push(function () { s.remove(); });
     };
 
     // ---------- the button ----------
@@ -414,10 +426,10 @@
         return;
       }
       name(a, 'ls-btn', 'ls-btn');
-      var now = label('n', got.was);
+      var was = got.was || { words: [], boxes: {} }, now = label('n', was).words;
       if (n === 2) {
         // style 2: from the top of the page down, the whole board turns in under half a second
-        var turned = got.was.filter(function (p) { return !now.some(function (o) { return o.same && o.s === p.s && Math.abs(o.y - p.y) < 2; }); }).concat(now.filter(function (o) { return !o.same; }));
+        var turned = was.words.filter(function (p) { return !p.same; }).concat(now.filter(function (o) { return !o.same; }));
         var ys = Array.from(new Set(turned.map(function (o) { return Math.round(o.y / 12); }))).sort(function (p, q) { return p - q; });
         var gap = Math.min(24, 140 / Math.max(1, ys.length - 1));
         css(turned.map(function (o) {

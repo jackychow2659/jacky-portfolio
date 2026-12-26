@@ -10,6 +10,7 @@
   /* Stays lit from the press to the end of the swap (the same white as hover) */
   .nav .nav__lang.ls-hot { background-color: var(--text) !important; color: var(--bg) !important; }
   .nav__lang { position: relative; }
+  html[data-ls-run] .nav .nav__lang { transition: none !important; }   /* lit from the first frame, not faded up */
   .ls-tile { position: absolute; inset: -1px; pointer-events: none; }
   .nav__tool:active > .ls-tile { scale: none; }
   .ls-face, .ls-glyph { position: absolute; inset: 0; display: grid; place-items: center; will-change: transform; }
@@ -20,8 +21,10 @@
   html.ls-in .card .card__tags { opacity: 1 !important; transition: none !important; }
   html[data-ls-run] { --ls-ease: cubic-bezier(0.2, 0, 0, 1); }
   html[data-ls-run]::view-transition { pointer-events: none; }
-  html[data-ls-run]::view-transition-group(root), html[data-ls-run]::view-transition-group(ls-btn), html[data-ls-run]::view-transition-group(.ls-same),
-  html[data-ls-run]::view-transition-group(.ls-o), html[data-ls-run]::view-transition-group(.ls-n) { animation: none; }
+  html[data-ls-run]::view-transition-group(root), html[data-ls-run]::view-transition-group(ls-btn) { animation: none; }
+  /* Words inside something that glides ride along with it (distances from lang-flag.js, 0 for the rest) */
+  html[data-ls-run]::view-transition-group(.ls-o), html[data-ls-run]::view-transition-group(.ls-n) { animation: ls-ride 260ms var(--ls-ease) both; }
+  @keyframes ls-ride { from { translate: 0 var(--ls-from, 0px); } to { translate: 0 var(--ls-to, 0px); } }
   /* Same words in both languages: not touched */
   html[data-ls-run]::view-transition-old(.ls-same) { animation: none; opacity: 0; }
   html[data-ls-run]::view-transition-new(.ls-same) { animation: none; mix-blend-mode: normal; }
@@ -31,7 +34,7 @@
   html[data-ls-run]::view-transition-new(ls-btn) { animation: none; mix-blend-mode: normal; }
   /* Pictures and cards: the old one is held in front (so a picture still loading never blinks), and
      glides only if the other language puts it somewhere else */
-  html[data-ls-run]::view-transition-group(.ls-pic), html[data-ls-run]::view-transition-group(.ls-glide) {
+  html[data-ls-run]::view-transition-group(.ls-pic), html[data-ls-run]::view-transition-group(.ls-same), html[data-ls-run]::view-transition-group(.ls-glide) {
     animation-duration: 260ms; animation-timing-function: var(--ls-ease);
   }
   html[data-ls-run]::view-transition-old(.ls-pic) { animation: ls-hold 260ms both; mix-blend-mode: normal; z-index: 1; }
