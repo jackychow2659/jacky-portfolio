@@ -1,0 +1,271 @@
+---
+// A small looping piece beside a block of text, showing what the text says (26 Dec). Real page
+// elements moved by the browser rather than a video: sharp at any size, as smooth as the screen
+// allows, translated, and about the weight of an icon.
+// What's written here is each piece at rest, with everything in place: that's what shows with
+// reduced motion, without script, and between rounds. src/scripts/live.ts plays it.
+//
+// Every measurement is in units of a 640 by 427 drawing (360 by 300 in a narrow space, like a
+// phone), so the whole piece scales with its frame. The frame is Figma's canvas, the site's --surface.
+import { path, textAt, objectsAt } from '../scripts/live-shapes';
+import type { LiveName } from '../data/types';
+interface Props { name: LiveName; words: Record<string, string>; label: string }
+const { name, words: w, label } = Astro.props;
+const ARROW = 'M2 1 L2 15 L6 11.5 L8.6 17 L11 16 L8.5 10.6 L13.5 10.6 Z';   // the cursors in Motion.astro
+const picture = '/images/personal-website/personal-website-live-picture.webp';
+// Real headings from the four case studies, on frames in their own colours
+const pages = [
+  { page: 'Momentum+', head: w.momentum, colour: '#454848', kind: 'a' },
+  { page: 'Campus Culture', head: w.campus, colour: '#58d4d1', kind: 'b' },
+  { page: 'ARtikulate', head: w.artikulate, colour: '#6796eb', kind: 'b' },
+  { page: 'Personal Website', head: w.website, colour: '#575757', kind: 'a' },
+];
+// Curve shapes the easing box passes through as its handle is dragged, straight to the site's own
+const drag = Array.from({ length: 7 }, (_, i) => i / 6);
+---
+<div class:list={['live', `live--${name}`]} role="img" aria-label={label} data-live={name}>
+  <div class="live__stage" aria-hidden="true">
+    {name === 'variables' && (
+      <>
+        <div class="b v-panel">
+          <span class="v-title">{w.variables}</span>
+          <span class="v-none">{w.none}</span>
+          {[['h1', '48'], ['h2', '32', '30'], ['h3', '24'], ['body', '20'], ['muted', '#999999'], ['stroke', '#575757']].map(([k, v, old]) => (
+            <span class:list={['v-row', `v-row--${k}`]}>
+              <span class="v-name">{k}</span>
+              <span class="v-val">{v.startsWith('#') && <i style={`background:${v}`} />}<span class:list={{ 'v-new': old }}>{v}</span>{old && <><span class="v-old">{old}</span><span class="v-edit" /></>}</span>
+            </span>
+          ))}
+        </div>
+        {pages.map((p, i) => (
+          <div class={`b v-page v-page--${i}`}>
+            <span class="tag12">{p.page}</span>
+            <div class={`v-frame v-frame--${p.kind}`}>
+              <span class="v-pic" style={`background:${p.colour}`} />
+              <span class="v-head"><span class="v-text">{p.head}</span><span class="v-sel" /><span class="v-size">32</span></span>
+              <span class="v-lines"><span class="v-dark"><i /><i /><i /></span><span class="v-light"><i /><i /><i /></span><span class="v-lsel" /></span>
+            </div>
+          </div>
+        ))}
+        <div class="b v-say"><span class="v-say1">{w.before}</span><span class="v-say2">{w.after}</span></div>
+      </>
+    )}
+    {name === 'mockup' && (
+      <>
+        <span class="b k-l1 tag12">{w.first}</span>
+        <div class="b k-f1"><span class="k-block k-block--start" /></div>
+        <span class="b k-l2 tag12">{w.second}</span>
+        <div class="b k-f2"><span class="k-block" /><span class="k-bars"><i /><i /></span><span class="k-blue" /></div>
+        <span class="b k-link"><span class="k-line" /><span class="k-tip"><svg viewBox="0 0 10 10"><path d="M1 3.5 5 8 9 3.5" /></svg></span><span class="k-port" /></span>
+        <div class="b k-ease">
+          {drag.map((q) => <svg class="k-curve" viewBox="0 0 100 100"><path d={`M0 100C${(20 + 13 * (1 - q)).toFixed(1)} ${(100 - 33 * (1 - q)).toFixed(1)} ${(67 * (1 - q)).toFixed(1)} ${(33 * (1 - q)).toFixed(1)} 100 0`} /></svg>)}
+          <span class="k-arm" /><span class="k-dot" />
+        </div>
+        <span class="b k-l3 tag12">{w.live}</span>
+        <div class="b k-live">
+          <span class="k-photo" data-picture={picture} />
+          <span class="k-title">Campus Culture</span>
+          <span class="k-sub">{w.kind}</span>
+          <span class="k-orange" />
+        </div>
+      </>
+    )}
+    {name === 'rule' && (
+      <>
+        {[{ k: 'text', line: textAt, says: w.text }, { k: 'objects', line: objectsAt, says: w.objects }].map((r) => (
+          <div class={`b r-row r-row--${r.k}`}>
+            {r.k === 'text'
+              ? <span class="r-move r-words">{w.stops}</span>
+              : (
+                <>
+                  <span class="r-move r-photo" data-picture={picture} />
+                  <span class="r-move r-tag">{w.tag}</span>
+                  <span class="r-move r-arrow"><svg viewBox="0 0 16 16"><path d="M3 8h10M8.5 3.5 13 8l-4.5 4.5" /></svg></span>
+                </>
+              )}
+            <span class="r-graph">
+              <span class="r-mask"><span class="r-back"><svg viewBox="0 0 100 100" preserveAspectRatio="none"><path d={path(r.line)} vector-effect="non-scaling-stroke" /></svg></span></span>
+              <span class="r-run"><span class="r-dot" /></span>
+            </span>
+            <span class="r-level" />
+            <span class="r-line" />
+            <span class="r-says">{r.says}</span>
+          </div>
+        ))}
+      </>
+    )}
+    {name !== 'rule' && (name === 'mockup' ? ['Jacky', 'Claude'] : ['Jacky']).map((who) => (
+      <span class={`b c c--${who.toLowerCase()}`}><svg viewBox="0 0 18 18"><path d={ARROW} /></svg><span>{who}</span></span>
+    ))}
+  </div>
+</div>
+
+<style>
+  .live { container-type: inline-size; width: 100%; background: var(--surface); overflow: hidden; }
+  .live__stage { --u: calc(100cqw / 640); position: relative; width: 100%; aspect-ratio: 640 / 427; overflow: hidden; font-family: var(--font-heading); color: var(--text); user-select: none; -webkit-user-select: none; }
+  /* .b: a box placed by its x, y, w and h in the drawing */
+  .b { position: absolute; left: calc(var(--x) * var(--u)); top: calc(var(--y) * var(--u)); width: calc(var(--w) * var(--u)); height: calc(var(--h) * var(--u)); }
+  .b span, .b i, .b svg { display: block; }
+  .tag12 { font-size: calc(12 * var(--u)); line-height: calc(16 * var(--u)); color: var(--muted); white-space: nowrap; }
+  .live svg path { fill: none; stroke: currentColor; stroke-linecap: square; }
+
+  /* Cursors, as they are on the rest of the site */
+  .c { --w: 0; --h: 0; z-index: 5; }
+  .c--jacky { --who: #0d99ff; }
+  .c--claude { --who: #d97757; }
+  .c svg { position: absolute; left: calc(-2 * var(--u)); top: calc(-1 * var(--u)); width: calc(18 * var(--u)); height: calc(18 * var(--u)); transform-origin: 10% 5%; overflow: visible; }
+  .live .c svg path { fill: var(--who); stroke: #fff; stroke-width: 1.2; }
+  .c > span { position: absolute; left: calc(12 * var(--u)); top: calc(13 * var(--u)); padding: calc(2 * var(--u)) calc(6 * var(--u)); background: var(--who); color: #fff; font-weight: 600; font-size: calc(11 * var(--u)); line-height: calc(16 * var(--u)); white-space: nowrap; }
+
+  /* 1. Variables: one value, four pages */
+  .v-panel { --x: 24; --y: 44; --w: 184; --h: 316; background: var(--bg); border: 1px solid var(--footer-border); }
+  .v-title { padding: calc(10 * var(--u)) calc(12 * var(--u)); font-weight: 600; font-size: calc(14 * var(--u)); line-height: calc(20 * var(--u)); border-bottom: 1px solid var(--footer-border); }
+  .v-none { position: absolute; left: calc(12 * var(--u)); top: calc(52 * var(--u)); font-size: calc(13 * var(--u)); line-height: calc(20 * var(--u)); color: var(--muted); opacity: 0; }
+  .b .v-row { display: flex; align-items: center; justify-content: space-between; height: calc(43 * var(--u)); padding: 0 calc(12 * var(--u)); font-size: calc(13 * var(--u)); line-height: calc(20 * var(--u)); }
+  .v-name { color: var(--muted); }
+  .b .v-val { position: relative; display: flex; align-items: center; gap: calc(6 * var(--u)); font-variant-numeric: tabular-nums; }
+  .v-val i { width: calc(10 * var(--u)); height: calc(10 * var(--u)); }
+  .v-old { position: absolute; right: 0; opacity: 0; }
+  .v-edit { position: absolute; inset: calc(-3 * var(--u)) calc(-6 * var(--u)); border: 1px solid var(--fig); }
+  .v-page { --w: 184; --h: 146; }
+  .v-page--0 { --x: 232; --y: 24; }
+  .v-page--1 { --x: 432; --y: 24; }
+  .v-page--2 { --x: 232; --y: 198; }
+  .v-page--3 { --x: 432; --y: 198; }
+  .v-frame { position: relative; display: flex; flex-direction: column; height: calc(142 * var(--u)); margin-top: calc(4 * var(--u)); padding: calc(12 * var(--u)); background: var(--bg); }
+  .v-pic { flex: 1; min-height: 0; }
+  .v-frame--b .v-pic { order: 3; margin-top: calc(12 * var(--u)); }
+  .v-head { position: relative; align-self: flex-start; font-weight: 700; font-size: calc(16 * var(--u)); line-height: calc(22 * var(--u)); white-space: nowrap; }
+  .v-frame--a .v-head { margin-top: calc(10 * var(--u)); }
+  .v-text { transform-origin: 0 50%; }
+  .v-sel, .v-lsel { position: absolute; inset: 0 calc(-3 * var(--u)); border: 1px solid var(--fig); }
+  .v-lsel { inset: calc(-4 * var(--u)); opacity: 0; }
+  .v-size { position: absolute; left: calc(100% + 7 * var(--u)); top: calc(3 * var(--u)); padding: 0 calc(5 * var(--u)); background: var(--fig); color: #fff; font-weight: 600; font-size: calc(11 * var(--u)); line-height: calc(16 * var(--u)); }
+  .v-lines { position: relative; margin-top: calc(9 * var(--u)); }
+  .v-lines i { height: calc(4 * var(--u)); background: var(--stroke); }
+  .v-lines i + i { margin-top: calc(6 * var(--u)); }
+  .v-lines i:last-child { width: 62%; }
+  .v-light { position: absolute; inset: 0; }
+  .v-light i { background: var(--muted); }
+  .v-say { --x: 232; --y: 375; --w: 384; --h: 44; font-weight: 600; font-size: calc(16 * var(--u)); }
+  .v-say span { position: absolute; inset: 0; line-height: calc(44 * var(--u)); white-space: nowrap; }
+  .v-say1 { opacity: 0; }
+  .live--variables .c--jacky { --x: 200; --y: 159; }
+
+  /* 2. Mocked up in Figma, then built on the site */
+  .k-l1 { --x: 24; --y: 24; --w: 176; --h: 16; }
+  .k-f1 { --x: 24; --y: 44; --w: 176; --h: 112; }
+  .k-l2 { --x: 24; --y: 222; --w: 80; --h: 16; }
+  .k-f2 { --x: 24; --y: 242; --w: 176; --h: 112; transform-origin: 0 0; }
+  .k-f1, .k-f2 { background: var(--bg); overflow: hidden; outline: 1px solid var(--footer-border); outline-offset: -1px; }
+  .k-block { position: absolute; left: 7%; right: 7%; top: 10%; height: 56%; background: var(--stroke); }
+  .k-block--start { top: 76%; opacity: 0.5; }
+  .k-bars { position: absolute; left: 7%; right: 7%; top: 74%; }
+  .k-bars i { height: calc(5 * var(--u)); width: 58%; background: var(--text); }
+  .k-bars i + i { width: 36%; margin-top: calc(5 * var(--u)); background: var(--muted); }
+  .k-blue { position: absolute; inset: 0; border: 1px solid var(--fig); opacity: 0; }
+  .k-link { --x: 112; --y: 156; --w: 0; --h: 86; color: var(--fig); }
+  .k-line { position: absolute; left: -1px; top: 0; width: 2px; height: 100%; background: var(--fig); transform-origin: 50% 0; }
+  .k-tip { position: absolute; left: calc(-7 * var(--u)); bottom: calc(-3 * var(--u)); width: calc(14 * var(--u)); height: calc(14 * var(--u)); }
+  .k-tip svg { width: 100%; height: 100%; }
+  .live .k-tip path { stroke-width: 1.6; }
+  .k-port { position: absolute; left: calc(-4 * var(--u)); top: calc(-4 * var(--u)); width: calc(8 * var(--u)); height: calc(8 * var(--u)); border-radius: 50%; background: #fff; border: 2px solid var(--fig); }
+  .k-ease { --x: 130; --y: 164; --w: 70; --h: 70; background: var(--bg); border: 1px solid var(--footer-border); transform-origin: 0 50%; z-index: 1; }
+  .k-curve { position: absolute; inset: 17%; width: 66%; height: 66%; overflow: visible; }
+  .live .k-curve path { stroke-width: 4; stroke: #fff; }
+  .k-curve:not(:last-of-type) { opacity: 0; }
+  .k-arm { position: absolute; right: 17%; top: 17%; width: 66%; height: 1px; background: var(--fig); transform-origin: 100% 50%; }
+  .k-dot { position: absolute; left: 17%; top: 17%; width: calc(7 * var(--u)); height: calc(7 * var(--u)); margin: calc(-3.5 * var(--u)); border-radius: 50%; background: #fff; border: 1px solid var(--fig); }
+  .k-l3 { --x: 232; --y: 24; --w: 200; --h: 16; }
+  .k-live { --x: 232; --y: 44; --w: 384; --h: 359; background: var(--bg); overflow: hidden; }
+  .k-photo { position: absolute; left: calc(16 * var(--u)); top: calc(16 * var(--u)); right: calc(16 * var(--u)); height: calc(234 * var(--u)); background: #58d4d1 center / cover no-repeat; }
+  .k-title { position: absolute; left: calc(16 * var(--u)); top: calc(268 * var(--u)); font-weight: 700; font-size: calc(28 * var(--u)); line-height: calc(36 * var(--u)); white-space: nowrap; }
+  .k-sub { position: absolute; left: calc(16 * var(--u)); top: calc(308 * var(--u)); font-size: calc(16 * var(--u)); line-height: calc(22 * var(--u)); color: var(--muted); white-space: nowrap; }
+  .k-orange { position: absolute; inset: 0; border: 1px solid #d97757; opacity: 0; }
+  .live--mockup .c--jacky { --x: 150; --y: 320; }
+  .live--mockup .c--claude { --x: 500; --y: 346; }
+
+  /* 3. One rule. Each row hangs from the line it belongs to; R is how far it rises */
+  .r-row { --x: 24; --w: 592; --h: 100; }
+  .r-row--text { --y: 60; }
+  .r-row--objects { --y: 238; }
+  .r-line { position: absolute; left: 0; right: 0; top: 0; height: 1px; background: #f24822; }
+  .r-level { position: absolute; left: 0; right: 0; top: 0; height: 1px; background: var(--stroke); opacity: 0; }
+  .r-move { position: absolute; left: 0; top: 0; }
+  .r-words { top: calc(-4 * var(--u)); width: calc(296 * var(--u)); font-weight: 700; font-size: calc(26 * var(--u)); line-height: calc(32 * var(--u)); text-wrap: balance; }
+  :global(html[lang^='zh']) .r-words { top: 0; }   /* Chinese characters stand taller in their line */
+  .r-photo { width: calc(120 * var(--u)); height: calc(80 * var(--u)); background: #58d4d1 center / cover no-repeat; }
+  .r-tag { left: calc(144 * var(--u)); padding: calc(4 * var(--u)) calc(9 * var(--u)); border: 1px solid rgba(255, 255, 255, 0.55); background: var(--surface); font-weight: 600; font-size: calc(13 * var(--u)); line-height: calc(18 * var(--u)); letter-spacing: 0.06em; text-transform: uppercase; }
+  .r-arrow { left: calc(222 * var(--u)); width: calc(40 * var(--u)); height: calc(28 * var(--u)); }
+  .r-arrow svg { width: calc(40 * var(--u)); height: calc(40 * var(--u)); margin-top: calc(-6 * var(--u)); }
+  .live .r-arrow path { stroke-width: 1.6; }
+  .r-graph { z-index: 1; position: absolute; left: calc(316 * var(--u)); right: 0; top: 0; bottom: 0; }
+  .r-mask { position: absolute; inset: -20% 0 -4%; overflow: hidden; }
+  .r-back { position: absolute; inset: 0; }
+  .r-back svg { position: absolute; left: 0; top: 16.13%; width: 100%; height: 80.65%; overflow: visible; }
+  .live .r-back path { stroke-width: 2px; }
+  .r-row--objects .r-back { color: var(--fig); }
+  .r-run { position: absolute; left: 100%; top: 0; }
+  .r-dot { position: absolute; left: calc(-5 * var(--u)); top: calc(-5 * var(--u)); width: calc(10 * var(--u)); height: calc(10 * var(--u)); border-radius: 50%; background: var(--text); }
+  .r-row--objects .r-dot { background: var(--fig); }
+  .r-says { position: absolute; right: 0; bottom: 0; font-size: calc(16 * var(--u)); line-height: calc(22 * var(--u)); color: var(--muted); }
+
+  @container (max-width: 520px) {
+    .live__stage { --u: calc(100cqw / 360); aspect-ratio: 360 / 300; }
+    .tag12 { font-size: calc(11 * var(--u)); line-height: calc(14 * var(--u)); }
+    .v-panel { --x: 16; --y: 34; --w: 112; --h: 200; }
+    .v-title { padding: calc(6 * var(--u)) calc(8 * var(--u)); font-size: calc(12 * var(--u)); }
+    .v-none { left: calc(8 * var(--u)); top: calc(40 * var(--u)); font-size: calc(12 * var(--u)); }
+    .b .v-row { height: calc(27 * var(--u)); padding: 0 calc(7 * var(--u)); font-size: calc(10.5 * var(--u)); }
+    .b .v-val { gap: calc(4 * var(--u)); }
+    .v-val i { width: calc(8 * var(--u)); height: calc(8 * var(--u)); }
+    .v-page { --w: 98; --h: 104; }
+    .v-page--0 { --x: 140; --y: 16; }
+    .v-page--1 { --x: 246; --y: 16; }
+    .v-page--2 { --x: 140; --y: 130; }
+    .v-page--3 { --x: 246; --y: 130; }
+    .v-frame { height: calc(86 * var(--u)); padding: calc(7 * var(--u)); }
+    .v-head { font-size: calc(10 * var(--u)); line-height: calc(14 * var(--u)); }
+    .v-frame--b { padding-top: calc(15 * var(--u)); }
+    .v-frame--a .v-head { margin-top: calc(6 * var(--u)); }
+    .v-frame--b .v-pic { margin-top: calc(7 * var(--u)); }
+    .v-lines { margin-top: calc(6 * var(--u)); }
+    .v-lines i { height: calc(3 * var(--u)); }
+    .v-lines i + i { margin-top: calc(4 * var(--u)); }
+    .v-size { left: auto; right: calc(-3 * var(--u)); top: calc(-13 * var(--u)); padding: 0 calc(4 * var(--u)); font-size: calc(10 * var(--u)); line-height: calc(13 * var(--u)); }
+    .v-say { --x: 140; --y: 246; --w: 204; font-size: calc(14 * var(--u)); }
+    /* No room for the cursor to wait beside the value without covering a page */
+    .live--variables .c--jacky { --x: 121; --y: 110; opacity: 0; }
+
+    .k-l1 { --x: 16; --y: 16; --w: 100; --h: 14; }
+    .k-f1 { --x: 16; --y: 34; --w: 108; --h: 66; }
+    .k-l2 { --x: 16; --y: 148; --w: 60; --h: 14; }
+    .k-f2 { --x: 16; --y: 166; --w: 108; --h: 66; }
+    .k-bars i, .k-bars i + i { height: calc(4 * var(--u)); }
+    .k-bars i + i { margin-top: calc(3 * var(--u)); }
+    .k-link { --x: 80; --y: 100; --h: 66; }
+    .k-ease { --x: 90; --y: 112; --w: 42; --h: 42; }
+    .k-l3 { --x: 140; --y: 16; --w: 120; --h: 14; }
+    .k-live { --x: 140; --y: 34; --w: 204; --h: 250; }
+    .k-photo { left: calc(10 * var(--u)); right: calc(10 * var(--u)); top: calc(10 * var(--u)); height: calc(150 * var(--u)); }
+    .k-title { left: calc(10 * var(--u)); top: calc(172 * var(--u)); font-size: calc(20 * var(--u)); line-height: calc(26 * var(--u)); }
+    .k-sub { left: calc(10 * var(--u)); top: calc(200 * var(--u)); font-size: calc(13 * var(--u)); line-height: calc(18 * var(--u)); }
+    .live--mockup .c--jacky { --x: 80; --y: 208; }
+    .live--mockup .c--claude { --x: 276; --y: 236; }
+
+    .r-row { --x: 16; --w: 328; --h: 72; }
+    .r-row--text { --y: 36; }
+    .r-row--objects { --y: 156; }
+    .r-words { top: calc(-3.5 * var(--u)); width: calc(150 * var(--u)); font-size: calc(18 * var(--u)); line-height: calc(24 * var(--u)); }
+    .r-photo { width: calc(78 * var(--u)); height: calc(52 * var(--u)); }
+    .r-tag { left: calc(88 * var(--u)); padding: calc(2 * var(--u)) calc(6 * var(--u)); font-size: calc(11 * var(--u)); line-height: calc(16 * var(--u)); }
+    .r-arrow { left: calc(136 * var(--u)); width: calc(26 * var(--u)); height: calc(18 * var(--u)); }
+    .r-arrow svg { width: calc(26 * var(--u)); height: calc(26 * var(--u)); margin-top: calc(-3.9 * var(--u)); }
+    .r-graph { left: calc(184 * var(--u)); }
+    .r-says { font-size: calc(13 * var(--u)); line-height: calc(18 * var(--u)); }
+  }
+</style>
+
+<script>
+  import '../scripts/live';
+</script>

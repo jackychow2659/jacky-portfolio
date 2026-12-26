@@ -700,6 +700,23 @@
       if (claimed.has(e)) return;
       // The clickable prototype just fades in as one piece: its screen is a phone, not a picture to expand
       if (e.matches('.proto')) { beats.push({ el: e, skip: () => showNow(e), run: () => fadeIn(e, 0, 450, 10) }); return; }
+      // Text with a small live piece beside it: each comes up by itself, the piece the way a picture does
+      const piece = e.matches('.cs__media--live') ? e.querySelector<HTMLElement>('.cs__loop') : null;
+      if (piece) {
+        piece.classList.add('m-side');
+        showNow(e);
+        e.querySelectorAll<HTMLElement>('.cs__media-text').forEach((side) => {
+          side.classList.add('m-side');
+          beats.push({ el: side, hit: TEXT, skip: () => showNow(side), run: () => textIn(side) });
+        });
+        beats.push({ el: piece, hit: TEXT, skip: () => showNow(piece), run: () => {
+          showNow(piece);
+          const { at, duration } = spring(piece.offsetWidth * 0.05);
+          piece.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 110, easing: 'ease-out', fill: 'backwards' });
+          piece.animate(at.map((p) => ({ transform: `scale(${0.9 + 0.1 * p})` })), { duration, fill: 'backwards' });
+        } });
+        return;
+      }
       const imgs = [...e.querySelectorAll<HTMLImageElement>('img')];
       if (imgs.length) {
         imageBlocks.push({ el: e, imgs });

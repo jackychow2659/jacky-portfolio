@@ -3,6 +3,7 @@ import { srcset } from '../data/img';
 // Renders the content sections of a case study from its content file.
 import type { Section, Img } from '../data/types';
 import Prototype from './Prototype.astro';
+import LivePiece from './LivePiece.astro';
 interface Props { sections: Section[]; lang?: 'en' | 'zh' }
 const { sections, lang = 'en' } = Astro.props;
 // Heading ids: English titles become slugs; Chinese ones (no a-z) fall back to their section number
@@ -80,6 +81,20 @@ const imgStyle = (img: Img) => [img.bg ? `background:${img.bg}` : '', img.fit ? 
                   {b.label && <H class="body">{b.label}</H>}
                   {b.text.map((t) => <p class="body-muted">{t}</p>)}
                 </div>
+              </div>
+            );
+          case 'live':
+            return (
+              <div class:list={['cs__media', 'cs__media--live', { 'cs__media--split': b.rest }]}>
+                <div class="cs__media-text">
+                  {b.heading && <H class="h3">{b.heading}</H>}
+                  {b.text.map((t) => <p class="body-muted">{t}</p>)}
+                </div>
+                <div class="cs__loop">
+                  <LivePiece name={b.piece} words={b.words} label={b.label} />
+                  <button type="button" class="cs__pause" hidden data-play={lang === 'zh' ? '播放动画' : 'Play clip'} data-pause={lang === 'zh' ? '暂停动画' : 'Pause clip'}><svg viewBox="0 0 16 16" aria-hidden="true"><path class="cs__pause-on" d="M5.5 3.5v9M10.5 3.5v9" /><path class="cs__pause-off" d="M5 3l7.5 5L5 13z" /></svg></button>
+                </div>
+                {b.rest && <div class="cs__media-text">{b.rest.map((t) => <p class="body-muted">{t}</p>)}</div>}
               </div>
             );
           case 'images':
@@ -238,6 +253,12 @@ const imgStyle = (img: Img) => [img.bg ? `background:${img.bg}` : '', img.fit ? 
   .cs__media-text { display: flex; flex-direction: column; }
   .cs__media-text .h3 { margin-bottom: 8px; }
 
+  /* Text either side of a live piece on phones; one column beside it on desktop, still in the middle of its row */
+  .cs__media--split { grid-template-areas: 'a piece' 'b piece'; row-gap: 27px; }
+  .cs__media--split > .cs__loop { grid-area: piece; }
+  .cs__media--split > .cs__media-text { grid-area: a; align-self: end; }
+  .cs__media--split > .cs__loop + .cs__media-text { grid-area: b; align-self: start; }
+
   .cs__images-wrap { display: flex; flex-direction: column; gap: 16px; }
   .cs__images { display: grid; gap: 24px; }
   .cs__images--1 { grid-template-columns: 1fr; }
@@ -293,6 +314,7 @@ const imgStyle = (img: Img) => [img.bg ? `background:${img.bg}` : '', img.fit ? 
     .cs__media,
     .cs__images--2 { grid-template-columns: 1fr; }
     .cs__media--right .cs__img { order: 0; }
+    .cs__media--split { grid-template-areas: 'a' 'piece' 'b'; row-gap: 24px; }
     .cs__images--3 { grid-template-columns: 1fr 1fr; }
     .cs__captions { display: none; }
     .cs__spacer { height: 16px; }

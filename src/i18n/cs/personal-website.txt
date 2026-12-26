@@ -232,3 +232,57 @@ ZH: 一句话总结
 
 EN: Build the system before the website. When one heading size turned out wrong late on, changing a single variable fixed it on every page.
 ZH: 先建系统，再做网站。后期发现有一个标题字号不对时，只改了一个变量，每一页就都修好了。
+
+EN: Muted text is fixed on four pages one at a time. Then the h2 variable goes from 30 to 32 and the headings on all four pages change at once
+ZH: 四个页面的灰色文字一页一页地修改。随后 h2 变量从 30 改为 32，四个页面的标题同时改变
+
+EN: Variables
+ZH: 变量
+
+EN: None yet
+ZH: 暂无
+
+EN: Page by page
+ZH: 一页一页改
+
+EN: One variable, every page
+ZH: 改一个变量，每一页都变
+
+EN: Concepting
+ZH: 概念构思
+
+EN: Making It Cohere
+ZH: 让一切连贯起来
+
+EN: Wireframing
+ZH: 线框图
+
+EN: Jacky's cursor draws a second mock-up, links the two and sets the easing between them. Then Claude's cursor plays the move on the site
+ZH: Jacky 的光标画出第二张样稿，把两张连起来，并设定中间的缓动。随后 Claude 的光标在网站上播放这个动作
+
+EN: Mock-up 1
+ZH: 样稿 1
+
+EN: Mock-up 2
+ZH: 样稿 2
+
+EN: On the site
+ZH: 网站上
+
+EN: Web & Graphics
+ZH: 网页与平面
+
+EN: A line of text eases up to a red line and stops on it. A picture, a tag and an arrow go a little past theirs and settle back. The curve of each is drawn beside it
+ZH: 一行文字缓缓升到红线处，到位就停。图片、标签和箭头会稍微越过红线，再弹回原位。旁边同步画出各自的曲线
+
+EN: Stops where it belongs
+ZH: 到位就停
+
+EN: Tag
+ZH: 标签
+
+EN: Text
+ZH: 文字
+
+EN: Objects
+ZH: 物件
