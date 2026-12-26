@@ -140,11 +140,17 @@ ZH: 输入框的正常、聚焦、错误和禁用状态
 EN: Colour palette with blues, whites, shadows and a gradient
 ZH: 包含蓝色、白色、阴影和渐变的配色
 
-EN: Icon sizes and the essential icon set
-ZH: 图标尺寸和基础图标集
+EN: Icon sizes at 72, 37 and 32 pixels on their grids
+ZH: 72、37 和 32 像素的图标尺寸与网格
 
-EN: Content cards and page-specific cards
-ZH: 内容卡片和特定页面卡片
+EN: Essential icon set, status icons and loaders
+ZH: 基础图标集、状态图标和加载动画
+
+EN: Content cards for speaking, writing, listening, reading, and AR and AI
+ZH: 口语、写作、听力、阅读以及 AR 与 AI 的内容卡片
+
+EN: Module, progress and study chart cards, with the mobile grid
+ZH: 模块、进度和学习图表卡片，以及移动端网格
 
 EN: Four Flows at High Fidelity
 ZH: 高保真下的四个流程

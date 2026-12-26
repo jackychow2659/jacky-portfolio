@@ -120,7 +120,7 @@ const imgStyle = (img: Img) => [img.bg ? `background:${img.bg}` : '', img.fit ? 
             );
           case 'viewer':
             return (
-              <div class="cs__images-wrap cs__viewer">
+              <div class:list={['cs__images-wrap', 'cs__viewer', { 'cs__viewer--many': b.imgs.length > 6 }]}>
                 <div class="cs__rail" role="group" aria-label={lang === 'zh' ? '选择要查看的图片' : 'Choose an image to view'}>
                   {b.imgs.map((img, i) => (
                     <button type="button" class:list={['cs__thumb', { 'is-current': i === 0 }]} aria-label={img.alt} aria-current={i === 0 ? 'true' : undefined} data-i={i}>
@@ -286,6 +286,8 @@ const imgStyle = (img: Img) => [img.bg ? `background:${img.bg}` : '', img.fit ? 
   .cs__rail { display: none; }
   @media (min-width: 901px) {
     .cs__viewer { display: grid; grid-template-columns: 148px 1fr; gap: 24px; align-items: start; }
+    /* Seven or eight pictures: a slightly slimmer rail, so it ends level with the large picture */
+    .cs__viewer--many { grid-template-columns: 9.6% 1fr; }
     .cs__rail { display: flex; flex-direction: column; gap: 12px; }
     .cs__thumb {
       position: relative;
