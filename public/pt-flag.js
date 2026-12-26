@@ -129,6 +129,7 @@
 
     var first = true;
     window.addEventListener('pagereveal', function (e) {
+      if (root.hasAttribute('data-ls-run')) { first = false; release(); return; }   // the language switch (lang-flag.js)
       // Coming back to this page from the browser's cache: the hand-off is the one just written
       if (!first) {
         try { hand = JSON.parse(sessionStorage.getItem('pt:go') || 'null'); } catch (x) { hand = null; }
