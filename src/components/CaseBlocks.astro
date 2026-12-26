@@ -146,7 +146,12 @@ const imgStyle = (img: Img) => [img.bg ? `background:${img.bg}` : '', img.fit ? 
               </div>
             );
           case 'wide':
-            return <img class="cs__wide" width={b.img.width} height={b.img.height} src={b.img.src} {...srcset(b.img.src, '1300px')} alt={b.img.alt} style={imgStyle(b.img)} loading="lazy" decoding="async" />;
+            return (
+              <picture class="cs__board">
+                {b.img.phone && <source media="(max-width: 600px)" srcset={b.img.phone.src} width={b.img.phone.width} height={b.img.phone.height} />}
+                <img class="cs__wide" data-phone={b.img.phone?.src} width={b.img.width} height={b.img.height} src={b.img.src} {...srcset(b.img.src, '1300px')} alt={b.img.alt} style={imgStyle(b.img)} loading="lazy" decoding="async" />
+              </picture>
+            );
           case 'prototype':
             return <Prototype lang={lang} />;
         }
@@ -284,7 +289,8 @@ const imgStyle = (img: Img) => [img.bg ? `background:${img.bg}` : '', img.fit ? 
   }
   .cs__center { text-align: center; }
 
-  .cs__wide { width: 100%; height: auto; }
+  .cs__board { display: block; }
+  .cs__wide { display: block; width: 100%; height: auto; }
   .cs__spacer { height: 48px; }
 
   @media (max-width: 900px) {

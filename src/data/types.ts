@@ -10,6 +10,8 @@ export interface Img {
   /** Pixel size, for wide images: holds their space before they load so chapter links land in the right place. */
   width?: number;
   height?: number;
+  /** Wide boards: the same screens in rows, for phones, where one long strip is too small to read. */
+  phone?: { src: string; width: number; height: number };
 }
 
 /** A short silent loop. `label` describes it for screen readers; `caption` sits under it in a row. */
