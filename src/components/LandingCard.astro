@@ -52,6 +52,8 @@ const tags = tagLabels(project.tags, lang);
   :global(html.journey) .card.is-wire > .card__arrow { opacity: 0; transition: none; }
   :global(html.journey) .card.is-wire { background: #1c1c1c; }
   :global(html.journey) .card { transition: background-color 500ms var(--ease); }
+  /* Desktop: the wireframe fading off is the colour's fade, so the colour itself needn't be animated */
+  @media (min-width: 901px) { :global(html.journey) .card { transition: none; } :global(html.journey) .card.is-wire { background: var(--band-bg); } }
   /* The card as a wireframe (21 Dec): its picture fills the tile, so the image placeholder's cross
      runs across the whole card behind the text; then the title, what's under it (desktop a line of
      text, phones the two tags) and, on phones, the arrow button */
@@ -67,6 +69,9 @@ const tags = tagLabels(project.tags, lang);
   .card__wire-img { position: absolute; inset: 0; }
   .card__wire-img svg { display: block; width: 100%; height: 100%; overflow: visible; }
   /* drawn in as the wireframe arrives (script below): the box, then its cross */
+  /* Desktop draws the same box and cross with plain bars that only stretch (26 Dec): stretching runs on
+     the graphics chip, where drawing an SVG line repainted the card every frame */
+  :global(.cw-l) { position: absolute; display: block; background: #4c4c4c; will-change: transform; }
   .card__wire-img svg rect, .card__wire-img svg line { fill: none; stroke: #3a3a3a; stroke-width: 1; vector-effect: non-scaling-stroke; }
   @media (max-width: 700px) {
     :global(html.journey) .card__wire { padding: 0 var(--gutter); }
@@ -253,7 +258,35 @@ const tags = tagLabels(project.tags, lang);
       const pop = spring(32);
       c.querySelector('.cw-arrow')?.animate(pop.at.map((p) => ({ transform: `scale(${p})` })), { duration: pop.duration, delay: d + 240, fill: 'backwards' });
     });
-    const fill = () => { if (seen) return; draw(); all.forEach((c, i) => window.setTimeout(() => c.classList.remove('is-wire'), 620 + i * 130)); };
+    // Desktop (26 Dec): the box and cross are drawn in quickly while the blocks are still rising, then
+    // hold a moment as a finished wireframe before the pictures fill in (and the words after, Motion.astro)
+    const wide = matchMedia('(min-width: 901px)').matches;
+    const drawWide = (d0: number) => all.forEach((c, i) => {
+      const box = c.querySelector<HTMLElement>('.card__wire-img')!, w = box.clientWidth, h = box.clientHeight;
+      box.querySelector('svg')?.remove();
+      const d = d0 + 150 + i * 45, E = 'cubic-bezier(0.4, 0, 0.2, 1)';
+      const bar = (css: string, from: string, delay: number, duration: number, turn = '') => {
+        const l = document.createElement('span');
+        l.className = 'cw-l'; l.style.cssText = css; l.style.transform = turn || 'none';
+        box.append(l);
+        l.animate([{ transform: `${turn} ${from}` }, { transform: `${turn} scale(1)` }], { duration, delay, easing: E, fill: 'backwards' });
+      };
+      // round the box: along the top and down the left together, meeting at the far corner
+      bar('left:0;top:0;width:100%;height:1px;transform-origin:0 0', 'scaleX(0)', d, 200);
+      bar('left:0;top:0;width:1px;height:100%;transform-origin:0 0', 'scaleY(0)', d, 140);
+      bar('right:0;top:0;width:1px;height:100%;transform-origin:0 0', 'scaleY(0)', d + 150, 140);
+      bar('left:0;bottom:0;width:100%;height:1px;transform-origin:0 0', 'scaleX(0)', d + 100, 200);
+      const len = Math.hypot(w, h), a = Math.atan2(h, w);
+      bar(`left:0;top:0;width:${len}px;height:1px;transform-origin:0 0`, 'scaleX(0)', d + 110, 220, `rotate(${a}rad)`);
+      bar(`left:0;bottom:0;width:${len}px;height:1px;transform-origin:0 100%`, 'scaleX(0)', d + 150, 220, `rotate(${-a}rad)`);
+      c.querySelectorAll('.cw-title, .cw-sub').forEach((b, k) => b.animate([{ transform: 'scaleX(0)' }, { transform: 'none' }], { duration: 180, delay: d + 200 + k * 50, easing: E, fill: 'backwards' }));
+    });
+    const fill = () => {
+      if (seen) return;
+      const d0 = Number(all[0].parentElement?.dataset.d0 ?? 0);
+      if (wide) drawWide(d0); else draw();
+      all.forEach((c, i) => window.setTimeout(() => c.classList.remove('is-wire'), wide ? d0 + 760 + i * 100 : 620 + i * 130));
+    };
     const first = all[0];
     if (!first || !document.documentElement.classList.contains('motion') || first.classList.contains('m-in')) fill();
     else {

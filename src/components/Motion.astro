@@ -754,7 +754,11 @@
               // segment takes on its own colour and picture, top to bottom, splitting the strip
               // into its projects, and the words follow. Transforms and opacity only, plus one colour change per item.
               const H = set.getBoundingClientRect().height;
-              const RISE = 650, SEG = d0 + 420;
+              // Home cards the first time: wireframes rise and draw themselves, hold, then fill in.
+              // LandingCard.astro runs that part and needs to know when the rise starts
+              const wires = !!set.querySelector('.is-wire');
+              if (items[0].matches('.card')) set.dataset.d0 = String(d0);
+              const RISE = wires ? 520 : 650, SEG = d0 + 420;
               items.forEach((it, i) => {
                 showNow(it);
                 it.animate([{ transform: `translateY(${H}px)` }, { transform: 'none' }], { duration: RISE, delay: d0, easing: DRAG, fill: 'backwards' });
@@ -764,8 +768,8 @@
                 // picture, which settles back a touch, and then the title, what's under it and the
                 // button glide in from the left on their own, one after another
                 const pic = it.querySelector<HTMLElement>('.card__img, .band__img');
-                pic?.animate([{ transform: 'scale(1.08)' }, { transform: 'none' }], { duration: 1000, delay: d0 + 200 + i * 60, easing: EASE, fill: 'backwards' });
-                const LAND = d0 + RISE - 70 + i * 120;   // in step with the pictures filling in, card by card
+                pic?.animate([{ transform: 'scale(1.08)' }, { transform: 'none' }], { duration: 1000, delay: wires ? d0 + 740 + i * 100 : d0 + 200 + i * 60, easing: EASE, fill: 'backwards' });
+                const LAND = wires ? d0 + 1020 + i * 100 : d0 + RISE - 70 + i * 120;   // the words, once this one's picture is in
                 [...it.querySelectorAll<HTMLElement>('.card__title, .card__label, .band__kicker, .band__title, .band__label, .band__text .btn')].forEach((w, k) => {
                   w.animate([{ opacity: 0, transform: 'translateX(-28px)' }, { opacity: 1, transform: 'none' }], { duration: 560, delay: LAND + k * 80, easing: EASE, fill: 'backwards' });
                 });
@@ -774,9 +778,13 @@
                 if (title && !it.matches('.band--next')) drawLine(title, LAND + 240, bg ? `color-mix(in srgb, ${bg} 55%, #fff)` : undefined);
                 // MOCKUP (journey): the cards rise as wireframes and their pictures fill in on their own
                 if (root.classList.contains('journey') && it.matches('.card')) return;
-                const to = getComputedStyle(it).backgroundColor;
-                it.animate([{ backgroundColor: '#1e1e1e' }, { backgroundColor: to }], { duration: 450, delay: st, easing: EASE, fill: 'backwards' });
-                pic?.animate([{ opacity: 0 }, { opacity: getComputedStyle(pic).opacity }], { duration: 450, delay: st + 60, easing: EASE, fill: 'backwards' });
+                // The plain strip is a cover that fades off the finished colour and picture: fading runs on
+                // the graphics chip, where changing the colour itself repainted the band every frame
+                const cover = document.createElement('span');
+                cover.setAttribute('aria-hidden', 'true');
+                cover.style.cssText = 'position:absolute;inset:0;background:#1e1e1e;pointer-events:none;opacity:0';
+                pic?.parentElement?.after(cover);
+                cover.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 500, delay: st, easing: EASE, fill: 'backwards' }).finished.then(() => cover.remove(), () => cover.remove());
                 try { it.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 450, delay: st, easing: EASE, fill: 'backwards', pseudoElement: '::before' }); } catch { /* older browsers */ }
               });
               later(() => { set.style.overflow = ''; }, SEG + (items.length - 1) * 110 + 700);
