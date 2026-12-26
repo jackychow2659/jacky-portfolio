@@ -26,8 +26,8 @@ const study: CaseStudyBody = {
   ],
   // The site itself, both ways: a visitor only ever sees one of the two
   finished: [
-    img('16-desktop', 'The My Projects page on desktop, with full-width project bands'),
-    img('17-phones', 'Three phone screens: the home page, the Momentum+ case study and the open menu'),
+    img('16-desktop-v2', 'The My Projects page on desktop, with full-width project bands'),
+    img('17-phones-v2', 'Three phone screens: the home page, the Momentum+ case study and the open menu'),
   ],
   sections: [
     {
