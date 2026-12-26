@@ -5,7 +5,8 @@
 import { readdir, readFile, writeFile, stat, unlink } from 'node:fs/promises';
 import path from 'node:path';
 import sharp from 'sharp';
-const ROOT = 'public', W = 1080, list = {};
+const ROOT = 'public', list = {};
+const W = (width) => (width > 2000 ? 1280 : 1080);   // originals over 2000px: 1280 also covers a sharp laptop, so the full size is only fetched for the large view (same rule in src/data/img.ts)
 const skip = /_cms\/|shared-band|-hero\.webp|\/proto\/|-m\.webp$/;   // header and band art is cropped, not shown whole
 async function walk(dir) {
   for (const e of await readdir(dir, { withFileTypes: true })) {
@@ -13,7 +14,7 @@ async function walk(dir) {
     if (e.isDirectory()) { await walk(p); continue; }
     if (!p.endsWith('.webp') || skip.test(p)) continue;
     const buf = await readFile(p), { width } = await sharp(buf).metadata(), out = p.replace(/\.webp$/, '-m.webp');
-    const small = width > 1200 ? await sharp(buf).resize({ width: W }).webp({ quality: 82, effort: 6, smartSubsample: true }).toBuffer() : null;
+    const small = width > 1200 ? await sharp(buf).resize({ width: W(width) }).webp({ quality: 82, effort: 6, smartSubsample: true }).toBuffer() : null;
     if (small && small.length < buf.length * 0.75) { await writeFile(out, small); list[p.slice(ROOT.length).replaceAll(path.sep, '/')] = width; }
     else await stat(out).then(() => unlink(out), () => {});
   }

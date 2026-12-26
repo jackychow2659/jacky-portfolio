@@ -68,7 +68,7 @@ const study: CaseStudyBody = {
         { type: 'h2', text: 'Whether AR Actually Helps' },
         {
           type: 'media', side: 'left',
-          img: img('07-personalisation', 'Three app screens showing how the AI would give speaking and reading feedback'),
+          img: img('07-personalisation-v2', 'Three app screens showing how the AI would give speaking and reading feedback'),
           heading: 'How Effective Is Augmented Reality?',
           text: [
             'At the time, no language-learning app was combining AR with AI. Parmaxi and Demetriou\'s 2020 study found that 23.9% of AR programmes studied supported vocabulary acquisition, 12.7% reading, 9.9% speaking and 8.5% writing. AR was already being used to teach vocabulary and reading, which was enough to test it.',
@@ -77,7 +77,7 @@ const study: CaseStudyBody = {
         },
         {
           type: 'media', side: 'right',
-          img: img('08-survey-chart', 'Donut chart: would 25 people use an app with AI? 68% very likely, 20% maybe, 12% unlikely'),
+          img: img('08-survey-chart-v2', 'Donut chart: would 25 people use an app with AI? 68% very likely, 20% maybe, 12% unlikely'),
           heading: 'Testing for Resistance',
           text: [
             'I surveyed 25 people on whether they\'d use an app with an AI function. Not to gauge enthusiasm, but to check whether it would turn people away. 68% very likely, 20% maybe, 12% unlikely. Low enough resistance to build on.',
@@ -99,7 +99,7 @@ const study: CaseStudyBody = {
         { type: 'h2', text: 'Mapping the Flow Before Designing Anything' },
         {
           type: 'media', side: 'left',
-          img: img('11-user-flow', 'User flow diagram from registration and language selection, through AR setup and lessons, to module completion'),
+          img: img('11-user-flow-v2', 'User flow diagram from registration and language selection, through AR setup and lessons, to module completion'),
           heading: 'Double Diamond',
           text: [
             'In the Double Diamond, defining what the solution needs to do comes before designing it, so user flows came first. Building them forced me to work out where AR and AI earned their place rather than being added because they were interesting. Whether users would care about those features at all shaped the flow more than anything else.',
@@ -113,7 +113,7 @@ const study: CaseStudyBody = {
         { type: 'h2', text: 'Wireframing' },
         {
           type: 'media', side: 'left',
-          img: img('12-wireframing', 'Low fidelity grey wireframes of the main app screens'),
+          img: img('12-wireframing-v2', 'Low fidelity grey wireframes of the main app screens'),
           heading: 'Low Fidelity',
           text: ['I tested with six people each round. This one found two things. The first was volume: "an overwhelming amount of information for such a mobile phone format." The second was sizing, and almost every tester agreed. I hadn\'t noticed because I\'d been designing zoomed in on a desktop.',
             'One piece of feedback confirmed the premise directly: the AR conversation feature was more effective at teaching another language because it doesn\'t just teach grammar and sentence structures.'],
@@ -121,7 +121,7 @@ const study: CaseStudyBody = {
         { type: 'h2', text: 'Colour, and Why Blue' },
         {
           type: 'media', side: 'left',
-          img: img('13-colour-blue', 'Mid fidelity app screens in blue and white'),
+          img: img('13-colour-blue-v2', 'Mid fidelity app screens in blue and white'),
           heading: 'At mid fidelity I set a 60/30/10 colour rule.',
           text: ['Blue for focus, which matters in an education context, and for trust, which matters more than usual here. AR and AI carry a trust problem, and the interface needed to work against that rather than add to it. White keeps AR overlays crisp and legible. A lighter blue is the accent.'],
         },
@@ -141,7 +141,7 @@ const study: CaseStudyBody = {
           imgs: [
             img('15-design-system-1', 'Type scale using Nunito and Inter'),
             img('16-design-system-2', 'Primary, secondary and media buttons in their different states'),
-            img('17-design-system-3', 'Input fields in normal, focus, error and disabled states'),
+            img('17-design-system-3-v2', 'Input fields in normal, focus, error and disabled states'),
             img('18-design-system-4', 'Colour palette with blues, whites, shadows and a gradient'),
             img('19-design-system-5', 'Icon sizes and the essential icon set'),
             img('20-design-system-6', 'Content cards and page-specific cards'),
@@ -149,15 +149,15 @@ const study: CaseStudyBody = {
         },
         { type: 'h2', text: 'Four Flows at High Fidelity' },
         { type: 'label', text: 'Onboarding' },
-        { type: 'wide', img: img('21-flow-onboarding', 'Strip of onboarding screens from choosing a language to picking a time to start learning', { width: 2600, height: 663 }) },
+        { type: 'wide', img: img('21-flow-onboarding-v3', 'Strip of onboarding screens from choosing a language to picking a time to start learning', { width: 2677, height: 549, phone: { src: '/images/artikulate/artikulate-21-flow-onboarding-phone.webp', width: 942, height: 1441 } }) },
         { type: 'p', text: ['Try the onboarding yourself below. It follows the Cantonese path, the language I grew up speaking at home.'] },
         { type: 'prototype' },
         { type: 'label', text: 'AR / AI Setup' },
-        { type: 'wide', img: img('23-flow-ar-ai-setup', 'Strip of AR and AI setup screens, including scanning the room', { width: 2600, height: 867 }) },
+        { type: 'wide', img: img('23-flow-ar-ai-setup-v2', 'Strip of AR and AI setup screens, including scanning the room', { width: 2720, height: 728, phone: { src: '/images/artikulate/artikulate-23-flow-ar-ai-setup-phone.webp', width: 1080, height: 1120 } }) },
         { type: 'label', text: 'AR / AI Tasks' },
-        { type: 'wide', img: img('25-flow-ar-ai-tasks', 'Strip of AR and AI task screens with right and wrong answers', { width: 2600, height: 663 }) },
+        { type: 'wide', img: img('25-flow-ar-ai-tasks-v2', 'Strip of AR and AI task screens with right and wrong answers', { width: 2600, height: 502, phone: { src: '/images/artikulate/artikulate-25-flow-ar-ai-tasks-phone.webp', width: 1047, height: 1308 } }) },
         { type: 'label', text: 'Traditional Learning Tasks' },
-        { type: 'wide', img: img('26-flow-traditional-tasks', 'Strip of three tasks: picking the right character, matching pinyin to characters and writing 你 stroke by stroke', { width: 2600, height: 663 }) },
+        { type: 'wide', img: img('26-flow-traditional-tasks-v2', 'Strip of three tasks: picking the right character, matching pinyin to characters and writing 你 stroke by stroke', { width: 2600, height: 503, phone: { src: '/images/artikulate/artikulate-26-flow-traditional-tasks-phone.webp', width: 1047, height: 1311 } }) },
         {
           type: 'cols',
           cols: [
@@ -194,7 +194,7 @@ const study: CaseStudyBody = {
         { type: 'h2', text: 'What Got Built' },
         {
           type: 'media', side: 'left',
-          img: img('30-what-got-built', 'High fidelity app screens: home, side menu, profile settings, help, friends list and chat'),
+          img: img('30-what-got-built-v2', 'High fidelity app screens: home, side menu, profile settings, help, friends list and chat'),
           heading: 'High-Fi Screens',
           text: ['Language selection by region. A dashboard showing progress, identified weak points, and entry into AR conversation, with writing and speaking scored as percentages. Modules organised by HSK level. AR role-play scenes with responses chosen in the scene.'],
         },
