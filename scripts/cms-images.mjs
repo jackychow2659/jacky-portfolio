@@ -39,7 +39,7 @@ export async function cmsImages() {
     };
     const extra = { ...(bands.has(src) && w > 1734 ? { phone: await size(1734, '-m') } : {}), ...(thumbs.has(src) && w > 520 ? { small: await size(520, '-s') } : {}) };
     if (ready) { done[src] = { src, w, h, ...extra }; continue; }
-    done[src] = { src: await size(max, ''), w: Math.min(w, max), h: Math.round(h * Math.min(1, max / w)), ...(max <= MORE && w > 1200 ? { phone: await size(1080, '-m') } : {}), ...extra };
+    done[src] = { src: await size(max, ''), w: Math.min(w, max), h: Math.round(h * Math.min(1, max / w)), ...(max <= MORE && w > 1200 ? { phone: await size(w > 2000 ? 1400 : 1080, '-m') } : {}), ...extra };
   }
   await writeFile('src/data/cms/images.generated.json', JSON.stringify(done, null, 2) + '\n');
 }

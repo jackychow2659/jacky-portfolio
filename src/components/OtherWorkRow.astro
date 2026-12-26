@@ -29,7 +29,7 @@ const external = item.link?.startsWith('http') ?? false;
       return (
         <div class="ow__row" style={`aspect-ratio: ${+total.toFixed(4)}`}>
           {row.map((img) => (
-            <img src={img.src} {...(img.phone ? { srcset: `${img.phone} 1080w, ${img.src} ${img.w}w`, sizes: '(max-width: 900px) calc(100vw - 48px), 700px' } : srcset(img.src, '700px'))} alt={img.alt} width={img.w} height={img.h} style={`flex: ${Math.round(img.shape * 1000)} 1 0`} loading="lazy" decoding="async" />
+            <img src={img.src} {...(img.phone ? { srcset: `${img.phone} ${img.w > 2000 ? 1400 : 1080}w, ${img.src} ${img.w}w`, sizes: '(max-width: 900px) calc(100vw - 48px), 700px' } : srcset(img.src, '700px'))} alt={img.alt} width={img.w} height={img.h} style={`flex: ${Math.round(img.shape * 1000)} 1 0`} loading="lazy" decoding="async" />
           ))}
         </div>
       );
