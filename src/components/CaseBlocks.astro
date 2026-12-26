@@ -115,7 +115,7 @@ const imgStyle = (img: Img) => [img.bg ? `background:${img.bg}` : '', img.fit ? 
                 </div>
                 <div class="cs__images cs__images--viewer">
                   {b.imgs.map((img, i) => (
-                    <img class:list={['cs__img', { 'is-current': i === 0 }]} src={img.src} {...srcset(img.src)} alt={img.alt} style={imgStyle(img)} width="638" height="425" loading="lazy" decoding="async" />
+                    <img class:list={['cs__img', { 'is-current': i === 0 }]} src={img.src} {...srcset(img.src, '1128px')} alt={img.alt} style={imgStyle(img)} width="638" height="425" loading="lazy" decoding="async" />
                   ))}
                 </div>
               </div>
