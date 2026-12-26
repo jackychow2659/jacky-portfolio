@@ -142,6 +142,13 @@ const tags = tagLabels(project.tags, lang);
      band in a deeper shade of its own colour and eases the picture in, like the tiles on phones */
   @media (hover: hover) and (min-width: 901px) {
     .band__img { scale: 1.03; transition: scale var(--mi-spring) var(--spring); }
+    /* Same as the home cards (26 Dec): picture closer, words a touch to the right */
+    @media (hover: hover) and (pointer: fine) {
+      .band__img { transition-duration: 700ms; transition-timing-function: var(--ease); }
+      .band__inner { transition: translate 500ms var(--ease); }
+      .band:has(.band__link:hover) .band__img { scale: 1.055; }
+      .band:not(.band--next):has(.band__link:hover) .band__inner { translate: 6px 0; }
+    }
     .band:has(.band__link:active) .band__press { opacity: 1; transition-duration: 160ms; }
     .band:has(.band__link:active) .band__img { scale: 1; transition-duration: 160ms; }
     .band[data-slug='campus-culture'] { --press-a: 35%; --press-k: 60%; }

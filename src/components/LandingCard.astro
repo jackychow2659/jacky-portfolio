@@ -46,7 +46,7 @@ const tags = tagLabels(project.tags, lang);
   /* The real card stays hidden under its wireframe, then fades up as the wireframe goes */
   :global(html.journey) .card .card__img,
   :global(html.journey) .card > .card__text,
-  :global(html.journey) .card > .card__arrow { transition: opacity 500ms var(--ease), scale var(--mi-spring) var(--spring); }
+  :global(html.journey) .card > .card__arrow { transition: opacity 500ms var(--ease), scale var(--mi-spring) var(--spring), translate 500ms var(--ease); }
   :global(html.journey) .card.is-wire .card__img,
   :global(html.journey) .card.is-wire > .card__text,
   :global(html.journey) .card.is-wire > .card__arrow { opacity: 0; transition: none; }
@@ -186,6 +186,14 @@ const tags = tagLabels(project.tags, lang);
        coming away from the tile's (at 97% a strip of the tile's colour showed round it) */
     .card__img { scale: 1.03; transition: scale var(--mi-spring) var(--spring); }
     @media (max-width: 700px) { .card__img { scale: 1.05; } }   /* a smaller tile, so it travels a little further to be felt */
+    /* Desktop pointer (26 Dec): the picture eases a little closer behind the words, which nudge the
+       other way, so the two read as separate layers and not one flat image */
+    @media (hover: hover) and (pointer: fine) and (min-width: 901px) {
+      .card__img, :global(html.journey) .card:not(.is-wire, .is-down, .is-pressed) .card__img { transition: opacity 500ms var(--ease), scale 700ms var(--ease); }
+      .card__text { transition: translate 500ms var(--ease); }
+      .card:hover .card__img { scale: 1.065; }
+      .card:hover .card__text { translate: 6px 0; }
+    }
     /* Circle and arrow change colour in the same frame, with no fade: Safari can freeze the page the
        moment the next one starts loading, and a fade caught halfway left a white arrow on white */
     .card__arrow { transition: scale var(--mi-spring) var(--spring); }
