@@ -112,6 +112,7 @@
     let cover: HTMLElement[] = [];
     const SEAL = ['M4 4H60V60H44V52H52V12H12V60H4Z', 'M30 16H34V18H42V22H34V26H44V30H20V26H30V22H22V18H30Z', 'M22 34H42V48H22ZM28 39H36V43H28Z'];
     const stampable = (e: MouseEvent, a: HTMLAnchorElement | null): a is HTMLAnchorElement => {
+      if (root.hasAttribute('data-ls') && a?.matches('.nav__lang')) return false;   // the language switch has its own (lang-flag.js)
       if (!a || e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return false;
       if (modeNow() !== 'stamp') return false;
       if ((a.target && a.target !== '_self') || a.hasAttribute('download')) return false;
@@ -191,7 +192,7 @@
     window.addEventListener('pageswap', (ev) => {
       const e = ev as Event & { viewTransition: ViewTransition | null; activation: { entry?: { url: string | null } } | null };
       const vt = e.viewTransition;
-      if (!vt) return;
+      if (!vt || root.hasAttribute('data-ls-go')) return;
       clear();
       const mode = modeNow();
       const url = e.activation?.entry?.url ?? clicked?.href ?? null;

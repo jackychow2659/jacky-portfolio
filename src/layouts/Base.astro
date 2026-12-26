@@ -5,6 +5,7 @@ import Spotlight from '../components/Spotlight.astro';
 import FitUnderline from '../components/FitUnderline.astro';
 import Motion from '../components/Motion.astro';
 import Intro from '../components/Intro.astro';
+import LangSwitch from '../components/LangSwitch.astro';
 import PageTransitions from '../components/PageTransitions.astro';
 import '@fontsource/nunito-sans/400.css';
 import '@fontsource/nunito-sans/600.css';
@@ -69,6 +70,7 @@ const zhHref = otherPath ? new URL(lang === 'zh' ? cleanPath : otherPath, Astro.
     {motion && <script is:inline src="/motion-flag.js"></script>}
     {intro && <script is:inline src="/intro-flag.js"></script>}
     {lang === 'zh' && <Fragment set:html="<!--zh-fonts-->" />}
+    <LangSwitch />
     <PageTransitions />
 
     <link rel="icon" href="/favicon.ico" sizes="48x48" />

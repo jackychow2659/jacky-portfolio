@@ -67,7 +67,7 @@ const switchHref = alternate ? otherLangPath(path, lang) : (lang === 'zh' ? '/' 
   // Language switch: 文 and A circle round each other into the order the next page shows, so the
   // swap carries straight on into it
   const langLink = document.querySelector<HTMLAnchorElement>('.nav__lang');
-  if (langLink) {
+  if (langLink && !document.documentElement.hasAttribute('data-ls')) {   // ?lang-style=: lang-flag.js does it instead
     const plain = (e: MouseEvent) => e.button === 0 && !e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey;
     const still = window.matchMedia('(prefers-reduced-motion: reduce)');
     let swap: Animation[] = [];
