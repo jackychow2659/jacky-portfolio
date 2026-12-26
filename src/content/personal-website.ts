@@ -5,7 +5,7 @@ const img = (name: string, alt: string, extra: Partial<Img> = {}): Img => ({ src
 const study: CaseStudyBody = {
   slug: 'personal-website',
   role: 'Web Designer',
-  hero: img('01-hero', 'This portfolio website shown on two laptops'),
+  hero: img('01-v2-hero', 'This portfolio website shown on two laptops'),
   heroBg: '#2F2F2F',
   seoDescription: 'Case study: auditing and rebuilding this portfolio in Figma with variables, auto layout, a type scale and a spacing system.',
   roleText: [
