@@ -3,6 +3,7 @@
 import Base from '../layouts/Base.astro';
 import Band from '../components/Band.astro';
 import OtherWorkRow from '../components/OtherWorkRow.astro';
+import Count from '../components/Count.astro';
 import Slideshow from '../components/Slideshow.astro';
 import { projects, otherWork } from '../data/site';
 import { type Lang, zh } from '../i18n';
@@ -17,7 +18,7 @@ const t = lang === 'zh'
 <Base title={t.title} active="projects" description={t.desc} lang={lang} motion>
   <header class="projects-head">
     <div class="wrap">
-      <h1 class="h1 underlined">{t.title}</h1>
+      <div class="counted"><h1 class="h1 underlined">{t.title}</h1><Count n={projects.length} lang={lang} /></div>
     </div>
   </header>
 
@@ -26,7 +27,7 @@ const t = lang === 'zh'
   </div>
 
   <section class="wrap other" aria-labelledby="other-work">
-    <h2 id="other-work" class="h1 underlined">{t.other}</h2>
+    <div class="counted"><h2 id="other-work" class="h1 underlined">{t.other}</h2><Count n={small.length} lang={lang} /></div>
     <Slideshow items={small} lang={lang} />
     <div class="other__rows">
       {small.map((item) => <OtherWorkRow item={item} lang={lang} />)}

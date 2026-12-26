@@ -2,6 +2,7 @@
 import BtnArrow from '../components/BtnArrow.astro';
 // Landing page body, shared by / and /zh.
 import Base from '../layouts/Base.astro';
+import Count from '../components/Count.astro';
 import LandingCard from '../components/LandingCard.astro';
 import { projects } from '../data/site';
 import { type Lang, zh } from '../i18n';
@@ -28,7 +29,7 @@ const titleTail = t.title.slice(tailAt);
       <a class="btn btn--large landing__cta" href="#contact">{isZh ? '联系我' : 'Get in touch'}<BtnArrow /></a>
     </div>
     <section class="landing__featured" aria-labelledby="featured">
-      <h2 id="featured" class="h2 landing__heading">{t.featured}</h2>
+      <div class="counted landing__heading"><h2 id="featured" class="h2">{t.featured}</h2><Count n={projects.length} lang={lang} /></div>
       <div class="landing__cards">
         {projects.map((p, i) => <LandingCard project={localizeProject(p, lang)} eager={i < 2} lang={lang} />)}
       </div>

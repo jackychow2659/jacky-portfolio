@@ -50,6 +50,16 @@ h1, h2, h3, h4, p, dl, dd { margin: 0; }
 .body-muted { font-family: var(--font-body); font-weight: 400; font-size: 20px; line-height: 27px; color: var(--muted); }
 .caption { font-family: var(--font-body); font-weight: 400; font-size: 16px; line-height: 22px; }
 .muted { color: var(--muted); }
+/* A small number after a section heading: how many projects are in it. It sits on the heading's
+   baseline, outside the underline */
+.counted { display: flex; align-items: baseline; gap: 12px; }
+.counted > .underlined { align-self: baseline; }
+.count { margin: 0; flex: none; font-family: var(--font-heading); font-weight: 600; font-size: 20px; line-height: 27px; color: var(--muted); font-variant-numeric: tabular-nums; }
+/* It fades in just after its heading arrives */
+@media (prefers-reduced-motion: no-preference) {
+  .counted > .count { transition: opacity 250ms var(--ease) 250ms; }
+  html.motion .counted:has(> .underlined:not(.m-in)) > .count { opacity: 0; }
+}
 
 /* Heading with the 1px underline that sits under page and section titles */
 .underlined {
@@ -201,27 +211,19 @@ a, button, [role='slider'] { -webkit-tap-highlight-color: transparent; }
   .h1 { font-size: 36px; line-height: 48px; }
   .h2 { font-size: 26px; line-height: 36px; }
   .h3 { font-size: 21px; line-height: 29px; }
+  .counted { gap: 8px; }
+  .count { font-size: 16px; line-height: 22px; }
   .body, .body-muted { font-size: 16px; line-height: 24px; }
 }
 
-/* Body copy is justified with hyphenation on desktop; mobile stays left-aligned */
+/* Body copy is left aligned everywhere (26 Dec): justified lines left uneven gaps between words.
+   The browser still balances the lines, so a paragraph doesn't end on one stranded word */
+.cs__p p,
+.cs__col p,
+.cs__media-text p,
+.role__text p,
+.intro__text p { text-wrap: pretty; }
 @media (min-width: 901px) {
-  .cs__p p,
-  .cs__col p,
-  .cs__media-text p,
-  .role__text p,
-  .intro__text p {
-    text-align: justify;
-    -webkit-hyphens: auto;
-    hyphens: auto;
-    /* Even out the word spacing justification leaves: hyphenate a little more readily
-       (words of 6+ letters, at least 3 before and 2 after the break), and let the browser
-       balance the lines so a paragraph doesn't end on one stranded word */
-    hyphenate-limit-chars: 6 3 2;
-    -webkit-hyphenate-limit-before: 3;
-    -webkit-hyphenate-limit-after: 2;
-    text-wrap: pretty;
-  }
   /* A paragraph on its own lines up with the two-column grid: it stops at the first
      column's edge (half the width less the 25px gap) instead of running past it */
   .cs__section > .cs__p.cs__p { max-width: min(var(--readable), calc((100% - 25px) / 2)); }

@@ -41,7 +41,7 @@ const homeTitle = lang === 'zh' ? zh('landing.meta_title') : 'Jacky Chow, Design
 const fullTitle = title === 'Jacky Chow' ? homeTitle : `${title} | Jacky Chow`;
 const cleanPath = Astro.url.pathname.replace(/\/index\.html$/, '/').replace(/\.html$/, '');
 const canonical = new URL(cleanPath, Astro.site);
-const ogImage = new URL('/og-card.jpg?v=2', Astro.site);   // share card (21 Dec): the seal on the dark grain gradient
+const ogImage = new URL('/share-card.png', Astro.site);   // share card (26 Dec): the seal at 2400 x 1260 on one flat dark colour. The old one had a grain gradient that Discord and others squashed into blur. Give the file a new name when it changes, so apps fetch it again
 const otherPath = alternate ? otherLangPath(cleanPath, lang) : null;
 const enHref = otherPath ? new URL(lang === 'en' ? cleanPath : otherPath, Astro.site) : null;
 const zhHref = otherPath ? new URL(lang === 'zh' ? cleanPath : otherPath, Astro.site) : null;
@@ -84,9 +84,9 @@ const zhHref = otherPath ? new URL(lang === 'zh' ? cleanPath : otherPath, Astro.
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonical} />
     <meta property="og:image" content={ogImage} />
-    <meta property="og:image:width" content="1200" />
-    <meta property="og:image:height" content="630" />
-    <meta property="og:image:alt" content="Jacky Chow's square seal on a dark gradient" />
+    <meta property="og:image:width" content="2400" />
+    <meta property="og:image:height" content="1260" />
+    <meta property="og:image:alt" content="Jacky Chow's square seal, white on dark" />
     <meta name="twitter:card" content="summary_large_image" />
   </head>
   <body>

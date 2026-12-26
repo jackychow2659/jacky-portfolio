@@ -1,0 +1,7 @@
+---
+// The small number after a section heading: how many projects are in it.
+import { type Lang } from '../i18n';
+interface Props { n: number; lang?: Lang }
+const { n, lang = 'en' } = Astro.props;
+---
+<p class="count"><span aria-hidden="true">{n}</span><span class="visually-hidden">{lang === 'zh' ? `${n} 个项目` : `${n} ${n === 1 ? 'project' : 'projects'}`}</span></p>

@@ -145,6 +145,12 @@ import CopyButton from '../components/CopyButton.astro';
     border: 1px solid var(--stroke);
   }
   .row--contact { min-height: 64px; }
+  /* Experience and education: titles at 24 and dates at 20 (26 Dec, were 32 and 24) */
+  @media (min-width: 901px) {
+    .row:not(.row--contact) { min-height: 72px; }
+    .row:not(.row--contact) .h2 { font-size: 24px; line-height: 33px; }
+    .row:not(.row--contact) .row__side { font-size: 20px; line-height: 27px; }
+  }
   /* Contacts: a small icon, then the link, on one line */
   .contact-ico { display: block; width: 20px; height: 20px; flex: none; fill: none; stroke: var(--text); stroke-width: 1.5; stroke-linecap: square; stroke-linejoin: miter; }
   .row--contact { gap: 16px; padding-left: 24px; }
