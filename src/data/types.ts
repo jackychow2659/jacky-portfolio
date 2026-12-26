@@ -15,6 +15,9 @@ export interface Img {
 /** A short silent loop. `label` describes it for screen readers; `caption` sits under it in a row. */
 export interface Clip { src: string; poster: string; label: string; caption?: string; width: number; height: number }
 
+/** The live pieces that can sit beside text (LivePiece.astro). */
+export type LiveName = 'variables' | 'mockup' | 'rule';
+
 export type Block =
   | { type: 'h2'; text: string }
   | { type: 'h3'; text: string }
@@ -30,6 +33,10 @@ export type Block =
   | { type: 'callout'; title: string; text: string[] }
   /** Image on one side, text on the other. `side` is where the image sits. */
   | { type: 'media'; side: 'left' | 'right'; img: Img; heading?: string; label?: string; text: string[] }
+  /** Text on the left with a small looping piece beside it that shows what it says (under it on phones).
+   *  `label` describes the piece for screen readers; `words` are the ones written inside it.
+   *  `rest` is the text that carries on after it: on phones the piece then sits right under what it shows. */
+  | { type: 'live'; piece: LiveName; label: string; words: Record<string, string>; heading?: string; text: string[]; rest?: string[] }
   /** Row of 2 or 3 images in 3:2 frames. */
   | { type: 'images'; imgs: Img[]; captions?: string[] }
   /** One image across the full content width, at its own ratio. */
