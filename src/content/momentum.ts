@@ -147,8 +147,8 @@ const study: CaseStudyBody = {
         {
           type: 'images',
           imgs: [
-            img('16-icon-white', 'Final M+ icon in black on a white background'),
-            img('17-icon-black', 'Final M+ icon in white on a black background'),
+            img('16-icon-white-v2', 'Final M+ icon in black on a white background'),
+            img('17-icon-black-v2', 'Final M+ icon in white on a black background'),
           ],
         },
         {
