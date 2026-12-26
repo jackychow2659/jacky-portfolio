@@ -5,11 +5,11 @@
 EN: No System, No Speed
 ZH: 没有系统，就没有速度
 
-EN: After my first draft, something about the bigger picture felt off. I couldn't pin it on one thing, but the type hierarchy and the spacing both seemed to need changing. I took it to my design peers, and their feedback helped me work out where to start. The hierarchy was the clearest problem. Some headers sat at thinner weights than the subheadings beneath them, and others were only slightly larger, so the levels barely read as levels. Fixing that page by page would mean fixing it again on every page, so the next iteration needed a system behind it. I had worked within systems and written spec sheets before, but never built one in Figma with variables. That gap meant a learning curve was built into fixing the inconsistencies.
-ZH: 做完第一版之后，我觉得整体上有些不对劲。我说不出具体是哪一点，但字体层级和间距似乎都需要改。我拿去给设计圈的朋友看，他们的反馈帮我找到了从哪里下手。层级是最明显的问题。有些标题的字重比它下面的副标题还细，有些只比副标题大一点点，层级几乎读不出层级感。一页一页地修，就意味着每一页都要再修一遍，所以下一轮迭代需要一套系统在背后支撑。我以前在系统里工作过，也写过规范表，但从来没有在 Figma 里用变量搭建过一套系统。这个空白意味着，修正这些不一致的过程本身就包含了一段学习曲线。
+EN: After my first draft, something about the bigger picture felt off. I took it to my design peers, and their feedback helped me work out where to start. The hierarchy was the clearest problem. Some headers sat at thinner weights than the subheadings beneath them, so the levels barely read as levels. Fixing that page by page would mean fixing it again on every page, so the next iteration needed a system behind it.
+ZH: 做完第一版之后，我觉得整体上有些不对劲。我拿去给设计圈的朋友看，他们的反馈帮我找到了从哪里下手。层级是最明显的问题。有些标题的字重比它下面的副标题还细，层级几乎读不出层级感。一页一页地修，就意味着每一页都要再修一遍，所以下一轮迭代需要一套系统在背后支撑。
 
-EN: A designer I know gave the most specific feedback. His first round named four problems: a Campus Culture block failed WCAG contrast (teal on teal, about 1.48:1), sections sat too close together, heading and paragraph colours were inconsistent, and The Problem section's header and paragraph didn't line up with its image. He also recommended the WebAIM contrast checker as a standard part of the workflow.
-ZH: 我认识的一位设计师给了最具体的反馈。他第一轮就指出了四个问题：Campus Culture 的一个区块没通过 WCAG 对比度标准（青绿色配青绿色，大约 1.48:1）；区块之间靠得太近；标题和段落的颜色不统一；The Problem 那一节的标题和段落没有和图片对齐。他还推荐把 WebAIM 对比度检查器作为工作流程的标准环节。
+EN: A designer I know named four problems: a Campus Culture block failed WCAG contrast (teal on teal, about 1.48:1), sections sat too close together, heading and paragraph colours were inconsistent, and The Problem section's header and paragraph didn't line up with its image.
+ZH: 我认识的一位设计师指出了四个问题：Campus Culture 的一个区块没通过 WCAG 对比度标准（青绿色配青绿色，大约 1.48:1）；区块之间靠得太近；标题和段落的颜色不统一；The Problem 那一节的标题和段落没有和图片对齐。
 
 EN: Where It Started
 ZH: 起点
@@ -95,23 +95,20 @@ ZH: 重新设计之后的 Momentum+ 案例研究页面
 EN: Testing It
 ZH: 测试
 
-EN: To test it, I showed the new version to about five people, the same ones who had flagged the problems in my first draft. I ran a simplified A/B comparison: I showed them the original, then after a short gap showed the new iteration, to see whether they could spot the difference, not just visually but in the journey. The most common response was that it was clearer where to look. Because they knew what to look for, I treated this as a sanity check rather than an unbiased test.
-ZH: 测试时，我把新版本给大约五个人看，就是当初指出我第一版问题的那几位。我做了一个简化的 A/B 对比：先给他们看原版，隔一小段时间再给他们看新版本，看他们能不能看出差别，不只是视觉上，还有浏览过程中的体验。最常见的回答是更清楚该往哪里看。因为他们知道要看什么，所以我把这当作一次合理性检查，而不是一次没有偏差的测试。
+EN: To test it, I showed the new version to about five people, the same ones who had flagged the problems in my first draft. I showed them the original, then after a short gap showed the new iteration, to see whether they could spot the difference. The most common response was that it was clearer where to look. Because they knew what to look for, I treated this as a sanity check rather than an unbiased test.
+ZH: 测试时，我把新版本给大约五个人看，就是当初指出我第一版问题的那几位。我先给他们看原版，隔一小段时间再给他们看新版本，看他们能不能看出差别。最常见的回答是更清楚该往哪里看。因为他们知道要看什么，所以我把这当作一次合理性检查，而不是一次没有偏差的测试。
 
-EN: The system held up when I tested it late. While writing this case study, I found h2 was still at 30, a leftover from my first draft, which broke my own multiples-of-4 rule. I changed it to 32. Because h2 is a variable and the layouts are built with fill and hug, every h2 updated at once and nothing broke.
-ZH: 后来测试时，这套系统经受住了考验。在写这篇案例研究的时候，我发现 h2 还是 30，是第一版留下来的，违反了我自己定的 4 的倍数规则。我把它改成了 32。因为 h2 是一个变量，而布局都是用填充和自适应搭建的，所有 h2 一次性全部更新，没有任何东西出问题。
-
-EN: What surprised me was how smooth it felt. Having built simpler systems before, this felt like a step up rather than a huge challenge.
-ZH: 让我意外的是整个过程有多顺畅。之前搭过更简单的系统，这次感觉是往上走了一步，而不是一个巨大的挑战。
+EN: The system held up when I tested it late. While writing this case study, I found h2 was still at 30, which broke my own multiples-of-4 rule. I changed it to 32. Because h2 is a variable and the layouts are built with fill and hug, every h2 updated at once and nothing broke.
+ZH: 后来测试时，这套系统经受住了考验。在写这篇案例研究的时候，我发现 h2 还是 30，违反了我自己定的 4 的倍数规则。我把它改成了 32。因为 h2 是一个变量，而布局都是用填充和自适应搭建的，所有 h2 一次性全部更新，没有任何东西出问题。
 
 EN: Campus Culture case study page built on the new system
 ZH: 用新系统搭建的 Campus Culture 案例研究页面
 
-EN: I used Claude throughout the spec phase, but my first approach was wrong. With little prompting experience, I gave it a hard rule: never comment on the design, only flag negatives, and rate everything against my own rubric. The rubric centred on hierarchy, which largely dictated spacing, and on systematic design, meaning existing components were used unless a new one was clearly warranted. It turned out to be too rigid. Anything that didn't match exactly got flagged, so at times I was designing to satisfy the rubric instead of designing the way I wanted.
-ZH: 整个规范阶段我都在用 Claude，但我一开始的方法是错的。我当时没什么写提示词的经验，给了它一条硬性规则：永远不要评论设计，只指出问题，并且一切按我自己的评分标准来打分。这套标准以层级为中心，层级在很大程度上决定了间距；另一个重点是系统化设计，也就是除非明显需要新组件，否则就用现有的组件。结果这套标准太死板了。任何不完全吻合的东西都会被指出来，所以有时候我是在为了满足标准而设计，而不是按我想要的方式设计。
+EN: I used Claude throughout the spec phase, but my first approach was wrong. I gave it a hard rule: never comment on the design, only flag negatives, and rate everything against my own rubric. It turned out to be too rigid. Anything that didn't match exactly got flagged, so at times I was designing to satisfy the rubric instead of designing the way I wanted.
+ZH: 整个规范阶段我都在用 Claude，但我一开始的方法是错的。我给了它一条硬性规则：永远不要评论设计，只指出问题，并且一切按我自己的评分标准来打分。结果这套标准太死板了。任何不完全吻合的东西都会被指出来，所以有时候我是在为了满足标准而设计，而不是按我想要的方式设计。
 
-EN: I changed the delivery. When Claude flagged something, I could argue my reasoning, and that reasoning stayed on hand as context for the next flag. If the same argument kept coming up, that was a pattern, which pointed to a problem in the rubric itself, and I could ask Claude to loosen that criterion. Some flags I accepted, like cutting Light. Some I pushed back on. When I raised using motion to let type become part of the design, it broke the rules in my rubric. Once the system was settled, motion fit inside it. It's now live, and the case study titles build themselves in as each page opens. The design decisions stay mine.
-ZH: 我改变了合作方式。当 Claude 指出某个问题时，我可以说明我的理由，而这些理由会保留下来，作为下一次指出问题时的背景。如果同一个理由反复出现，那就是一种规律，说明问题出在评分标准本身，这时我可以让 Claude 放宽那一条标准。有些问题我接受了，比如去掉细体；有些我提出了反对。当我提出用动效让文字成为设计的一部分时，它违反了我评分标准里的规则。等系统确定下来之后，动效就能融入其中了。现在它已经上线，每个页面打开时，案例研究的标题会自己一点点出现。设计上的决定始终由我来做。
+EN: I changed the delivery. When Claude flagged something, I could argue my reasoning, and that reasoning stayed on hand as context for the next flag. If the same argument kept coming up, that pointed to a problem in the rubric itself. Some flags I accepted, like cutting Light. Some I pushed back on, like using motion to let type become part of the design. The design decisions stay mine.
+ZH: 我改变了合作方式。当 Claude 指出某个问题时，我可以说明我的理由，而这些理由会保留下来，作为下一次指出问题时的背景。如果同一个理由反复出现，说明问题出在评分标准本身。有些问题我接受了，比如去掉细体；有些我提出了反对，比如用动效让文字成为设计的一部分。设计上的决定始终由我来做。
 
 EN: Where My AI Rules Went Wrong
 ZH: 我的 AI 规则哪里出了错

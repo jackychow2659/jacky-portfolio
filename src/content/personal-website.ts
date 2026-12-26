@@ -38,8 +38,8 @@ const study: CaseStudyBody = {
           img: img('02-no-system', 'Three pages from the first draft of this site, before the system'),
           heading: 'Where It Started',
           text: [
-            'After my first draft, something about the bigger picture felt off. I couldn\'t pin it on one thing, but the type hierarchy and the spacing both seemed to need changing. I took it to my design peers, and their feedback helped me work out where to start. The hierarchy was the clearest problem. Some headers sat at thinner weights than the subheadings beneath them, and others were only slightly larger, so the levels barely read as levels. Fixing that page by page would mean fixing it again on every page, so the next iteration needed a system behind it. I had worked within systems and written spec sheets before, but never built one in Figma with variables. That gap meant a learning curve was built into fixing the inconsistencies.',
-            'A designer I know gave the most specific feedback. His first round named four problems: a Campus Culture block failed WCAG contrast (teal on teal, about 1.48:1), sections sat too close together, heading and paragraph colours were inconsistent, and The Problem section\'s header and paragraph didn\'t line up with its image. He also recommended the WebAIM contrast checker as a standard part of the workflow.',
+            'After my first draft, something about the bigger picture felt off. I took it to my design peers, and their feedback helped me work out where to start. The hierarchy was the clearest problem. Some headers sat at thinner weights than the subheadings beneath them, so the levels barely read as levels. Fixing that page by page would mean fixing it again on every page, so the next iteration needed a system behind it.',
+            'A designer I know named four problems: a Campus Culture block failed WCAG contrast (teal on teal, about 1.48:1), sections sat too close together, heading and paragraph colours were inconsistent, and The Problem section\'s header and paragraph didn\'t line up with its image.',
           ],
         },
       ],
@@ -111,9 +111,8 @@ const study: CaseStudyBody = {
           type: 'media', side: 'left',
           img: img('11-validating', 'Campus Culture case study page built on the new system'),
           text: [
-            'To test it, I showed the new version to about five people, the same ones who had flagged the problems in my first draft. I ran a simplified A/B comparison: I showed them the original, then after a short gap showed the new iteration, to see whether they could spot the difference, not just visually but in the journey. The most common response was that it was clearer where to look. Because they knew what to look for, I treated this as a sanity check rather than an unbiased test.',
-            'The system held up when I tested it late. While writing this case study, I found h2 was still at 30, a leftover from my first draft, which broke my own multiples-of-4 rule. I changed it to 32. Because h2 is a variable and the layouts are built with fill and hug, every h2 updated at once and nothing broke.',
-            'What surprised me was how smooth it felt. Having built simpler systems before, this felt like a step up rather than a huge challenge.',
+            'To test it, I showed the new version to about five people, the same ones who had flagged the problems in my first draft. I showed them the original, then after a short gap showed the new iteration, to see whether they could spot the difference. The most common response was that it was clearer where to look. Because they knew what to look for, I treated this as a sanity check rather than an unbiased test.',
+            'The system held up when I tested it late. While writing this case study, I found h2 was still at 30, which broke my own multiples-of-4 rule. I changed it to 32. Because h2 is a variable and the layouts are built with fill and hug, every h2 updated at once and nothing broke.',
           ],
         },
         {
@@ -121,8 +120,8 @@ const study: CaseStudyBody = {
           img: img('12-ai-used-wrong', 'List of rules for how Claude works with me: give critical feedback, argue out gaps, leave design decisions to me'),
           heading: 'Where My AI Rules Went Wrong',
           text: [
-            'I used Claude throughout the spec phase, but my first approach was wrong. With little prompting experience, I gave it a hard rule: never comment on the design, only flag negatives, and rate everything against my own rubric. The rubric centred on hierarchy, which largely dictated spacing, and on systematic design, meaning existing components were used unless a new one was clearly warranted. It turned out to be too rigid. Anything that didn\'t match exactly got flagged, so at times I was designing to satisfy the rubric instead of designing the way I wanted.',
-            'I changed the delivery. When Claude flagged something, I could argue my reasoning, and that reasoning stayed on hand as context for the next flag. If the same argument kept coming up, that was a pattern, which pointed to a problem in the rubric itself, and I could ask Claude to loosen that criterion. Some flags I accepted, like cutting Light. Some I pushed back on. When I raised using motion to let type become part of the design, it broke the rules in my rubric. Once the system was settled, motion fit inside it. It\'s now live, and the case study titles build themselves in as each page opens. The design decisions stay mine.',
+            'I used Claude throughout the spec phase, but my first approach was wrong. I gave it a hard rule: never comment on the design, only flag negatives, and rate everything against my own rubric. It turned out to be too rigid. Anything that didn\'t match exactly got flagged, so at times I was designing to satisfy the rubric instead of designing the way I wanted.',
+            'I changed the delivery. When Claude flagged something, I could argue my reasoning, and that reasoning stayed on hand as context for the next flag. If the same argument kept coming up, that pointed to a problem in the rubric itself. Some flags I accepted, like cutting Light. Some I pushed back on, like using motion to let type become part of the design. The design decisions stay mine.',
           ],
         },
         { type: 'more', count: 2, label: 'See AI checks and first concept', phone: true },
