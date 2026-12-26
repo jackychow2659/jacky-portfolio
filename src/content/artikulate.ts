@@ -68,7 +68,7 @@ const study: CaseStudyBody = {
         { type: 'h2', text: 'Whether AR Actually Helps' },
         {
           type: 'media', side: 'left',
-          img: img('07-personalisation', 'Three app screens showing how the AI would give speaking and reading feedback'),
+          img: img('07-personalisation-v2', 'Three app screens showing how the AI would give speaking and reading feedback'),
           heading: 'How Effective Is Augmented Reality?',
           text: [
             'At the time, no language-learning app was combining AR with AI. Parmaxi and Demetriou\'s 2020 study found that 23.9% of AR programmes studied supported vocabulary acquisition, 12.7% reading, 9.9% speaking and 8.5% writing. AR was already being used to teach vocabulary and reading, which was enough to test it.',
