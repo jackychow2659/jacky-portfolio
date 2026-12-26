@@ -113,7 +113,7 @@ const study: CaseStudyBody = {
         { type: 'h2', text: 'Wireframing' },
         {
           type: 'media', side: 'left',
-          img: img('12-wireframing', 'Low fidelity grey wireframes of the main app screens'),
+          img: img('12-wireframing-v2', 'Low fidelity grey wireframes of the main app screens'),
           heading: 'Low Fidelity',
           text: ['I tested with six people each round. This one found two things. The first was volume: "an overwhelming amount of information for such a mobile phone format." The second was sizing, and almost every tester agreed. I hadn\'t noticed because I\'d been designing zoomed in on a desktop.',
             'One piece of feedback confirmed the premise directly: the AR conversation feature was more effective at teaching another language because it doesn\'t just teach grammar and sentence structures.'],
@@ -121,7 +121,7 @@ const study: CaseStudyBody = {
         { type: 'h2', text: 'Colour, and Why Blue' },
         {
           type: 'media', side: 'left',
-          img: img('13-colour-blue', 'Mid fidelity app screens in blue and white'),
+          img: img('13-colour-blue-v2', 'Mid fidelity app screens in blue and white'),
           heading: 'At mid fidelity I set a 60/30/10 colour rule.',
           text: ['Blue for focus, which matters in an education context, and for trust, which matters more than usual here. AR and AI carry a trust problem, and the interface needed to work against that rather than add to it. White keeps AR overlays crisp and legible. A lighter blue is the accent.'],
         },
