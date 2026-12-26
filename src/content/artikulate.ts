@@ -77,7 +77,7 @@ const study: CaseStudyBody = {
         },
         {
           type: 'media', side: 'right',
-          img: img('08-survey-chart', 'Donut chart: would 25 people use an app with AI? 68% very likely, 20% maybe, 12% unlikely'),
+          img: img('08-survey-chart-v2', 'Donut chart: would 25 people use an app with AI? 68% very likely, 20% maybe, 12% unlikely'),
           heading: 'Testing for Resistance',
           text: [
             'I surveyed 25 people on whether they\'d use an app with an AI function. Not to gauge enthusiasm, but to check whether it would turn people away. 68% very likely, 20% maybe, 12% unlikely. Low enough resistance to build on.',
@@ -99,7 +99,7 @@ const study: CaseStudyBody = {
         { type: 'h2', text: 'Mapping the Flow Before Designing Anything' },
         {
           type: 'media', side: 'left',
-          img: img('11-user-flow', 'User flow diagram from registration and language selection, through AR setup and lessons, to module completion'),
+          img: img('11-user-flow-v2', 'User flow diagram from registration and language selection, through AR setup and lessons, to module completion'),
           heading: 'Double Diamond',
           text: [
             'In the Double Diamond, defining what the solution needs to do comes before designing it, so user flows came first. Building them forced me to work out where AR and AI earned their place rather than being added because they were interesting. Whether users would care about those features at all shaped the flow more than anything else.',
