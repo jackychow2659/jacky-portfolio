@@ -310,3 +310,6 @@ ZH: 一句话总结
 
 EN: Three rounds of testing found the same problem, too much information. When testers keep saying the same thing, it's the design that has to change, so next time I'd cut before I add.
 ZH: 三轮测试发现了同一个问题：信息太多。当测试者一直说同样的话，该改的就是设计。所以下一次我会先做减法，再考虑增加。
+
+EN: A woman on a sofa chats in Mandarin, then the phone showing her pulls back and the sofa is empty: she was only ever in the app
+ZH: 一位坐在沙发上的女士用普通话聊天，随后显示她的手机拉远，沙发上空无一人：她一直只在应用里

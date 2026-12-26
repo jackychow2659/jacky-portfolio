@@ -98,6 +98,20 @@ const imgStyle = (img: Img) => [img.bg ? `background:${img.bg}` : '', img.fit ? 
               </div>
             );
           case 'images':
+            if (b.film) return (
+              <div class="cs__lead">
+                <div class="cs__loop">
+                  <video class="cs__video" src={b.film.src} data-poster={b.film.poster} aria-label={b.film.label}
+                    width={b.film.width} height={b.film.height} muted loop playsinline preload="none"></video>
+                  <button type="button" class="cs__pause" hidden data-play={lang === 'zh' ? '播放动画' : 'Play clip'} data-pause={lang === 'zh' ? '暂停动画' : 'Pause clip'}><svg viewBox="0 0 16 16" aria-hidden="true"><path class="cs__pause-on" d="M5.5 3.5v9M10.5 3.5v9" /><path class="cs__pause-off" d="M5 3l7.5 5L5 13z" /></svg></button>
+                </div>
+                <div class="cs__images">
+                  {b.imgs.map((img) => (
+                    <img class="cs__img" src={img.src} {...srcset(img.src)} alt={img.alt} style={imgStyle(img)} width="638" height="425" loading="lazy" decoding="async" />
+                  ))}
+                </div>
+              </div>
+            );
             return (
               <div class="cs__images-wrap">
                 <div class:list={['cs__images', `cs__images--${b.imgs.length}`]}>
@@ -266,6 +280,10 @@ const imgStyle = (img: Img) => [img.bg ? `background:${img.bg}` : '', img.fit ? 
 
   .cs__images-wrap { display: flex; flex-direction: column; gap: 16px; }
   .cs__images { display: grid; gap: 24px; }
+  /* A film, large, with two pictures small beside it. The right column's width makes two 3:2 pictures
+     and their 24px gap exactly as tall as the 16:9 film */
+  .cs__lead { display: grid; grid-template-columns: minmax(0, 1fr) calc(29.67% - 19.8px); gap: 24px; }
+  .cs__lead .cs__video { height: 100%; object-fit: cover; }
   .cs__images--1 { grid-template-columns: 1fr; }
   .cs__images--2 { grid-template-columns: 1fr 1fr; }
   .cs__images--3 { grid-template-columns: 1fr 1fr 1fr; }
@@ -321,6 +339,9 @@ const imgStyle = (img: Img) => [img.bg ? `background:${img.bg}` : '', img.fit ? 
     .cs__cols,
     .cs__media,
     .cs__images--2 { grid-template-columns: 1fr; }
+    /* Phones: the film full width, the two pictures side by side under it */
+    .cs__lead { grid-template-columns: 1fr; gap: 16px; }
+    .cs__lead .cs__images { grid-template-columns: 1fr 1fr; gap: 16px; }
     .cs__media--right .cs__img { order: 0; }
     .cs__media--split { grid-template-areas: 'a' 'piece' 'b'; row-gap: 24px; }
     .cs__images--3 { grid-template-columns: 1fr 1fr; }
@@ -379,6 +400,7 @@ const imgStyle = (img: Img) => [img.bg ? `background:${img.bg}` : '', img.fit ? 
 </style>
 
 <script>
+  import { loops } from '../scripts/loops';
   import { glide } from '../scripts/glide';
   // Mobile accordion: titled boxes in a criteria group collapse, first one open.
   {
@@ -512,46 +534,7 @@ const imgStyle = (img: Img) => [img.bg ? `background:${img.bg}` : '', img.fit ? 
     window.addEventListener('resize', () => { if (window.innerWidth !== w) { w = window.innerWidth; refit(); } });
   }
 
-  // Loops play only while on screen, and not by themselves with reduced motion (the first frame shows
-  // instead). Each has a pause button, and one the visitor has paused stays paused
-  {
-    const vids = [...document.querySelectorAll<HTMLVideoElement>('.cs__video')];
-    // Each clip's still picture loads a screen or so before it's reached (a poster attribute loads with
-    // the page, however far down it is)
-    const near = new IntersectionObserver((entries) => entries.forEach((e) => {
-      if (!e.isIntersecting) return;
-      const v = e.target as HTMLVideoElement;
-      near.unobserve(v);
-      if (v.dataset.poster) v.poster = v.dataset.poster;
-    }), { rootMargin: '150% 0px' });
-    vids.forEach((v) => near.observe(v));
-    const still = window.matchMedia('(prefers-reduced-motion: reduce)');
-    const io = new IntersectionObserver((entries) => entries.forEach((e) => {
-      const v = e.target as HTMLVideoElement;
-      const wants = v.dataset.wants ? v.dataset.wants === 'play' : !still.matches;   // the visitor's choice first
-      if (e.isIntersecting && wants) v.play().catch(() => {}); else v.pause();
-    }), { threshold: 0.35 });
-    vids.forEach((v) => {
-      v.muted = true;
-      const btn = v.parentElement!.querySelector<HTMLButtonElement>('.cs__pause')!;
-      const show = () => {
-        const paused = v.dataset.wants ? v.dataset.wants === 'pause' : still.matches;
-        btn.classList.toggle('is-paused', paused);
-        btn.setAttribute('aria-label', `${paused ? btn.dataset.play : btn.dataset.pause}: ${v.getAttribute('aria-label')}`);
-      };
-      btn.hidden = false;
-      show();
-      still.addEventListener('change', show);
-      btn.addEventListener('click', () => {
-        const play = btn.classList.contains('is-paused');
-        v.dataset.wants = play ? 'play' : 'pause';
-        if (play) v.play().catch(() => {}); else v.pause();
-        show();
-      });
-      io.observe(v);
-    });
-    still.addEventListener('change', () => vids.forEach((v) => { if (still.matches && v.dataset.wants !== 'play') v.pause(); }));
-  }
+  loops();
 
   // Viewer: the rail switches the large image, which fades in over the last one
   document.querySelectorAll<HTMLElement>('.cs__viewer').forEach((v) => {

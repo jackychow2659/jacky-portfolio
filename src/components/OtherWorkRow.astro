@@ -4,12 +4,16 @@ import BtnArrow from './BtnArrow.astro';
 // One Other Work project: label column on the left, static images on the right.
 import type { OtherWork } from '../data/site';
 import { tagLabels } from '../data/tags';
+import { films } from '../data/films';
+import { otherWork } from '../data/site';
 import { type Lang, zh } from '../i18n';
 interface Props { item: OtherWork; lang?: Lang }
 const { item, lang = 'en' } = Astro.props;
 const tags = tagLabels(item.tags, lang);
 const behance = item.link?.includes('behance.net');
 const button = lang === 'zh' ? zh(behance ? 'other.behance_button' : 'cs.view_live') : behance ? 'View on Behance' : 'View Live Site';
+// Titles can be translated, so the film goes by the English one (same pictures, same project)
+const film = films[otherWork.find((o) => o.thumb.src === item.thumb.src)?.title ?? item.title];
 const external = item.link?.startsWith('http') ?? false;
 ---
 <article class="ow">
@@ -23,6 +27,12 @@ const external = item.link?.startsWith('http') ?? false;
       </a>
     )}
   </div>
+  {film && (
+    <div class="ow__film cs__loop">
+      <video class="cs__video" src={film.src} data-poster={film.poster} aria-label={lang === 'zh' ? film.labelZh : film.label} width={film.width} height={film.height} muted loop playsinline preload="none"></video>
+      <button type="button" class="cs__pause" hidden data-play={lang === 'zh' ? '播放动画' : 'Play clip'} data-pause={lang === 'zh' ? '暂停动画' : 'Pause clip'}><svg viewBox="0 0 16 16" aria-hidden="true"><path class="cs__pause-on" d="M5.5 3.5v9M10.5 3.5v9" /><path class="cs__pause-off" d="M5 3l7.5 5L5 13z" /></svg></button>
+    </div>
+  )}
   <div class="ow__media">
     {item.rows.map((row) => {
       const total = row.reduce((sum, img) => sum + img.shape, 0);
@@ -38,6 +48,8 @@ const external = item.link?.startsWith('http') ?? false;
 </article>
 
 <script>
+  import { loops } from '../scripts/loops';
+  loops();
   // Mobile: dots under each Other Work image strip, kept in sync with swiping
   document.querySelectorAll<HTMLElement>('.ow').forEach((card) => {
     const track = card.querySelector<HTMLElement>('.ow__media');
@@ -87,7 +99,7 @@ const external = item.link?.startsWith('http') ?? false;
 </script>
 
 <style>
-  .ow { display: flex; background: var(--surface); }
+  .ow { display: flex; flex-wrap: wrap; background: var(--surface); }
   .ow__label {
     flex: 0 0 230px;
     padding: 24px 24px 0;
@@ -103,6 +115,22 @@ const external = item.link?.startsWith('http') ?? false;
     .ow { margin-right: calc(50% - 50vw); }
     .ow__label { padding: 24px 32px 0 0; }
   }
+  /* The project's film: full width, above its pictures (played by scripts/loops.ts) */
+  .ow__film { position: relative; flex: 0 0 100%; margin-bottom: 8px; }
+  .cs__video { display: block; width: 100%; height: auto; background: #101010; }
+  .cs__pause {
+    position: absolute; left: 8px; bottom: 8px; width: 44px; height: 44px; padding: 0;
+    display: flex; align-items: center; justify-content: center;
+    border: 1px solid var(--stroke); background: rgba(30, 30, 30, 0.85); color: var(--text); cursor: pointer;
+    transition: border-color var(--mi-out) var(--ease);
+  }
+  .cs__pause[hidden] { display: none; }
+  .cs__pause svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: square; stroke-linejoin: miter; }
+  .cs__pause-off, .cs__pause.is-paused .cs__pause-on { display: none; }
+  .cs__pause.is-paused .cs__pause-off { display: inline; }
+  @media (hover: hover) { .cs__pause:hover { border-color: var(--text); transition-duration: var(--mi-in); } }
+  .cs__pause:active { opacity: 0.7; }
+  .cs__pause:focus-visible { outline: 2px solid var(--text); outline-offset: 2px; }
   .ow__row { display: flex; width: 100%; }
   .ow__row img {
     min-width: 0;
@@ -164,6 +192,10 @@ const external = item.link?.startsWith('http') ?? false;
     }
     /* Dots sit on the bottom of the image strip in a small frosted tag, so the card doesn't grow */
     .ow { position: relative; }
+    /* With a film: the film, then the strip of pictures, then the title */
+    .ow { flex-wrap: nowrap; }
+    .ow__film { order: -2; flex: none; }
+    .ow:has(.ow__film) :global(.ow__dots) { top: calc(232px + 56.25vw); }
     .ow :global(.ow__dots) {
       position: absolute;
       left: 50%;

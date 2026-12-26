@@ -40,7 +40,7 @@ export type Block =
    *  `rest` is the text that carries on after it: on phones the piece then sits right under what it shows. */
   | { type: 'live'; piece: LiveName; label: string; words: Record<string, string>; heading?: string; text: string[]; rest?: string[] }
   /** Row of 2 or 3 images in 3:2 frames. */
-  | { type: 'images'; imgs: Img[]; captions?: string[] }
+  | { type: 'images'; imgs: Img[]; captions?: string[]; /** Large, with the pictures small beside it */ film?: Clip }
   /** One image across the full content width, at its own ratio. */
   | { type: 'wide'; img: Img }
   /** Silent looping screen recording across the full content width, at its own ratio. */
@@ -85,6 +85,8 @@ export interface CaseStudy {
   chapters?: { name: string; nameZh: string }[];
   /** Finished work shown straight after My role, before the story of how it got there. */
   finished?: Img[];
+  /** A short film: large at the top, with the finished pictures small beside it. */
+  film?: Clip;
   /** The project's Behance post: a second button in the header. */
   behance?: string;
   sections: Section[];

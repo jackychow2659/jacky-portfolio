@@ -14,7 +14,7 @@ const cs = withProject(Astro.props.cs);
 <Base title={cs.title} active="projects" description={cs.seoDescription} motion>
   <CaseHero cs={cs} />
   <RoleSection cs={cs} />
-  {cs.finished && <CaseBlocks sections={[{ blocks: [{ type: 'images', imgs: cs.finished }] }]} />}
+  {cs.finished && <CaseBlocks sections={[{ blocks: [{ type: 'images', imgs: cs.finished, film: cs.film }] }]} />}
   <ProjectFrames cs={cs} />
   <CaseBlocks sections={cs.sections} />
   <NextProject slug={cs.slug} />

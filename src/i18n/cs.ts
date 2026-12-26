@@ -37,7 +37,7 @@ export function zhSections(slug: string, sections: Section[]): Section[] {
       case 'callout': return { ...b, title: t(b.title), text: b.text.map(t) };
       case 'media': return { ...b, img: ti(b.img), heading: tm(b.heading), label: tm(b.label), text: b.text.map(t) };
       case 'live': return { ...b, label: t(b.label), words: Object.fromEntries(Object.entries(b.words).map(([k, v]) => [k, t(v)])), heading: tm(b.heading), text: b.text.map(t), rest: b.rest?.map(t) };
-      case 'images': return { ...b, imgs: b.imgs.map(ti), captions: b.captions?.map(t) };
+      case 'images': return { ...b, imgs: b.imgs.map(ti), captions: b.captions?.map(t), film: b.film && { ...b.film, label: t(b.film.label) } };
       case 'wide': return { ...b, img: ti(b.img) };
       case 'more': return { ...b, label: tm(b.label) };
       case 'viewer': return { ...b, imgs: b.imgs.map(ti) };

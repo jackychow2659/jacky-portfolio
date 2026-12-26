@@ -32,7 +32,7 @@ const { items, lang = 'en' } = Astro.props;
     panels.forEach((p, k) => p.classList.toggle('is-on', k === i));
     if (still.matches) return;
     // The new project's pictures come up in place, one just after another
-    panels[i].querySelectorAll('.ow__label, .ow__row img').forEach((el, k) => {
+    panels[i].querySelectorAll('.ow__label, .ow__film, .ow__row img').forEach((el, k) => {
       el.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 260, delay: k * 50, easing: 'ease-out', fill: 'backwards' });
     });
   };

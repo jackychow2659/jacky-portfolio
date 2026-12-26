@@ -42,7 +42,7 @@ const cs: CaseStudy = {
 <Base title={cs.title} active="projects" description={cs.seoDescription} motion lang="zh">
   <CaseHero cs={cs} lang="zh" />
   <RoleSection cs={cs} lang="zh" />
-  {en.finished && <CaseBlocks sections={zhSections(en.slug, [{ blocks: [{ type: 'images', imgs: en.finished }] }])} lang="zh" />}
+  {en.finished && <CaseBlocks sections={zhSections(en.slug, [{ blocks: [{ type: 'images', imgs: en.finished, film: en.film }] }])} lang="zh" />}
   <ProjectFrames cs={cs} lang="zh" />
   <CaseBlocks sections={cs.sections} lang="zh" />
   <NextProject slug={cs.slug} lang="zh" />
