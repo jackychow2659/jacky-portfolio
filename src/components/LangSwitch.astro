@@ -1,6 +1,6 @@
 ---
-// Language switch styles, to go with /lang-flag.js (read that first: how it works, how to choose
-// one, how to go live with it). Off unless ?lang-style=1 to 4 is set. Rendered inside <head> by
+// Language switch styles, to go with /lang-flag.js (read that first: how it works, and how to turn it
+// off). Rendered inside <head> by
 // Base.astro, before PageTransitions so this link never sets off the seal stamp.
 ---
 <script is:inline src="/lang-flag.js"></script>
@@ -13,10 +13,10 @@
   html[data-ls-run] .nav .nav__lang { transition: none !important; }   /* lit from the first frame, not faded up */
   .ls-tile { position: absolute; inset: -1px; pointer-events: none; }
   .nav__tool:active > .ls-tile { scale: none; }
-  .ls-face, .ls-glyph { position: absolute; inset: 0; display: grid; place-items: center; will-change: transform; }
+  .ls-glyph { position: absolute; inset: 0; display: grid; place-items: center; will-change: transform; }
   .ls-tile svg { display: block; overflow: visible; }
 
-  /* ---------- the page, whichever style ---------- */
+  /* ---------- the page ---------- */
   /* Arriving by the switch, nothing makes an entrance */
   html.ls-in .card .card__tags { opacity: 1 !important; transition: none !important; }
   html[data-ls-run] { --ls-ease: cubic-bezier(0.2, 0, 0, 1); }
@@ -43,44 +43,15 @@
   html[data-ls-run]::view-transition-old(root), html[data-ls-run]::view-transition-new(root),
   html[data-ls-run]::view-transition-old(.ls-glide), html[data-ls-run]::view-transition-new(.ls-glide) { animation-duration: 200ms; }
   @keyframes ls-hold { from, to { opacity: 1; } }
-  @keyframes ls-out { to { opacity: 0; } }
-  @keyframes ls-in { from { opacity: 0; } }
 
-  /* ---------- 1 Flip ---------- the words are gone as the card is edge-on, and back as it lands */
-  html[data-ls='1'] .nav .nav__lang.ls-busy { background-color: transparent !important; }
-  .ls-face { backface-visibility: hidden; -webkit-backface-visibility: hidden; background: #2a2a2a; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.16); }
-  .ls-hot .ls-face { background: var(--text); box-shadow: none; }
-  html[data-ls='1'][data-ls-run]::view-transition-old(.ls-o) { animation: ls-out 120ms linear both; }
-  html[data-ls='1'][data-ls-run]::view-transition-new(.ls-n) { animation: ls-in 200ms 110ms ease-out both; }
-
-  /* ---------- 2 Board ---------- each line rolls over in its own slot, top of the page first */
-  html[data-ls='2'][data-ls-run]::view-transition-group(.ls-o), html[data-ls='2'][data-ls-run]::view-transition-group(.ls-n) { overflow: clip; }
-  html[data-ls='2'][data-ls-run]::view-transition-old(.ls-o) { animation: ls-roll-out 170ms cubic-bezier(0.4, 0, 0.5, 1) both; }
-  html[data-ls='2'][data-ls-run]::view-transition-new(.ls-n) { animation: ls-roll-in 240ms cubic-bezier(0.2, 0, 0, 1) both; }
+  /* ---------- Board ---------- each line rolls over in its own slot, top of the page first */
+  html[data-ls-run]::view-transition-group(.ls-o), html[data-ls-run]::view-transition-group(.ls-n) { overflow: clip; }
+  html[data-ls-run]::view-transition-old(.ls-o) { animation: ls-roll-out 170ms cubic-bezier(0.4, 0, 0.5, 1) both; }
+  html[data-ls-run]::view-transition-new(.ls-n) { animation: ls-roll-in 240ms cubic-bezier(0.2, 0, 0, 1) both; }
   html[data-ls-run] { --ls-up: -100%; --ls-down: 100%; }
   html.ls-back[data-ls-run] { --ls-up: 100%; --ls-down: -100%; }   /* back to English rolls the other way */
   @keyframes ls-roll-out { to { transform: translateY(var(--ls-up)); } }
   @keyframes ls-roll-in { from { transform: translateY(var(--ls-down)); } }
-
-  /* ---------- 3 Ripple ---------- the new page is uncovered by a soft-edged circle growing from the button */
-  @property --ls-r { syntax: '<length>'; inherits: false; initial-value: 0px; }
-  @keyframes ls-wave { from { --ls-r: 0px; } to { --ls-r: var(--ls-far); } }
-  html[data-ls='3'][data-ls-run]::view-transition-old(root) { animation: none; mix-blend-mode: normal; }
-  html[data-ls='3'][data-ls-run]::view-transition-new(root) {
-    animation: ls-wave 480ms cubic-bezier(0.35, 0, 0.35, 1) both; mix-blend-mode: normal;
-    -webkit-mask-image: radial-gradient(circle at var(--ls-x) var(--ls-y), #000 calc(var(--ls-r) - 80px), transparent var(--ls-r));
-    mask-image: radial-gradient(circle at var(--ls-x) var(--ls-y), #000 calc(var(--ls-r) - 80px), transparent var(--ls-r));
-  }
-  /* a breath of light just behind the edge, so the wave can be followed across the empty parts */
-  .ls-wave {
-    position: fixed; inset: 0; z-index: 39; pointer-events: none;
-    background: radial-gradient(circle at var(--ls-x) var(--ls-y), transparent calc(var(--ls-r) - 340px), rgba(255, 255, 255, 0.09) calc(var(--ls-r) - 90px), transparent var(--ls-r));
-    animation: ls-wave 480ms cubic-bezier(0.35, 0, 0.35, 1) both;
-  }
-
-  /* ---------- 4 Quiet ---------- */
-  html[data-ls='4'][data-ls-run]::view-transition-old(.ls-o) { animation: ls-out 90ms linear both; }
-  html[data-ls='4'][data-ls-run]::view-transition-new(.ls-n) { animation: ls-in 140ms 60ms ease-out both; }
 
   /* ---------- reduced motion ---------- a short crossfade of the whole page, nothing moves */
   html.ls-calm::view-transition-old(root), html.ls-calm::view-transition-new(root) { animation-duration: 140ms !important; }

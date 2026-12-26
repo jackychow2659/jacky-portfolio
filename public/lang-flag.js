@@ -1,15 +1,10 @@
 // Language switch (26 Dec): the 文/A button changes the words, not the page. The header, pictures
 // and scroll position stay where they are, and the swap in the button is the thing you notice.
 //
-// FOUR STYLES TO CHOOSE FROM. ?lang-style=1 to 4 turns one on (remembered in this browser),
-// ?lang-style=0 turns it off again. With none set this file does nothing at all and the switch works
-// as it does today (Nav.astro, PageTransitions.astro).
-//   1 Flip    the button turns over like a card; the words fade out and in as it passes edge-on
-//   2 Board   文 and A trade places on a spring; lines of text roll over one after another
-//   3 Ripple  文 and A circle round each other; a soft wave leaves the button and the words change as it passes
-//   4 Quiet   文 and A dissolve into their new places; a very quick fade of the words
-// TO GO LIVE WITH ONE: set PICK below to its number, delete the other styles' parts here (marked
-// "style N") and in LangSwitch.astro, and take the old swap out of Nav.astro.
+// "Board" (Jacky's pick out of four, 26 Dec): 文 and A trade places on a spring, and the lines of text
+// roll over one after another, like a departures board. The other three (Flip, Ripple, Quiet) are
+// in the history at d6278c7. ?lang-style=0 turns this off for the visit, ?lang-style=auto back on:
+// off, the switch works as it did before (Nav.astro, PageTransitions.astro).
 //
 // How it works: English and Chinese are separate pages, so this is a cross-document view transition,
 // switched on for this one link only. The page being left names its lines of text and its pictures,
@@ -23,17 +18,14 @@
 //   reduced motion   a short crossfade, nothing moves
 (function () {
   try {
-    var PICK = 0;
     var root = document.documentElement, KEY = 'lang-style', GO = 'ls:go';
-    var n = PICK;
     try {
       var q = new URLSearchParams(location.search).get('lang-style');
-      if (/^[1-4]$/.test(q || '')) localStorage.setItem(KEY, q);
-      else if (q !== null) localStorage.removeItem(KEY);
-      n = PICK || Number(localStorage.getItem(KEY)) || 0;
+      if (q === '0') sessionStorage.setItem(KEY, '0');
+      else if (q !== null) sessionStorage.removeItem(KEY);
+      if (sessionStorage.getItem(KEY) === '0') return;
     } catch (e) {}
-    if (!(n >= 1 && n <= 4)) return;
-    root.setAttribute('data-ls', String(n));
+    root.setAttribute('data-ls', '');
 
     var still = function () { return matchMedia('(prefers-reduced-motion: reduce)').matches; };
     var norm = function (p) { return p.replace(/\.html$/, '').replace(/\/+$/, '') || '/'; };
@@ -123,7 +115,7 @@
       }
       return w;
     };
-    // style 2: a block of plain text, taken apart into its lines (null if it holds links or anything else)
+    // A block of plain text, taken apart into its lines (null if it holds links or anything else)
     var linesOf = function (el) {
       if (el.querySelector(':not(span):not(br)')) return null;
       var walk = document.createTreeWalker(el, NodeFilter.SHOW_TEXT), range = document.createRange(), rows = [];
@@ -170,7 +162,7 @@
 
     // Names the words and pictures on screen. `prev`: what the other page left behind
     var label = function (side, prev) {
-      if (still() || n === 3) return { words: [], boxes: {} };   // style 3 changes the whole page under the wave
+      if (still()) return { words: [], boxes: {} };
       // measured before anything is touched
       var blocks = solids(), all = structure(), idx = new Map();
       all.forEach(function (el, i) { idx.set(el, i); });
@@ -181,7 +173,7 @@
       var shift = function (id) { return prev && id in boxes && id in prev.boxes ? boxes[id] - prev.boxes[id] : 0; };
       texts().forEach(function (el) {
         var w = wordsOf(el);
-        ((n === 2 && linesOf(w)) || [w]).forEach(function (x) { items.push(x); });
+        (linesOf(w) || [w]).forEach(function (x) { items.push(x); });
       });
       var out = items.map(function (el, i) {
         var r = el.getBoundingClientRect();
@@ -206,6 +198,9 @@
 
     // ---------- leaving ----------
     // What to line the next page up by: the biggest picture on screen, else the highest line of text
+    // (counted among its own kind of tag, so what the scripts add on phones doesn't throw it off)
+    var kin = function (all, tag) { return all.filter(function (el) { return el.tagName === tag; }); };
+    var nth = function (all, el) { return kin(all, el.tagName).indexOf(el); };
     var place = function () {
       if (scrollY < 2) return null;
       if (scrollY + innerHeight > root.scrollHeight - 2) return { end: true };
@@ -215,10 +210,12 @@
         if (r.bottom <= top || r.top >= innerHeight || !r.width) return;
         if (/^(IMG|VIDEO)$/.test(el.tagName)) {
           var a = Math.min(r.width, innerWidth) * (Math.min(r.bottom, innerHeight) - Math.max(r.top, top));
-          if (a > most) { most = a; best = { i: i, tag: el.tagName, y: r.top }; }
-        } else if (!line && /^(H\d|P|LI|DT|DD|FIGCAPTION)$/.test(el.tagName) && r.top >= top) line = { i: i, tag: el.tagName, y: r.top };
+          if (a > most) { most = a; best = { i: nth(all, el), tag: el.tagName, y: r.top }; }
+        } else if (!line && /^(H\d|P|LI|DT|DD|FIGCAPTION)$/.test(el.tagName) && r.top >= top) line = { i: nth(all, el), tag: el.tagName, y: r.top };
       });
-      return best || line || { ratio: scrollY / (root.scrollHeight - innerHeight) };
+      var out = best || line || {};
+      out.ratio = scrollY / (root.scrollHeight - innerHeight);
+      return out;
     };
     var hand = null;
     var leave = function (was) {
@@ -287,11 +284,10 @@
       if (!at) return;
       var max = root.scrollHeight - innerHeight, y = scrollY;
       if (at.end) y = max;
-      else if (at.ratio) y = at.ratio * max;
       else {
-        var el = structure()[at.i];
-        if (!el || el.tagName !== at.tag) return;
-        y = scrollY + el.getBoundingClientRect().top - at.y;
+        var el = at.tag && kin(structure(), at.tag)[at.i];
+        if (el && !el.getClientRects().length) el = null;   // folded away
+        y = el ? scrollY + el.getBoundingClientRect().top - at.y : (at.ratio || 0) * max;
       }
       scrollTo({ top: y, behavior: 'instant' });
       var nav = document.querySelector('.nav');
@@ -326,53 +322,26 @@
       return out;
     };
     var swap = function () {
-      var a = link(), zh = root.lang.slice(0, 2) === 'zh', from = zh ? 'en' : 'zh', to = zh ? 'zh' : 'en', dir = zh ? 1 : -1, svg = a.querySelector('svg');
+      var a = link(), zh = root.lang.slice(0, 2) === 'zh', from = zh ? 'en' : 'zh', to = zh ? 'zh' : 'en', svg = a.querySelector('svg');
       var tile = document.createElement('span');
       tile.className = 'ls-tile';
       tile.setAttribute('aria-hidden', 'true');
       var sheet = function (cls, inner) { var d = document.createElement('span'); d.className = cls; d.appendChild(inner); tile.appendChild(d); return d; };
       var run = [], K = 22 / 24;   // icon units to px
       var mid = { zh: [5.5, -4], en: [3.9, -4] };   // each character's middle, from where it's drawn
-      if (n === 1) {
-        // style 1: over the diagonal that runs between the two characters, so 文 lands where A was and
-        // A where 文 was. It goes back the way it came
-        var f = sheet('ls-face', icon(from)), b = sheet('ls-face', icon(to)), at = spring(460, 0.035, 350);
-        var turn = function (off) { return at.map(function (p) {
-          var lift = Math.sin(Math.PI * Math.min(1, Math.max(0, p)));
-          return { transform: 'perspective(220px) scale(' + (1 + 0.1 * lift).toFixed(4) + ') rotate3d(1, -1, 0, ' + (dir * (180 * p - off)).toFixed(2) + 'deg)' };
-        }); };
-        run = [f.animate(turn(0), { duration: 460, fill: 'both' }), b.animate(turn(180), { duration: 460, fill: 'both' })];
-      } else if (n === 2 || n === 3) {
-        var N = 18, sp = spring(480, 0.1, 290);
-        run = ['zh', 'en'].map(function (g) {
-          var tab = g === 'zh' ? ZH : EN, A = tab[from], B = tab[to], dx = (B[0] - A[0]) * K, dy = (B[1] - A[1]) * K, frames = [];
-          var s = sheet('ls-glyph', icon(from, g));
-          s.style.transformOrigin = 'calc(50% + ' + ((A[0] + mid[g][0] - 12) * K) + 'px) calc(50% + ' + ((A[1] + mid[g][1] - 12) * K) + 'px)';
-          if (n === 2) {
-            // style 2: straight through each other. The language you picked passes in front, a little
-            // larger; the other ducks behind it
-            var lead = g === to;
-            if (lead) s.style.zIndex = 1;
-            sp.forEach(function (p, i) {
-              var h = Math.sin(Math.PI * Math.min(1, Math.max(0, p)));
-              frames.push({ transform: 'translate(' + (dx * p).toFixed(2) + 'px,' + (dy * p).toFixed(2) + 'px) scale(' + (lead ? 1 + 0.35 * h : 1 - 0.3 * h).toFixed(3) + ')', opacity: lead ? 1 : 1 - 0.65 * h });
-            });
-            return s.animate(frames, { duration: 480, fill: 'both' });
-          }
-          // style 3: half a turn round the middle of the icon
-          for (var i = 0; i <= N; i++) {
-            var th = Math.PI * i / N, c = (1 - Math.cos(th)) / 2, m = Math.sin(th) / 2;
-            frames.push({ transform: 'translate(' + (c * dx + m * dy * dir).toFixed(2) + 'px,' + (c * dy - m * dx * dir).toFixed(2) + 'px)' });
-          }
-          return s.animate(frames, { duration: 320, easing: 'cubic-bezier(0.3, 0, 0.2, 1)', fill: 'both' });
-        });
-      } else {
-        // style 4: dissolves from one order into the other
-        run = [
-          sheet('ls-glyph', icon(from)).animate([{ opacity: 1, transform: 'none', filter: 'blur(0)' }, { opacity: 0, transform: 'scale(0.86)', filter: 'blur(1.5px)' }], { duration: 110, easing: 'cubic-bezier(0.4, 0, 1, 1)', fill: 'both' }),
-          sheet('ls-glyph', icon(to)).animate([{ opacity: 0, transform: 'scale(0.86)', filter: 'blur(1.5px)' }, { opacity: 1, transform: 'none', filter: 'blur(0)' }], { duration: 170, delay: 70, easing: 'cubic-bezier(0.2, 0, 0, 1)', fill: 'both' }),
-        ];
-      }
+      // Straight through each other. The language you picked passes in front, a little larger; the
+      // other ducks behind it
+      var sp = spring(480, 0.1, 290);
+      run = ['zh', 'en'].map(function (g) {
+        var tab = g === 'zh' ? ZH : EN, A = tab[from], B = tab[to], dx = (B[0] - A[0]) * K, dy = (B[1] - A[1]) * K, lead = g === to;
+        var s = sheet('ls-glyph', icon(from, g));
+        s.style.transformOrigin = 'calc(50% + ' + ((A[0] + mid[g][0] - 12) * K) + 'px) calc(50% + ' + ((A[1] + mid[g][1] - 12) * K) + 'px)';
+        if (lead) s.style.zIndex = 1;
+        return s.animate(sp.map(function (p) {
+          var h = Math.sin(Math.PI * Math.min(1, Math.max(0, p)));
+          return { transform: 'translate(' + (dx * p).toFixed(2) + 'px,' + (dy * p).toFixed(2) + 'px) scale(' + (lead ? 1 + 0.35 * h : 1 - 0.3 * h).toFixed(3) + ')', opacity: lead ? 1 : 1 - 0.65 * h };
+        }), { duration: 480, fill: 'both' });
+      });
       svg.style.visibility = 'hidden';
       a.classList.add('ls-busy');
       a.appendChild(tile);
@@ -427,8 +396,8 @@
       }
       name(a, 'ls-btn', 'ls-btn');
       var was = got.was || { words: [], boxes: {} }, now = label('n', was).words;
-      if (n === 2) {
-        // style 2: from the top of the page down, the whole board turns in under half a second
+      {
+        // From the top of the page down, the whole board turns in under half a second
         var turned = was.words.filter(function (p) { return !p.same; }).concat(now.filter(function (o) { return !o.same; }));
         var ys = Array.from(new Set(turned.map(function (o) { return Math.round(o.y / 12); }))).sort(function (p, q) { return p - q; });
         var gap = Math.min(24, 140 / Math.max(1, ys.length - 1));
@@ -436,16 +405,6 @@
           var d = Math.round(ys.indexOf(Math.round(o.y / 12)) * gap) + (o.el ? 90 : 0);   // the old line is mostly gone before the new one lands
           return '::view-transition-' + (o.el ? 'new' : 'old') + '(' + o.id + '){animation-delay:' + d + 'ms!important}';
         }).join(''));
-      }
-      if (n === 3) {
-        // style 3: the wave starts from the middle of the button and reaches the furthest corner
-        var r = a.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2;
-        var far = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y)) + 160;
-        css('html{--ls-x:' + x + 'px;--ls-y:' + y + 'px;--ls-far:' + Math.round(far) + 'px}');
-        var glow = document.createElement('div');
-        glow.className = 'ls-wave';
-        document.body.appendChild(glow);
-        undo.push(function () { glow.remove(); });
       }
       // If the new page's fonts are still on their way, wait for them (a quarter of a second at most)
       vt.ready.then(function () {
