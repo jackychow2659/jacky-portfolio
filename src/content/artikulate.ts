@@ -141,7 +141,7 @@ const study: CaseStudyBody = {
           imgs: [
             img('15-design-system-1', 'Type scale using Nunito and Inter'),
             img('16-design-system-2', 'Primary, secondary and media buttons in their different states'),
-            img('17-design-system-3', 'Input fields in normal, focus, error and disabled states'),
+            img('17-design-system-3-v2', 'Input fields in normal, focus, error and disabled states'),
             img('18-design-system-4', 'Colour palette with blues, whites, shadows and a gradient'),
             img('19-design-system-5', 'Icon sizes and the essential icon set'),
             img('20-design-system-6', 'Content cards and page-specific cards'),
@@ -149,7 +149,7 @@ const study: CaseStudyBody = {
         },
         { type: 'h2', text: 'Four Flows at High Fidelity' },
         { type: 'label', text: 'Onboarding' },
-        { type: 'wide', img: img('21-flow-onboarding', 'Strip of onboarding screens from choosing a language to picking a time to start learning', { width: 2600, height: 663 }) },
+        { type: 'wide', img: img('21-flow-onboarding-v2', 'Strip of onboarding screens from choosing a language to picking a time to start learning', { width: 2600, height: 663 }) },
         { type: 'p', text: ['Try the onboarding yourself below. It follows the Cantonese path, the language I grew up speaking at home.'] },
         { type: 'prototype' },
         { type: 'label', text: 'AR / AI Setup' },

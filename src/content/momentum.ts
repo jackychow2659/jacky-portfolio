@@ -93,7 +93,7 @@ const study: CaseStudyBody = {
           type: 'images',
           imgs: [
             img('05-concepting-1', 'Numbered sheet of M+ logo ideas next to Momentum+ wordmark sketches'),
-            img('06-concepting-2', 'Grid of Momentum wordmark variations in different weights and layouts'),
+            img('06-concepting-2-v2', 'Grid of Momentum wordmark variations in different weights and layouts'),
           ],
         },
         { type: 'more', count: 2, label: 'See the low fidelity sketches', phone: true },
@@ -161,7 +161,7 @@ const study: CaseStudyBody = {
         { type: 'h2', text: 'The Rules' },
         {
           type: 'media', side: 'left',
-          img: img('18-rules', 'Logo rules sheet showing clear space, the construction grid, minimum padding and incorrect usage'),
+          img: img('18-rules-v2', 'Logo rules sheet showing clear space, the construction grid, minimum padding and incorrect usage'),
           heading: 'Making It Enforceable',
           text: ['Clear space equal to the height of the M. A construction grid. A minimum of 10px padding between the logo and the edge of its container. Two colours only: primary black and primary white, with four approved backgrounds. Explicit misuse cases: no stretching, no gradients, no angle or perspective. This is the first point in the project where I was building something enforceable rather than making a mark.'],
         },
