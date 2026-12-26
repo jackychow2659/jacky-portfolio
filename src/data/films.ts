@@ -5,7 +5,7 @@ export type Film = Clip & { labelZh: string };
 const size = { width: 1600, height: 900 };
 export const films: Record<string, Film> = {
   'Noritake Poster': {
-    src: '/videos/films/eight-small-scenes.mp4', poster: '/videos/films/eight-small-scenes.webp', ...size,
+    src: '/videos/films/eight-small-scenes-60.mp4', poster: '/videos/films/eight-small-scenes.webp', ...size,
     label: 'Film of the poster: eight small scenes, one for each part of Noritake\u2019s career, each with one thing moving',
     labelZh: '海报短片：八个小场景，对应 Noritake 职业生涯的每个阶段，每个场景都有一处在动',
   },

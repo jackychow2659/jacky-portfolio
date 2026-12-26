@@ -30,7 +30,7 @@ const study: CaseStudyBody = {
     img('39-mockup-1', 'Three floating phones showing language selection, a character writing task and the home screen'),
     img('41-mockup-3', 'Three ARtikulate posters on a wall in sunlight'),
   ],
-  film: { src: '/videos/films/nobody-there.mp4', poster: '/videos/films/nobody-there.webp', label: 'A woman on a sofa chats in Mandarin, then the phone showing her pulls back and the sofa is empty: she was only ever in the app', width: 1600, height: 900 },
+  film: { src: '/videos/films/nobody-there-60.mp4', poster: '/videos/films/nobody-there.webp', label: 'A woman on a sofa chats in Mandarin, then the phone showing her pulls back and the sofa is empty: she was only ever in the app', width: 1600, height: 900 },
   sections: [
     {
       title: 'What Nobody Was Solving',
