@@ -16,8 +16,10 @@ const switchHref = alternate ? otherLangPath(path, lang) : (lang === 'zh' ? '/' 
   <div class="nav__inner">
     <a class="nav__name" href={b || '/'} aria-label={t.home}>
       <Seal class="nav__seal" />
-      <span class="nav__name-text">Jacky Chow</span>
+      <span class="nav__roll"><span class="nav__name-text">Jacky Chow</span></span>
     </a>
+    {/* Case studies on phones: the chapter you're in, once the chapter list has scrolled away. A tap goes back to the list */}
+    <a class="nav__chap" href="#chapters" tabindex="-1" aria-hidden="true" data-back={lang === 'zh' ? '回到章节列表' : 'Back to the chapter list'}><span class="nav__roll nav__chap-win"></span></a>
     {/* Desktop: the two pages sit in the bar; phones keep them in the menu */}
     <a class:list={['nav__tool', 'nav__page', { 'is-active': active === 'projects' }]} href={`${b}/projects`} aria-current={active === 'projects' ? 'page' : undefined}><span>{t.projects}</span></a>
     <a class:list={['nav__tool', 'nav__page', { 'is-active': active === 'about' }]} href={`${b}/about`} aria-current={active === 'about' ? 'page' : undefined}><span>{t.about}</span></a>
@@ -95,6 +97,81 @@ const switchHref = alternate ? otherLangPath(path, lang) : (lang === 'zh' ? '/' 
     window.addEventListener('pageshow', () => { swap.forEach((a) => a.cancel()); swap = []; });
   }
 
+  // Chapter in the bar (28 Dec, phones): once a case study's chapter list has scrolled away, the name
+  // rolls over to the chapter you're in, and back again at the list or after the last chapter. Same
+  // roll as the language button's (LangSwitch.astro): up on the way down the page, down on the way up
+  const band = document.querySelector<HTMLElement>('.pf-band');
+  const chap = document.querySelector<HTMLAnchorElement>('.nav__chap');
+  const nameText = document.querySelector<HTMLElement>('.nav__name-text');
+  if (nav && band && chap && nameText) {
+    const win = chap.querySelector<HTMLElement>('.nav__chap-win')!;
+    const calm = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const list = [...band.querySelectorAll<HTMLAnchorElement>('.pf__link')].map((a) => ({
+      num: a.querySelector('.pf__num')!.textContent!, name: a.querySelector('.pf__name')!.textContent!,
+      head: document.getElementById(decodeURIComponent(new URL(a.href).hash.slice(1))),
+    }));
+    const sections = document.querySelectorAll('.cs__section');
+    const last = sections[sections.length - 1];
+    let now = -1, next = -1, timer = 0;
+    let row: HTMLElement | null = null;   // the chapter showing
+    // Ends a roll that's still going, so the next one starts clean
+    let playing: { stop: () => void } | null = null;
+    const settle = () => { playing?.stop(); playing = null; };
+    const where = () => {
+      if (band.getBoundingClientRect().bottom > 56 || (last && last.getBoundingClientRect().bottom < window.innerHeight * 0.4)) return -1;
+      let i = -1;
+      list.forEach((c, k) => { if (c.head && c.head.getBoundingClientRect().top < window.innerHeight * 0.4) i = k; });
+      return i;
+    };
+    const show = (i: number, move: boolean) => {
+      if (i === now) return;
+      // The name comes before the first chapter, and after the last one
+      const up = now < 0 ? i < list.length / 2 || list.length < 2 : i < 0 ? now >= list.length / 2 : i > now;
+      settle();
+      const out = now < 0 ? nameText : row!;
+      now = i;
+      let into: HTMLElement = nameText;
+      if (i >= 0) {
+        row = into = document.createElement('span');
+        row.className = 'nav__chap-row';
+        const num = document.createElement('span');
+        num.className = 'nav__chap-num';
+        num.textContent = list[i].num;
+        row.append(num, list[i].name);
+        win.append(row);
+        chap.setAttribute('aria-label', `${list[i].num} ${list[i].name}. ${chap.dataset.back}`);
+      }
+      nav.classList.toggle('has-chap', i >= 0);
+      chap.setAttribute('aria-hidden', String(i < 0));
+      chap.tabIndex = i < 0 ? -1 : 0;
+      const done = () => { if (out !== nameText) out.remove(); };
+      if (!move || calm.matches || !chap.offsetParent) { done(); return; }
+      const far = up ? 1 : -1;
+      const a = out.animate([{ transform: 'none', opacity: 1 }, { transform: `translateY(${-100 * far}%)`, opacity: 1 }], { duration: 170, easing: 'cubic-bezier(0.4, 0, 0.5, 1)', fill: 'forwards' });
+      const b = into.animate([{ transform: `translateY(${100 * far}%)`, opacity: 1 }, { transform: 'none', opacity: 1 }], { duration: 240, delay: 90, easing: 'cubic-bezier(0.2, 0, 0, 1)', fill: 'backwards' });
+      const stop = () => { a.onfinish = b.onfinish = null; a.cancel(); b.cancel(); done(); };
+      playing = { stop };
+      b.onfinish = settle;
+    };
+    // Waits for the scroll to stay in a chapter for a moment, so a jump down the page rolls once
+    const read = () => {
+      const i = where();
+      if (i === next) return;
+      next = i;
+      window.clearTimeout(timer);
+      timer = window.setTimeout(() => show(next, true), 120);
+    };
+    next = where();
+    show(next, false);
+    window.addEventListener('scroll', read, { passive: true });
+    chap.addEventListener('click', (e) => {
+      if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      e.preventDefault();
+      const top = band.querySelector('.pf__list')!.getBoundingClientRect().top + window.scrollY - 84;
+      window.scrollTo({ top, behavior: calm.matches ? 'auto' : 'smooth' });
+    });
+  }
+
   // The seal has weight: it presses in while held, and a click stamps it, a square ring
   // spreading out from it and fading, before the home page opens
   const home = document.querySelector<HTMLAnchorElement>('.nav__name');
@@ -170,6 +247,26 @@ const switchHref = alternate ? otherLangPath(path, lang) : (lang === 'zh' ? '/' 
   .nav__name:active :global(.nav__seal) { transform: scale(0.86); opacity: 0.7; transition-duration: var(--mi-press); }
   /* The stamp's impact: a square ring the size of the seal, spreading out as it fades */
   .nav__name :global(.nav__ink) { position: absolute; border: 1px solid currentColor; pointer-events: none; transform-origin: 50% 50%; }
+  /* The slot the name and the chapter roll through: one line high, with room for the letters' tails */
+  .nav__roll { display: block; position: relative; overflow: hidden; height: 28px; line-height: 28px; }
+  .nav__name-text { display: block; }
+  .nav__chap { display: none; }
+  @media (max-width: 900px) {
+    .nav__inner { position: relative; }
+    .nav__chap {
+      position: absolute; left: 46px; right: 96px; top: 1px; bottom: 1px; display: flex; align-items: center;
+      font-family: var(--font-heading); font-size: 14px; font-weight: 600; letter-spacing: -0.02em; color: var(--text); text-decoration: none; white-space: nowrap;
+    }
+    .nav__chap-win { flex: 1; min-width: 0; }
+    .nav__chap :global(.nav__chap-row) { position: absolute; inset: 0; }
+    .nav__chap :global(.nav__chap-num) { margin-right: 8px; color: var(--muted); font-weight: 400; }
+    .nav__chap:focus-visible { outline: 2px solid var(--text); outline-offset: -3px; }
+    /* Both stay drawn while they roll; at rest only one of them is there */
+    .nav__chap { pointer-events: none; }
+    .nav.has-chap .nav__chap { pointer-events: auto; }
+    .nav.has-chap .nav__name-text { opacity: 0; }
+  }
+  @media (max-width: 375px) { .nav__chap { font-size: 13px; } .nav__chap :global(.nav__chap-num) { margin-right: 6px; } }
   /* Square tool boxes: language, menu */
   .nav__tool {
     flex: none; width: 48px; min-height: 48px; display: flex; align-items: center; justify-content: center; padding: 0;
