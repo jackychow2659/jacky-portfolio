@@ -129,7 +129,7 @@ const imgStyle = (img: Img) => [img.bg ? `background:${img.bg}` : '', img.fit ? 
           case 'more':
             return (
               <div class:list={['cs__showmore', { 'cs__showmore--phone': b.phone }]}>
-                <button type="button" class="btn cs__showmore-btn" data-more={b.count}>{b.label ?? (lang === 'zh' ? '显示更多' : 'Show more')}</button>
+                <button type="button" class="btn cs__showmore-btn" data-more={b.count} aria-expanded="false" data-close={lang === 'zh' ? (b.label ?? '').replace(/^查看/, '收起') || '收起' : (b.label ?? 'Show more').replace(/^See /, 'Hide ').replace(/^Show more$/, 'Show less')}>{b.label ?? (lang === 'zh' ? '显示更多' : 'Show more')}</button>
               </div>
             );
           case 'viewer':
@@ -554,21 +554,34 @@ const imgStyle = (img: Img) => [img.bg ? `background:${img.bg}` : '', img.fit ? 
     }));
   });
 
-  // Show more: reveals the blocks it was hiding, which settle in like the rest of the page
+  // Show more: reveals the blocks it was hiding, which settle in like the rest of the page. The
+  // button then waits under them to close them again (28 Dec), and stays under the thumb as they go
   document.querySelectorAll<HTMLButtonElement>('.cs__showmore-btn').forEach((btn) => {
+    const gate = btn.parentElement!;
+    const bodies: HTMLElement[] = [];
+    let el = gate.nextElementSibling as HTMLElement | null;
+    while (el && el.hasAttribute('data-more-body')) { bodies.push(el); el = el.nextElementSibling as HTMLElement | null; }
+    if (!bodies.length) return;
+    const openText = btn.textContent, closeText = btn.dataset.close!;
     btn.addEventListener('click', () => {
-      const gate = btn.parentElement!;
-      const bodies: HTMLElement[] = [];
-      let el = gate.nextElementSibling as HTMLElement | null;
-      while (el && el.hasAttribute('data-more-body')) { bodies.push(el); el = el.nextElementSibling as HTMLElement | null; }
-      bodies.forEach((b) => { b.hidden = false; });
-      if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches)
-        bodies.forEach((b) => b.animate([{ opacity: 0, transform: 'translateY(10px)' }, { opacity: 1, transform: 'none' }], { duration: 450, easing: 'cubic-bezier(0.2, 0, 0, 1)' }));
-      // Keyboard users carry on from where the button was
-      const first = bodies[0]?.querySelector<HTMLElement>('button, a');
-      gate.remove();
-      if (first) first.focus({ preventScroll: true });
-      else if (bodies[0]) { bodies[0].tabIndex = -1; bodies[0].style.outline = 'none'; bodies[0].focus({ preventScroll: true }); }
+      const open = bodies[0].hidden;
+      const was = btn.getBoundingClientRect().top;
+      bodies.forEach((b) => { b.hidden = !open; });
+      btn.textContent = open ? closeText : openText;
+      btn.setAttribute('aria-expanded', String(open));
+      if (open) {
+        bodies[bodies.length - 1].after(gate);
+        if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches)
+          bodies.forEach((b) => b.animate([{ opacity: 0, transform: 'translateY(10px)' }, { opacity: 1, transform: 'none' }], { duration: 450, easing: 'cubic-bezier(0.2, 0, 0, 1)' }));
+        // Keyboard users carry on from where the button was
+        const first = bodies[0].querySelector<HTMLElement>('button, a');
+        if (first) first.focus({ preventScroll: true });
+        else { bodies[0].tabIndex = -1; bodies[0].style.outline = 'none'; bodies[0].focus({ preventScroll: true }); }
+      } else {
+        bodies[0].before(gate);
+        window.scrollBy({ top: btn.getBoundingClientRect().top - was, behavior: 'instant' });
+        btn.focus({ preventScroll: true });
+      }
     });
   });
 
