@@ -4,8 +4,8 @@ import BtnArrow from './BtnArrow.astro';
 import type { Project } from '../data/site';
 import { type Lang, base, zh } from '../i18n';
 import { tagLabels } from '../data/tags';
-interface Props { project: Project; lang?: Lang; open?: boolean; /** Small line above the title, which also makes the band slim (Next project). */ kicker?: string }
-const { project, lang = 'en', open = false, kicker } = Astro.props;
+interface Props { project: Project; lang?: Lang; open?: boolean; /** Small line above the title, which also makes the band slim (Next project). */ kicker?: string; /** On the first screen, so its picture loads ahead of everything else */ first?: boolean }
+const { project, lang = 'en', open = false, kicker, first = false } = Astro.props;
 const href = `${base(lang)}/${project.slug}`;
 const view = lang === 'zh' ? zh('projects.view_full') : 'View Full Project';
 const img = project.bandImage;
@@ -16,7 +16,7 @@ const tags = tagLabels(project.tags, lang);
   <span class="fig-sel band__sel" aria-hidden="true"></span>
   <picture>
     {project.bandImagePhone && <source media="(max-width: 900px)" srcset={project.bandImagePhone} width="1734" height="294" />}
-    <img class="band__img" src={img} alt={project.alt} width="1734" height="294" loading="lazy" decoding="async" />
+    <img class="band__img" src={img} alt={project.alt} width="1734" height="294" loading={first ? 'eager' : 'lazy'} fetchpriority={first ? 'high' : undefined} decoding="async" />
   </picture>
   <span class="band__press" aria-hidden="true"></span>
   <div class="band__inner">

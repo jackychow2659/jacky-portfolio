@@ -23,7 +23,7 @@ const t = lang === 'zh'
   </header>
 
   <div id="case-studies" class="bands">
-    {projects.map((p) => <Band project={localizeProject(p, lang)} lang={lang} />)}
+    {projects.map((p) => <Band project={localizeProject(p, lang)} lang={lang} first />)}
   </div>
 
   <section class="wrap other" aria-labelledby="other-work">
