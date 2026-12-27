@@ -67,7 +67,7 @@
         slide.className = 'ow-lightbox__slide';
         const big = document.createElement('img');
         // Always the full-size picture; on phones a wide board opens in its rows layout
-        big.src = (matchMedia('(max-width: 600px)').matches && src.dataset.phone) || src.src;
+        big.src = (matchMedia('(max-width: 600px)').matches && src.dataset.phone) || src.dataset.src || src.src;
         big.alt = src.alt;
         slide.appendChild(big);
         track.appendChild(slide);

@@ -297,7 +297,13 @@
     var pictures = function () {
       document.querySelectorAll('main img').forEach(function (i) {
         var r = i.getBoundingClientRect();
-        if (r.bottom > 0 && r.top < innerHeight) { i.loading = 'eager'; i.decoding = 'sync'; }
+        if (r.bottom <= 0 || r.top >= innerHeight) return;
+        i.loading = 'eager'; i.decoding = 'sync';
+        if (i.dataset.src && r.left < innerWidth && r.right > 0) {   // held back in More Projects (scripts/held.ts)
+          if (i.dataset.srcset) i.srcset = i.dataset.srcset;
+          i.src = i.dataset.src;
+          i.removeAttribute('data-src'); i.removeAttribute('data-srcset');
+        }
       });
     };
 

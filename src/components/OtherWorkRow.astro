@@ -14,6 +14,9 @@ const behance = item.link?.includes('behance.net');
 const button = lang === 'zh' ? zh(behance ? 'other.behance_button' : 'cs.view_live') : behance ? 'View on Behance' : 'View Live Site';
 // Titles can be translated, so the film goes by the English one (same pictures, same project)
 const film = films[otherWork.find((o) => o.thumb.src === item.thumb.src)?.title ?? item.title];
+// The real picture waits in data-src until someone is near it (scripts/held.ts)
+const HOLD = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg'/%3E";
+const held = ({ srcset, sizes }: { srcset?: string; sizes?: string }) => ({ 'data-srcset': srcset, sizes });
 const external = item.link?.startsWith('http') ?? false;
 ---
 <article class="ow">
@@ -39,7 +42,7 @@ const external = item.link?.startsWith('http') ?? false;
       return (
         <div class="ow__row" style={`aspect-ratio: ${+total.toFixed(4)}`}>
           {row.map((img) => (
-            <img src={img.src} {...(img.phone ? { srcset: `${img.phone} ${img.w > 2000 ? 1400 : 1080}w, ${img.src} ${img.w}w`, sizes: '(max-width: 900px) calc(100vw - 48px), 700px' } : srcset(img.src, '700px'))} alt={img.alt} width={img.w} height={img.h} style={`flex: ${Math.round(img.shape * 1000)} 1 0`} loading="lazy" decoding="async" />
+            <img src={HOLD} data-src={img.src} {...held(img.phone ? { srcset: `${img.phone} ${img.w > 2000 ? 1400 : 1080}w, ${img.src} ${img.w}w`, sizes: '(max-width: 900px) calc(100vw - 48px), 700px' } : srcset(img.src, '700px'))} alt={img.alt} width={img.w} height={img.h} style={`flex: ${Math.round(img.shape * 1000)} 1 0`} loading="lazy" decoding="async" />
           ))}
         </div>
       );
@@ -48,8 +51,42 @@ const external = item.link?.startsWith('http') ?? false;
 </article>
 
 <script>
+  import { fetchHeld } from '../scripts/held';
   import { loops } from '../scripts/loops';
   loops();
+  // Pictures come down a screen before their project is reached: on phones the one showing and the
+  // next, then the rest of the strip once it's swiped, touched or tabbed into. None of them start
+  // until the top of the page has loaded, unless someone scrolls first
+  const near = new IntersectionObserver((seen) => seen.forEach((e) => {
+    if (!e.isIntersecting) return;
+    near.unobserve(e.target);
+    const imgs = [...e.target.querySelectorAll<HTMLImageElement>('.ow__row img')];
+    fetchHeld(window.innerWidth <= 900 ? imgs.slice(0, 2) : imgs);
+  }), { rootMargin: '100% 0px' });
+  let watching = false;
+  const watch = () => {
+    if (watching) return;
+    watching = true;
+    const cards = [...document.querySelectorAll<HTMLElement>('.ow')];
+    cards.forEach((card) => near.observe(card));
+    // Meanwhile each project's first picture comes down quietly, one after another, so a quick scroll
+    // down the page doesn't run into empty frames. (Projects not showing on desktop are left alone)
+    (async () => {
+      for (const card of cards) {
+        const first = card.querySelector<HTMLImageElement>('.ow__row img');
+        if (!first?.offsetParent) continue;
+        fetchHeld([first]);
+        if (!first.complete) await new Promise((done) => { first.addEventListener('load', done, { once: true }); first.addEventListener('error', done, { once: true }); });
+      }
+    })();
+  };
+  if (document.readyState === 'complete') watch();
+  else { window.addEventListener('load', watch, { once: true }); window.addEventListener('scroll', watch, { once: true, passive: true }); }
+  document.querySelectorAll<HTMLElement>('.ow').forEach((card) => {
+    const all = () => fetchHeld(card.querySelectorAll<HTMLImageElement>('.ow__row img'));
+    ['pointerdown', 'focusin'].forEach((k) => card.addEventListener(k, all, { once: true, passive: true }));
+    card.querySelector('.ow__media')?.addEventListener('scroll', all, { once: true, passive: true });
+  });
   // Mobile: dots under each Other Work image strip, kept in sync with swiping
   document.querySelectorAll<HTMLElement>('.ow').forEach((card) => {
     const track = card.querySelector<HTMLElement>('.ow__media');
@@ -99,6 +136,8 @@ const external = item.link?.startsWith('http') ?? false;
 </script>
 
 <style>
+  /* Without scripts nothing would fetch them */
+  @media (scripting: none) { .ow__row img[data-src] { display: none; } }
   .ow { display: flex; flex-wrap: wrap; background: var(--surface); }
   .ow__label {
     flex: 0 0 230px;

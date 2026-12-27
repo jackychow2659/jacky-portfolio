@@ -19,12 +19,13 @@ const { items, lang = 'en' } = Astro.props;
 </div>
 
 <script>
+  import { fetchHeld } from '../scripts/held';
   const strip = document.querySelector<HTMLElement>('.show');
   const thumbs = [...(strip?.querySelectorAll<HTMLButtonElement>('.show__thumb') ?? [])];
   const panels = [...document.querySelectorAll<HTMLElement>('.other__rows > .ow')];
   const still = matchMedia('(prefers-reduced-motion: reduce)');
   // Fetch a project's pictures as soon as its thumbnail is pointed at, so they're there on the click
-  const load = (i: number) => panels[i]?.querySelectorAll('img').forEach((img) => { img.loading = 'eager'; });
+  const load = (i: number) => fetchHeld(panels[i]?.querySelectorAll<HTMLImageElement>('.ow__row img') ?? []);
   const pick = (i: number) => {
     if (thumbs[i].getAttribute('aria-current') === 'true') return;
     load(i);
