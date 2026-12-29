@@ -696,6 +696,27 @@
       img.addEventListener('error', () => img.getAnimations().forEach((a) => a.cancel()), { once: true });
     };
     const imageBlocks: { el: HTMLElement; imgs: HTMLImageElement[] }[] = [];
+    // Calmer pictures (30 Dec): only the finished work at the top and the first picture of each
+    // chapter make an entrance, so it means "new chapter". The rest are simply there: on Momentum+ the same move used to play 19 times
+    const opened = new Set<HTMLElement>();
+    const opens = (e: HTMLElement) => {
+      const part = e.parentElement!;
+      if (opened.has(part)) return false;
+      opened.add(part);
+      return true;
+    };
+    // Already in place before it's reached. One that's still loading when it's seen eases in, so it doesn't pop
+    const settle = (e: HTMLElement, imgs: HTMLImageElement[]) => {
+      showNow(e);
+      // its own small heading is there too: fading in on top of a picture that's already in place, it looked late
+      const head = e.previousElementSibling;
+      const beat = head?.matches('.cs__h2') ? beats.findIndex((b) => b.el === head) : -1;
+      if (beat >= 0) { beats.splice(beat, 1); showNow(head!); }
+      imgs.forEach((img) => { if (!img.complete) img.addEventListener('load', () => {
+        const b = img.getBoundingClientRect();
+        if (b.top < window.innerHeight && b.bottom > 0) img.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 200, easing: 'cubic-bezier(0.23, 1, 0.32, 1)' });
+      }, { once: true }); });
+    };
     document.querySelectorAll<HTMLElement>('.role__inner > *, .cs__section > *, .summary__inner > *').forEach((e) => {
       if (claimed.has(e)) return;
       // The clickable prototype just fades in as one piece: its screen is a phone, not a picture to expand
@@ -709,6 +730,7 @@
           side.classList.add('m-side');
           beats.push({ el: side, hit: TEXT, skip: () => showNow(side), run: () => textIn(side) });
         });
+        if (!opens(e)) { showNow(piece); return; }
         beats.push({ el: piece, hit: TEXT, skip: () => showNow(piece), run: () => {
           showNow(piece);
           const { at, duration } = spring(piece.offsetWidth * 0.05);
@@ -726,6 +748,7 @@
           side.classList.add('m-side');
           beats.push({ el: side, hit: TEXT, skip: () => showNow(side), run: () => textIn(side) });
         }
+        if (!opens(e)) { settle(e, imgs); return; }
         // Phones: a picture starts as soon as the text does. At 70% a reader who stopped just before one was
         // left with an empty lower screen
         beats.push({ el: e, hit: vw() <= 900 ? TEXT : undefined, skip: () => showNow(e), run: () => {
