@@ -19,7 +19,9 @@ const switchHref = alternate ? otherLangPath(path, lang) : (lang === 'zh' ? '/' 
       <span class="nav__roll"><span class="nav__name-text">Jacky Chow</span></span>
     </a>
     {/* Case studies on phones: the chapter you're in, once the chapter list has scrolled away. A tap goes back to the list */}
-    <a class="nav__chap" href="#chapters" tabindex="-1" aria-hidden="true" data-back={lang === 'zh' ? '回到章节列表' : 'Back to the chapter list'}><span class="nav__roll nav__chap-win"></span></a>
+    <a class="nav__chap" href="#chapters" tabindex="-1" aria-hidden="true" data-back={lang === 'zh' ? '回到章节列表' : 'Back to the chapter list'} data-list={lang === 'zh' ? '章节列表' : 'Chapters'}><span class="nav__roll nav__chap-win"></span><svg class="nav__chap-v" viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 4.5 6 8l3.5-3.5" /></svg></a>
+    {/* Desktop: the chapter opens this list, filled in by the script below */}
+    <div class="nav__chaps" id="nav-chaps" role="group" aria-label={lang === 'zh' ? '章节列表' : 'Chapters'}></div>
     {/* Desktop: the two pages sit in the bar; phones keep them in the menu */}
     <a class:list={['nav__tool', 'nav__page', { 'is-active': active === 'projects' }]} href={`${b}/projects`} aria-current={active === 'projects' ? 'page' : undefined}><span>{t.projects}</span></a>
     <a class:list={['nav__tool', 'nav__page', { 'is-active': active === 'about' }]} href={`${b}/about`} aria-current={active === 'about' ? 'page' : undefined}><span>{t.about}</span></a>
@@ -106,10 +108,36 @@ const switchHref = alternate ? otherLangPath(path, lang) : (lang === 'zh' ? '/' 
   if (nav && band && chap && nameText) {
     const win = chap.querySelector<HTMLElement>('.nav__chap-win')!;
     const calm = window.matchMedia('(prefers-reduced-motion: reduce)');
+    // Desktop has room for both: the name stays, the chapter sits beside it and opens the list
+    const wide = window.matchMedia('(min-width: 901px)');
+    const panel = document.querySelector<HTMLElement>('.nav__chaps')!;
+    const openList = (open: boolean) => {
+      nav.classList.toggle('chaps-open', open);
+      if (wide.matches) chap.setAttribute('aria-expanded', String(open));
+    };
     const list = [...band.querySelectorAll<HTMLAnchorElement>('.pf__link')].map((a) => ({
       num: a.querySelector('.pf__num')!.textContent!, name: a.querySelector('.pf__name')!.textContent!,
       head: document.getElementById(decodeURIComponent(new URL(a.href).hash.slice(1))),
     }));
+    const rows = [...band.querySelectorAll<HTMLAnchorElement>('.pf__link')].map((a, k) => {
+      const link = document.createElement('a');
+      link.className = 'nav__chaps-row';
+      link.href = a.hash;
+      const num = document.createElement('span');
+      num.className = 'nav__chap-num';
+      num.textContent = list[k].num;
+      link.append(num, list[k].name);
+      link.addEventListener('click', () => openList(false));
+      panel.append(link);
+      return link;
+    });
+    const role = () => {
+      openList(false);
+      if (wide.matches) { chap.setAttribute('role', 'button'); chap.setAttribute('aria-controls', 'nav-chaps'); chap.setAttribute('aria-expanded', 'false'); }
+      else ['role', 'aria-controls', 'aria-expanded'].forEach((n) => chap.removeAttribute(n));
+    };
+    role();
+    wide.addEventListener('change', role);
     const sections = document.querySelectorAll('.cs__section');
     const last = sections[sections.length - 1];
     let now = -1, next = -1, timer = 0;
@@ -128,9 +156,10 @@ const switchHref = alternate ? otherLangPath(path, lang) : (lang === 'zh' ? '/' 
       // The name comes before the first chapter, and after the last one
       const up = now < 0 ? i < list.length / 2 || list.length < 2 : i < 0 ? now >= list.length / 2 : i > now;
       settle();
-      const out = now < 0 ? nameText : row!;
+      const name = wide.matches ? null : nameText;   // phones only: the name makes way
+      const out = now < 0 ? name : row!;
       now = i;
-      let into: HTMLElement = nameText;
+      let into: HTMLElement | null = name;
       if (i >= 0) {
         row = into = document.createElement('span');
         row.className = 'nav__chap-row';
@@ -139,19 +168,22 @@ const switchHref = alternate ? otherLangPath(path, lang) : (lang === 'zh' ? '/' 
         num.textContent = list[i].num;
         row.append(num, list[i].name);
         win.append(row);
-        chap.setAttribute('aria-label', `${list[i].num} ${list[i].name}. ${chap.dataset.back}`);
+        chap.setAttribute('aria-label', `${list[i].num} ${list[i].name}. ${wide.matches ? chap.dataset.list : chap.dataset.back}`);
       }
       nav.classList.toggle('has-chap', i >= 0);
+      rows.forEach((a, k) => { if (k === i) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current'); });
+      if (i < 0) openList(false);
       chap.setAttribute('aria-hidden', String(i < 0));
       chap.tabIndex = i < 0 ? -1 : 0;
-      const done = () => { if (out !== nameText) out.remove(); };
+      const done = () => { if (out !== nameText) out?.remove(); };
       if (!move || calm.matches || !chap.offsetParent) { done(); return; }
       const far = up ? 1 : -1;
-      const a = out.animate([{ transform: 'none', opacity: 1 }, { transform: `translateY(${-100 * far}%)`, opacity: 1 }], { duration: 170, easing: 'cubic-bezier(0.4, 0, 0.5, 1)', fill: 'forwards' });
-      const b = into.animate([{ transform: `translateY(${100 * far}%)`, opacity: 1 }, { transform: 'none', opacity: 1 }], { duration: 240, delay: 90, easing: 'cubic-bezier(0.2, 0, 0, 1)', fill: 'backwards' });
-      const stop = () => { a.onfinish = b.onfinish = null; a.cancel(); b.cancel(); done(); };
+      const a = out?.animate([{ transform: 'none', opacity: 1 }, { transform: `translateY(${-100 * far}%)`, opacity: 1 }], { duration: 170, easing: 'cubic-bezier(0.4, 0, 0.5, 1)', fill: 'forwards' });
+      const b = into?.animate([{ transform: `translateY(${100 * far}%)`, opacity: 1 }, { transform: 'none', opacity: 1 }], { duration: 240, delay: 90, easing: 'cubic-bezier(0.2, 0, 0, 1)', fill: 'backwards' });
+      const end = (b ?? a)!;
+      const stop = () => { end.onfinish = null; a?.cancel(); b?.cancel(); done(); };
       playing = { stop };
-      b.onfinish = settle;
+      end.onfinish = settle;
     };
     // Waits for the scroll to stay in a chapter for a moment, so a jump down the page rolls once
     const read = () => {
@@ -167,9 +199,13 @@ const switchHref = alternate ? otherLangPath(path, lang) : (lang === 'zh' ? '/' 
     chap.addEventListener('click', (e) => {
       if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
       e.preventDefault();
+      if (wide.matches) { openList(!nav.classList.contains('chaps-open')); return; }
       const top = band.querySelector('.pf__list')!.getBoundingClientRect().top + window.scrollY - 84;
       window.scrollTo({ top, behavior: calm.matches ? 'auto' : 'smooth' });
     });
+    chap.addEventListener('keydown', (e) => { if (e.key === ' ' && wide.matches) { e.preventDefault(); chap.click(); } });
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && nav.classList.contains('chaps-open')) { openList(false); chap.focus(); } });
+    document.addEventListener('pointerdown', (e) => { if (nav.classList.contains('chaps-open') && !chap.contains(e.target as Node) && !panel.contains(e.target as Node)) openList(false); });
   }
 
   // The seal has weight: it presses in while held, and a click stamps it, a square ring
@@ -250,7 +286,47 @@ const switchHref = alternate ? otherLangPath(path, lang) : (lang === 'zh' ? '/' 
   /* The slot the name and the chapter roll through: one line high, with room for the letters' tails */
   .nav__roll { display: block; position: relative; overflow: hidden; height: 28px; line-height: 28px; }
   .nav__name-text { display: block; }
-  .nav__chap { display: none; }
+  .nav__chap, .nav__chaps { display: none; }
+  .nav__chap-v { display: none; }
+  /* Desktop (29 Dec): the chapter is a block beside the name, joined at a single seam like the rest of the bar */
+  @media (min-width: 901px) {
+    .nav__inner { position: relative; --at: 145px; }   /* where the name's block ends, 16px after the name */
+    :global(html[lang^='zh']) .nav__inner { --at: 150px; }
+    .nav__chap {
+      position: absolute; left: var(--at); top: 0; bottom: 0; display: flex; align-items: center; gap: 10px; padding: 0 16px; max-width: 420px;
+      font-family: var(--font-heading); font-size: 16px; font-weight: 600; line-height: 22px; letter-spacing: -0.01em; color: var(--text); text-decoration: none; white-space: nowrap; cursor: pointer;
+      border: 1px solid rgba(255, 255, 255, 0.12); opacity: 0; visibility: hidden;
+      transition: opacity 200ms var(--ease), visibility 0s 200ms, background-color var(--mi-out) var(--ease), color var(--mi-out) var(--ease);
+    }
+    .nav.has-chap .nav__chap { opacity: 1; visibility: visible; transition-delay: 0s; }
+    .nav__chap-win { display: grid; }
+    .nav__chap :global(.nav__chap-row) { grid-area: 1 / 1; }
+    .nav__chap :global(.nav__chap-num), .nav__chaps :global(.nav__chap-num) { margin-right: 10px; color: var(--muted); font-weight: 400; }
+    .nav__chap-v { display: block; width: 12px; height: 12px; fill: none; stroke: currentColor; stroke-width: 1.5; transition: transform var(--mi-spring) var(--spring); }
+    .nav.chaps-open .nav__chap-v { transform: rotate(180deg); }
+    @media (hover: hover) {
+      .nav__chap:hover { background-color: var(--text); color: var(--bg); transition-duration: 200ms, 0s, var(--mi-in), var(--mi-in); }
+      .nav__chap:hover :global(.nav__chap-num) { color: #595959; }
+    }
+    .nav__chap:active { background-color: #bdbdbd; color: var(--bg); }
+    .nav__chap:focus-visible { outline: 2px solid var(--text); outline-offset: -3px; }
+    .nav__chaps {
+      position: absolute; left: var(--at); top: 100%; margin-top: -1px; min-width: 280px; display: flex; flex-direction: column;
+      background: #1a1a1a; border: 1px solid rgba(255, 255, 255, 0.12);
+      visibility: hidden; clip-path: inset(0 0 100% 0);
+      transition: clip-path 220ms cubic-bezier(0.2, 0, 0, 1), visibility 0s 220ms;
+    }
+    .nav.chaps-open .nav__chaps { visibility: visible; clip-path: inset(0); transition: clip-path 220ms cubic-bezier(0.2, 0, 0, 1), visibility 0s; }
+    .nav__chaps :global(.nav__chaps-row) {
+      padding: 12px 16px; font-family: var(--font-heading); font-size: 16px; font-weight: 600; line-height: 22px; letter-spacing: -0.01em; color: var(--muted); text-decoration: none; white-space: nowrap;
+      transition: color var(--mi-out) var(--ease), background-color var(--mi-out) var(--ease);
+    }
+    .nav__chaps :global(.nav__chaps-row + .nav__chaps-row) { border-top: 1px solid rgba(255, 255, 255, 0.12); }
+    .nav__chaps :global(.nav__chaps-row[aria-current]) { color: var(--text); }
+    @media (hover: hover) { .nav__chaps :global(.nav__chaps-row:hover) { color: var(--text); background-color: rgba(255, 255, 255, 0.06); transition-duration: var(--mi-in); } }
+    .nav__chaps :global(.nav__chaps-row:focus-visible) { outline: 2px solid var(--text); outline-offset: -3px; }
+    @media (prefers-reduced-motion: reduce) { .nav__chap, .nav__chaps, .nav__chap-v { transition-duration: 1ms !important; } }
+  }
   @media (max-width: 900px) {
     .nav__inner { position: relative; }
     .nav__chap {
