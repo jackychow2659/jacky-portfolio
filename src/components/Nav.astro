@@ -111,6 +111,11 @@ const switchHref = alternate ? otherLangPath(path, lang) : (lang === 'zh' ? '/' 
     // Desktop has room for both: the name stays, the chapter sits beside it and opens the list
     const wide = window.matchMedia('(min-width: 901px)');
     const panel = document.querySelector<HTMLElement>('.nav__chaps')!;
+    // The page darkens behind the open list, so the list is what you see. Only opacity changes, so it costs next to nothing
+    const shade = document.createElement('div');
+    shade.className = 'nav__shade';
+    shade.setAttribute('aria-hidden', 'true');
+    nav.after(shade);
     const openList = (open: boolean) => {
       nav.classList.toggle('chaps-open', open);
       if (wide.matches) chap.setAttribute('aria-expanded', String(open));
@@ -160,6 +165,7 @@ const switchHref = alternate ? otherLangPath(path, lang) : (lang === 'zh' ? '/' 
       const out = now < 0 ? name : row!;
       now = i;
       let into: HTMLElement | null = name;
+      const from = wide.matches && now >= 0 && row?.isConnected && i >= 0 ? win.offsetWidth : 0;
       if (i >= 0) {
         row = into = document.createElement('span');
         row.className = 'nav__chap-row';
@@ -178,10 +184,12 @@ const switchHref = alternate ? otherLangPath(path, lang) : (lang === 'zh' ? '/' 
       const done = () => { if (out !== nameText) out?.remove(); };
       if (!move || calm.matches || !chap.offsetParent) { done(); return; }
       const far = up ? 1 : -1;
+      if (from && out) out.style.position = 'absolute';
+      const w = from ? win.animate([{ width: `${from}px` }, { width: `${win.offsetWidth}px` }], { duration: 240, delay: 60, easing: 'cubic-bezier(0.2, 0, 0, 1)', fill: 'backwards' }) : null;
       const a = out?.animate([{ transform: 'none', opacity: 1 }, { transform: `translateY(${-100 * far}%)`, opacity: 1 }], { duration: 170, easing: 'cubic-bezier(0.4, 0, 0.5, 1)', fill: 'forwards' });
       const b = into?.animate([{ transform: `translateY(${100 * far}%)`, opacity: 1 }, { transform: 'none', opacity: 1 }], { duration: 240, delay: 90, easing: 'cubic-bezier(0.2, 0, 0, 1)', fill: 'backwards' });
       const end = (b ?? a)!;
-      const stop = () => { end.onfinish = null; a?.cancel(); b?.cancel(); done(); };
+      const stop = () => { end.onfinish = null; a?.cancel(); b?.cancel(); w?.cancel(); done(); };
       playing = { stop };
       end.onfinish = settle;
     };
@@ -318,14 +326,18 @@ const switchHref = alternate ? otherLangPath(path, lang) : (lang === 'zh' ? '/' 
     }
     .nav.chaps-open .nav__chaps { visibility: visible; clip-path: inset(0); transition: clip-path 220ms cubic-bezier(0.2, 0, 0, 1), visibility 0s; }
     .nav__chaps :global(.nav__chaps-row) {
-      padding: 12px 16px; font-family: var(--font-heading); font-size: 16px; font-weight: 600; line-height: 22px; letter-spacing: -0.01em; color: var(--muted); text-decoration: none; white-space: nowrap;
+      padding: 12px 16px; font-family: var(--font-heading); font-size: 16px; font-weight: 600; line-height: 22px; letter-spacing: -0.01em; color: #888; text-decoration: none; white-space: nowrap;
       transition: color var(--mi-out) var(--ease), background-color var(--mi-out) var(--ease);
     }
     .nav__chaps :global(.nav__chaps-row + .nav__chaps-row) { border-top: 1px solid rgba(255, 255, 255, 0.12); }
-    .nav__chaps :global(.nav__chaps-row[aria-current]) { color: var(--text); }
+    .nav__chaps :global(.nav__chaps-row .nav__chap-num) { color: inherit; }
+    /* The chapter you're in: white on a lighter row. The rest sit back, as dark as they can go and still read (4.5:1) */
+    .nav__chaps :global(.nav__chaps-row[aria-current]) { color: var(--text); background-color: #333; }
     @media (hover: hover) { .nav__chaps :global(.nav__chaps-row:hover) { color: var(--text); background-color: rgba(255, 255, 255, 0.06); transition-duration: var(--mi-in); } }
     .nav__chaps :global(.nav__chaps-row:focus-visible) { outline: 2px solid var(--text); outline-offset: -3px; }
-    @media (prefers-reduced-motion: reduce) { .nav__chap, .nav__chaps, .nav__chap-v { transition-duration: 1ms !important; } }
+    :global(.nav__shade) { position: fixed; inset: 0; z-index: 39; background: #000; opacity: 0; pointer-events: none; transition: opacity 220ms cubic-bezier(0.2, 0, 0, 1); }
+    :global(.nav.chaps-open + .nav__shade) { opacity: 0.65; pointer-events: auto; }
+    @media (prefers-reduced-motion: reduce) { :global(.nav__shade), .nav__chap, .nav__chaps, .nav__chap-v { transition-duration: 1ms !important; } }
   }
   @media (max-width: 900px) {
     .nav__inner { position: relative; }
