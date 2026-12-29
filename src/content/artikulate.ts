@@ -24,7 +24,7 @@ const study: CaseStudyBody = {
     ['Outcome', 'Graded B+. Testing supported the use case'],
     ['Team', 'Solo'],
     ['Responsibilities', 'Brand Identity & App Design'],
-    ['Timeline', '2023'],
+    ['Timeline', '12 weeks, 2023'],
   ],
   finished: [
     img('39-mockup-1', 'Three floating phones showing language selection, a character writing task and the home screen'),

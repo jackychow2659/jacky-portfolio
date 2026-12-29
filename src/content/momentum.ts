@@ -26,7 +26,7 @@ const study: CaseStudyBody = {
     ['Outcome', 'Live, with the first round of pages built'],
     ['Team', 'Hannah (co-designer), Troy (founder)'],
     ['Responsibilities', 'Brand Identity, Wordmark, Icon, Design System, Web Design'],
-    ['Timeline', '2026 - Present'],
+    ['Timeline', 'About\u00a03\u00a0months\u00a0to\u00a0launch, 2026\u00a0-\u00a0Present'],
   ],
   finished: [
     img('32-hifi-2', 'Hands holding a tablet showing the product catalogue'),

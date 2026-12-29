@@ -159,7 +159,7 @@ Momentum+ 来找我时，概念已经成形。Troy 是一名建筑师，他发�
 品牌形象、文字标志、图标、设计系统、网页设计
 
 [cs.momentum.timeline]
-2026 年至今
+约 3 个月上线，2026 年至今
 
 # ===== Case study: Campus Culture =====
 
@@ -176,7 +176,7 @@ Momentum+ 来找我时，概念已经成形。Troy 是一名建筑师，他发�
 品牌形象、设计系统、网站线框图
 
 [cs.campus-culture.timeline]
-2026 年至今
+约 6 个月上线测试版，2026 年至今
 
 # ===== Case study: ARtikulate =====
 
@@ -193,7 +193,7 @@ Momentum+ 来找我时，概念已经成形。Troy 是一名建筑师，他发�
 品牌形象与应用设计
 
 [cs.artikulate.timeline]
-2023
+12 周，2023 年
 
 # ===== Case study: Personal Website =====
 
@@ -210,7 +210,7 @@ Momentum+ 来找我时，概念已经成形。Troy 是一名建筑师，他发�
 设计系统、字号与间距体系、Figma 组件、案例研究模板、文案结构、用户测试
 
 [cs.personal-website.timeline]
-2026 年 7 月至今
+约 5 个月上线，2026 年 7 月至今
 
 # ===== My Projects page: jump links (mobile) =====
 
@@ -234,7 +234,7 @@ Momentum+ 来找我时，概念已经成形。Troy 是一名建筑师，他发�
 测试版已上线，并有品牌规范文档
 
 [cs.artikulate.outcome]
-成绩 B+，测试证明了使用场景成立
+成绩 B+，测试支持了这个使用场景
 
 [cs.personal-website.outcome]
 已上线，运行在自己的设计系统上

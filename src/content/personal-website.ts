@@ -22,7 +22,7 @@ const study: CaseStudyBody = {
     ['Outcome', 'Live, running on its own design system'],
     ['Team', 'Solo, built with Claude Code'],
     ['Responsibilities', 'Design System, Type Scale & Spacing, Figma Components, Case Study Template, Copy Structuring, User Testing'],
-    ['Timeline', 'July 2026 - Present'],
+    ['Timeline', 'About\u00a05\u00a0months\u00a0to\u00a0launch, July\u00a02026\u00a0-\u00a0Present'],
   ],
   // The site itself, both ways: a visitor only ever sees one of the two
   finished: [

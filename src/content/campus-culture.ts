@@ -22,7 +22,7 @@ const study: CaseStudyBody = {
     ['Outcome', 'Live in beta, with a brand spec sheet'],
     ['Team', 'Ethan (founder) and a second designer'],
     ['Responsibilities', 'Brand Identity, Design System, Website Wireframing'],
-    ['Timeline', '2026 - Present'],
+    ['Timeline', 'About\u00a06\u00a0months\u00a0to\u00a0beta, 2026\u00a0-\u00a0Present'],
   ],
   finished: [
     img('17-hifi-2', 'Close-up of a laptop showing the Campus Culture landing page'),
