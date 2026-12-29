@@ -39,6 +39,8 @@ export interface Project {
   bandImage: string;
   /** Half width, for phones, where the band's picture is faint and small. */
   bandImagePhone?: string;
+  /** The same art, taller (the case study header's), for the desktop bands: it can be shown smaller without its cut edges showing. */
+  bandImageTall?: string;
   zh: { title: string; label: string; description: string; alt: string };
 }
 
@@ -47,6 +49,14 @@ interface FeaturedEntry {
   description: string; descriptionZh?: string; alt: string; altZh?: string; bandColour: string; labelColour: string;
   cardImage: string; phoneImage: string; bandImage: string;
 }
+
+// Campus Culture's header has a lighter background than its band, so it has its own copy on the band's teal
+const TALL: Record<string, string> = {
+  momentum: '/images/momentum/momentum-01-hero.webp',
+  'campus-culture': '/images/shared/shared-band-campus-culture-tall.webp',
+  artikulate: '/images/artikulate/artikulate-01-hero.webp',
+  'personal-website': '/images/personal-website/personal-website-01-v2-hero.webp',
+};
 
 /** Every featured project, hidden ones too: their pages still open from a direct link. */
 export const allProjects: Project[] = (featured as FeaturedEntry[]).map((p) => ({
@@ -64,6 +74,7 @@ export const allProjects: Project[] = (featured as FeaturedEntry[]).map((p) => (
   phoneImage: picture(p.phoneImage).src,
   bandImage: picture(p.bandImage).src,
   bandImagePhone: picture(p.bandImage).phone,
+  bandImageTall: TALL[p.page],
   zh: { title: p.titleZh || p.title, label: p.labelZh || p.label, description: p.descriptionZh || p.description, alt: p.altZh || p.alt },
 }));
 {

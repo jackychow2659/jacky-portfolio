@@ -11,11 +11,12 @@ const view = lang === 'zh' ? zh('projects.view_full') : 'View Full Project';
 const img = project.bandImage;
 const tags = tagLabels(project.tags, lang);
 ---
-<section class:list={["band", "fig-target", { "is-open": open, "band--next": kicker }]} data-slug={project.slug} style={`--band-bg: ${project.bandColour}; --label: ${project.landingLabel}; --band-cx: var(--band-cx-${project.slug})`}>
+<section class:list={["band", "fig-target", { "is-open": open, "band--next": kicker, "band--tall": project.bandImageTall }]} data-slug={project.slug} style={`--band-bg: ${project.bandColour}; --label: ${project.landingLabel}; --band-cx: var(--band-cx-${project.slug})`}>
   <a class="band__link fig-link" data-astro-prefetch="viewport" href={href} aria-label={`${view}: ${project.title}`}></a>
   <span class="fig-sel band__sel" aria-hidden="true"></span>
   <picture>
     {project.bandImagePhone && <source media="(max-width: 900px)" srcset={project.bandImagePhone} width="1734" height="294" />}
+    {project.bandImageTall && <source media="(min-width: 901px)" srcset={project.bandImageTall} width="3316" height="862" />}
     <img class="band__img" src={img} alt={project.alt} width="1734" height="294" loading={first ? 'eager' : 'lazy'} fetchpriority={first ? 'high' : undefined} decoding="async" />
   </picture>
   <span class="band__press" aria-hidden="true"></span>
@@ -153,6 +154,22 @@ const tags = tagLabels(project.tags, lang);
     .band:has(.band__link:active) .band__img { scale: 1; transition-duration: 160ms; }
     .band[data-slug='campus-culture'] { --press-a: 35%; --press-k: 60%; }
   }
+
+  /* Desktop (29 Dec): the titles used to run into the devices on anything narrower than about 1950px. The devices
+     take up the right 64% of the art, so the art is sized to leave them just the space beside the longest line of
+     text ("Brand Identity & App Design", 467px from the edge), with room for the hover (1.055) and a 30px gap.
+     All four are the same size. Past 1380px the text moves in with the page column, hence the second half */
+  @media (min-width: 901px) {
+    .band--tall { --clear: 497px; --room: min(100% - var(--clear), 50% + 690px - var(--clear)); }
+    .band--tall .band__img { left: auto; right: 0; width: min(1900px, calc(var(--room) / 0.675)); transform-origin: right center; }
+    .band--tall.band--next { --clear: 535px; }   /* its arrow follows the title */
+  }
+  /* Under 1260px the band gets shorter with the art, so nothing is cut */
+  @media (min-width: 901px) and (max-width: 1260px) {
+    .band--tall:not(.band--next) { height: clamp(215px, calc((100vw - 512px) / 2.6), 294px); padding-top: 0; padding-bottom: 0; }
+  }
+  /* The narrowest desktops can't fit both, so the text gets a stronger shade there */
+  @media (min-width: 901px) and (max-width: 1023px) { .band--tall::before { --a: 85%; --from: 30%; --to: 75%; } }
 
   /* Next project: one slim band with its label on the picture, no tags or button, and the home
      card's arrow, which turns white on hover and press */
