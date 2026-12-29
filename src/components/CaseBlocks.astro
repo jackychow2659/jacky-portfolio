@@ -4,13 +4,13 @@ import { srcset } from '../data/img';
 import type { Section, Img } from '../data/types';
 import Prototype from './Prototype.astro';
 import LivePiece from './LivePiece.astro';
-interface Props { sections: Section[]; lang?: 'en' | 'zh' }
-const { sections, lang = 'en' } = Astro.props;
+interface Props { sections: Section[]; lang?: 'en' | 'zh'; stack?: boolean }
+const { sections, lang = 'en', stack = false } = Astro.props;
 // Heading ids: English titles become slugs; Chinese ones (no a-z) fall back to their section number
 const slugify = (s: string, i = 0) => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '') || `section-${i + 1}`;
 const imgStyle = (img: Img) => [img.bg ? `background:${img.bg}` : '', img.fit ? `object-fit:${img.fit}` : ''].filter(Boolean).join(';');
 ---
-<div class="cs">
+<div class:list={['cs', { 'cs--stack': stack }]}>
   {sections.map((section, si) => (
     <section class="cs__section" aria-labelledby={section.title ? slugify(section.title, si) : undefined}>
       {section.title && <h2 id={slugify(section.title, si)} class="h1 underlined">{section.title}</h2>}
@@ -327,6 +327,12 @@ const imgStyle = (img: Img) => [img.bg ? `background:${img.bg}` : '', img.fit ? 
     .cs__images--viewer { display: grid; }
     .cs__images--viewer > .cs__img { grid-area: 1 / 1; visibility: hidden; }
     .cs__images--viewer > .cs__img.is-current { visibility: visible; }
+  }
+  /* Personal Website on small laptops and sideways tablets: its text runs past the pictures there, so they go above it */
+  @media (min-width: 901px) and (max-width: 1100px) {
+    .cs--stack .cs__media:not(.cs__media--live) { grid-template-columns: 1fr; }
+    .cs--stack .cs__media--right .cs__img { order: 0; }
+    .cs--stack .cs__media:not(.cs__media--live) .cs__media-text { max-width: var(--readable); }
   }
   .cs__center { text-align: center; }
 

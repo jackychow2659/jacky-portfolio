@@ -79,7 +79,7 @@ const study: CaseStudyBody = {
           items: [
             { title: 'Applied, Not Just Filed', text: 'The spec sheet exists now, but the work ahead is applying it actively, not just having it on file. Consistency has to be built through use, not assumed from documentation alone.' },
             { title: 'Next Steps', text: 'New Blobs will be created using the established formula, building on the current library rather than starting fresh each time, so the character grows more accurate and controlled as it expands.' },
-            { title: 'A Spec Non-Designers Can Use', text: 'The real lesson wasn\'t designing Blob or the palette. It was learning how to build a spec sheet that a non-designer, like Ethan, could actually use, not just one that made sense to another designer.' },
+            { title: 'A Spec for Non-Designers', text: 'I built the sheet so a non-designer like Ethan could use it without me. He hasn\'t had to yet, so that part is still untested.' },
           ],
         },
       ],
@@ -134,7 +134,7 @@ const study: CaseStudyBody = {
             { title: 'A Spec Is a Starting Point', text: 'The real lesson was that a written spec is a starting point, not a ceiling. Ethan\'s specs told me what he wanted, but the work was in finding what the site actually needed and making that case in a way he could agree with.' },
           ],
         },
-        { type: 'callout', title: 'The Takeaway', text: ['A spec only works when the people around you can use it too. The sheet got two designers\' work reading as one brand, and making a clear case for the website got Ethan to rewrite the script around it.'] },
+        { type: 'callout', title: 'The Takeaway', text: ['Before the spec sheet, Blob was decoration. Now he forms the basis of the format he\'s used in.'] },
       ],
     },
   ],

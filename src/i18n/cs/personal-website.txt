@@ -149,14 +149,11 @@ ZH: 修正不一致之处并审阅
 EN: The first draft of the Momentum+ case study page next to the rebuilt page
 ZH: Momentum+ 案例研究页面的第一版，旁边是重建后的页面
 
-EN: Key Takeaways
-ZH: 主要收获
+EN: The limits of the old file were human, not software. A file built without a system was slower to check, harder to keep consistent, had no quick way to make global changes and had no readable structure.
+ZH: 旧文件的局限在于人，而不是软件。一个没有系统的文件检查起来更慢，更难保持一致，没有快速做全局修改的方法，结构也难以阅读。
 
-EN: The main lesson is to build the system before the website. The limits of the old file were human, not software. A file built without a system was slower to check, harder to keep consistent, had no quick way to make global changes and had no readable structure. A good system gives me modular blocks that fit whatever context they land in. Global changes are easy, colours can be adjusted across the whole site at once, and the work gets done faster.
-ZH: 最主要的一课是：先搭系统，再做网站。旧文件的局限在于人，而不是软件。一个没有系统的文件检查起来更慢，更难保持一致，没有快速做全局修改的方法，结构也难以阅读。一套好的系统给了我模块化的区块，放到哪里都合适。全局修改很容易，颜色可以一次性在整个网站上调整，工作也做得更快。
-
-EN: The designer's first round of feedback gave me a clear list of what to work on. His second round found nothing of substance, which I take as a sign the structure held up. The navigation pain points from the wider group of testers are still open. With the main frame redesigned, there was a formula to follow, and how to organise and apply it was left to me.
-ZH: 那位设计师的第一轮反馈给了我一份清楚的待改清单。他的第二轮没有发现实质性的问题，我把这看作结构站得住的信号。更多测试者提出的导航痛点仍然没有解决。主框架重新设计好之后，就有了一套可以遵循的公式，至于如何组织和应用，就交给我自己了。
+EN: The designer's first round of feedback gave me a clear list of what to work on. His second round found nothing of substance, which I take as a sign the structure held up. The navigation pain points from the wider group of testers are still open.
+ZH: 那位设计师的第一轮反馈给了我一份清楚的待改清单。他的第二轮没有发现实质性的问题，我把这看作结构站得住的信号。更多测试者提出的导航痛点仍然没有解决。
 
 EN: My Future Goals
 ZH: 我未来的目标

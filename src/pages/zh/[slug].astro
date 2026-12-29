@@ -44,7 +44,7 @@ const cs: CaseStudy = {
   <RoleSection cs={cs} lang="zh" />
   {en.finished && <CaseBlocks sections={zhSections(en.slug, [{ blocks: [{ type: 'images', imgs: en.finished, film: en.film }] }])} lang="zh" />}
   <ProjectFrames cs={cs} lang="zh" />
-  <CaseBlocks sections={cs.sections} lang="zh" />
+  <CaseBlocks sections={cs.sections} lang="zh" stack={en.slug === 'personal-website'} />
   <NextProject slug={cs.slug} lang="zh" />
   <BackToTop lang="zh" />
 </Base>

@@ -151,16 +151,15 @@ const study: CaseStudyBody = {
             'The people who reviewed my first draft liked the new version, both visually and functionally. They also hit pain points in navigation. I can\'t say whether those were real problems or a product of how I worded the test, so that is still unchecked.',
           ],
         },
-        { type: 'h3', text: 'Key Takeaways' },
         {
           type: 'live', piece: 'variables',
           label: 'Muted text is fixed on four pages one at a time. Then the h2 variable goes from 30 to 32 and the headings on all four pages change at once',
           words: { variables: 'Variables', none: 'None yet', before: 'Page by page', after: 'One variable, every page', momentum: 'Concepting', campus: 'Making It Cohere', artikulate: 'Wireframing', website: 'Auditing' },
           text: [
-            'The main lesson is to build the system before the website. The limits of the old file were human, not software. A file built without a system was slower to check, harder to keep consistent, had no quick way to make global changes and had no readable structure. A good system gives me modular blocks that fit whatever context they land in. Global changes are easy, colours can be adjusted across the whole site at once, and the work gets done faster.',
+            'The limits of the old file were human, not software. A file built without a system was slower to check, harder to keep consistent, had no quick way to make global changes and had no readable structure.',
           ],
           rest: [
-            'The designer\'s first round of feedback gave me a clear list of what to work on. His second round found nothing of substance, which I take as a sign the structure held up. The navigation pain points from the wider group of testers are still open. With the main frame redesigned, there was a formula to follow, and how to organise and apply it was left to me.',
+            'The designer\'s first round of feedback gave me a clear list of what to work on. His second round found nothing of substance, which I take as a sign the structure held up. The navigation pain points from the wider group of testers are still open.',
           ],
         },
         { type: 'h2', text: 'Motion' },

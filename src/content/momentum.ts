@@ -41,7 +41,7 @@ const study: CaseStudyBody = {
           items: [
             { title: 'The Ask', text: 'Conceptual clarity, cohesive visual identity, architectural restraint.' },
             { title: 'The Feel', text: 'Editorial, spatial, emotionally calm. Not commercial or marketplace-driven.' },
-            { title: 'The Position', text: 'A contemporary design platform rather than a commerce store.' },
+            { title: 'The Position', text: 'A contemporary design platform rather than a commerce store. What kind of platform was left open.' },
           ],
         },
         { type: 'spacer' },
@@ -247,11 +247,10 @@ const study: CaseStudyBody = {
           title: 'What I Learnt',
           items: [
             { title: 'Sample From the Material', text: 'Material-to-interface translation. Sampling colour and texture from physical materials rather than choosing a palette.' },
-            { title: 'Restraint Over Invention', text: 'A brand that frames other designers\' work without flattening it, solved through restraint in palette and type weight rather than visual invention.' },
-            { title: 'Set the Position First', text: 'The position was arrived at, not set. Next time it gets stated upfront and applied deliberately.' },
+            { title: 'Set the Position First', text: 'Troy\'s brief asked for a platform but left open what kind. We were still working that out on the Designer\'s Journal, the hardest page. Next time I\'d settle it before designing anything.' },
           ],
         },
-        { type: 'callout', title: 'The Takeaway', text: ['A brand that frames other people\'s work has to hold back. Restraint in colour and type weight did more for Momentum+ than a new shape would have.'] },
+        { type: 'callout', title: 'The Takeaway', text: ['A brand that frames other people\'s work has to hold back. Forest green and bright blue pulled attention from the images, so we dropped them. Now the work is what you notice first.'] },
       ],
     },
   ],

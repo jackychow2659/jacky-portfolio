@@ -98,8 +98,8 @@ ZH: 线框图
 EN: I tested with six people each round. This one found two things. The first was volume: "an overwhelming amount of information for such a mobile phone format." The second was sizing, and almost every tester agreed. I hadn't noticed because I'd been designing zoomed in on a desktop.
 ZH: 每一轮我都找了六个人测试。这一轮发现了两件事。第一是信息量：“对手机这种形式来说，信息量太大了。”第二是尺寸，几乎每位测试者都这么认为。我之前没注意到，是因为我一直在电脑上放大着设计。
 
-EN: One piece of feedback confirmed the premise directly: the AR conversation feature was more effective at teaching another language because it doesn't just teach grammar and sentence structures.
-ZH: 有一条反馈直接证实了这个前提：AR 对话功能在教另一门语言时更有效，因为它教的不只是语法和句子结构。
+EN: One piece of feedback supported the idea: the AR conversation feature felt more effective because it doesn't just teach grammar and sentence structures.
+ZH: 有一条反馈支持了这个想法：AR 对话功能让人感觉更有效，因为它教的不只是语法和句子结构。
 
 EN: Low Fidelity
 ZH: 低保真
@@ -248,8 +248,8 @@ ZH: 如果重来，我会怎么做
 EN: Bezel had Figma integration, then pivoted its focus to game design. Tools have moved on since 2023, so the part I couldn't test then could be tested now.
 ZH: Bezel 原本能和 Figma 打通，后来把重心转向了游戏设计。自 2023 年以来工具已经进步了，所以当时没法测试的部分，现在可以测试了。
 
-EN: If I picked this up again, I wouldn't build more screens. I'd build one working AR scene and find out whether context in AR does what I claimed it does.
-ZH: 如果我重新做这个项目，我不会做更多页面。我会做一个能真正运行的 AR 场景，去验证 AR 里的情境是否真的能做到我说的那样。
+EN: If I picked this up again, I wouldn't build more screens. I'd build one AR scene, ordering a coffee. A few people would practise in it, and a few would practise the same order on a plain screen. The next day, without the phone, I'd see who could still order.
+ZH: 如果我重新做这个项目，我不会做更多页面。我会做一个点咖啡的 AR 场景，让几个人在里面练习，另外几个人在普通屏幕上练习同样的点单。第二天，不用手机，看看谁还能点单。
 
 EN: What Could've Changed?
 ZH: 本可以改变什么？

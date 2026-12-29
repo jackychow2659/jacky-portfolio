@@ -16,7 +16,7 @@ const cs = withProject(Astro.props.cs);
   <RoleSection cs={cs} />
   {cs.finished && <CaseBlocks sections={[{ blocks: [{ type: 'images', imgs: cs.finished, film: cs.film }] }]} />}
   <ProjectFrames cs={cs} />
-  <CaseBlocks sections={cs.sections} />
+  <CaseBlocks sections={cs.sections} stack={cs.slug === 'personal-website'} />
   <NextProject slug={cs.slug} />
   <BackToTop />
 </Base>

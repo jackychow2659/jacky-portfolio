@@ -20,8 +20,8 @@ ZH: 有编辑感、有空间感、情绪平静。不商业化，也不以卖场�
 EN: The Position
 ZH: 定位
 
-EN: A contemporary design platform rather than a commerce store.
-ZH: 一个当代设计平台，而不是一家电商店铺。
+EN: A contemporary design platform rather than a commerce store. What kind of platform was left open.
+ZH: 一个当代设计平台，而不是一家电商店铺。至于是什么样的平台，并没有定下来。
 
 EN: Troy envisioned a site that wouldn't take away from the work it held. Consistent typography. Refined whitespace. Image-forward. Material-focused storytelling.
 ZH: Troy 设想的网站不会抢走它所承载作品的风头。统一的字体，讲究的留白，图片优先，以材料为核心讲故事。
@@ -284,11 +284,8 @@ ZH: 我学到了什么
 EN: Material-to-interface translation. Sampling colour and texture from physical materials rather than choosing a palette.
 ZH: 从材料到界面的转换。从实体材料中提取颜色和质感，而不是凭空选一套配色。
 
-EN: A brand that frames other designers' work without flattening it, solved through restraint in palette and type weight rather than visual invention.
-ZH: 一个能衬托其他设计师作品、又不会压过它们的品牌，靠的是配色和字重上的克制，而不是视觉上的花样。
-
-EN: The position was arrived at, not set. Next time it gets stated upfront and applied deliberately.
-ZH: 这个定位是一步步摸索出来的，不是一开始就定好的。下次要在一开始就把它说清楚，并有意识地去执行。
+EN: Troy's brief asked for a platform but left open what kind. We were still working that out on the Designer's Journal, the hardest page. Next time I'd settle it before designing anything.
+ZH: Troy 的简报想要一个平台，但没有说明是什么样的平台。到了最难的设计师日志页面，我们还在想这个问题。下次我会先把它定下来，再开始设计。
 
 EN: See the low fidelity sketches
 ZH: 查看低保真草图
@@ -308,14 +305,11 @@ ZH: 这是最难的一页。每位撰稿人有多少自由？这是我们写的�
 EN: Sample From the Material
 ZH: 从材料中取样
 
-EN: Restraint Over Invention
-ZH: 克制胜过创造
-
 EN: Set the Position First
 ZH: 先确立定位
 
 EN: The Takeaway
 ZH: 一句话总结
 
-EN: A brand that frames other people's work has to hold back. Restraint in colour and type weight did more for Momentum+ than a new shape would have.
-ZH: 一个承载别人作品的品牌必须懂得收敛。对 Momentum+ 来说，配色和字重上的克制，比再造一个新图形更有用。
+EN: A brand that frames other people's work has to hold back. Forest green and bright blue pulled attention from the images, so we dropped them. Now the work is what you notice first.
+ZH: 一个承载别人作品的品牌必须懂得收敛。森林绿和亮蓝色抢走了图片的注意力，所以我们把它们去掉了。现在，你最先注意到的是作品。
