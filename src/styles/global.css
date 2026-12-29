@@ -331,6 +331,21 @@ html.paper body::before {
     url('/paper-dark.webp') repeat 0 0 / 128px 128px,
     var(--page-fade);
 }
+/* Desktop (29 Dec): #101010 to #181818 is only eight shades, so on a wide screen each one showed as a
+   stripe. Here the gradient runs over 75 lighter shades and a fine grain multiplies it back down to the
+   same darkness, so neighbouring shades mix instead of meeting at a line. Same colours, painted once.
+   One grain dot has to be one screen pixel: any stretching blurs it and the stripes come back */
+@media (min-width: 901px) {
+  html.paper { --grain-size: 128px; --fade-fine: linear-gradient(to top right, #979797 15%, color-mix(in srgb, #e2e2e2 5.4%, #979797) 27.8%, color-mix(in srgb, #e2e2e2 20.6%, #979797) 40.5%, color-mix(in srgb, #e2e2e2 42.2%, #979797) 53.2%, color-mix(in srgb, #e2e2e2 65.5%, #979797) 66%, color-mix(in srgb, #e2e2e2 85.4%, #979797) 78.8%, color-mix(in srgb, #e2e2e2 97.6%, #979797) 91.5%, #e2e2e2 100%); }
+  html.paper body::before {
+    background:
+      url('/paper-dark.webp') repeat 0 0 / 128px 128px,
+      url('/fade-grain.webp') repeat 0 0 / var(--grain-size) var(--grain-size),
+      var(--fade-fine);
+    background-blend-mode: normal, multiply, normal;
+  }
+}
+@media (min-width: 901px) and (min-resolution: 1.75dppx) { html.paper { --grain-size: 64px; } }
 /* MOCKUP (journey): a clean surface that covers the paper grain in the last chapter */
 .clean-surface {
   position: fixed;
@@ -342,6 +357,12 @@ html.paper body::before {
   transition: opacity 900ms var(--ease);
 }
 html.is-clean .clean-surface { opacity: 1; }
+@media (min-width: 901px) {
+  .clean-surface {
+    background: url('/fade-grain.webp') repeat 0 0 / var(--grain-size) var(--grain-size), linear-gradient(0deg, #979797 15%, color-mix(in srgb, #e2e2e2 5.4%, #979797) 27.8%, color-mix(in srgb, #e2e2e2 20.6%, #979797) 40.5%, color-mix(in srgb, #e2e2e2 42.2%, #979797) 53.2%, color-mix(in srgb, #e2e2e2 65.5%, #979797) 66%, color-mix(in srgb, #e2e2e2 85.4%, #979797) 78.8%, color-mix(in srgb, #e2e2e2 97.6%, #979797) 91.5%, #e2e2e2 100%);
+    background-blend-mode: multiply, normal;
+  }
+}
 
 /* Eased fades (22 Dec): every shade fades out on the same curve (a sine ease in and out) instead of
    a straight line, so no edge shows where it starts or stops. Set --from and --to (where it fades)
