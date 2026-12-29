@@ -695,12 +695,61 @@
       img.addEventListener('load', go, { once: true });
       img.addEventListener('error', () => img.getAnimations().forEach((a) => a.cancel()), { once: true });
     };
+    // A picture drawn in (30 Dec): its outline and cross first, the same as the home cards' wireframe, then the
+    // picture fades up where it is. Nothing grows or moves. The outline goes up as soon as the block is reached,
+    // so there's never an empty space, and it holds the place if the picture is still loading
+    const LINE = 'cubic-bezier(0.4, 0, 0.2, 1)';
+    const outline = (box: HTMLElement, m: HTMLElement, d: number) => {
+      const o = box.getBoundingClientRect(), b = m.getBoundingClientRect(), w = b.width, h = b.height;
+      const layer = document.createElement('span');
+      layer.setAttribute('aria-hidden', 'true');
+      layer.className = 'm-outline';
+      layer.style.cssText = `position:absolute;left:${b.left - o.left}px;top:${b.top - o.top}px;width:${w}px;height:${h}px;overflow:hidden;pointer-events:none;z-index:1`;
+      const bar = (css: string, from: string, delay: number, duration: number, turn = '') => {
+        const l = document.createElement('span');
+        l.style.cssText = `position:absolute;background:${turn ? '#3a3a3a' : 'var(--stroke)'};${css}`; l.style.transform = turn || 'none';
+        layer.append(l);
+        l.animate([{ transform: `${turn} ${from}` }, { transform: `${turn} scale(1)` }], { duration, delay: d + delay, easing: LINE, fill: 'backwards' });
+      };
+      // along the top and down the left together, meeting at the far corner, then the cross, quieter
+      bar('left:0;top:0;width:100%;height:1px;transform-origin:0 0', 'scaleX(0)', 0, 200);
+      bar('left:0;top:0;width:1px;height:100%;transform-origin:0 0', 'scaleY(0)', 0, 140);
+      bar('right:0;top:0;width:1px;height:100%;transform-origin:0 0', 'scaleY(0)', 150, 140);
+      bar('left:0;bottom:0;width:100%;height:1px;transform-origin:0 0', 'scaleX(0)', 100, 200);
+      const len = Math.hypot(w, h), a = Math.atan2(h, w);
+      bar(`left:0;top:0;width:${len}px;height:1px;transform-origin:0 0`, 'scaleX(0)', 110, 220, `rotate(${a}rad)`);
+      bar(`left:0;bottom:0;width:${len}px;height:1px;transform-origin:0 100%`, 'scaleX(0)', 150, 220, `rotate(${-a}rad)`);
+      box.append(layer);
+      return layer;
+    };
+    const drawIn = (e: HTMLElement) => {
+      showNow(e);
+      const lead = performance.now() - lastHeading < 300 ? 80 : 0;   // right after a title, the title leads
+      if (getComputedStyle(e).position === 'static') e.style.position = 'relative';
+      [...e.querySelectorAll<HTMLElement>('img, video')].filter((m) => {
+        const b = m.getBoundingClientRect();
+        return b.width > 40 && b.left < window.innerWidth - 8 && getComputedStyle(m).visibility !== 'hidden';
+      }).forEach((m, k) => {
+        const d = lead + Math.min(k, 3) * 60;
+        const hold = m.animate([{ opacity: 0 }, { opacity: 0 }], { duration: 10000, fill: 'none' });
+        const layer = outline(e, m, d);
+        const loaded = !(m instanceof HTMLImageElement) ? Promise.resolve()
+          : m.complete ? ready([m]) : new Promise((ok) => { m.addEventListener('load', ok, { once: true }); m.addEventListener('error', ok, { once: true }); setTimeout(ok, 9500); });
+        Promise.all([loaded, new Promise((ok) => setTimeout(ok, d + 400))]).then(() => {
+          hold.cancel();
+          m.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 320, easing: 'cubic-bezier(0.23, 1, 0.32, 1)' });
+          layer.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 150, easing: 'ease-out', fill: 'forwards' }).onfinish = () => layer.remove();
+        });
+      });
+    };
     const imageBlocks: { el: HTMLElement; imgs: HTMLImageElement[] }[] = [];
     // Calmer pictures (30 Dec): only the finished work at the top and the first picture of each
     // chapter make an entrance, so it means "new chapter". The rest are simply there: on Momentum+ the same move used to play 19 times
+    const DRAW_ALL = false;
     const opened = new Set<HTMLElement>();
     const opens = (e: HTMLElement) => {
       const part = e.parentElement!;
+      if (DRAW_ALL) return true;
       if (opened.has(part)) return false;
       opened.add(part);
       return true;
@@ -749,13 +798,7 @@
           beats.push({ el: side, hit: TEXT, skip: () => showNow(side), run: () => textIn(side) });
         }
         if (!opens(e)) { settle(e, imgs); return; }
-        // Phones: a picture starts as soon as the text does. At 70% a reader who stopped just before one was
-        // left with an empty lower screen
-        beats.push({ el: e, hit: vw() <= 900 ? TEXT : undefined, skip: () => showNow(e), run: () => {
-          // the block (captions, dots) fades as usual; each visible image gets the image entrance
-          fadeIn(e, 0, 450, 10);
-          imgs.forEach((img) => revealImage(img, 80));   // images in a group arrive together
-        } });
+        beats.push({ el: e, hit: TEXT, skip: () => showNow(e), run: () => drawIn(e) });
       } else {
         beats.push({ el: e, hit: TEXT, skip: () => showNow(e), run: () => textIn(e) });
       }
