@@ -163,6 +163,13 @@ const tags = tagLabels(project.tags, lang);
     .band--tall { --clear: 497px; --room: min(100% - var(--clear), 50% + 690px - var(--clear)); }
     .band--tall .band__img { left: auto; right: 0; width: min(1900px, calc(var(--room) / 0.675)); transform-origin: right center; }
     .band--tall.band--next { --clear: 535px; }   /* its arrow follows the title */
+    /* Whole logos (30 Dec): cropped, the white Momentum+ plus ran straight into the white Campus Culture logo below it.
+       The art is held to a size where 90% of its height shows, and each picture sits where its logo has room above and
+       below. Big monitors get a slightly taller band, so the devices don't end up small */
+    .band--tall:not(.band--next) { --h: clamp(294px, 294px + (100vw - 1440px) * 0.1375, 360px); height: var(--h); }
+    .band--tall:not(.band--next) .band__img { width: min(var(--h) * 4.15, var(--room) / 0.675); object-position: right 47%; }
+    .band--tall:not(.band--next):is([data-slug='momentum'], [data-slug='artikulate']) .band__img { object-position: right 100%; }
+    .band--tall:not(.band--next)[data-slug='campus-culture'] .band__img { object-position: right 0; }
   }
   /* Under 1260px the band gets shorter with the art, so nothing is cut */
   @media (min-width: 901px) and (max-width: 1260px) {
