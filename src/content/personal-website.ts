@@ -183,7 +183,7 @@ const study: CaseStudyBody = {
           words: { first: 'Mock-up 1', second: 'Mock-up 2', live: 'On the site', kind: 'Web & Graphics' },
           text: ['I wanted the site finished before adding motion, but I couldn\'t predict what motion it needed until I saw it move, so I started designing motion before the site was done. The idea stayed the same: projects first, motion second. What changed was realising the website is one of my case studies too, and on this case study, the motion is part of the project.', 'The motion speaks Figma\'s language, but it wasn\'t all made in Figma. I mocked ideas up there, then gave Claude examples of how I wanted them to move and directed it from there. The site borrows that language: cursors with name tags, selection boxes, frames drawn corner to corner, text typed in line by line. The cursors are me; Hannah, who I designed Momentum+ with; and Claude in orange. Hannah\'s cursor draws the frame, and mine drops the image in. Figma\'s checkerboard for an empty frame holds the space until the image lands.'],
         },
-        { type: 'video', clip: { src: '/videos/personal-website/motion-hero.mp4', poster: '/videos/personal-website/motion-hero.webp', label: 'The Momentum+ title typing in and its tags landing', width: 1800, height: 762 } },
+        { type: 'video', clip: { src: '/videos/personal-website/motion-hero-60.mp4', poster: '/videos/personal-website/motion-hero-60.webp', label: 'The Momentum+ title typing in and its tags landing', width: 1800, height: 762 } },
         {
           type: 'live', piece: 'rule',
           label: 'A line of text eases up to a red line and stops on it. A picture, a tag and an arrow go a little past theirs and settle back. The curve of each is drawn beside it',
@@ -192,9 +192,9 @@ const study: CaseStudyBody = {
           rest: ['The home page opens with my seal, 周 (Chow), stamped onto a sheet that slides away as the page drops in. The paper grain started with an earlier pencil sketch of the seal and now runs across the whole site. On ARtikulate, the onboarding prototype rebuilds my Figma Smart Animate from a screen recording, so people can tap through it instead of reading about it.'],
         },
         { type: 'videos', clips: [
-          { src: '/videos/personal-website/motion-frame.mp4', poster: '/videos/personal-website/motion-frame.webp', label: "Hannah's cursor draws a frame over Figma's checkerboard, then Jacky's cursor drops the image in", caption: 'Hannah draws the frame, I drop the image in', width: 1200, height: 800 },
-          { src: '/videos/personal-website/motion-intro.mp4', poster: '/videos/personal-website/motion-intro.webp', label: 'On a phone, the 周 seal is stamped onto a pale sheet, then the home page drops in and the first project card draws itself in', caption: 'The seal intro', width: 1200, height: 800 },
-          { src: '/videos/personal-website/motion-proto.mp4', poster: '/videos/personal-website/motion-proto.webp', label: 'The ARtikulate onboarding prototype, from the welcome screen to choosing Hong Kong', caption: 'The ARtikulate prototype', width: 1200, height: 800 },
+          { src: '/videos/personal-website/motion-frame-60.mp4', poster: '/videos/personal-website/motion-frame-60.webp', label: "Hannah's cursor draws a frame over Figma's checkerboard, then Jacky's cursor drops the image in", caption: 'Hannah draws the frame, I drop the image in', width: 1080, height: 720 },
+          { src: '/videos/personal-website/motion-intro-60.mp4', poster: '/videos/personal-website/motion-intro-60.webp', label: 'On a phone, the 周 seal is stamped onto a pale sheet, then the home page drops in and the first project card draws itself in', caption: 'The seal intro', width: 1080, height: 720 },
+          { src: '/videos/personal-website/motion-proto-60.mp4', poster: '/videos/personal-website/motion-proto-60.webp', label: 'The ARtikulate onboarding prototype, from the welcome screen to choosing Hong Kong', caption: 'The ARtikulate prototype', width: 1080, height: 720 },
         ] },
         { type: 'h2', text: 'My Future Goals' },
         {
