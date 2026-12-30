@@ -11,7 +11,7 @@ const study: CaseStudyBody = {
   heroShade: 0.45,   // white text on the band colour alone measured under 4.5:1
   seoDescription: 'Case study: brand identity, spec sheet and website design for Campus Culture, a student app startup for NZ and Australian campuses.',
   roleText: [
-    'I came on as Graphic Design Lead, later extending into UX/UI, responsible for building out the brand identity and directing the graphic design side, as well as wireframing the website through weekly sessions with the founder, Ethan.',
+    'I came on as Graphic Design Lead and later extended into UX/UI. I built out the brand identity and directed the graphic design side. I also wireframed the website through weekly sessions with the founder, Ethan.',
   ],
   chapters: [
     { name: 'Brand Identity', nameZh: '品牌识别' },
@@ -36,7 +36,7 @@ const study: CaseStudyBody = {
           type: 'media', side: 'left',
           img: img('02-scattered', 'Two Campus Culture Instagram grids showing posts with Blob in different styles'),
           heading: 'Scattered, Not Systematic',
-          text: ['Blob exists as a vessel for the brand, meant to carry community, friendliness and reliability into everything Campus Culture makes. When I came on, that purpose was already there, but the execution wasn\'t. Blob was being added onto assets rather than built into them, and the real challenge was working out how to manipulate different media formats (posts, stories, print) so Blob felt native to each one rather than pasted on top. On top of that, the palette carried a yellow that didn\'t fit the identity, and there was nothing to guide any of these decisions beyond a spec sheet that existed in name only.'],
+          text: ['Blob exists as a vessel for the brand, meant to carry community, friendliness and reliability into everything Campus Culture makes. When I came on, that purpose was already there, but the execution wasn\'t. Blob was being added onto assets rather than built into them. The real challenge was working out how to manipulate different media formats (posts, stories, print) so Blob felt native to each one rather than pasted on top. On top of that, the palette carried a yellow that didn\'t fit the identity, and there was nothing to guide any of these decisions beyond a spec sheet that existed in name only.'],
         },
         {
           type: 'media', side: 'right',

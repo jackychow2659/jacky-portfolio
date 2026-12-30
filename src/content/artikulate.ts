@@ -140,10 +140,10 @@ const study: CaseStudyBody = {
         {
           type: 'viewer',
           imgs: [
-            img('15-design-system-1-v2', 'Type scale using Nunito and Inter'),
+            img('15-design-system-1-v3', 'Type scale using Nunito and Inter'),
             img('16-design-system-2-v2', 'Primary, secondary and media buttons in their different states'),
             img('17-design-system-3-v3', 'Input fields in normal, focus, error and disabled states'),
-            img('18-design-system-4-v3', 'Colour palette with blues, whites, shadows and a gradient'),
+            img('18-design-system-4-v4', 'Colour palette with blues, whites, shadows and a gradient'),
             img('19-design-system-5-v2', 'Icon sizes at 72, 37 and 32 pixels on their grids'),
             img('19-design-system-5b', 'Essential icon set, status icons and loaders'),
             img('20-design-system-6-v2', 'Content cards for speaking, writing, listening, reading, and AR and AI'),

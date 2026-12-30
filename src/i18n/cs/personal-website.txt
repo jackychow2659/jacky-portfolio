@@ -35,8 +35,8 @@ ZH: 之后
 EN: How Auto Layout & Variables Helped
 ZH: 自动布局和变量带来了什么
 
-EN: It clicked halfway through building the Momentum+ page, while making components. I understood how to make them functional rather than just fit the page. That sped up the process, since I no longer adjusted every box by hand, and it let me design with responsiveness in mind. I didn't want to use that skill on one project and leave it there, so I carried it over to my portfolio. The site is meant to show my current skill level and my ability to take a concept through to a working design. It was also a low-risk place to push the skill further. My first iteration was built with auto layout alone, and it showed: spacing errors, type that was too heavy and no responsive thinking.
-ZH: 做 Momentum+ 页面做到一半、在做组件的时候，我突然开窍了。我明白了怎么让组件真正发挥作用，而不只是刚好放进页面里。这加快了整个过程，因为我不再需要手动调整每一个框，也让我能在设计时就考虑响应式。我不想只在一个项目里用这个技能就放下，所以把它带到了我的作品集上。这个网站是要展示我现在的能力水平，以及把一个概念做成可用设计的能力。它也是一个风险较低、能进一步磨练这个技能的地方。我的第一版只用了自动布局，问题也显而易见：间距错误、字体太粗、完全没有考虑响应式。
+EN: It clicked halfway through building the Momentum+ page, while making components. I understood how to make them functional rather than just fit the page. That sped up the process, since I no longer adjusted every box by hand, and it let me design with responsiveness in mind. I didn't want to use that skill on one project and leave it there, so I carried it over to my portfolio. It was also a low-risk place to push the skill further. My first iteration was built with auto layout alone, and it showed: spacing errors, type that was too heavy and no responsive thinking.
+ZH: 做 Momentum+ 页面做到一半、在做组件的时候，我突然开窍了。我明白了怎么让组件真正发挥作用，而不只是刚好放进页面里。这加快了整个过程，因为我不再需要手动调整每一个框，也让我能在设计时就考虑响应式。我不想只在一个项目里用这个技能就放下，所以把它带到了我的作品集上。它也是一个风险较低、能进一步磨练这个技能的地方。我的第一版只用了自动布局，问题也显而易见：间距错误、字体太粗、完全没有考虑响应式。
 
 EN: Auto layout came out of a practical need. On Momentum+, Hannah was stronger in Framer and I was stronger in Figma, so we needed something between the two. A plugin existed that bridged them, but it was built entirely on auto layout. I had used auto layout before, but only in the literal sense: I built pages and layouts, then used it to tidy and even them out. I taught Hannah what I knew, which wasn't much, and that showed me how little I understood. It sent me down a rabbit hole of learning how auto layout is meant to be used.
 ZH: 自动布局是出于实际需要。在做 Momentum+ 的时候，Hannah 更擅长 Framer，我更擅长 Figma，所以我们需要一个连接两者的东西。当时有一个插件可以打通两者，但它完全建立在自动布局之上。我以前用过自动布局，但只是字面意义上的用法：先搭好页面和布局，再用它来整理和对齐。我把我知道的教给了 Hannah，其实也没多少，这让我意识到自己懂得太少了。于是我一头扎进去，去学自动布局本来应该怎么用。
@@ -74,8 +74,11 @@ ZH: 编写规范
 EN: The spec started from the principle that the site should stay in the background and let the work speak for itself. Too many weights and sizes pull attention onto less important details, so I limited both. For type, I chose Nunito Sans. The sizes started from the generic type scale in Figma's interface. I was advised to use multiples of 4, since it's a number that divides evenly and a lot can be built from it. I applied it for consistency, which left five sizes: 48, 32, 24, 20 and 16.
 ZH: 规范的出发点是：网站应该退到背景里，让作品自己说话。字重和字号太多，会把注意力拉到不那么重要的细节上，所以我对两者都做了限制。字体我选了 Nunito Sans。字号从 Figma 界面里的通用字号层级开始。有人建议我用 4 的倍数，因为这个数可以整除，能衍生出很多东西。我为了统一而采用了它，最后剩下五个字号：48、32、24、20 和 16。
 
-EN: Spacing runs separately, on a base unit of 8. Spacing has four steps: 96 between sections, 48 for headers, 24 between blocks and 16 for tight groups. #575757 is now used only for strokes, and muted text uses #999999. I tested a wider range of weights and cut it down to three: Bold for h1 and h2, Semibold for h3, and Regular for body and captions. Extra Light and Light failed the visibility test on Campus Culture. Paired with a very light colour, the thin strokes made the text almost unreadable. Medium wasn't bad; it just had no job once hierarchy came from the heavier weights and colour. Black didn't fit, because Bold and Semibold already covered everything I needed.
-ZH: 间距单独一套，以 8 为基本单位，分四级：区块之间 96，标题 48，内容块之间 24，紧凑组合 16。#575757 现在只用于描边，次要文字用 #999999。我测试了更多字重，最后精简到三种：h1 和 h2 用粗体，h3 用半粗体，正文和说明文字用常规体。特细和细体在 Campus Culture 页面的可见度测试中没有通过，配上很浅的颜色，细笔画让文字几乎无法阅读。中等字重并不差，只是当层级已经由更粗的字重和颜色来区分时，它就没有用武之地了。特粗不合适，因为粗体和半粗体已经能满足我所有的需要。
+EN: Spacing runs separately, on a base unit of 8. Spacing has four steps: 96 between sections, 48 for headers, 24 between blocks and 16 for tight groups. #575757 is now used only for strokes, and muted text uses #999999.
+ZH: 间距单独一套，以 8 为基本单位，分四级：区块之间 96，标题 48，内容块之间 24，紧凑组合 16。#575757 现在只用于描边，次要文字用 #999999。
+
+EN: I tested a wider range of weights and cut it down to three: Bold for h1 and h2, Semibold for h3, and Regular for body and captions. Extra Light and Light failed the visibility test on Campus Culture. Paired with a very light colour, the thin strokes made the text almost unreadable. Medium wasn't bad; it just had no job once hierarchy came from the heavier weights and colour. Black didn't fit, because Bold and Semibold already covered everything I needed.
+ZH: 我测试了更多字重，最后精简到三种：h1 和 h2 用粗体，h3 用半粗体，正文和说明文字用常规体。特细和细体在 Campus Culture 页面的可见度测试中没有通过，配上很浅的颜色，细笔画让文字几乎无法阅读。中等字重并不差，只是当层级已经由更粗的字重和颜色来区分时，它就没有用武之地了。特粗不合适，因为粗体和半粗体已经能满足我所有的需要。
 
 EN: Building It
 ZH: 搭建
@@ -180,7 +183,7 @@ EN: I wanted the site finished before adding motion, but I couldn't predict what
 ZH: 我原本想先把网站做完再加动效，但在看到它动起来之前，我没办法预判它需要什么样的动效，所以在网站完成之前我就开始设计动效了。想法没有变：作品优先，动效其次。变的是我意识到这个网站本身也是我的案例之一，而在这个案例里，动效就是作品的一部分。
 
 EN: The motion speaks Figma's language, but it wasn't all made in Figma. I mocked ideas up there, then gave Claude examples of how I wanted them to move and directed it from there. The site borrows that language: cursors with name tags, selection boxes, frames drawn corner to corner, text typed in line by line. The cursors are me; Hannah, who I designed Momentum+ with; and Claude in orange. Hannah's cursor draws the frame, and mine drops the image in. Figma's checkerboard for an empty frame holds the space until the image lands.
-ZH: 动效用的是 Figma 的语言，但并不都是在 Figma 里做的。我先在 Figma 里做出想法的样稿，然后把我想要的动效示例交给 Claude，再一步步指导它完成。网站借用了这套语言：带名字标签的光标、选择框、从一角拉到另一角的画框，以及一行行打出来的文字。光标分别是我、和我一起设计 Momentum+ 的 Hannah，以及橙色的 Claude。Hannah 的光标画出画框，我的光标把图片放进去。图片落下之前，Figma 空画框的棋盘格会先占住这个位置。
+ZH: 动效用的是 Figma 的语言，但并不都是在 Figma 里做的。我先在 Figma 里做出想法的设计稿，然后把我想要的动效示例交给 Claude，再一步步指导它完成。网站借用了这套语言：带名字标签的光标、选择框、从一角拉到另一角的画框，以及一行行打出来的文字。光标分别是我、和我一起设计 Momentum+ 的 Hannah，以及橙色的 Claude。Hannah 的光标画出画框，我的光标把图片放进去。图片落下之前，Figma 空画框的棋盘格会先占住这个位置。
 
 EN: One rule: objects have give, text doesn't. Anything you read, and anything as wide as the screen, eases in on the same two curves and stops where it belongs. Tags, images and arrows behave more like objects, so they land on a spring, and the further one travels, the less it bounces. Anything you press springs too: a pressed card or band darkens in a deeper shade of its own colour as its picture eases in, then springs back on release, after Apple's touch feedback. On desktop, cards and images also borrow Figma's blue hover outline. Consistency won over anything that only looked good on its own. With reduced motion turned on, nothing moves: each part simply fades in.
 ZH: 只有一条规则：物件有弹性，文字没有。需要阅读的内容，以及和屏幕一样宽的元素，都用同样的两条缓动曲线入场，到位就停。标签、图片和箭头更像实物，所以会带着弹性落位，移动得越远，回弹越小。按下的东西也有弹性：按住卡片或横幅时，它会以自身颜色更深的色调暗下来，图片微微收回，松手后再弹回原位，参考了 Apple 的触控反馈。在电脑上，卡片和图片还借用了 Figma 悬停时的蓝色轮廓。一致性胜过任何单独看起来好看的效果。开启“减少动态效果”后，页面不会有任何移动，每个部分只是淡入。
@@ -252,13 +255,13 @@ EN: Wireframing
 ZH: 线框图
 
 EN: Jacky's cursor draws a second mock-up, links the two and sets the easing between them. Then Claude's cursor plays the move on the site
-ZH: Jacky 的光标画出第二张样稿，把两张连起来，并设定中间的缓动。随后 Claude 的光标在网站上播放这个动作
+ZH: Jacky 的光标画出第二张设计稿，把两张连起来，并设定中间的缓动。随后 Claude 的光标在网站上播放这个动作
 
 EN: Mock-up 1
-ZH: 样稿 1
+ZH: 设计稿 1
 
 EN: Mock-up 2
-ZH: 样稿 2
+ZH: 设计稿 2
 
 EN: On the site
 ZH: 网站上

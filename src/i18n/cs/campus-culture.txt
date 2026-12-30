@@ -5,7 +5,7 @@
 EN: Brand Identity
 ZH: 品牌识别
 
-EN: Blob exists as a vessel for the brand, meant to carry community, friendliness and reliability into everything Campus Culture makes. When I came on, that purpose was already there, but the execution wasn't. Blob was being added onto assets rather than built into them, and the real challenge was working out how to manipulate different media formats (posts, stories, print) so Blob felt native to each one rather than pasted on top. On top of that, the palette carried a yellow that didn't fit the identity, and there was nothing to guide any of these decisions beyond a spec sheet that existed in name only.
+EN: Blob exists as a vessel for the brand, meant to carry community, friendliness and reliability into everything Campus Culture makes. When I came on, that purpose was already there, but the execution wasn't. Blob was being added onto assets rather than built into them. The real challenge was working out how to manipulate different media formats (posts, stories, print) so Blob felt native to each one rather than pasted on top. On top of that, the palette carried a yellow that didn't fit the identity, and there was nothing to guide any of these decisions beyond a spec sheet that existed in name only.
 ZH: Blob 是品牌的载体，要把社群感、亲和力和可靠感带进 Campus Culture 做的每一样东西。我加入的时候，这个目的已经有了，但执行没有跟上。Blob 是被加到素材上，而不是融入其中。真正的挑战，是弄清楚如何处理不同的媒体格式（帖子、快拍、印刷品），让 Blob 在每一种格式里都像是原生的，而不是贴上去的。除此之外，配色里有一种黄色和品牌识别不搭，而且除了一份有名无实的规范表之外，没有任何东西可以指导这些决定。
 
 EN: Scattered, Not Systematic
