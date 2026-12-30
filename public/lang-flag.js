@@ -4,7 +4,7 @@
 // "Board" (Jacky's pick out of four, 26 Dec): 文 and A trade places on a spring, and the lines of text
 // roll over one after another, like a departures board. The other three (Flip, Ripple, Quiet) are
 // in the history at d6278c7. ?lang-style=0 turns this off for the visit, ?lang-style=auto back on:
-// off, the switch works as it did before (Nav.astro, PageTransitions.astro).
+// off, the switch works as it did before (Nav.astro, PageTransitions.astro). ?lang-style=quiet is the test below.
 //
 // How it works: English and Chinese are separate pages, so this is a cross-document view transition,
 // switched on for this one link only. The page being left names its lines of text and its pictures,
@@ -21,11 +21,15 @@
     var root = document.documentElement, KEY = 'lang-style', GO = 'ls:go';
     try {
       var q = new URLSearchParams(location.search).get('lang-style');
-      if (q === '0') sessionStorage.setItem(KEY, '0');
+      if (q === '0' || q === 'quiet') sessionStorage.setItem(KEY, q);
       else if (q !== null) sessionStorage.removeItem(KEY);
       if (sessionStorage.getItem(KEY) === '0') return;
     } catch (e) {}
     root.setAttribute('data-ls', '');
+    // A lighter switch to try on phones (30 Dec), on with ?lang-style=quiet: the words dissolve in place and only
+    // the button moves. Board gives every line of text a layer of its own, a lot for a phone to draw at once
+    var quiet = false;
+    try { quiet = sessionStorage.getItem(KEY) === 'quiet' && matchMedia('(max-width: 900px)').matches; } catch (e) {}
 
     var still = function () { return matchMedia('(prefers-reduced-motion: reduce)').matches; };
     var norm = function (p) { return p.replace(/\.html$/, '').replace(/\/+$/, '') || '/'; };
@@ -170,7 +174,7 @@
 
     // Names the words and pictures on screen. `prev`: what the other page left behind
     var label = function (side, prev) {
-      if (still()) return { words: [], boxes: {} };
+      if (still() || quiet) return { words: [], boxes: {} };
       // measured before anything is touched
       var blocks = solids(), all = structure(), idx = new Map();
       all.forEach(function (el, i) { idx.set(el, i); });
@@ -237,7 +241,8 @@
     };
     var hand = null;
     var leave = function (was) {
-      hand = { to: norm(new URL(link().href).pathname), t: Date.now(), hot: hand ? hand.hot : false, xy: hand && hand.xy, at: place(), was: was };
+      var ch = document.querySelector('.nav.has-chap .nav__chap-row:last-child .nav__chap-num');
+      hand = { chap: ch ? ch.textContent : (hand && hand.chap) || '', to: norm(new URL(link().href).pathname), t: Date.now(), hot: hand ? hand.hot : false, xy: hand && hand.xy, at: place(), was: was };
       try { sessionStorage.setItem(GO, JSON.stringify(hand)); } catch (e) {}
     };
     var plain = function (e) { return e.button === 0 && !e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey; };
@@ -392,6 +397,23 @@
     };
     document.addEventListener('DOMContentLoaded', light, { once: true });
 
+    // The menu bar shows the chapter you're in from the first frame, not the name first. Its own script
+    // (Nav.astro) does this when it's already running; if it isn't yet, the row is put in for it
+    var chapter = function () {
+      dispatchEvent(new Event('ls:placed'));
+      var nav = document.querySelector('.nav'), win = document.querySelector('.nav__chap-win');
+      if (!got.chap || !nav || !win || nav.hasAttribute('data-chaps')) return;
+      var a = [].find.call(document.querySelectorAll('.pf-band .pf__link'), function (l) { return l.querySelector('.pf__num').textContent === got.chap; });
+      if (!a) return;
+      var row = document.createElement('span'), num = document.createElement('span');
+      row.className = 'nav__chap-row';
+      num.className = 'nav__chap-num';
+      num.textContent = got.chap;
+      row.append(num, a.querySelector('.pf__name').textContent);
+      win.append(row);
+      nav.classList.add('has-chap');
+    };
+
     var done = false;
     var arrive = function (vt) {
       if (done) return;
@@ -401,6 +423,7 @@
       if (!a) return;
       if (got.hot) a.classList.add('ls-hot'); else a.focus({ preventScroll: true });
       line();
+      chapter();
       pictures();
       var over = function () { root.removeAttribute('data-ls-run'); optArr.remove(); ex.remove(); tidy(); };
       if (still()) {

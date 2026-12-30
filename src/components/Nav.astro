@@ -201,9 +201,14 @@ const switchHref = alternate ? otherLangPath(path, lang) : (lang === 'zh' ? '/' 
       window.clearTimeout(timer);
       timer = window.setTimeout(() => show(next, true), 120);
     };
+    win.textContent = '';   // a row the language switch put in before this ran
+    nav.classList.remove('has-chap');
+    nav.setAttribute('data-chaps', '');
     next = where();
     show(next, false);
     window.addEventListener('scroll', read, { passive: true });
+    // Switching language puts the page back where you were: the chapter is there from the first frame
+    window.addEventListener('ls:placed', () => { window.clearTimeout(timer); next = where(); show(next, false); });
     chap.addEventListener('click', (e) => {
       if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
       e.preventDefault();
