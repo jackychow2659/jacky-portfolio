@@ -382,6 +382,8 @@ const imgStyle = (img: Img) => [img.bg ? `background:${img.bg}` : '', img.fit ? 
       will-change: transform;
     }
     :global(.cs__rail) > .cs__img { flex: 0 0 85%; width: auto; }
+    /* Pictures keep their own 3:2. Left to stretch, iPhones made them as tall as a full-width one and cut the sides off */
+    :global(.cs__rail) > img.cs__img { align-self: flex-start; min-width: 0; }
   }
 </style>
 
