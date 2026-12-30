@@ -92,8 +92,8 @@ ZH: Ethan 把合作伙伴、等候名单和社团合作这几页的页面需求�
 EN: Written, Not Designed
 ZH: 写出来的，而不是设计出来的
 
-EN: Email from Ethan with the website page specs written as text
-ZH: Ethan 的邮件，网站页面需求以文字形式写出
+EN: Ethan's spec for one page, all in words: the heading, the supporting copy and the buttons, with seven PDFs attached
+ZH: Ethan 写的一个页面需求，全部是文字：标题、辅助文案和按钮，另附七份 PDF
 
 EN: Working from Ethan's specs meant more than executing someone else's plan. I had to catch structural problems he could not see, like the duplicate buttons and the overwhelming information density, while also building toward a different strategy than the one his specs assumed. He had written a text-only funnel to the app. I believed the website needed to be a destination in its own right. Making that case meant translating his intent into something buildable, without simply overriding it.
 ZH: 按照 Ethan 的需求工作，不只是执行别人的计划。我要发现他看不到的结构问题，比如重复的按钮和过高的信息密度，同时还要朝着一个与他的需求所设想的不同的策略去搭建。他写的是一个纯文字的、把用户导向 App 的漏斗。我认为网站本身就应该是一个目的地。要说服他，就意味着把他的意图转化成可以落地的东西，而不是直接推翻它。
@@ -163,3 +163,27 @@ ZH: 一句话总结
 
 EN: Before the spec sheet, Blob was decoration. Now he forms the basis of the format he's used in.
 ZH: 有规范表之前，Blob 只是装饰。现在，用到他的版式都以他为基础。
+
+EN: A page spec from Ethan
+ZH: Ethan 写的页面需求
+
+EN: With seven PDFs attached
+ZH: 另附七份 PDF
+
+EN: Heading
+ZH: 标题
+
+EN: Keep Your Campus Community in the Loop
+ZH: 让你的校园社群随时了解最新动态
+
+EN: Supporting copy
+ZH: 辅助文案
+
+EN: Share important updates, opportunities and information with students at your university through Campus Culture.
+ZH: 通过 Campus Culture，向你大学的学生分享重要动态、机会和信息。
+
+EN: Buttons
+ZH: 按钮
+
+EN: Post an Announcement and Manage Announcements, with a smaller Register Your Organisation option.
+ZH: “发布公告”和“管理公告”，另有一个较小的“注册你的组织”选项。

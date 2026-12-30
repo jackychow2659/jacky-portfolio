@@ -27,7 +27,7 @@ export function zhSections(slug: string, sections: Section[]): Section[] {
     return v;
   };
   const tm = <T extends string | undefined>(s: T) => (s === undefined ? s : t(s)) as T;
-  const ti = (img: Img): Img => ({ ...img, alt: t(img.alt) });
+  const ti = (img: Img): Img => ({ ...img, alt: t(img.alt), piece: img.piece && { ...img.piece, words: Object.fromEntries(Object.entries(img.piece.words).map(([k, v]) => [k, t(v)])) } });
   const block = (b: Block): Block => {
     switch (b.type) {
       case 'h2': case 'h3': case 'label': return { ...b, text: t(b.text) };

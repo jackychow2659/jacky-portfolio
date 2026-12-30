@@ -56,7 +56,7 @@
     return group ? Array.from(group.querySelectorAll<HTMLImageElement>('img')) : [img];
   }
 
-  document.querySelectorAll<HTMLImageElement>('.ow__row img, .cs img').forEach((img) => {
+  document.querySelectorAll<HTMLImageElement>('.ow__row img, .cs img:not(.cs__drawn img)').forEach((img) => {
     img.addEventListener('click', () => {
       const d = getDialog();
       const track = d.querySelector<HTMLElement>('.ow-lightbox__track')!;

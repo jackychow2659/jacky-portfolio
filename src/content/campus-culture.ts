@@ -1,4 +1,5 @@
 import type { CaseStudyBody, Img } from '../data/types';
+import { drawn } from '../data/drawn';
 
 const img = (name: string, alt: string, extra: Partial<Img> = {}): Img => ({ src: `/images/campus-culture/campus-culture-${name}.webp`, alt, ...extra });
 
@@ -89,7 +90,12 @@ const study: CaseStudyBody = {
       blocks: [
         {
           type: 'media', side: 'left',
-          img: img('12-writes-not-designs', 'Email from Ethan with the website page specs written as text'),
+          img: drawn('spec', 'Ethan\'s spec for one page, all in words: the heading, the supporting copy and the buttons, with seven PDFs attached', {
+            title: 'A page spec from Ethan', foot: 'With seven PDFs attached',
+            k1: 'Heading', v1: 'Keep Your Campus Community in the Loop',
+            k2: 'Supporting copy', v2: 'Share important updates, opportunities and information with students at your university through Campus Culture.',
+            k3: 'Buttons', v3: 'Post an Announcement and Manage Announcements, with a smaller Register Your Organisation option.',
+          }),
           heading: 'Written, Not Designed',
           text: ['Ethan generated the page specs for Partnerships, Waitlist and Club Partnerships as text, section by section. He knows the platform, but not design, so the only context I had for each page was a text-based description of what he wanted.'],
         },

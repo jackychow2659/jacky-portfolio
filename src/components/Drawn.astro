@@ -1,0 +1,307 @@
+---
+// Process pictures redrawn in the site's own style (30 Dec): survey, user flow, page spec, layers,
+// tokens, contrast check, rules and timeline. Real text and boxes rather than screenshots, so they're
+// sharp at any size, readable on phones and translated. They don't move by themselves; Motion.astro
+// brings them in the way it does a picture.
+//
+// Beside text they fill a 640 by 427 frame and grow if the words need more. The two full-width ones
+// (flow, timeline) have a second, upright layout for narrow spaces.
+import type { DrawnName } from '../data/types';
+interface Props { name: DrawnName; words: Record<string, string>; label: string }
+const { name, words: w, label } = Astro.props;
+const pct = (n: number) => `${+(n * 100).toFixed(2)}%`;
+
+// ---------- user flow ----------
+// Each step: column, row, words, and what it is: an action, a page, or where AR and AI come in
+const steps: Record<string, [number, number, 'action' | 'page' | 'ai']> = {
+  register: [0, 1, 'action'], language: [1, 1, 'page'],
+  preferences: [2, 0, 'action'], settings: [2, 1, 'action'], arSetup: [2, 2, 'action'],
+  traditional: [3, 0, 'ai'], progress: [3, 1, 'page'], arLearning: [3, 2, 'ai'],
+  help: [4, 0, 'page'], review: [4, 1, 'action'], talk: [4, 2, 'ai'],
+  done: [5, 1, 'page'],
+};
+const links = [['register', 'language'], ['language', 'preferences'], ['language', 'settings'], ['language', 'arSetup'], ['preferences', 'traditional'], ['traditional', 'help'], ['traditional', 'progress'], ['settings', 'progress'], ['progress', 'review'], ['review', 'done'], ['arSetup', 'arLearning'], ['arLearning', 'progress'], ['arLearning', 'talk'], ['talk', 'review']];
+// The same chart twice: across on wide screens, down on narrow ones
+const chart = (down: boolean) => {
+  const NW = down ? 98 : 166, NH = down ? 84 : 74, GX = down ? 14 : 41.6, GY = down ? 26 : 44;
+  const at = (k: string) => { const [c, r] = steps[k]; const [x, y] = down ? [r, c] : [c, r]; return [x * (NW + GX), y * (NH + GY)]; };
+  const tip = (x: number, y: number, dx: number, dy: number) => dx ? `M${x} ${y}l${-7 * dx} -4.5v9z` : `M${x} ${y}l-4.5 ${-7 * dy}h9z`;
+  const lines = links.map(([a, b]) => {
+    const [ax, ay] = at(a).map((v, i) => v + (i ? NH : NW) / 2), [bx, by] = at(b).map((v, i) => v + (i ? NH : NW) / 2);
+    const dx = Math.sign(bx - ax), dy = Math.sign(by - ay);
+    if (ay === by) return { d: `M${ax + dx * NW / 2} ${ay}H${bx - dx * (NW / 2 + 6)}`, tip: tip(bx - dx * (NW / 2 + 1), by, dx, 0) };
+    if (ax === bx) return { d: `M${ax} ${ay + dy * NH / 2}V${by - dy * (NH / 2 + 6)}`, tip: tip(bx, by - dy * (NH / 2 + 1), 0, dy) };
+    return down
+      ? { d: `M${ax} ${ay + NH / 2}V${ay + NH / 2 + GY / 2}H${bx}V${by - NH / 2 - 6}`, tip: tip(bx, by - NH / 2 - 1, 0, 1) }
+      : { d: `M${ax + NW / 2} ${ay}H${ax + NW / 2 + GX / 2}V${by}H${bx - NW / 2 - 6}`, tip: tip(bx - NW / 2 - 1, by, 1, 0) };
+  });
+  return { down, W: down ? 322 : 1204, H: down ? 6 * NH + 5 * GY : 3 * NH + 2 * GY, lines, nodes: Object.keys(steps).map((k) => ({ k, kind: steps[k][2], x: at(k)[0], y: at(k)[1] })) };
+};
+const charts = name === 'flow' ? [chart(false), chart(true)] : [];
+
+// ---------- timeline ----------
+// 1 July to 31 December 2026. The design phases are from Jacky's notes, to the nearest week or so
+const day = (m: number, d: number) => [0, 31, 62, 92, 123, 153][m - 7] + d - 1;
+const of = (d: number) => pct(d / 184);
+const LIVE = day(12, 4);
+const phases = [
+  { k: 'draft', from: day(7, 1), to: day(8, 20), top: 0, tall: 44 },
+  { k: 'audit', from: day(8, 12), to: day(9, 8), top: 45, tall: 20 },
+  { k: 'system', from: day(8, 30), to: day(9, 20), top: 66, tall: 18 },
+  { k: 'pages', from: day(9, 8), to: LIVE, top: 85, tall: 70 },
+  { k: 'built', from: LIVE, to: 184, top: LIVE, tall: 184 - LIVE },
+];
+const months = ['jul', 'aug', 'sep', 'oct', 'nov', 'dec'].map((k, i) => ({ k, at: day(7 + i, 1) }));
+
+// ---------- contrast ----------
+const ratio = (r: number) => pct((r - 1) / 6);   // the scale runs from 1:1 to 7:1
+
+// ---------- layers, from the first Figma file ----------
+const layers: [number, string][] = [[0, 'frame 25'], [1, 'frame 32'], [2, 'frame 28'], [3, 'text'], [4, 'Momentum+'], [3, 'text'], [3, 'frame 32'], [4, 'Frame 32'], [5, 'Frame 33'], [6, 'text'], [6, 'Rectangle 39'], [6, 'text'], [6, 'Rectangle 38']];
+const spacing = [['space-section', 96], ['space-header', 48], ['space-block', 24], ['space-tight', 16]];
+const type = [['h1', 48], ['h2', 32], ['h3', 24], ['body', 20], ['body-muted', 20], ['caption', 16]];
+---
+<div class:list={['ex', `ex--${name}`]} role="img" aria-label={label}>
+  <div class="ex__in" aria-hidden="true">
+    {name === 'survey' && (
+      <>
+        <div>
+          <p class="sv-q">{w.question}</p>
+          <p class="ex__small">{w.count}</p>
+          <div class="sv-list">
+            {[['68%', w.yes, 'yes'], ['20%', w.maybe, 'maybe'], ['12%', w.no, 'no']].map(([n, says, k]) => (
+              <p class="sv-row"><b>{n}</b><span><i class={`sv-key sv-key--${k}`} />{says}</span></p>
+            ))}
+          </div>
+        </div>
+        <img class="sv-people" src="/images/artikulate/artikulate-08-survey-people.webp" alt="" width="264" height="264" loading="lazy" decoding="async" />
+      </>
+    )}
+
+    {name === 'flow' && (
+      <>
+        <div class="fl-key">
+          {[['action', w.keyAction], ['page', w.keyPage], ['ai', w.keyAi]].map(([k, says]) => <span class="ex__small"><i class={`fl-dot fl-dot--${k}`} />{says}</span>)}
+        </div>
+        {charts.map((c) => (
+          <div class:list={['fl-chart', c.down ? 'fl-chart--down' : 'fl-chart--across']} style={`--w:${c.W};--h:${c.H}`}>
+            <svg viewBox={`0 0 ${c.W} ${c.H}`}>{c.lines.map((l) => <><path d={l.d} /><path class="fl-tip" d={l.tip} /></>)}</svg>
+            {c.nodes.map((n) => <span class={`fl-node fl-node--${n.kind}`} style={`--x:${+n.x.toFixed(1)};--y:${n.y}`}>{w[n.k]}</span>)}
+          </div>
+        ))}
+      </>
+    )}
+
+    {name === 'spec' && (
+      <>
+        <p class="ex__small">{w.title}</p>
+        <div class="sp-list">
+          {[[w.k1, w.v1], [w.k2, w.v2], [w.k3, w.v3]].map(([k, v]) => <p class="sp-row"><span class="sp-k">{k}</span><span class="sp-v">{v}</span></p>)}
+        </div>
+        <p class="ex__small">{w.foot}</p>
+      </>
+    )}
+
+    {name === 'layers' && layers.map(([deep, says]) => <p class:list={['ly', { 'ly--quiet': !/^(f|r)/i.test(says) }]} style={`--deep:${deep}`}>{says}</p>)}
+
+    {name === 'tokens' && [[w.spacing, spacing], [w.type, type]].map(([head, rows]) => (
+      <div>
+        <p class="ex__small">{head as string}</p>
+        {(rows as [string, number][]).map(([k, v]) => <p class="tk">{k}<span>{v}</span></p>)}
+      </div>
+    ))}
+
+    {name === 'contrast' && (
+      <>
+        {[['old', '2.3:1', w.before], ['new', '5.9:1', w.after]].map(([k, n, says]) => (
+          <div class={`cx cx--${k}`}><b data-t={n} /><p class="ex__small">{says}</p><p class="cx-line" data-t={w.line} /></div>
+        ))}
+        <div class="cx-scale">
+          <span class="cx-min" style={`left:${ratio(4.5)}`}><span class="ex__small">{w.minimum}</span></span>
+          <span class="cx-dot cx-dot--old" style={`left:${ratio(2.31)}`}><span class="ex__small">{w.fails}</span></span>
+          <span class="cx-dot cx-dot--new" style={`left:${ratio(5.85)}`}><span class="ex__small">{w.passes}</span></span>
+        </div>
+      </>
+    )}
+
+    {name === 'rules' && (
+      <>
+        <div><p class="ex__small">{w.first}</p><p class="ru-old">{w.old}</p></div>
+        <div>
+          <p class="ex__small">{w.now}</p>
+          <p class="ru-new">{w.start}<mark>{w.mark}<i class="ru-caret" /><span class="ru-cursor"><svg viewBox="0 0 18 18"><path d="M2 1 L2 15 L6 11.5 L8.6 17 L11 16 L8.5 10.6 L13.5 10.6 Z" /></svg><span>Jacky</span></span></mark>{w.end}</p>
+        </div>
+      </>
+    )}
+
+    {name === 'timeline' && (
+      <>
+        <div class="tl">
+          {months.map((m) => <span class="tl-month" style={`left:${of(m.at)}`}><span class="ex__small">{w[m.k]}</span></span>)}
+          {phases.map((p, i) => <span class:list={['tl-bar', { 'tl-bar--key': p.k === 'built' }]} style={`left:${of(p.from)};width:${of(p.to - p.from)};--row:${i}`}>{w[p.k]}</span>)}
+          <span class="tl-live" style={`left:${of(LIVE)}`}>{w.live}</span>
+          <span class="tl-dim" style={`left:0;width:calc(${of(LIVE)} - 6px)`}><span>{w.design}</span></span>
+          <span class="tl-dim" style={`left:${of(LIVE)};right:0`}><span>{w.ongoing}</span></span>
+        </div>
+        <div class="tv">
+          {months.map((m) => <span class="tv-month" style={`top:${of(m.at)}`}><span class="ex__small">{w[m.k]}</span></span>)}
+          {phases.map((p) => <span class:list={['tv-bar', { 'tv-bar--key': p.k === 'built' }]} style={`top:${of(p.top)};height:calc(${of(p.tall)} - 1px)`}>{w[p.k]}{p.k === 'built' && <span class="tv-live">{w.live}</span>}</span>)}
+          <span class="tv-dim" style={`top:0;height:calc(${of(LIVE)} - 6px)`}><span>{w.designShort}</span></span>
+          <span class="tv-dim" style={`top:${of(LIVE)};bottom:0`}><span>{w.ongoing}</span></span>
+        </div>
+      </>
+    )}
+  </div>
+</div>
+
+<style>
+  .ex { container-type: inline-size; display: grid; width: 100%; height: 100%; background: var(--surface); color: var(--text); font-family: var(--font-heading); }
+  .ex p { margin: 0; }
+  .ex b { font-weight: 700; font-variant-numeric: tabular-nums; }
+  .ex__small { font-size: 14px; line-height: 20px; font-weight: 400; color: var(--muted); }
+  .ex__in { min-width: 0; padding: 36px 40px; display: flex; flex-direction: column; justify-content: center; }
+  @media (min-width: 901px) { .ex:not(.ex--flow, .ex--timeline) > .ex__in { min-height: calc(100cqw * 427 / 640); } }
+
+  /* ARtikulate's two sit on the app's own blue */
+  .ex--survey, .ex--flow { --ink: #0f1f45; background: #6796eb; color: var(--ink); }
+  .ex--survey .ex__small, .ex--flow .ex__small { color: var(--ink); }
+
+  /* Survey: 25 faces from the app, one for each person asked */
+  .ex--survey .ex__in { display: grid; grid-template-columns: 1fr auto; column-gap: 40px; align-items: center; align-content: center; }
+  .ex .sv-q { margin-bottom: 4px; font-size: 24px; line-height: 32px; font-weight: 700; }
+  .sv-list { display: grid; gap: 14px; margin-top: 36px; }
+  .sv-row { display: grid; grid-template-columns: 84px 1fr; align-items: baseline; font-size: 18px; line-height: 24px; white-space: nowrap; }
+  .sv-row b { font-size: 32px; line-height: 36px; }
+  .sv-key { display: inline-block; width: 12px; height: 12px; margin-right: 8px; border-radius: 50%; }
+  .sv-key--yes { background: #fff; }
+  .sv-key--maybe { background: #bed2f7; }
+  .sv-key--no { background: #4f78c4; }
+  .sv-people { display: block; width: 264px; height: 264px; pointer-events: none; }
+
+  /* User flow */
+  .ex--flow .ex__in { display: block; padding: calc(100% * 40 / 1300) calc(100% * 48 / 1300); }
+  .fl-key { display: flex; flex-wrap: wrap; gap: 8px 24px; margin-bottom: 24px; }
+  .fl-key > span { display: flex; align-items: center; gap: 8px; }
+  .fl-dot { flex: none; width: 14px; height: 14px; border: 1.5px solid #fff; border-radius: 50%; }
+  .fl-dot--page { background: #fff; }
+  .fl-dot--ai { background: #14264f; border-color: #14264f; }
+  .fl-chart { --u: calc(100cqw / 1300); position: relative; width: calc(var(--w) * var(--u)); height: calc(var(--h) * var(--u)); margin: 0 auto; }
+  .fl-chart svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+  .fl-chart path { fill: none; stroke: #fff; stroke-width: 1.5; }
+  .fl-chart .fl-tip { fill: #fff; stroke: none; }
+  .fl-node {
+    position: absolute; left: calc(var(--x) * var(--u)); top: calc(var(--y) * var(--u)); width: calc(166 * var(--u)); height: calc(74 * var(--u)); padding: 0 calc(10 * var(--u));
+    display: flex; align-items: center; justify-content: center; text-align: center; border-radius: 999px;
+    font-weight: 700; font-size: calc(15 * var(--u)); line-height: calc(20 * var(--u)); text-wrap: balance;
+  }
+  .fl-node--action { border: 1.5px solid #fff; }
+  .fl-node--page { background: #fff; }
+  .fl-node--ai { background: #14264f; color: #fff; }
+  .fl-chart--down { display: none; }
+
+  /* Page spec */
+  .sp-list { margin: 18px 0; border-top: 1px solid var(--footer-border); }
+  .sp-row { display: grid; grid-template-columns: 132px 1fr; gap: 16px; padding: 14px 0; border-bottom: 1px solid var(--footer-border); }
+  .sp-k { font-size: 16px; line-height: 24px; color: var(--muted); }
+  .sp-v { font-family: var(--font-body); font-size: 18px; line-height: 26px; }
+
+  /* Layers, each one step further in */
+  .ex--layers .ex__in { padding: 32px 36px; }
+  .ex .ly { position: relative; margin-left: calc(14px + var(--deep) * 34px); font-size: 16px; line-height: 28px; white-space: nowrap; }
+  .ly::before { content: ''; position: absolute; left: -14px; top: 0; bottom: 0; border-left: 1px solid var(--footer-border); }
+  .ly--quiet { color: var(--muted); }
+
+  /* Spacing and type variables */
+  .ex--tokens .ex__in { display: grid; grid-template-columns: 1fr 1fr; column-gap: 40px; align-content: center; }
+  .ex--tokens .ex__small { margin-bottom: 8px; }
+  .tk { display: flex; justify-content: space-between; padding: 10px 0; border-top: 1px solid var(--footer-border); font-size: 18px; line-height: 24px; }
+  .tk span { color: var(--muted); font-variant-numeric: tabular-nums; }
+
+  /* Contrast: the failing line is drawn with ::before, it's a picture of bad contrast rather than text to read */
+  .ex--contrast .ex__in { padding: 40px 40px 36px; justify-content: space-between; gap: 24px; }
+  .cx { display: grid; grid-template-columns: 148px 1fr; column-gap: 24px; align-items: center; }
+  .cx b { grid-row: 1 / 3; font-size: 56px; line-height: 60px; letter-spacing: -0.02em; }
+  .ex .cx-line { margin-top: 4px; font-family: var(--font-body); font-size: 20px; line-height: 28px; text-wrap: balance; }
+  .cx [data-t]::before { content: attr(data-t); }
+  .cx--old [data-t] { color: #575757; }
+  .cx--new .cx-line { color: #999999; }
+  .cx-scale { position: relative; height: 76px; background: linear-gradient(var(--stroke), var(--stroke)) 0 38px / 100% 1px no-repeat; }
+  .cx-min { position: absolute; top: 18px; bottom: 0; width: 1px; background: #f24822; }
+  .cx-min > span { position: absolute; left: 8px; bottom: 0; white-space: nowrap; color: var(--text); }
+  .cx-dot { position: absolute; top: 38px; width: 12px; height: 12px; border-radius: 50%; translate: -50% -50%; }
+  .cx-dot--old { background: #575757; }
+  .cx-dot--new { background: #fff; }
+  .cx-dot > span { position: absolute; bottom: 14px; left: 50%; translate: -50% 0; white-space: nowrap; }
+
+  /* Rules for Claude, before and after, with my cursor editing the new one */
+  .ex--rules .ex__in { padding: 32px 40px; gap: 28px; }
+  .ex .ru-old { margin-top: 8px; font-size: 20px; line-height: 30px; color: #8a8a8a; text-decoration: line-through; text-decoration-thickness: 1px; }
+  .ex .ru-new { margin-top: 8px; font-size: 24px; line-height: 34px; font-weight: 600; }
+  .ru-new mark { position: relative; padding: 3px 0; background: rgba(13, 153, 255, 0.32); color: inherit; white-space: nowrap; }
+  .ru-caret { position: absolute; right: -2px; top: -1px; bottom: -1px; width: 2px; background: var(--fig); }
+  .ru-cursor { position: absolute; left: calc(100% + 6px); top: calc(100% - 4px); }
+  .ru-cursor svg { position: absolute; left: 0; top: 0; width: 20px; height: 20px; overflow: visible; fill: var(--fig); stroke: #fff; stroke-width: 1.2; }
+  .ru-cursor > span { position: absolute; left: 14px; top: 15px; padding: 2px 7px; background: var(--fig); color: #fff; font-size: 12px; line-height: 16px; white-space: nowrap; }
+
+  /* Timeline */
+  .ex--timeline { --measure: #0070d1; }
+  .ex--timeline .ex__in { display: block; padding: 40px 48px 44px; }
+  .tl { position: relative; height: 324px; }
+  .tl-month { position: absolute; top: 0; bottom: 44px; padding-left: 10px; border-left: 1px solid #2c2c2c; }
+  .tl-bar { position: absolute; top: calc(36px + var(--row) * 47px); height: 40px; display: flex; align-items: center; padding: 0 min(14px, 1cqw); background: #343434; font-size: clamp(13px, 1.23cqw, 16px); font-weight: 600; white-space: nowrap; }
+  .tl-bar--key { background: #fff; color: #101010; }
+  .tl-live { position: absolute; top: 194px; padding-left: 14px; font-size: 14px; line-height: 20px; font-weight: 600; white-space: nowrap; }
+  .tl-dim { position: absolute; bottom: 0; height: 24px; }
+  .tl-dim::before { content: ''; position: absolute; left: 0; right: 0; top: 0; height: 6px; border: 1px solid var(--fig); border-top: 0; }
+  .tl-dim > span { position: absolute; left: 50%; top: 10px; translate: -50% 0; padding: 2px 9px; background: var(--measure); color: #fff; font-weight: 600; font-size: 14px; line-height: 18px; white-space: nowrap; }
+  .tv { display: none; }
+
+  /* Narrow: laptops and tablets for the two wide ones, small columns and phones for the rest */
+  @container (max-width: 1000px) {
+    .fl-chart--across, .tl { display: none; }
+    .fl-chart--down { --u: min(calc(100cqw / 354), 1.5px); display: block; }
+    .fl-chart--down .fl-node { width: calc(98 * var(--u)); height: calc(84 * var(--u)); padding: 0 calc(4 * var(--u)); border-radius: calc(22 * var(--u)); font-size: calc(12 * var(--u)); line-height: calc(15 * var(--u)); }
+    .ex--flow .ex__in { padding: 20px 16px; }
+    .fl-key { gap: 6px 14px; margin-bottom: 16px; }
+    .ex--timeline .ex__in { padding: 20px; }
+    .tv { display: block; position: relative; height: 470px; }
+    .tv-month { position: absolute; left: 0; right: 86px; padding-top: 4px; border-top: 1px solid #2c2c2c; }
+    .tv-bar { position: absolute; left: 48px; right: 96px; padding: 9px 12px; background: #343434; font-weight: 600; font-size: 15px; line-height: 20px; text-wrap: balance; }
+    .tv-bar--key { background: #fff; color: #101010; }
+    .tv-live { display: block; font-size: 14px; font-weight: 400; color: #575757; }
+    .tv-dim { position: absolute; right: 0; width: 80px; }
+    .tv-dim::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 6px; border: 1px solid var(--fig); border-left: 0; }
+    .tv-dim > span { position: absolute; left: 12px; top: 50%; translate: 0 -50%; padding: 3px 6px; background: var(--measure); color: #fff; font-weight: 600; font-size: 12px; line-height: 15px; }
+  }
+  @container (max-width: 560px) {
+    .ex__in { padding: 24px 20px; }
+    .ex--survey .ex__in { padding: 24px 20px; column-gap: 12px; }
+    .ex .sv-q { font-size: 18px; line-height: 25px; }
+    .sv-list { gap: 8px; margin-top: 20px; }
+    .sv-row { grid-template-columns: 58px 1fr; font-size: 15px; }
+    .sv-row b { font-size: 22px; line-height: 28px; }
+    .sv-key { width: 9px; height: 9px; margin-right: 6px; }
+    .sv-people { width: min(138px, 39cqw); height: auto; aspect-ratio: 1; }
+    .sp-row { grid-template-columns: 1fr; gap: 2px; padding: 12px 0; }
+    .sp-k { font-size: 14px; line-height: 20px; }
+    .sp-v { font-size: 16px; line-height: 23px; }
+    .ex--layers .ex__in { padding: 20px 24px; }
+    .ex .ly { margin-left: calc(14px + var(--deep) * 20px); font-size: 14px; line-height: 25px; }
+    .ex--tokens .ex__in { padding: 22px 20px; column-gap: 24px; }
+    .tk { padding: 8px 0; font-size: 15px; line-height: 20px; }
+    .ex--contrast .ex__in { padding: 24px 20px; }
+    .cx { grid-template-columns: 92px 1fr; column-gap: 14px; }
+    .cx b { font-size: 36px; line-height: 40px; }
+    .ex .cx-line { font-size: 16px; line-height: 22px; }
+    .cx-min > span { left: auto; right: 8px; }
+    .ex--rules .ex__in { padding: 24px 20px 52px; gap: 22px; }
+    .ex .ru-old { font-size: 16px; line-height: 24px; }
+    .ex .ru-new { font-size: 19px; line-height: 28px; }
+  }
+  /* The smallest phones */
+  @container (max-width: 320px) {
+    .tv { height: 540px; }
+    .tv-bar { left: 40px; padding: 6px 8px; font-size: 13px; line-height: 17px; }
+    .tv-live { font-size: 13px; }
+  }
+</style>

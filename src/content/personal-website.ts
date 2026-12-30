@@ -1,4 +1,5 @@
 import type { CaseStudyBody, Img } from '../data/types';
+import { drawn } from '../data/drawn';
 
 const img = (name: string, alt: string, extra: Partial<Img> = {}): Img => ({ src: `/images/personal-website/personal-website-${name}.webp`, alt, ...extra });
 
@@ -50,8 +51,8 @@ const study: CaseStudyBody = {
         {
           type: 'images',
           imgs: [
-            img('03-learning-before', 'Figma layers panel before: unnamed, deeply nested frames'),
-            img('04-learning-after', 'Figma after: named layers, variables and text styles'),
+            drawn('layers', 'Figma layers before: unnamed frames nested up to seven deep'),
+            drawn('tokens', 'Figma after: four named spacing variables and six text styles', { spacing: 'Spacing', type: 'Type' }),
           ],
           captions: ['Before', 'After'],
         },
@@ -76,7 +77,10 @@ const study: CaseStudyBody = {
         { type: 'h2', text: 'Auditing' },
         {
           type: 'media', side: 'left',
-          img: img('05-contrast-checker', 'WebAIM contrast checker showing #575757 on #1E1E1E at 2.3:1, failing WCAG AA'),
+          img: drawn('contrast', 'The same line in both greys on #1E1E1E: #575757 fails WCAG AA at 2.3:1, #999999 passes at 5.9:1. The minimum is 4.5:1', {
+            before: 'Before, #575757', after: 'After, #999999', line: 'Too many weights and sizes pull attention onto less important details.',
+            minimum: '4.5:1, the minimum', fails: 'Fails', passes: 'Passes',
+          }),
           text: ['I started the audit by visually inspecting the areas that looked most inconsistent: spacing, gaps and the order of the type hierarchy. Measuring them turned a feeling into numbers. There were seven text sizes and vertical padding that jumped between 64, 59, 35 and 0. Horizontal padding was either 0 or 240, gaps between sections were 0 on every section but one, and the About Me page had no spacing at all. The #575757 body text measured about 2.3:1 against the #1E1E1E background, below the 4.5:1 WCAG AA minimum for body text.'],
         },
         {
@@ -117,7 +121,10 @@ const study: CaseStudyBody = {
         },
         {
           type: 'media', side: 'right',
-          img: img('12-ai-used-wrong', 'List of rules for how Claude works with me: give critical feedback, argue out gaps, leave design decisions to me'),
+          img: drawn('rules', 'My first rule for Claude crossed out: never comment on the design, only flag negatives, rate everything against my rubric. The rule now: when my reasoning has a gap or contradiction, argue it out with me', {
+            first: 'My first rule for Claude', old: 'Never comment on the design. Only flag negatives. Rate everything against my rubric.',
+            now: 'The rule now', start: 'When my reasoning has a gap or contradiction, ', mark: 'argue it out', end: ' with me.',
+          }),
           heading: 'Where My AI Rules Went Wrong',
           text: [
             'I used Claude throughout the spec phase, but my first approach was wrong. I gave it a hard rule: never comment on the design, only flag negatives, and rate everything against my own rubric. It turned out to be too rigid. Anything that didn\'t match exactly got flagged, so at times I was designing to satisfy the rubric instead of designing the way I wanted.',
@@ -141,6 +148,11 @@ const study: CaseStudyBody = {
     {
       title: 'What Changed & Where We Are Now',
       blocks: [
+        { type: 'wide', img: drawn('timeline', 'Timeline from July to December 2026: first draft, feedback and audit, design system, then case studies and page layouts, about five months of design. Live on 4 December, and still being refined', {
+          jul: 'Jul', aug: 'Aug', sep: 'Sep', oct: 'Oct', nov: 'Nov', dec: 'Dec',
+          draft: 'First draft', audit: 'Feedback and audit', system: 'Design system', pages: 'Case studies and page layouts', built: 'Built and refined',
+          live: 'Live, 4 Dec', design: 'About 5 months of design', designShort: 'About 5 months', ongoing: 'Ongoing',
+        }) },
         { type: 'h2', text: 'How It\'s Looking' },
         {
           type: 'media', side: 'left',

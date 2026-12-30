@@ -475,7 +475,7 @@
     // frameAt is what triggers it (a heading, or the block itself); frameIn holds the image.
     const fAt = page?.frameAt ?? null;
     const fIn = page?.frameIn ?? null;
-    const fImg = fIn?.querySelector<HTMLImageElement>('img') ?? null;
+    const fImg = fIn?.querySelector<HTMLElement>('.ex, img') ?? null;   // .ex: a picture the page draws itself
     if (fAt && fIn && fImg) {
       // Load the image early: measured before it has loaded, the frame came out the wrong size
       // and left a cut-out strip beside the image (seen on device)
@@ -486,7 +486,7 @@
         el: fAt, zoneEnd: fIn, cursors: true,
         skip: () => { showNow(fAt); showNow(fIn); },
         run: () => {
-          if (!fImg.complete || !fImg.naturalWidth) { showNow(fAt); showNow(fIn); return 0; }
+          if (fImg instanceof HTMLImageElement && (!fImg.complete || !fImg.naturalWidth)) { showNow(fAt); showNow(fIn); return 0; }
           if (!sameBlock) fadeIn(fAt, 0, 350, 6);
           showNow(fIn);
           const bi = abs(fImg);
@@ -726,7 +726,8 @@
       showNow(e);
       const lead = performance.now() - lastHeading < 300 ? 80 : 0;   // right after a title, the title leads
       if (getComputedStyle(e).position === 'static') e.style.position = 'relative';
-      [...e.querySelectorAll<HTMLElement>('img, video')].filter((m) => {
+      [...e.querySelectorAll<HTMLElement>('img, video, .ex')].filter((m) => {
+        if (m.parentElement?.closest('.ex')) return false;   // the faces inside the survey come in with it
         const b = m.getBoundingClientRect();
         return b.width > 40 && b.left < window.innerWidth - 8 && getComputedStyle(m).visibility !== 'hidden';
       }).forEach((m, k) => {
@@ -789,8 +790,8 @@
         return;
       }
       const imgs = [...e.querySelectorAll<HTMLImageElement>('img')];
-      if (imgs.length) {
-        imageBlocks.push({ el: e, imgs });
+      if (imgs.length || e.querySelector('.ex')) {
+        if (imgs.length) imageBlocks.push({ el: e, imgs });
         // Text beside a picture comes up by itself once it's in view, not when the picture is
         const side = e.querySelector<HTMLElement>('.cs__media-text');
         if (side) {

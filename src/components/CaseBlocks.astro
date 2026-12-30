@@ -4,6 +4,7 @@ import { srcset } from '../data/img';
 import type { Section, Img } from '../data/types';
 import Prototype from './Prototype.astro';
 import LivePiece from './LivePiece.astro';
+import Drawn from './Drawn.astro';
 interface Props { sections: Section[]; lang?: 'en' | 'zh'; stack?: boolean }
 const { sections, lang = 'en', stack = false } = Astro.props;
 // Heading ids: English titles become slugs; Chinese ones (no a-z) fall back to their section number
@@ -75,7 +76,9 @@ const imgStyle = (img: Img) => [img.bg ? `background:${img.bg}` : '', img.fit ? 
           case 'media':
             return (
               <div class:list={['cs__media', `cs__media--${b.side}`]}>
-                <img class="cs__img" src={b.img.src} {...srcset(b.img.src)} alt={b.img.alt} style={imgStyle(b.img)} width="638" height="425" loading="lazy" decoding="async" />
+                {b.img.piece
+                  ? <div class="cs__img cs__drawn"><Drawn name={b.img.piece.name} words={b.img.piece.words} label={b.img.alt} /></div>
+                  : <img class="cs__img" src={b.img.src} {...srcset(b.img.src)} alt={b.img.alt} style={imgStyle(b.img)} width="638" height="425" loading="lazy" decoding="async" />}
                 <div class="cs__media-text">
                   {b.heading && <H class="h3">{b.heading}</H>}
                   {b.label && <H class="body">{b.label}</H>}
@@ -116,7 +119,9 @@ const imgStyle = (img: Img) => [img.bg ? `background:${img.bg}` : '', img.fit ? 
               <div class="cs__images-wrap">
                 <div class:list={['cs__images', `cs__images--${b.imgs.length}`]}>
                   {b.imgs.map((img) => (
-                    <img class="cs__img" src={img.src} {...srcset(img.src)} alt={img.alt} style={imgStyle(img)} width="638" height="425" loading="lazy" decoding="async" />
+                    img.piece
+                      ? <div class="cs__img cs__drawn"><Drawn name={img.piece.name} words={img.piece.words} label={img.alt} /></div>
+                      : <img class="cs__img" src={img.src} {...srcset(img.src)} alt={img.alt} style={imgStyle(img)} width="638" height="425" loading="lazy" decoding="async" />
                   ))}
                 </div>
                 {b.captions && (
@@ -175,6 +180,7 @@ const imgStyle = (img: Img) => [img.bg ? `background:${img.bg}` : '', img.fit ? 
               </div>
             );
           case 'wide':
+            if (b.img.piece) return <div class="cs__drawn"><Drawn name={b.img.piece.name} words={b.img.piece.words} label={b.img.alt} /></div>;
             return (
               <picture class="cs__board">
                 {b.img.phone && <source media="(max-width: 600px)" srcset={b.img.phone.src} width={b.img.phone.width} height={b.img.phone.height} />}
@@ -266,6 +272,7 @@ const imgStyle = (img: Img) => [img.bg ? `background:${img.bg}` : '', img.fit ? 
   .cs__box :global(.cs__more:focus-visible) { outline: 2px solid #fff; outline-offset: 4px; }
 
   .cs__img { width: 100%; aspect-ratio: 3 / 2; height: auto; object-fit: cover; }
+  .cs__img.cs__drawn { aspect-ratio: auto; }   /* the piece keeps its own 3:2, and grows if its words need more */
 
   .cs__media { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; align-items: start; }
   .cs__media--right .cs__img { order: 2; }

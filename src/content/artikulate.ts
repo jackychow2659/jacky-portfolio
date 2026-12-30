@@ -1,4 +1,5 @@
 import type { CaseStudyBody, Img } from '../data/types';
+import { drawn } from '../data/drawn';
 
 const img = (name: string, alt: string, extra: Partial<Img> = {}): Img => ({ src: `/images/artikulate/artikulate-${name}.webp`, alt, ...extra });
 
@@ -24,7 +25,7 @@ const study: CaseStudyBody = {
     ['Outcome', 'Graded B+. Testing supported the use case'],
     ['Team', 'Solo'],
     ['Responsibilities', 'Brand Identity & App Design'],
-    ['Timeline', '12 weeks, 2023'],
+    ['Timeline', 'About a year, 2023'],
   ],
   finished: [
     img('39-mockup-1', 'Three floating phones showing language selection, a character writing task and the home screen'),
@@ -78,7 +79,9 @@ const study: CaseStudyBody = {
         },
         {
           type: 'media', side: 'right',
-          img: img('08-survey-chart-v2', 'Donut chart: would 25 people use an app with AI? 68% very likely, 20% maybe, 12% unlikely'),
+          img: drawn('survey', 'Survey of 25 people, each drawn as a face: would they use an app with AI? 68% very likely, 20% maybe, 12% unlikely', {
+            question: 'Would you use an app with AI functionality?', count: '25 people surveyed', yes: 'Very likely', maybe: 'Maybe', no: 'Unlikely',
+          }),
           heading: 'Testing for Resistance',
           text: [
             'I surveyed 25 people on whether they\'d use an app with an AI function. Not to gauge enthusiasm, but to check whether it would turn people away. 68% very likely, 20% maybe, 12% unlikely. Low enough resistance to build on.',
@@ -98,13 +101,15 @@ const study: CaseStudyBody = {
           ],
         },
         { type: 'h2', text: 'Mapping the Flow Before Designing Anything' },
+        { type: 'wide', img: drawn('flow', 'User flow from registration and language selection, through AR setup and lessons, to module completion, with the steps that use AR and AI picked out', {
+          keyAction: 'Action', keyPage: 'Page', keyAi: 'Where AR and AI come in',
+          register: 'User registration', language: 'Language selection', preferences: 'Learning preferences for AI to adapt to', settings: 'Settings and personalisation', arSetup: 'AR setup',
+          traditional: 'Traditional learning, personalised by AI', progress: 'Progress tracking', arLearning: 'AR language learning', help: 'Help and support', review: 'Review and analysis',
+          talk: 'Talk with an AI to practise speaking and writing', done: 'Module completion',
+        }) },
         {
-          type: 'media', side: 'left',
-          img: img('11-user-flow-v2', 'User flow diagram from registration and language selection, through AR setup and lessons, to module completion'),
-          heading: 'Double Diamond',
-          text: [
-            'In the Double Diamond, defining what the solution needs to do comes before designing it, so user flows came first. Building them forced me to work out where AR and AI earned their place rather than being added because they were interesting. Whether users would care about those features at all shaped the flow more than anything else.',
-          ],
+          type: 'cols', heading: 'Double Diamond',
+          cols: [{ text: ['In the Double Diamond, defining what the solution needs to do comes before designing it, so user flows came first. Building them forced me to work out where AR and AI earned their place rather than being added because they were interesting. Whether users would care about those features at all shaped the flow more than anything else.'] }],
         },
       ],
     },
@@ -152,15 +157,15 @@ const study: CaseStudyBody = {
         },
         { type: 'h2', text: 'Four Flows at High Fidelity' },
         { type: 'label', text: 'Onboarding' },
-        { type: 'wide', img: img('21-flow-onboarding-v3', 'Strip of onboarding screens from choosing a language to picking a time to start learning', { width: 2677, height: 549, phone: { src: '/images/artikulate/artikulate-21-flow-onboarding-phone.webp', width: 942, height: 1441 } }) },
+        { type: 'wide', img: img('21-flow-onboarding-v4', 'Strip of onboarding screens from choosing a language to picking hobbies and interests', { width: 2600, height: 731, phone: { src: '/images/artikulate/artikulate-21-flow-onboarding-phone-v2.webp', width: 1080, height: 1120 } }) },
         { type: 'p', text: ['Try the onboarding yourself below. It follows the Cantonese path, the language I grew up speaking at home.'] },
         { type: 'prototype' },
         { type: 'label', text: 'AR / AI Setup' },
-        { type: 'wide', img: img('23-flow-ar-ai-setup-v2', 'Strip of AR and AI setup screens, including scanning the room', { width: 2720, height: 728, phone: { src: '/images/artikulate/artikulate-23-flow-ar-ai-setup-phone.webp', width: 1080, height: 1120 } }) },
+        { type: 'wide', img: img('23-flow-ar-ai-setup-v3', 'Strip of AR and AI setup screens, including scanning the room and setting up voice recognition', { width: 2600, height: 731, phone: { src: '/images/artikulate/artikulate-23-flow-ar-ai-setup-phone-v2.webp', width: 1080, height: 1120 } }) },
         { type: 'label', text: 'AR / AI Tasks' },
-        { type: 'wide', img: img('25-flow-ar-ai-tasks-v2', 'Strip of AR and AI task screens with right and wrong answers', { width: 2600, height: 502, phone: { src: '/images/artikulate/artikulate-25-flow-ar-ai-tasks-phone.webp', width: 1047, height: 1308 } }) },
+        { type: 'wide', img: img('25-flow-ar-ai-tasks-v3', 'Strip of AR and AI task screens with right and wrong answers', { width: 2600, height: 502, phone: { src: '/images/artikulate/artikulate-25-flow-ar-ai-tasks-phone-v2.webp', width: 1047, height: 1308 } }) },
         { type: 'label', text: 'Traditional Learning Tasks' },
-        { type: 'wide', img: img('26-flow-traditional-tasks-v2', 'Strip of three tasks: picking the right character, matching pinyin to characters and writing 你 stroke by stroke', { width: 2600, height: 503, phone: { src: '/images/artikulate/artikulate-26-flow-traditional-tasks-phone.webp', width: 1047, height: 1311 } }) },
+        { type: 'wide', img: img('26-flow-traditional-tasks-v3', 'Strip of three tasks: picking the right character, matching pinyin to characters and writing 你 stroke by stroke', { width: 2600, height: 503, phone: { src: '/images/artikulate/artikulate-26-flow-traditional-tasks-phone-v2.webp', width: 1047, height: 1311 } }) },
         {
           type: 'cols',
           cols: [
@@ -197,14 +202,14 @@ const study: CaseStudyBody = {
         { type: 'h2', text: 'What Got Built' },
         {
           type: 'media', side: 'left',
-          img: img('30-what-got-built-v2', 'High fidelity app screens: home, side menu, profile settings, help, friends list and chat'),
+          img: img('30-what-got-built-v3', 'Three app screens on phones: choosing a language by region, the dashboard, and ordering a coffee in Chinese'),
           heading: 'High-Fi Screens',
           text: ['Language selection by region. A dashboard showing progress, identified weak points, and entry into AR conversation, with writing and speaking scored as percentages. Modules organised by HSK level. AR role-play scenes with responses chosen in the scene.'],
         },
         { type: 'h2', text: 'Bezel' },
         {
           type: 'media', side: 'left',
-          img: img('37-bezel', 'AR scene built in Bezel with a 3D figure and Chinese answer options'),
+          img: img('37-bezel-v2', 'AR scene built in Bezel with a 3D figure and Chinese answer options'),
           text: [
             'I tried to build a working AR prototype. Bezel looked perfect: AR functionality inside a Figma-like environment, with Figma integration. But it was in beta, and it couldn\'t be interactive in AR mode. So the part of the concept everything else depended on had to be presented as flat mockups.',
             'That\'s the biggest upset of the project. Test users couldn\'t experience the thing I was asking them to evaluate.',

@@ -12,7 +12,12 @@ export interface Img {
   height?: number;
   /** Wide boards: the same screens in rows, for phones, where one long strip is too small to read. */
   phone?: { src: string; width: number; height: number };
+  /** Drawn by the page instead of a file: see drawn.ts. `src` is empty then. */
+  piece?: { name: DrawnName; words: Record<string, string> };
 }
+
+/** The process pictures the page draws itself (Drawn.astro). */
+export type DrawnName = 'survey' | 'flow' | 'spec' | 'layers' | 'tokens' | 'contrast' | 'rules' | 'timeline';
 
 /** A short silent loop. `label` describes it for screen readers; `caption` sits under it in a row. */
 export interface Clip { src: string; poster: string; label: string; caption?: string; width: number; height: number }

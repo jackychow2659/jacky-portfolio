@@ -65,8 +65,8 @@ ZH: 68% 非常可能使用，20% 也许，12% 不太可能。阻力低到足以�
 EN: Testing for Resistance
 ZH: 测试阻力
 
-EN: Donut chart: would 25 people use an app with AI? 68% very likely, 20% maybe, 12% unlikely
-ZH: 环形图：25 人是否会使用带 AI 功能的 App？68% 非常可能，20% 也许，12% 不太可能
+EN: Survey of 25 people, each drawn as a face: would they use an app with AI? 68% very likely, 20% maybe, 12% unlikely
+ZH: 25 人的调查，每人画成一张脸：是否会使用带 AI 功能的 App？68% 非常可能，20% 也许，12% 不太可能
 
 EN: Where AR Earns Its Place
 ZH: AR 真正有用的地方
@@ -86,8 +86,8 @@ ZH: 在设计之前先梳理流程
 EN: Double Diamond
 ZH: 双钻模型
 
-EN: User flow diagram from registration and language selection, through AR setup and lessons, to module completion
-ZH: 用户流程图：从注册和选择语言，经过 AR 设置和课程学习，到完成模块
+EN: User flow from registration and language selection, through AR setup and lessons, to module completion, with the steps that use AR and AI picked out
+ZH: 用户流程图：从注册和选择语言，经过 AR 设置和课程学习，到完成模块，并标出用到 AR 和 AI 的步骤
 
 EN: Three Rounds, One Finding
 ZH: 三轮测试，同一个发现
@@ -158,14 +158,14 @@ ZH: 高保真下的四个流程
 EN: Onboarding
 ZH: 新手引导
 
-EN: Strip of onboarding screens from choosing a language to picking a time to start learning
-ZH: 从选择语言到设定开始学习时间的新手引导页面
+EN: Strip of onboarding screens from choosing a language to picking hobbies and interests
+ZH: 从选择语言到选择兴趣爱好的新手引导页面
 
 EN: AR / AI Setup
 ZH: AR / AI 设置
 
-EN: Strip of AR and AI setup screens, including scanning the room
-ZH: AR 和 AI 设置页面，包括扫描房间
+EN: Strip of AR and AI setup screens, including scanning the room and setting up voice recognition
+ZH: AR 和 AI 设置页面，包括扫描房间和设置语音识别
 
 EN: AR / AI Tasks
 ZH: AR / AI 任务
@@ -215,8 +215,8 @@ ZH: 按地区选择语言。一个仪表盘，显示学习进度、找出的薄�
 EN: High-Fi Screens
 ZH: 高保真页面
 
-EN: High fidelity app screens: home, side menu, profile settings, help, friends list and chat
-ZH: 高保真 App 页面：首页、侧边菜单、个人设置、帮助、好友列表和聊天
+EN: Three app screens on phones: choosing a language by region, the dashboard, and ordering a coffee in Chinese
+ZH: 三部手机上的 App 页面：按地区选择语言、首页，以及用中文点咖啡
 
 EN: Bezel
 ZH: Bezel
@@ -313,3 +313,63 @@ ZH: 三轮测试发现了同一个问题：信息太多。当测试者一直说�
 
 EN: A woman on a sofa chats in Mandarin, then the phone showing her pulls back and the sofa is empty: she was only ever in the app
 ZH: 一位坐在沙发上的女士用普通话聊天，随后显示她的手机拉远，沙发上空无一人：她一直只在应用里
+
+EN: Would you use an app with AI functionality?
+ZH: 你会使用带 AI 功能的 App 吗？
+
+EN: 25 people surveyed
+ZH: 调查了 25 人
+
+EN: Very likely
+ZH: 非常可能
+
+EN: Maybe
+ZH: 也许
+
+EN: Unlikely
+ZH: 不太可能
+
+EN: Action
+ZH: 操作
+
+EN: Page
+ZH: 页面
+
+EN: Where AR and AI come in
+ZH: 用到 AR 和 AI 的地方
+
+EN: User registration
+ZH: 用户注册
+
+EN: Language selection
+ZH: 选择语言
+
+EN: Learning preferences for AI to adapt to
+ZH: 学习偏好，供 AI 调整
+
+EN: Settings and personalisation
+ZH: 设置与个性化
+
+EN: AR setup
+ZH: AR 设置
+
+EN: Traditional learning, personalised by AI
+ZH: 传统学习，由 AI 个性化
+
+EN: Progress tracking
+ZH: 进度跟踪
+
+EN: AR language learning
+ZH: AR 语言学习
+
+EN: Help and support
+ZH: 帮助与支持
+
+EN: Review and analysis
+ZH: 复习与分析
+
+EN: Talk with an AI to practise speaking and writing
+ZH: 跟 AI 练习口语和写作
+
+EN: Module completion
+ZH: 完成模块

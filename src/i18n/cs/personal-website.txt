@@ -20,11 +20,11 @@ ZH: 这个网站第一版的三个页面，搭建系统之前
 EN: Learning the System While Building It
 ZH: 边搭建边学习这套系统
 
-EN: Figma layers panel before: unnamed, deeply nested frames
-ZH: 之前的 Figma 图层面板：未命名、层层嵌套的框架
+EN: Figma layers before: unnamed frames nested up to seven deep
+ZH: 之前的 Figma 图层：未命名的画框，最多嵌套七层
 
-EN: Figma after: named layers, variables and text styles
-ZH: 之后的 Figma：命名好的图层、变量和文字样式
+EN: Figma after: four named spacing variables and six text styles
+ZH: 之后的 Figma：四个命名好的间距变量和六个文字样式
 
 EN: Before
 ZH: 之前
@@ -56,8 +56,8 @@ ZH: 审查
 EN: I started the audit by visually inspecting the areas that looked most inconsistent: spacing, gaps and the order of the type hierarchy. Measuring them turned a feeling into numbers. There were seven text sizes and vertical padding that jumped between 64, 59, 35 and 0. Horizontal padding was either 0 or 240, gaps between sections were 0 on every section but one, and the About Me page had no spacing at all. The #575757 body text measured about 2.3:1 against the #1E1E1E background, below the 4.5:1 WCAG AA minimum for body text.
 ZH: 我从看起来最不一致的地方开始审查：间距、空隙和字体层级的顺序。一测量，感觉就变成了数字。一共有七种字号，垂直内边距在 64、59、35 和 0 之间跳来跳去。水平内边距不是 0 就是 240，区块之间的间距除了一个区块外全是 0，关于我页面则完全没有间距。#575757 的正文在 #1E1E1E 背景上的对比度大约是 2.3:1，低于 WCAG AA 对正文要求的 4.5:1 最低标准。
 
-EN: WebAIM contrast checker showing #575757 on #1E1E1E at 2.3:1, failing WCAG AA
-ZH: WebAIM 对比度检查器显示 #575757 在 #1E1E1E 上为 2.3:1，未通过 WCAG AA
+EN: The same line in both greys on #1E1E1E: #575757 fails WCAG AA at 2.3:1, #999999 passes at 5.9:1. The minimum is 4.5:1
+ZH: 同一句话在 #1E1E1E 上的两种灰色：#575757 为 2.3:1，未通过 WCAG AA；#999999 为 5.9:1，通过。最低要求是 4.5:1
 
 EN: The Problem section from the first draft, with its text not lining up with the image
 ZH: 第一版中的 The Problem 区块，文字和图片没有对齐
@@ -116,8 +116,8 @@ ZH: 我改变了合作方式。当 Claude 指出某个问题时，我可以说�
 EN: Where My AI Rules Went Wrong
 ZH: 我的 AI 规则哪里出了错
 
-EN: List of rules for how Claude works with me: give critical feedback, argue out gaps, leave design decisions to me
-ZH: Claude 与我合作的规则清单：提供批判性反馈，指出推理中的漏洞，设计决定由我来做
+EN: My first rule for Claude crossed out: never comment on the design, only flag negatives, rate everything against my rubric. The rule now: when my reasoning has a gap or contradiction, argue it out with me
+ZH: 被划掉的第一条规则：永远不要评论设计，只指出问题，一切按我的评分标准打分。现在的规则：当我的推理有漏洞或矛盾时，和我争论清楚
 
 EN: Claude also worked as a visibility check. I'd send screenshots of the section I was working on, and it would apply general WCAG rules and tell me where text was hard to read. I also ran colour pairs through the WebAIM contrast checker from that first round of feedback.
 ZH: Claude 也充当了可见度检查的角色。我会把正在做的区块截图发给它，它会套用通用的 WCAG 规则，告诉我哪里的文字难以阅读。我也会把配色组合放进第一轮反馈时推荐的 WebAIM 对比度检查器里检查。
@@ -283,3 +283,93 @@ ZH: 文字
 
 EN: Objects
 ZH: 物件
+
+EN: Spacing
+ZH: 间距
+
+EN: Type
+ZH: 文字
+
+EN: Before, #575757
+ZH: 之前，#575757
+
+EN: After, #999999
+ZH: 之后，#999999
+
+EN: Too many weights and sizes pull attention onto less important details.
+ZH: 字重和字号太多，会把注意力拉到不那么重要的细节上。
+
+EN: 4.5:1, the minimum
+ZH: 最低要求 4.5:1
+
+EN: Fails
+ZH: 不通过
+
+EN: Passes
+ZH: 通过
+
+EN: My first rule for Claude
+ZH: 我给 Claude 的第一条规则
+
+EN: Never comment on the design. Only flag negatives. Rate everything against my rubric.
+ZH: 永远不要评论设计。只指出问题。一切按我的评分标准打分。
+
+EN: The rule now
+ZH: 现在的规则
+
+EN: When my reasoning has a gap or contradiction, 
+ZH: 当我的推理有漏洞或矛盾时，
+
+EN: argue it out
+ZH: 和我争论清楚
+
+EN:  with me.
+ZH: 。
+
+EN: Timeline from July to December 2026: first draft, feedback and audit, design system, then case studies and page layouts, about five months of design. Live on 4 December, and still being refined
+ZH: 2026 年 7 月到 12 月的时间线：初稿、反馈与审查、设计系统，然后是案例研究和页面布局，设计约五个月。12 月 4 日上线，仍在继续打磨
+
+EN: Jul
+ZH: 7 月
+
+EN: Aug
+ZH: 8 月
+
+EN: Sep
+ZH: 9 月
+
+EN: Oct
+ZH: 10 月
+
+EN: Nov
+ZH: 11 月
+
+EN: Dec
+ZH: 12 月
+
+EN: First draft
+ZH: 初稿
+
+EN: Feedback and audit
+ZH: 反馈与审查
+
+EN: Design system
+ZH: 设计系统
+
+EN: Case studies and page layouts
+ZH: 案例研究和页面布局
+
+EN: Built and refined
+ZH: 搭建与打磨
+
+EN: Live, 4 Dec
+ZH: 12 月 4 日上线
+
+EN: About 5 months of design
+ZH: 设计约 5 个月
+
+EN: About 5 months
+ZH: 约 5 个月
+
+EN: Ongoing
+ZH: 进行中
