@@ -140,7 +140,7 @@ const study: CaseStudyBody = {
         {
           type: 'viewer',
           imgs: [
-            img('15-design-system-1-v3', 'Type scale using Nunito and Inter'),
+            img('15-design-system-1-v4', 'Type scale using Nunito and Inter'),
             img('16-design-system-2-v2', 'Primary, secondary and media buttons in their different states'),
             img('17-design-system-3-v3', 'Input fields in normal, focus, error and disabled states'),
             img('18-design-system-4-v4', 'Colour palette with blues, whites, shadows and a gradient'),
