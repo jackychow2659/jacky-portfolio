@@ -215,8 +215,8 @@ ZH: 按地区选择语言。一个仪表盘，显示学习进度、找出的薄�
 EN: High-Fi Screens
 ZH: 高保真页面
 
-EN: Three app screens on phones: choosing a language by region, the dashboard, and ordering a coffee in Chinese
-ZH: 三部手机上的 App 页面：按地区选择语言、首页，以及用中文点咖啡
+EN: Three app screens on phones: choosing a language by region, the dashboard, and an AR role play at a till with answers to choose
+ZH: 三部手机上的 App 页面：按地区选择语言、首页，以及在收银台前选择回答的 AR 角色扮演
 
 EN: Bezel
 ZH: Bezel

@@ -202,7 +202,7 @@ const study: CaseStudyBody = {
         { type: 'h2', text: 'What Got Built' },
         {
           type: 'media', side: 'left',
-          img: img('30-what-got-built-v3', 'Three app screens on phones: choosing a language by region, the dashboard, and ordering a coffee in Chinese'),
+          img: img('30-what-got-built-v4', 'Three app screens on phones: choosing a language by region, the dashboard, and an AR role play at a till with answers to choose'),
           heading: 'High-Fi Screens',
           text: ['Language selection by region. A dashboard showing progress, identified weak points, and entry into AR conversation, with writing and speaking scored as percentages. Modules organised by HSK level. AR role-play scenes with responses chosen in the scene.'],
         },
