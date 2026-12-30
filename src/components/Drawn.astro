@@ -1,12 +1,13 @@
 ---
 // Process pictures redrawn in the site's own style (30 Dec): survey, user flow, page spec, layers,
-// tokens, contrast check, rules and timeline. Real text and boxes rather than screenshots, so they're
+// tokens, contrast check, rules, visibility check and timeline. Real text and boxes rather than screenshots, so they're
 // sharp at any size, readable on phones and translated. They don't move by themselves; Motion.astro
 // brings them in the way it does a picture.
 //
 // Beside text they fill a 640 by 427 frame and grow if the words need more. The two full-width ones
 // (flow, timeline) have a second, upright layout for narrow spaces.
 import type { DrawnName } from '../data/types';
+import { LIGHT } from '../data/light-type';
 interface Props { name: DrawnName; words: Record<string, string>; label: string }
 const { name, words: w, label } = Astro.props;
 const pct = (n: number) => `${+(n * 100).toFixed(2)}%`;
@@ -134,6 +135,21 @@ const type = [['h1', 48], ['h2', 32], ['h3', 24], ['body', 20], ['body-muted', 2
       </>
     )}
 
+    {name === 'visibility' && (
+      <>
+        <div class="vi-block">
+          <span class="vi-type">
+            <svg viewBox={`0 0 ${LIGHT.width} ${LIGHT.height}`}><path d={LIGHT.path} /></svg>
+            <i /><i /><i /><i />
+            <span class="vi-cursor"><svg viewBox="0 0 18 18"><path d="M2 1 L2 15 L6 11.5 L8.6 17 L11 16 L8.5 10.6 L13.5 10.6 Z" /></svg><span>Claude</span><em>{w.flag}</em></span>
+          </span>
+        </div>
+        <div class="vi-notes">
+          {[[w.k1, w.v1], [w.k2, w.v2]].map(([k, v]) => <p><span class="ex__small">{k}</span><span>{v}</span></p>)}
+        </div>
+      </>
+    )}
+
     {name === 'timeline' && (
       <>
         <div class="tl">
@@ -243,6 +259,25 @@ const type = [['h1', 48], ['h2', 32], ['h3', 24], ['body', 20], ['body-muted', 2
   .ru-cursor svg { position: absolute; left: 0; top: 0; width: 20px; height: 20px; overflow: visible; fill: var(--fig); stroke: #fff; stroke-width: 1.2; }
   .ru-cursor > span { position: absolute; left: 14px; top: 15px; padding: 2px 7px; background: var(--fig); color: #fff; font-size: 12px; line-height: 16px; white-space: nowrap; }
 
+  /* Visibility check: Claude's cursor on the Campus Culture type that was too light to read */
+  .ex--visibility { --claude: #d97757; }
+  .ex--visibility .ex__in { padding: 0; justify-content: stretch; }
+  .vi-block { flex: 1; display: flex; align-items: center; padding: 40px 40px 72px; background: #58d4d1; }
+  .vi-type { position: relative; width: min(100%, 470px); padding: 18px 20px; outline: 1.5px solid var(--claude); }
+  .vi-type > svg { display: block; width: 100%; height: auto; fill: #8dfcf9; }
+  .vi-type > i { position: absolute; width: 8px; height: 8px; background: #fff; border: 1.5px solid var(--claude); translate: -50% -50%; }
+  .vi-type > i:nth-of-type(1) { left: 0; top: 0; }
+  .vi-type > i:nth-of-type(2) { left: 100%; top: 0; }
+  .vi-type > i:nth-of-type(3) { left: 0; top: 100%; }
+  .vi-type > i:nth-of-type(4) { left: 100%; top: 100%; }
+  .vi-cursor { position: absolute; left: calc(100% - 190px); top: calc(100% + 8px); }
+  .vi-cursor svg { position: absolute; left: 0; top: 0; width: 20px; height: 20px; overflow: visible; fill: var(--claude); stroke: #fff; stroke-width: 1.2; }
+  .vi-cursor > span, .vi-cursor > em { position: absolute; top: 15px; font-style: normal; white-space: nowrap; }
+  .vi-cursor > span { left: 14px; padding: 2px 7px; background: var(--claude); color: #101010; font-size: 12px; line-height: 16px; font-weight: 600; }
+  .vi-cursor > em { left: 66px; padding: 8px 12px; background: var(--bg); color: var(--text); font-size: 16px; line-height: 20px; font-weight: 600; }
+  .vi-notes { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; padding: 24px 40px 28px; }
+  .vi-notes p { display: grid; gap: 4px; align-content: start; font-size: 18px; line-height: 24px; text-wrap: balance; }
+
   /* Timeline */
   .ex--timeline { --measure: #0070d1; }
   .ex--timeline .ex__in { display: block; padding: 40px 48px 44px; }
@@ -297,6 +332,11 @@ const type = [['h1', 48], ['h2', 32], ['h3', 24], ['body', 20], ['body-muted', 2
     .ex--rules .ex__in { padding: 24px 20px 52px; gap: 22px; }
     .ex .ru-old { font-size: 16px; line-height: 24px; }
     .ex .ru-new { font-size: 19px; line-height: 28px; }
+    .vi-block { padding: 32px 20px 68px; }
+    .vi-cursor { left: calc(100% - 172px); }
+    .vi-cursor > em { padding: 6px 10px; font-size: 15px; }
+    .vi-notes { gap: 16px; padding: 18px 20px 22px; }
+    .vi-notes p { font-size: 15px; line-height: 21px; }
   }
   /* The smallest phones */
   @container (max-width: 320px) {

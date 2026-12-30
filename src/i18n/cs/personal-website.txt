@@ -122,8 +122,8 @@ ZH: 被划掉的第一条规则：永远不要评论设计，只指出问题，�
 EN: Claude also worked as a visibility check. I'd send screenshots of the section I was working on, and it would apply general WCAG rules and tell me where text was hard to read. I also ran colour pairs through the WebAIM contrast checker from that first round of feedback.
 ZH: Claude 也充当了可见度检查的角色。我会把正在做的区块截图发给它，它会套用通用的 WCAG 规则，告诉我哪里的文字难以阅读。我也会把配色组合放进第一轮反馈时推荐的 WebAIM 对比度检查器里检查。
 
-EN: Conversation with Claude about scaling imagery by aspect ratio
-ZH: 和 Claude 讨论按宽高比缩放图片的对话
+EN: Campus Culture in light teal type on teal, with Claude's cursor on it saying it's hard to read. WebAIM measured the two teals at 1.48:1, which fails AA
+ZH: 青绿色背景上用很浅的青绿色细体写着 Campus Culture，Claude 的光标指着它说看不清。WebAIM 测得两种青绿色的对比度为 1.48:1，未通过 AA
 
 EN: The original design used very little type. The idea was clean, distinct media boxes, and the weights suited that style. As the project developed, it became clear that case studies and written discussion of the work would be the norm, so the type system had to carry far more than I first planned for.
 ZH: 最初的设计用的文字非常少，想法是干净、分明的媒体框，那些字重也适合这种风格。随着项目推进，案例研究和对作品的文字讨论显然会成为常态，所以字体系统要承载的东西比我最初计划的多得多。
@@ -373,3 +373,18 @@ ZH: 约 5 个月
 
 EN: Ongoing
 ZH: 进行中
+
+EN: Hard to read
+ZH: 看不清
+
+EN: Claude, from a screenshot
+ZH: Claude，看截图
+
+EN: Thin strokes in a very light teal
+ZH: 笔画太细，颜色太浅
+
+EN: WebAIM, measured
+ZH: WebAIM，实测
+
+EN: 1.48:1, fails AA
+ZH: 1.48:1，未通过 AA

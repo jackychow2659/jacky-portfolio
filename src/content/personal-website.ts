@@ -134,7 +134,9 @@ const study: CaseStudyBody = {
         { type: 'more', count: 2, label: 'See AI checks and first concept', phone: true },
         {
           type: 'media', side: 'left',
-          img: img('14-concept-revised', 'Conversation with Claude about scaling imagery by aspect ratio'),
+          img: drawn('visibility', 'Campus Culture in light teal type on teal, with Claude\'s cursor on it saying it\'s hard to read. WebAIM measured the two teals at 1.48:1, which fails AA', {
+            flag: 'Hard to read', k1: 'Claude, from a screenshot', v1: 'Thin strokes in a very light teal', k2: 'WebAIM, measured', v2: '1.48:1, fails AA',
+          }),
           text: ['Claude also worked as a visibility check. I\'d send screenshots of the section I was working on, and it would apply general WCAG rules and tell me where text was hard to read. I also ran colour pairs through the WebAIM contrast checker from that first round of feedback.'],
         },
         {

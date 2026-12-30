@@ -17,7 +17,7 @@ export interface Img {
 }
 
 /** The process pictures the page draws itself (Drawn.astro). */
-export type DrawnName = 'survey' | 'flow' | 'spec' | 'layers' | 'tokens' | 'contrast' | 'rules' | 'timeline';
+export type DrawnName = 'survey' | 'flow' | 'spec' | 'layers' | 'tokens' | 'contrast' | 'rules' | 'visibility' | 'timeline';
 
 /** A short silent loop. `label` describes it for screen readers; `caption` sits under it in a row. */
 export interface Clip { src: string; poster: string; label: string; caption?: string; width: number; height: number }
