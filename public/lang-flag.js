@@ -160,6 +160,14 @@
     var EXTRA = 'br, span, script, button, .cs__dots, .cs__dots *, .proto__layer, .proto__img';
     var structure = function () { return [].filter.call(document.querySelectorAll('main *, footer *'), function (el) { return !el.matches(EXTRA); }); };
 
+    // The words you can see (a project count also carries "4 projects" for screen readers)
+    var seenWords = function (el) {
+      if (!el.querySelector('.visually-hidden')) return el.textContent.trim();
+      var c = el.cloneNode(true);
+      c.querySelectorAll('.visually-hidden').forEach(function (h) { h.remove(); });
+      return c.textContent.trim();
+    };
+
     // Names the words and pictures on screen. `prev`: what the other page left behind
     var label = function (side, prev) {
       if (still()) return { words: [], boxes: {} };
@@ -177,20 +185,30 @@
       });
       var out = items.map(function (el, i) {
         var r = el.getBoundingClientRect();
-        return { el: el, id: 'ls-' + side + i, s: el.textContent.trim(), x: Math.round(r.left), y: Math.round(r.top), b: boxId(el) };
+        return { el: el, id: 'ls-' + side + i, s: seenWords(el), x: Math.round(r.left), y: Math.round(r.top), b: boxId(el) };
       });
       var ride = [];
       out.forEach(function (o) {
-        // Words that are the same in both languages, in the same place ("Momentum+"), don't change at all
-        var twin = was && was.find(function (p) { return p.s === o.s && Math.abs(p.x - o.x) < 2 && Math.abs(p.y + shift(o.b) - o.y) < 3; });
+        // Words that are the same in both languages, on the same line ("Momentum+", a project count),
+        // don't change at all. If they've moved along the line, they slide there
+        var twin = null;
+        if (was) was.forEach(function (p) {
+          var dx = Math.abs(p.x - o.x);
+          if (p.same || p.s !== o.s || dx > 160 || Math.abs(p.y + shift(o.b) - o.y) > 6) return;
+          if (!twin || dx < Math.abs(twin.x - o.x)) twin = p;
+        });
         o.same = !!twin;
         if (twin) twin.same = true;
         else if (Math.abs(shift(o.b)) > 1) ride.push('::view-transition-group(' + o.id + '){--ls-from:' + -shift(o.b) + 'px}');
-        name(o.el, twin ? twin.id : o.id, twin ? 'ls-same' : 'ls-' + side);
+        name(o.el, twin ? twin.id : o.id, twin ? 'ls-same' : 'ls-' + side + (o.el.matches('.tag') ? ' ls-tag' : ''));
       });
-      blocks.forEach(function (el) { if (idx.has(el)) name(el, 'ls-b' + idx.get(el), el.matches('.btn') ? 'ls-glide' : 'ls-pic'); });
+      blocks.forEach(function (el) { if (idx.has(el)) name(el, 'ls-b' + idx.get(el), el.matches('.btn') ? 'ls-glide' : el.matches('.underlined') ? 'ls-line' : 'ls-pic'); });
+      // a title inside a project band or card: its line is a piece of its own too
+      blocks.forEach(function (b) {
+        b.querySelectorAll('.underlined').forEach(function (el) { if (idx.has(el) && el.getClientRects().length) name(el, 'ls-l' + idx.get(el), 'ls-line'); });
+      });
       // a button's arrow slides along as its label gets shorter or longer
-      document.querySelectorAll('main .btn').forEach(function (b, i) { var ar = b.querySelector('.btn__ar'); if (ar && blocks.indexOf(b) >= 0) name(ar, 'ls-a' + i, 'ls-glide'); });
+      document.querySelectorAll('main .btn').forEach(function (b, i) { var ar = b.querySelector('.btn__ar'); if (ar && ar.getClientRects().length && blocks.some(function (o) { return o.contains(b); })) name(ar, 'ls-a' + i, 'ls-glide ls-arrow'); });
       if (was) was.forEach(function (p) { if (!p.same && Math.abs(shift(p.b)) > 1) ride.push('::view-transition-group(' + p.id + '){--ls-to:' + shift(p.b) + 'px}'); });
       if (ride.length) css(ride.join(''));
       return { words: out, boxes: boxes };
@@ -406,9 +424,9 @@
         // From the top of the page down, the whole board turns in under half a second
         var turned = was.words.filter(function (p) { return !p.same; }).concat(now.filter(function (o) { return !o.same; }));
         var ys = Array.from(new Set(turned.map(function (o) { return Math.round(o.y / 12); }))).sort(function (p, q) { return p - q; });
-        var gap = Math.min(24, 140 / Math.max(1, ys.length - 1));
+        var gap = Math.min(16, 100 / Math.max(1, ys.length - 1));
         css(turned.map(function (o) {
-          var d = Math.round(ys.indexOf(Math.round(o.y / 12)) * gap) + (o.el ? 90 : 0);   // the old line is mostly gone before the new one lands
+          var d = Math.round(ys.indexOf(Math.round(o.y / 12)) * gap) + (o.el && o.el.matches('.tag') ? 90 : 0);   // old and new words together; a new tag once the old one has nearly gone
           return '::view-transition-' + (o.el ? 'new' : 'old') + '(' + o.id + '){animation-delay:' + d + 'ms!important}';
         }).join(''));
       }

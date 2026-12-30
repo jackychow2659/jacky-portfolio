@@ -19,11 +19,11 @@
   /* ---------- the page ---------- */
   /* Arriving by the switch, nothing makes an entrance */
   html.ls-in .card .card__tags { opacity: 1 !important; transition: none !important; }
-  html[data-ls-run] { --ls-ease: cubic-bezier(0.2, 0, 0, 1); }
+  html[data-ls-run] { --ls-ease: cubic-bezier(0.6, 0, 0.2, 1); --ls-ms: 340ms; }
   html[data-ls-run]::view-transition { pointer-events: none; }
   html[data-ls-run]::view-transition-group(root), html[data-ls-run]::view-transition-group(ls-btn) { animation: none; }
   /* Words inside something that glides ride along with it (distances from lang-flag.js, 0 for the rest) */
-  html[data-ls-run]::view-transition-group(.ls-o), html[data-ls-run]::view-transition-group(.ls-n) { animation: ls-ride 260ms var(--ls-ease) both; }
+  html[data-ls-run]::view-transition-group(.ls-o), html[data-ls-run]::view-transition-group(.ls-n) { animation: ls-ride var(--ls-ms) var(--ls-ease) both; }
   @keyframes ls-ride { from { translate: 0 var(--ls-from, 0px); } to { translate: 0 var(--ls-to, 0px); } }
   /* Same words in both languages: not touched */
   html[data-ls-run]::view-transition-old(.ls-same) { animation: none; opacity: 0; }
@@ -34,24 +34,37 @@
   html[data-ls-run]::view-transition-new(ls-btn) { animation: none; mix-blend-mode: normal; }
   /* Pictures and cards: the old one is held in front (so a picture still loading never blinks), and
      glides only if the other language puts it somewhere else */
-  html[data-ls-run]::view-transition-group(.ls-pic), html[data-ls-run]::view-transition-group(.ls-same), html[data-ls-run]::view-transition-group(.ls-glide) {
-    animation-duration: 260ms; animation-timing-function: var(--ls-ease);
+  html[data-ls-run]::view-transition-group(.ls-pic), html[data-ls-run]::view-transition-group(.ls-same), html[data-ls-run]::view-transition-group(.ls-glide), html[data-ls-run]::view-transition-group(.ls-line) {
+    animation-duration: var(--ls-ms); animation-timing-function: var(--ls-ease);
   }
-  html[data-ls-run]::view-transition-old(.ls-pic) { animation: ls-hold 260ms both; mix-blend-mode: normal; z-index: 1; }
+  /* a button's arrow is clear of the way before its new label lands */
+  html[data-ls-run]::view-transition-group(.ls-arrow) { animation-duration: 200ms; animation-timing-function: cubic-bezier(0.23, 1, 0.32, 1); }
+  html[data-ls-run]::view-transition-old(.ls-pic) { animation: ls-hold var(--ls-ms) both; mix-blend-mode: normal; z-index: 1; }
   html[data-ls-run]::view-transition-new(.ls-pic) { animation: none; mix-blend-mode: normal; }
+  /* The line under a heading: only the new one is shown, and it glides from the old width to its own.
+     It fills its box, because a picture left to keep its shape grew taller as it got wider, and its
+     line showed again lower down */
+  html[data-ls-run]::view-transition-old(.ls-line) { animation: none; opacity: 0; }
+  html[data-ls-run]::view-transition-new(.ls-line) { animation: none; mix-blend-mode: normal; height: 100%; object-fit: fill; }
   /* The rest of the page is the same picture twice, so this crossfade can't be seen */
   html[data-ls-run]::view-transition-old(root), html[data-ls-run]::view-transition-new(root),
   html[data-ls-run]::view-transition-old(.ls-glide), html[data-ls-run]::view-transition-new(.ls-glide) { animation-duration: 200ms; }
   @keyframes ls-hold { from, to { opacity: 1; } }
 
-  /* ---------- Board ---------- each line rolls over in its own slot, top of the page first */
+  /* ---------- Board ---------- each line rolls over in its own slot, top of the page first.
+     Old and new words move as one strip: same time, same curve */
   html[data-ls-run]::view-transition-group(.ls-o), html[data-ls-run]::view-transition-group(.ls-n) { overflow: clip; }
-  html[data-ls-run]::view-transition-old(.ls-o) { animation: ls-roll-out 170ms cubic-bezier(0.4, 0, 0.5, 1) both; }
-  html[data-ls-run]::view-transition-new(.ls-n) { animation: ls-roll-in 240ms cubic-bezier(0.2, 0, 0, 1) both; }
+  html[data-ls-run]::view-transition-old(.ls-o) { animation: ls-roll-out var(--ls-ms) var(--ls-ease) both; mix-blend-mode: normal; }
+  html[data-ls-run]::view-transition-new(.ls-n) { animation: ls-roll-in var(--ls-ms) var(--ls-ease) both; mix-blend-mode: normal; }
   html[data-ls-run] { --ls-up: -100%; --ls-down: 100%; }
   html.ls-back[data-ls-run] { --ls-up: 100%; --ls-down: -100%; }   /* back to English rolls the other way */
-  @keyframes ls-roll-out { to { transform: translateY(var(--ls-up)); } }
-  @keyframes ls-roll-in { from { transform: translateY(var(--ls-down)); } }
+  @keyframes ls-roll-out { to { transform: translateY(var(--ls-up)); opacity: 0; } }
+  @keyframes ls-roll-in { from { transform: translateY(var(--ls-down)); opacity: 0; } }
+  /* Tags change where they are: rolling cut their outlines in half */
+  html[data-ls-run]::view-transition-old(.ls-tag) { animation: ls-fade-out 130ms ease-out both; }
+  html[data-ls-run]::view-transition-new(.ls-tag) { animation: ls-fade-in 200ms ease-out both; }
+  @keyframes ls-fade-out { to { opacity: 0; } }
+  @keyframes ls-fade-in { from { opacity: 0; } }
 
   /* ---------- reduced motion ---------- a short crossfade of the whole page, nothing moves */
   html.ls-calm::view-transition-old(root), html.ls-calm::view-transition-new(root) { animation-duration: 140ms !important; }
