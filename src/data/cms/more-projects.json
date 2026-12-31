@@ -121,14 +121,14 @@
     ],
     "images": [
       {
-        "image": "/images/other-work/shared-other-rmit-2026-01.webp",
-        "alt": "Redesigned Artist Alley landing page on desktop and phone, with a huge title in the colour of the artist's work",
-        "altZh": "重新设计的 Artist Alley 首页，桌面版和手机版，大标题取自艺术家作品的颜色"
-      },
-      {
         "image": "/images/other-work/shared-other-rmit-2026-02.webp",
         "alt": "Redesigned artists page, and one artist's own page with their name across the top",
         "altZh": "重新设计的艺术家列表页，以及以大字姓名开头的艺术家个人页"
+      },
+      {
+        "image": "/images/other-work/shared-other-rmit-2026-01.webp",
+        "alt": "Redesigned Artist Alley landing page on desktop and phone, with a huge title in the colour of the artist's work",
+        "altZh": "重新设计的 Artist Alley 首页，桌面版和手机版，大标题取自艺术家作品的颜色"
       },
       {
         "image": "/images/other-work/shared-other-rmit-2026-03.webp",
@@ -141,7 +141,7 @@
         "altZh": "2023 年原版 GMAS x MAAA Artist Alley 网站，显示在笔记本电脑上"
       }
     ],
-    "thumb": 1,
+    "thumb": 2,
     "perRow": 2
   },
   {
