@@ -104,7 +104,7 @@ const imgStyle = (img: Img) => [img.bg ? `background:${img.bg}` : '', img.fit ? 
             if (b.film) return (
               <div class="cs__lead">
                 <div class="cs__loop">
-                  <video class="cs__video" src={b.film.src} data-poster={b.film.poster} aria-label={b.film.label}
+                  <video class="cs__video" src={b.film.src} data-phone={b.film.phone} data-poster={b.film.poster} aria-label={b.film.label}
                     width={b.film.width} height={b.film.height} muted loop playsinline preload="none"></video>
                   <button type="button" class="cs__pause" hidden data-play={lang === 'zh' ? '播放动画' : 'Play clip'} data-pause={lang === 'zh' ? '暂停动画' : 'Pause clip'}><svg viewBox="0 0 16 16" aria-hidden="true"><path class="cs__pause-on" d="M5.5 3.5v9M10.5 3.5v9" /><path class="cs__pause-off" d="M5 3l7.5 5L5 13z" /></svg></button>
                 </div>

@@ -20,7 +20,8 @@ export interface Img {
 export type DrawnName = 'survey' | 'flow' | 'spec' | 'layers' | 'tokens' | 'contrast' | 'rules' | 'visibility' | 'timeline';
 
 /** A short silent loop. `label` describes it for screen readers; `caption` sits under it in a row. */
-export interface Clip { src: string; poster: string; label: string; caption?: string; width: number; height: number }
+/** phone: a smaller file for screens up to 900px (scripts/loops.ts). */
+export interface Clip { src: string; phone?: string; poster: string; label: string; caption?: string; width: number; height: number }
 
 /** The live pieces that can sit beside text (LivePiece.astro). */
 export type LiveName = 'variables' | 'mockup' | 'rule';

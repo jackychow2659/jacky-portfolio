@@ -3,6 +3,8 @@
 // instead). Each has a pause button, and one the visitor has paused stays paused
 export function loops() {
   const vids = [...document.querySelectorAll<HTMLVideoElement>('.cs__video')];
+  // Phones get the smaller file where there is one. Nothing has downloaded yet (preload="none")
+  if (window.matchMedia('(max-width: 900px)').matches) vids.forEach((v) => { if (v.dataset.phone) v.src = v.dataset.phone; });
   // Each clip's still picture loads a screen or so before it's reached (a poster attribute loads with
   // the page, however far down it is)
   const saving = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData;
