@@ -94,11 +94,13 @@ export interface OtherWork {
   rows: OtherWorkImage[][];
   /** Its picture in the desktop slideshow. */
   thumb: OtherWorkImage;
-  zh: { title: string; category: string };
+  /** One short line about the pictures, like which one is the original. */
+  note?: string;
+  zh: { title: string; category: string; note?: string };
 }
 
 interface MoreEntry {
-  title: string; titleZh?: string; show?: boolean; category: string; categoryZh?: string; tags: string[]; link?: string;
+  title: string; titleZh?: string; show?: boolean; category: string; categoryZh?: string; note?: string; noteZh?: string; tags: string[]; link?: string;
   /** Blank puts every picture in one row. */
   perRow?: number | null;
   /** Which picture is the thumbnail, counting from 1; blank is the first. */
@@ -115,5 +117,5 @@ export const otherWork: OtherWork[] = (more as MoreEntry[]).filter((p) => p.show
   const per = p.perRow || all.length;
   const rows: OtherWorkImage[][] = [];
   for (let i = 0; i < all.length; i += per) rows.push(all.slice(i, i + per));
-  return { title: p.title, category: p.category, tags: p.tags as Tag[], link: p.link || undefined, rows, thumb: all[(p.thumb || 1) - 1] ?? all[0], zh: { title: p.titleZh || p.title, category: p.categoryZh || p.category } };
+  return { title: p.title, category: p.category, tags: p.tags as Tag[], link: p.link || undefined, note: p.note || undefined, rows, thumb: all[(p.thumb || 1) - 1] ?? all[0], zh: { title: p.titleZh || p.title, category: p.categoryZh || p.category, note: p.noteZh || p.note || undefined } };
 });

@@ -24,6 +24,7 @@ const external = item.link?.startsWith('http') ?? false;
     <h3 class="h3 underlined ow__title">{item.title}</h3>
     <p class="body-muted ow__category">{item.category}</p>
     {tags.length > 0 && <ul class="tags tags--plain ow__tags">{tags.map((t) => <li class="tag">{t}</li>)}</ul>}
+    {item.note && <p class="body-muted ow__note">{item.note}</p>}
     {item.link && (
       <a class="btn btn--small ow__btn" href={item.link} target={external ? '_blank' : undefined} rel={external ? 'noopener' : undefined}>
         {button}<span class="visually-hidden">: {item.title}</span><BtnArrow />
@@ -208,7 +209,8 @@ const external = item.link?.startsWith('http') ?? false;
     /* Discipline tags take the category's place */
     .ow__category { display: none; }
     .ow__tags { display: flex; grid-column: 2; grid-row: 1; justify-self: end; }
-    .ow__btn { grid-column: 1 / -1; grid-row: 2; justify-self: start; min-height: 44px; padding: 2px 16px; }
+    .ow__note { grid-column: 1 / -1; }
+    .ow__btn { grid-column: 1 / -1; justify-self: start; min-height: 44px; padding: 2px 16px; }
     /* Images first, then the title and details, so each title reads as the caption of the images above it */
     .ow__media { order: -1; }
     /* Images: one connected strip of larger images (no gaps), free to swipe */

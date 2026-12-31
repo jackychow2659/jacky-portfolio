@@ -114,27 +114,35 @@
     "show": true,
     "category": "Web",
     "categoryZh": "网页设计",
+    "note": "A 2023 client site, redesigned in 2026. The last picture is the original. Room layout and times are samples.",
+    "noteZh": "2023 年的客户网站，2026 年重新设计。最后一张是原版。场地布局和时间均为示例。",
     "tags": [
       "web"
     ],
     "images": [
       {
-        "image": "/images/other-work/shared-other-rmit-01.webp",
-        "alt": "Artist Alley website pages with solo artist profiles, the Our Artist list and event details",
-        "altZh": "Artist Alley 网站页面，包括独立艺术家介绍、Our Artist 列表和活动信息"
+        "image": "/images/other-work/shared-other-rmit-2026-01.webp",
+        "alt": "Redesigned Artist Alley landing page on desktop and phone, with a huge title in the colour of the artist's work",
+        "altZh": "重新设计的 Artist Alley 首页，桌面版和手机版，大标题取自艺术家作品的颜色"
+      },
+      {
+        "image": "/images/other-work/shared-other-rmit-2026-02.webp",
+        "alt": "Redesigned artists page, and one artist's own page with their name across the top",
+        "altZh": "重新设计的艺术家列表页，以及以大字姓名开头的艺术家个人页"
+      },
+      {
+        "image": "/images/other-work/shared-other-rmit-2026-03.webp",
+        "alt": "Redesigned floor plan, with artwork marking each table, and a timetable with one line per artist",
+        "altZh": "重新设计的场地平面图，用作品标出每张桌子；时间表中每位艺术家一条线"
       },
       {
         "image": "/images/other-work/shared-other-rmit-02-v2.webp",
-        "alt": "Laptop showing the GMAS x MAAA Artist Alley website header",
-        "altZh": "笔记本电脑上显示的 GMAS x MAAA Artist Alley 网站页头"
-      },
-      {
-        "image": "/images/other-work/shared-other-rmit-03.webp",
-        "alt": "Artist Alley website on a laptop, with artist profiles laid over their artwork",
-        "altZh": "笔记本电脑上的 Artist Alley 网站，艺术家介绍叠在其作品之上"
+        "alt": "Original 2023 GMAS x MAAA Artist Alley website on a laptop",
+        "altZh": "2023 年原版 GMAS x MAAA Artist Alley 网站，显示在笔记本电脑上"
       }
     ],
-    "thumb": 3
+    "thumb": 1,
+    "perRow": 2
   },
   {
     "title": "Type Specimen",

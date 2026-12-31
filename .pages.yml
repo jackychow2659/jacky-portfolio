@@ -100,6 +100,8 @@ content:
         default: true
       - { name: category, label: Category, type: string, required: true, description: 'The line under the title on desktop, like Graphics.' }
       - { name: categoryZh, label: Category (Chinese), type: string }
+      - { name: note, label: Note, type: string, description: 'One short line about the pictures, like which one is the original. Leave empty for none.' }
+      - { name: noteZh, label: Note (Chinese), type: string }
       - name: tags
         label: Tags
         description: Shown on phones.
