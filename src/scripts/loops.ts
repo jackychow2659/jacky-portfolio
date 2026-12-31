@@ -13,26 +13,51 @@ export function loops() {
   }), { rootMargin: '150% 0px' });
   vids.forEach((v) => near.observe(v));
   const still = window.matchMedia('(prefers-reduced-motion: reduce)');
+  const wants = (v: HTMLVideoElement) => (v.dataset.wants ? v.dataset.wants === 'play' : !still.matches);   // the visitor's choice first
+  // A browser can refuse to start a clip (iPhones in Low Power Mode), or stop one while its window is
+  // covered (Chrome, to save power). The clip gets a second try, then its button says play, and the
+  // next click or tap anywhere starts it
+  const seen = new Set<HTMLVideoElement>(), blocked = new Set<HTMLVideoElement>();
+  const shows = new Map<HTMLVideoElement, () => void>();
+  const mark = (v: HTMLVideoElement, stuck: boolean) => { if (stuck) blocked.add(v); else blocked.delete(v); shows.get(v)?.(); };
+  const due = (v: HTMLVideoElement) => seen.has(v) && wants(v) && !document.hidden;
+  const start = (v: HTMLVideoElement, again = false) => {
+    const from = v.currentTime;
+    if (v.error) v.load();
+    v.play().then(() => mark(v, false), (e) => { if (e?.name === 'NotAllowedError') mark(v, true); });
+    setTimeout(() => {
+      // Still downloading is just a slow connection, so it's left alone
+      if (!due(v) || blocked.has(v) || (!v.paused && (v.currentTime !== from || v.networkState === v.NETWORK_LOADING))) return;
+      if (again) mark(v, true); else start(v, true);
+    }, 2000);
+  };
+  const retry = () => seen.forEach((v) => { if ((v.paused || blocked.has(v)) && due(v)) start(v); });
+  const tapped = (e: Event) => { if (blocked.size && !(e.target as Element).closest?.('.cs__pause')) retry(); };
+  ['touchend', 'click', 'keydown'].forEach((n) => document.addEventListener(n, tapped, { passive: true }));
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) retry(); });
+  window.addEventListener('pageshow', retry);
+  window.addEventListener('focus', retry);
   const io = new IntersectionObserver((entries) => entries.forEach((e) => {
     const v = e.target as HTMLVideoElement;
-    const wants = v.dataset.wants ? v.dataset.wants === 'play' : !still.matches;   // the visitor's choice first
-    if (e.isIntersecting && wants) v.play().catch(() => {}); else v.pause();
+    if (e.isIntersecting) seen.add(v); else seen.delete(v);
+    if (e.isIntersecting && wants(v)) start(v); else v.pause();
   }), { threshold: 0.35 });
   vids.forEach((v) => {
     v.muted = true;
     const btn = v.parentElement!.querySelector<HTMLButtonElement>('.cs__pause')!;
     const show = () => {
-      const paused = v.dataset.wants ? v.dataset.wants === 'pause' : still.matches;
+      const paused = blocked.has(v) || !wants(v);
       btn.classList.toggle('is-paused', paused);
       btn.setAttribute('aria-label', `${paused ? btn.dataset.play : btn.dataset.pause}: ${v.getAttribute('aria-label')}`);
     };
     btn.hidden = false;
+    shows.set(v, show);
     show();
     still.addEventListener('change', show);
     btn.addEventListener('click', () => {
       const play = btn.classList.contains('is-paused');
       v.dataset.wants = play ? 'play' : 'pause';
-      if (play) v.play().catch(() => {}); else v.pause();
+      if (play) start(v); else v.pause();
       show();
     });
     io.observe(v);
