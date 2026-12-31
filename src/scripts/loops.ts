@@ -1,15 +1,20 @@
 // The site's silent clips and films (case studies, and More Projects since 26 Dec)
-// Loops play only while on screen, and not by themselves with reduced motion (the first frame shows
+// Loops play from the moment a tenth of them is on screen, and not by themselves with reduced motion (the first frame shows
 // instead). Each has a pause button, and one the visitor has paused stays paused
 export function loops() {
   const vids = [...document.querySelectorAll<HTMLVideoElement>('.cs__video')];
   // Each clip's still picture loads a screen or so before it's reached (a poster attribute loads with
   // the page, however far down it is)
+  const saving = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData;
+  const loaded = new Promise<void>((ok) => { if (document.readyState === 'complete') ok(); else ['load', 'scroll'].forEach((n) => window.addEventListener(n, () => ok(), { once: true, passive: true })); });
   const near = new IntersectionObserver((entries) => entries.forEach((e) => {
     if (!e.isIntersecting) return;
     const v = e.target as HTMLVideoElement;
     near.unobserve(v);
     if (v.dataset.poster) v.poster = v.dataset.poster;
+    // The clip itself comes down now too, so it's already moving when it's reached. Not before the
+    // top of the page is in (or someone scrolls), and not for someone saving data
+    if (!saving) loaded.then(() => { v.preload = 'auto'; });
   }), { rootMargin: '150% 0px' });
   vids.forEach((v) => near.observe(v));
   const still = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -41,7 +46,7 @@ export function loops() {
     const v = e.target as HTMLVideoElement;
     if (e.isIntersecting) seen.add(v); else seen.delete(v);
     if (e.isIntersecting && wants(v)) start(v); else v.pause();
-  }), { threshold: 0.35 });
+  }), { threshold: 0.1 });
   vids.forEach((v) => {
     v.muted = true;
     const btn = v.parentElement!.querySelector<HTMLButtonElement>('.cs__pause')!;
@@ -60,7 +65,7 @@ export function loops() {
       if (play) start(v); else v.pause();
       show();
     });
-    io.observe(v);
+    loaded.then(() => io.observe(v));
   });
   still.addEventListener('change', () => vids.forEach((v) => { if (still.matches && v.dataset.wants !== 'play') v.pause(); }));
 }

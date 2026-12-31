@@ -789,6 +789,23 @@
         } });
         return;
       }
+      // Clips make no entrance (31 Dec): an outline or a fade over one hid that it was moving, and people
+      // scrolling fast took it for a picture. It's there and playing from its first edge. The pictures
+      // beside it still draw in, and its text still comes up by itself
+      if (e.querySelector('.cs__loop > video')) {
+        settle(e, []);
+        const stills = e.querySelector<HTMLElement>('.cs__images');
+        if (stills && opens(e)) {
+          stills.classList.add('m-side');
+          imageBlocks.push({ el: stills, imgs: [...stills.querySelectorAll<HTMLImageElement>('img')] });
+          beats.push({ el: stills, hit: TEXT, skip: () => showNow(stills), run: () => drawIn(stills) });
+        }
+        e.querySelectorAll<HTMLElement>('.cs__media-text').forEach((side) => {
+          side.classList.add('m-side');
+          beats.push({ el: side, hit: TEXT, skip: () => showNow(side), run: () => textIn(side) });
+        });
+        return;
+      }
       const imgs = [...e.querySelectorAll<HTMLImageElement>('img')];
       if (imgs.length || e.querySelector('.ex')) {
         if (imgs.length) imageBlocks.push({ el: e, imgs });
@@ -935,7 +952,8 @@
         return;
       }
       // Landing hero lines
-      beats.push({ el: e, stagger: true, hit: HIT, skip: () => showNow(e), run: (d) => { fadeIn(e, d + 100, 450, 8); } });
+      const clip = !!e.querySelector('.cs__loop > video');   // comes up quicker, so it's seen moving
+      beats.push({ el: e, stagger: true, hit: HIT, skip: () => showNow(e), run: (d) => { fadeIn(e, d + (clip ? 0 : 100), clip ? 200 : 450, 8); } });
     });
 
     // Start loading images a screen ahead of the hit area, so they're usually ready in time. Only what

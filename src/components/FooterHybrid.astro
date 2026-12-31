@@ -27,7 +27,7 @@ import CopyButton from './CopyButton.astro';
           ) : (
             <a class="ft-hy__frame fig-target" href={l.href} target={l.external ? '_blank' : undefined} rel={l.external ? 'noopener' : undefined} data-astro-prefetch={l.file ? 'false' : undefined}
               aria-label={l.id === 'cv' ? `${l.label}: ${l.value}` : undefined}>
-              <span>{l.value}</span>
+              <span>{l.value}{l.external && !l.file && <span class="visually-hidden">{zh ? '（在新标签页中打开）' : ' (opens in a new tab)'}</span>}</span>
               {l.file ? <Fragment set:html={shiftIcon(DOWNLOAD_ICON, 'down')} /> : l.external && <Fragment set:html={shiftIcon(OUT_ICON, 'out')} />}
               <span class="fig-sel"></span>
             </a>
