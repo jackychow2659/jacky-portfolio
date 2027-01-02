@@ -15,10 +15,11 @@
   const root = document.documentElement;
   const light = document.querySelector<HTMLElement>('.spot-light')!;
   const grain = light.firstElementChild as HTMLElement;
-  const R = 285, TILE = 128;   // the patch's radius, and the size of the grain's tile
+  const R = 285;   // the patch's radius
   const LAG = 110;             // ms: how far the light trails behind, the same on 60 and 120Hz screens
   let tx = 0, ty = 0, x = 0, y = 0, raf = 0, last = 0, on = false;
-  const mod = (n: number) => ((n % TILE) + TILE) % TILE;
+  // The grain's tile: 256 screen pixels, so its dots stay sharp at any screen scale (--px, Background.astro)
+  const mod = (n: number) => { const T = 256 / (window.devicePixelRatio || 1); return ((n % T) + T) % T; };
   const step = (now: number) => {
     const k = 1 - Math.exp(-Math.min(now - last, 50) / LAG);
     last = now;
@@ -66,6 +67,6 @@
     mask: radial-gradient(380px circle, #000 0.0%, rgba(0, 0, 0, 0.946) 11.2%, rgba(0, 0, 0, 0.794) 22.5%, rgba(0, 0, 0, 0.578) 33.8%, rgba(0, 0, 0, 0.345) 45.0%, rgba(0, 0, 0, 0.146) 56.2%, rgba(0, 0, 0, 0.024) 67.5%, transparent 75.0%);
     animation: spot-breathe 7s ease-in-out infinite;
   }
-  .spot-light > i { position: absolute; left: 0; top: 0; width: 698px; height: 698px; background: url('/paper-dark.webp') repeat 0 0 / 128px 128px; will-change: transform; }
+  .spot-light > i { position: absolute; left: 0; top: 0; width: 826px; height: 826px; background: url('/paper-dark.webp') repeat 0 0 / calc(256px * var(--px, 1)) calc(256px * var(--px, 1)); image-rendering: pixelated; will-change: transform; }
   html.is-clean.spot .spot-light { animation: none !important; opacity: 0; }
 </style>

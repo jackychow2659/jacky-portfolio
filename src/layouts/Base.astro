@@ -1,6 +1,7 @@
 ---
 import Lightbox from '../components/Lightbox.astro';
 import Interactions from '../components/Interactions.astro';
+import Background from '../components/Background.astro';
 import Spotlight from '../components/Spotlight.astro';
 import FitUnderline from '../components/FitUnderline.astro';
 import Motion from '../components/Motion.astro';
@@ -92,6 +93,7 @@ const zhHref = otherPath ? new URL(lang === 'zh' ? cleanPath : otherPath, Astro.
     <meta name="twitter:card" content="summary_large_image" />
   </head>
   <body>
+    <Background kind={intro ? 'fold' : 'sweep'} />
     <Nav active={active} lang={lang} alternate={alternate} />
     <main id="main">
       <slot />

@@ -1,0 +1,87 @@
+---
+// Desktop background (2 Jan 2027): an angular gradient under a crisp film grain. Phones keep the
+// gradient on body::before (global.css).
+//   fold    the home page: one clean edge, like light across folded paper, in the gap between the
+//           intro and the projects
+//   sweep   every other page: one soft beam from the top right, so no edge runs behind the text
+// It only moves when something happens. The fold opens once, as the seal intro lifts, and the light
+// turns slowly as the page scrolls. It never drifts by itself, and it stays still with reduced motion.
+//
+// How the greys work: the gradient is painted light, and the grain (black dots, each a little more or
+// less see-through) brings it down to #0e0e0e to #242424. That leaves enough shades for a smooth
+// fade with no stripes. The gradient and bg-grain.webp are matched, so change them together. One
+// grain dot has to be one screen pixel, or it blurs: --px is the size of a screen pixel.
+// No blend modes: they dropped a page without a graphics card from 60fps to 46.
+// Only transform and rotate move, on a layer painted once.
+interface Props { kind: 'fold' | 'sweep'; }
+const { kind } = Astro.props;
+---
+<div class="bg" data-kind={kind} aria-hidden="true"><i class="bg__light"></i><i class="bg__grain"></i></div>
+<script is:inline>
+  (() => {
+    const root = document.documentElement;
+    const px = () => root.style.setProperty('--px', 1 / (window.devicePixelRatio || 1));
+    px();
+    addEventListener('resize', px);
+    // The gradient is light until the grain covers it, so it waits for the grain
+    if (matchMedia('(min-width: 901px)').matches) {
+      const ready = () => root.classList.add('bg-ready'), grain = new Image();
+      grain.onload = ready;
+      grain.src = '/bg-grain.webp';
+      if (grain.complete && grain.naturalWidth) ready();
+    }
+  })();
+</script>
+<script>
+  const light = document.querySelector<HTMLElement>('.bg__light');
+  const wide = matchMedia('(min-width: 901px)');
+  const still = matchMedia('(prefers-reduced-motion: reduce)');
+  if (light) {
+    const fold = light.parentElement!.dataset.kind === 'fold';
+    // Where the light points, in degrees, for a scroll position. Fold: up to 6 over the home page.
+    // Sweep: swings down 24 and back over every 9000px
+    const aim = (y: number) => (fold ? -6 * Math.min(1, Math.max(0, y) / 430) : -12 * (1 - Math.cos((y / 9000) * 2 * Math.PI)));
+    const LAG = 220;   // ms: the light follows the page a little late, the same on 60 and 120Hz screens
+    let now = 0, raf = 0, last = 0;
+    const put = () => { light.style.transform = `rotate(${now.toFixed(3)}deg)`; };
+    const step = (t: number) => {
+      now += (aim(scrollY) - now) * (1 - Math.exp(-Math.min(t - last, 50) / LAG));
+      last = t;
+      if (Math.abs(aim(scrollY) - now) < 0.01) { now = aim(scrollY); raf = 0; } else raf = requestAnimationFrame(step);
+      put();
+    };
+    const go = () => { if (!raf && wide.matches && !still.matches) { last = performance.now() - 16; raf = requestAnimationFrame(step); } };
+    if (!still.matches) { now = aim(scrollY); put(); }   // a reload halfway down starts where it should be
+    addEventListener('scroll', go, { passive: true });
+    still.addEventListener('change', () => { if (still.matches) { cancelAnimationFrame(raf); raf = 0; now = 0; put(); } else go(); });
+    // The fold opens as the seal's sheet slides away
+    if (fold && document.documentElement.classList.contains('intro')) addEventListener('intro:lifting', () => {
+      if (wide.matches) light.animate([{ rotate: '38deg' }, { rotate: '0deg' }], { duration: 1500, delay: 250, easing: 'cubic-bezier(0.65, 0, 0.15, 1)', fill: 'backwards' });
+    }, { once: true });
+  }
+</script>
+<style is:global>
+  .bg { display: none; }
+  @media (min-width: 901px) {
+    html.paper body::before, .clean-surface { display: none; }
+    .bg { display: block; position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; background: #141414; }
+    .bg i { position: absolute; display: block; }
+    /* Each layer is just big enough to cover the screen at every angle it turns to */
+    .bg__light { will-change: transform; }
+    .bg[data-kind='fold'] .bg__light {
+      left: -13vh; top: calc(-18vh - 28vw); width: calc(100vw + 86vh); height: calc(63vw + 118vh);
+      transform-origin: calc(55.5vw + 13vh) 28vw;
+      background: conic-gradient(from 190deg at calc(55.5vw + 13vh) 28vw, #c6c6c6 0.0deg, #c4c4c4 5.2deg, #bfbfbf 10.3deg, #b7b7b7 15.5deg, #acacac 20.7deg, #a0a0a0 25.8deg, #939393 31.0deg, #858585 36.2deg, #797979 41.3deg, #6f6f6f 46.5deg, #666666 51.7deg, #616161 56.8deg, #606060 62.0deg, #606060 62deg, #606060 360deg);
+    }
+    .bg[data-kind='sweep'] .bg__light {
+      left: -50vh; top: calc(-14vh - 45vw); width: calc(102vw + 55vh); height: calc(49vw + 114vh);
+      transform-origin: calc(102vw + 50vh) 45vw;
+      background: conic-gradient(from 180deg at calc(102vw + 50vh) 45vw, #666666 0.0deg, #686868 4.2deg, #6f6f6f 8.3deg, #797979 12.5deg, #868686 16.7deg, #959595 20.8deg, #a6a6a6 25.0deg, #b6b6b6 29.2deg, #c6c6c6 33.3deg, #d3d3d3 37.5deg, #dddddd 41.7deg, #e3e3e3 45.8deg, #e6e6e6 50.0deg, #e3e3e3 53.8deg, #dcdcdc 57.7deg, #d1d1d1 61.5deg, #c2c2c2 65.3deg, #b2b2b2 69.2deg, #9f9f9f 73.0deg, #8d8d8d 76.8deg, #7c7c7c 80.7deg, #6e6e6e 84.5deg, #636363 88.3deg, #5c5c5c 92.2deg, #595959 96.0deg, #595959 96deg, #595959 225deg, #595959 225.0deg, #595959 236.2deg, #5a5a5a 247.5deg, #5b5b5b 258.8deg, #5c5c5c 270.0deg, #5e5e5e 281.2deg, #606060 292.5deg, #616161 303.8deg, #636363 315.0deg, #646464 326.2deg, #656565 337.5deg, #666666 348.8deg, #666666 360.0deg);
+    }
+    .bg__grain { inset: 0; background: url('/bg-grain.webp') 0 0 / calc(256px * var(--px, 1)) calc(256px * var(--px, 1)); image-rendering: pixelated; }
+    html:not(.bg-ready) .bg i { visibility: hidden; }
+    /* Last chapter of a case study: the grain and the light settle to a quieter surface. The making is over */
+    .bg::after { content: ''; position: absolute; inset: 0; background: #141414; opacity: 0; transition: opacity 900ms var(--ease); }
+    html.is-clean .bg::after { opacity: 0.6; }
+  }
+</style>
