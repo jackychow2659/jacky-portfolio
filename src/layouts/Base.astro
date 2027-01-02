@@ -68,6 +68,7 @@ const zhHref = otherPath ? new URL(lang === 'zh' ? cleanPath : otherPath, Astro.
     {[navFont600, navFont700, bodyFont].map((href) => <link rel="preload" href={href} as="font" type="font/woff2" crossorigin />)}
     <script is:inline src="/report.js"></script>
     <script is:inline src="/va-off.js"></script>
+    <script is:inline src="/bg-flag.js"></script>
     {motion && <script is:inline src="/motion-flag.js"></script>}
     {intro && <script is:inline src="/intro-flag.js"></script>}
     {lang === 'zh' && <Fragment set:html="<!--zh-fonts-->" />}

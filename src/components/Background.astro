@@ -10,28 +10,14 @@
 // How the greys work: the gradient is painted light, and the grain (black dots, each a little more or
 // less see-through) brings it down to #0e0e0e to #242424. That leaves enough shades for a smooth
 // fade with no stripes. The gradient and bg-grain.webp are matched, so change them together. One
-// grain dot has to be one screen pixel, or it blurs: --px is the size of a screen pixel.
+// grain dot has to be one screen pixel, or it blurs: --px is the size of a screen pixel (public/bg-flag.js, a file of its own
+// because the site's security rules block scripts written into the page).
 // No blend modes: they dropped a page without a graphics card from 60fps to 46.
 // Only transform and rotate move, on a layer painted once.
 interface Props { kind: 'fold' | 'sweep'; }
 const { kind } = Astro.props;
 ---
 <div class="bg" data-kind={kind} aria-hidden="true"><i class="bg__light"></i><i class="bg__grain"></i></div>
-<script is:inline>
-  (() => {
-    const root = document.documentElement;
-    const px = () => root.style.setProperty('--px', 1 / (window.devicePixelRatio || 1));
-    px();
-    addEventListener('resize', px);
-    // The gradient is light until the grain covers it, so it waits for the grain
-    if (matchMedia('(min-width: 901px)').matches) {
-      const ready = () => root.classList.add('bg-ready'), grain = new Image();
-      grain.onload = ready;
-      grain.src = '/bg-grain.webp';
-      if (grain.complete && grain.naturalWidth) ready();
-    }
-  })();
-</script>
 <script>
   const light = document.querySelector<HTMLElement>('.bg__light');
   const wide = matchMedia('(min-width: 901px)');
